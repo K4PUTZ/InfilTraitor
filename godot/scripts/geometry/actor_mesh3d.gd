@@ -96,6 +96,7 @@ const DRAW_COAT_CLOSED_AT: float = 0.75
 ## comes back to it first. Since 2026-11-23 nothing lowers it after a shot anyway: the weapon stays where it fired until the agent walks or another
 ## item is chosen (the shot's fourth stage, `AgentShotController`).
 const ActorRecoilRef = preload("res://godot/scripts/geometry/actor_recoil3d.gd")
+const ActorLaunchPitchRef = preload("res://godot/scripts/geometry/actor_launch_pitch3d.gd")
 const ShellCasingsRef = preload("res://godot/scripts/geometry/shell_casings3d.gd")
 const ShotProjectilesRef = preload("res://godot/scripts/geometry/shot_projectiles3d.gd")
 const SHOT_HOLD_S: float = 0.6
@@ -134,6 +135,7 @@ var _tripo_move: String = ""         ## the clip it moves with
 var _tripo_units: float = 1.0        ## world units per metre of the 1 m Tripo export (its scale on the board)
 var _aim: ActorAimPoseRef = null      ## the aim layer of a Tripo Agent (null: its game set carries no aim pose)
 var _recoil: ActorRecoilRef = null  ## the shot's kick on the arms (null: no aim layer)
+var _launch_pitch: ActorLaunchPitchRef = null   ## a grenade launcher's arms at the arc's launch angle (MV-6, 2026-11-29; null: no aim layer)
 var _shot_t: float = INF             ## seconds since the last shot (the gun's own kick)
 var _shot_hold: float = 0.0          ## the aim is held this long more after a shot
 var _aim_t: float = 0.0              ## how far the aim has travelled, 0 (down) to 1 (held)
@@ -516,6 +518,12 @@ func _build_aim_layer(lib: AnimationLibrary, figure: String) -> void:
 		_recoil = recoil
 	else:
 		recoil.queue_free()
+	var pitch: ActorLaunchPitchRef = ActorLaunchPitchRef.new()
+	_skeleton.add_child(pitch)   ## after the recoil: the arc's angle is held under the kick of the launch
+	if pitch.setup(_skeleton):
+		_launch_pitch = pitch
+	else:
+		pitch.queue_free()
 	_raise_s = _sequence.raise_seconds() if _sequence != null else AIM_RAISE_S
 	_lower_s = _raise_s if _sequence != null else AIM_LOWER_S
 	_aim_kind = _aim_key("pistol", "standing")
@@ -534,6 +542,22 @@ func _build_aim_layer(lib: AnimationLibrary, figure: String) -> void:
 		_coat = coat
 	else:
 		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [figure, DRAW_COAT_SHAPE])
+
+
+## A grenade launcher held at its hip while its arc is aimed (`ActorPose.launch_elevation`, MV-6): the arms turn the barrel to the arc's launch
+## angle once the draw has arrived; anything else (the draw, the holster, no arc) lets them back to the draw's own angle.
+func _update_launch_pitch(state: Dictionary, drawn: bool) -> void:
+	if _launch_pitch == null:
+		return
+	var want: float = float(state.get("launch", NAN))
+	var on: bool = drawn and not is_nan(want) and _pistol != null and _aim_target > 0.0 and absf(_aim_t - _aim_target) < 1e-3
+	_launch_pitch.aiming = on
+	if not on:
+		return
+	_launch_pitch.elevation = want
+	_launch_pitch.hand_bone = TripoFigureRef.find_bone(_skeleton, _pistol.bone_name)
+	_launch_pitch.gun_in_hand = _pistol_holder.transform
+	_launch_pitch.muzzle = _held_muzzle()
 
 
 ## The timelines the weapon rows name as their own draw (`WeaponDef.draw`), each once.
@@ -990,7 +1014,9 @@ func _update_aim(state: Dictionary) -> void:
 			var placed: Transform3D = here["gun"]
 			_pistol.visible = bool(here["visible"])
 			_pistol_holder.transform = placed * _gun_kick(placed.basis.get_scale().x)
+		_update_launch_pitch(state, want)
 		return
+	_update_launch_pitch(state, false)
 	if _coat != null:
 		var opened: float = smoothstep(0.0, PISTOL_SHOWN_FROM, _aim_t) if _aim_t <= PISTOL_SHOWN_FROM else 1.0 - smoothstep(PISTOL_SHOWN_FROM, DRAW_COAT_CLOSED_AT, _aim_t)
 		_coat.set_blend_shape_value(_coat_draw_shape, opened)

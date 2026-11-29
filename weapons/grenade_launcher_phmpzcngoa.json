@@ -1,0 +1,28 @@
+{
+  "id": "grenade_launcher_phmpzcngoa",
+  "delivery": "NONE",
+  "gameplay": {
+    "class": "launcher",
+    "projectile": "grenade"
+  },
+  "tags": [
+    "launcher"
+  ],
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/grenade_launcher_phmpzcngoa/grenade_launcher_phmpzcngoa.glb",
+    "surface_materials": {
+      "Diffuse_Color": "painted_metal"
+    },
+    "draw": "draw_grenade_launcher_phmpzcngoa",
+    "size_certified": "2026-11-27",
+    "muzzle": [
+      -0.0343,
+      0.0007,
+      -0.5359
+    ]
+  },
+  "fx": {
+    "case": false
+  }
+}

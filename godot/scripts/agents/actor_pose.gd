@@ -40,6 +40,9 @@ var turn_aim_dir: Vector2 = Vector2.ZERO
 ## body to it in place, at the throw's pace, and back to the grid facing when it is cleared (the weapon put away, or the next step of a move).
 ## ZERO = none.
 var shot_aim_dir: Vector2 = Vector2.ZERO
+## A grenade launcher's arc (MV-6, 2026-11-29): the launch angle above the horizontal (radians) while its target is aimed, set by
+## `GrenadeController`; the mesh turns the arms so the barrel points along it. NAN = no arc aimed (the draw's own angle).
+var launch_elevation: float = NAN
 const POSTURES: PackedStringArray = ["standing", "crouch", "prone"]
 ## Grip suffixes the rig has actions for ("" = lowered).
 const GRIPS: PackedStringArray = ["", "_aimed"]
@@ -281,6 +284,7 @@ func mesh_state() -> Dictionary:
 		"throw_dir": throw_aim_dir,
 		"turn_dir": turn_aim_dir,
 		"shot_dir": shot_aim_dir,
+		"launch": launch_elevation,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}
 

@@ -1,0 +1,32 @@
+{
+  "id": "scifi_grenade_launcher_r10gkf9yds",
+  "delivery": "NONE",
+  "gameplay": {
+    "class": "launcher",
+    "projectile": "grenade"
+  },
+  "tags": [
+    "launcher",
+    "scifi"
+  ],
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/scifi_grenade_launcher_r10gkf9yds/scifi_grenade_launcher_r10gkf9yds.glb",
+    "surface_materials": {
+      "White": "plastic",
+      "Black": "rubber",
+      "Grey": "painted_metal",
+      "Main": "painted_metal"
+    },
+    "draw": "draw_scifi_grenade_launcher_r10gkf9yds",
+    "size_certified": "2026-11-27",
+    "muzzle": [
+      0.8464,
+      0.2506,
+      0.0
+    ]
+  },
+  "fx": {
+    "case": false
+  }
+}

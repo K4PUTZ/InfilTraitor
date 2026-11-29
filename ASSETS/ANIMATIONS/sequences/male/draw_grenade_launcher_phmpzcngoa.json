@@ -1,0 +1,711 @@
+{
+ "format": "infiltraitor-sequence",
+ "v": 1,
+ "figure": "male",
+ "name": "draw_grenade_launcher_phmpzcngoa",
+ "fps": 24,
+ "first": 1,
+ "last": 23,
+ "stops": [
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f5",
+   "frame": 5,
+   "weight": 0.18181818181818182,
+   "passing": false
+  },
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f9",
+   "frame": 9,
+   "weight": 0.36363636363636365,
+   "passing": false
+  },
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f11",
+   "frame": 11,
+   "weight": 0.45454545454545453,
+   "passing": false
+  },
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f15",
+   "frame": 15,
+   "weight": 0.6363636363636364,
+   "passing": false
+  },
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f19",
+   "frame": 19,
+   "weight": 0.8181818181818182,
+   "passing": false
+  },
+  {
+   "id": "seq_draw_grenade_launcher_phmpzcngoa_f23",
+   "frame": 23,
+   "weight": 1.0,
+   "passing": false
+  }
+ ],
+ "samples": [
+  {
+   "frame": 1,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 2,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.1562499701976776,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 3,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.5,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 4,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.84375,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 5,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 1.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 6,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.84375,
+    "LauncherDrawFix_f09": 0.1562499701976776,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 7,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.5,
+    "LauncherDrawFix_f09": 0.5,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 8,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.15625,
+    "LauncherDrawFix_f09": 0.84375,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 9,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 1.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 10,
+   "coat": 0.0,
+   "visible": false,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 1.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 11,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852238655090332,
+     0.10539353638887405,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166633009910583,
+     -0.4387619197368622,
+     0.3771175146102905
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 1.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 12,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852249830961227,
+     0.10539358854293823,
+     0.07228170335292816
+    ],
+    "quat": [
+     0.38944023847579956,
+     0.7166633009910583,
+     -0.43876200914382935,
+     0.3771175742149353
+    ],
+    "scale": 0.2555040220419566
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.8437499403953552,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.1562500298023224,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 13,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852295465767384,
+     0.10539355874061584,
+     0.07228169590234756
+    ],
+    "quat": [
+     0.38944023847579956,
+     0.7166633009910583,
+     -0.4387621283531189,
+     0.37711769342422485
+    ],
+    "scale": 0.2555039624373118
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.5,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.5,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 14,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852221891283989,
+     0.10539360344409943,
+     0.07228170335292816
+    ],
+    "quat": [
+     0.38944029808044434,
+     0.7166632413864136,
+     -0.43876218795776367,
+     0.37711772322654724
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.15625,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.84375,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 15,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852275907993317,
+     0.10539364814758301,
+     0.07228170335292816
+    ],
+    "quat": [
+     0.3894402086734772,
+     0.7166632413864136,
+     -0.43876224756240845,
+     0.3771178424358368
+    ],
+    "scale": 0.2555040220419566
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 1.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 16,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852283358573914,
+     0.10539357364177704,
+     0.07228172570466995
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166632413864136,
+     -0.43876218795776367,
+     0.3771178126335144
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.8437500596046448,
+    "LauncherDrawFix_f19": 0.15624995529651642,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 17,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852272182703018,
+     0.10539362579584122,
+     0.07228167355060577
+    ],
+    "quat": [
+     0.38944026827812195,
+     0.7166632413864136,
+     -0.43876218795776367,
+     0.37711775302886963
+    ],
+    "scale": 0.25550400217374164
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.5,
+    "LauncherDrawFix_f19": 0.5,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 18,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.01385222002863884,
+     0.10539349168539047,
+     0.07228158414363861
+    ],
+    "quat": [
+     0.3894402086734772,
+     0.7166632413864136,
+     -0.43876227736473083,
+     0.37711772322654724
+    ],
+    "scale": 0.255504031976064
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.15624988079071045,
+    "LauncherDrawFix_f19": 0.8437501192092896,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 19,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852251693606377,
+     0.10539352148771286,
+     0.07228180021047592
+    ],
+    "quat": [
+     0.38944005966186523,
+     0.7166633009910583,
+     -0.43876221776008606,
+     0.37711769342422485
+    ],
+    "scale": 0.25550397237141925
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 1.0,
+    "LauncherDrawFix_f23": 0.0
+   }
+  },
+  {
+   "frame": 20,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852298259735107,
+     0.10539355129003525,
+     0.07228183001279831
+    ],
+    "quat": [
+     0.3894401490688324,
+     0.7166632413864136,
+     -0.43876227736473083,
+     0.37711775302886963
+    ],
+    "scale": 0.2555039922396342
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.8437500596046448,
+    "LauncherDrawFix_f23": 0.15624995529651642
+   }
+  },
+  {
+   "frame": 21,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852287083864212,
+     0.10539358854293823,
+     0.07228179275989532
+    ],
+    "quat": [
+     0.38944029808044434,
+     0.716663122177124,
+     -0.43876251578330994,
+     0.3771178722381592
+    ],
+    "scale": 0.25550398230552673
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.5,
+    "LauncherDrawFix_f23": 0.5
+   }
+  },
+  {
+   "frame": 22,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852337375283241,
+     0.10539360344409943,
+     0.07228171825408936
+    ],
+    "quat": [
+     0.3894403576850891,
+     0.716663122177124,
+     -0.43876248598098755,
+     0.37711799144744873
+    ],
+    "scale": 0.2555040220419566
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.15624988079071045,
+    "LauncherDrawFix_f23": 0.8437501192092896
+   }
+  },
+  {
+   "frame": 23,
+   "coat": 0.0,
+   "visible": true,
+   "gun": {
+    "bone": "RightHand",
+    "pos": [
+     -0.013852350413799286,
+     0.10539354383945465,
+     0.07228168845176697
+    ],
+    "quat": [
+     0.3894404172897339,
+     0.716663122177124,
+     -0.438762366771698,
+     0.37711796164512634
+    ],
+    "scale": 0.255504031976064
+   },
+   "morphs": {
+    "LauncherDrawFix_f05": 0.0,
+    "LauncherDrawFix_f09": 0.0,
+    "LauncherDrawFix_f11": 0.0,
+    "LauncherDrawFix_f15": 0.0,
+    "LauncherDrawFix_f19": 0.0,
+    "LauncherDrawFix_f23": 1.0
+   }
+  }
+ ],
+ "prop": "grenade_launcher_phmpzcngoa",
+ "markers": {
+  "idle": 1,
+  "skirt": 5,
+  "open": 9,
+  "appear": 11,
+  "lift": 15,
+  "join": 19,
+  "hip": 23
+ },
+ "morphs": [
+  "LauncherDrawFix_f05",
+  "LauncherDrawFix_f09",
+  "LauncherDrawFix_f11",
+  "LauncherDrawFix_f15",
+  "LauncherDrawFix_f19",
+  "LauncherDrawFix_f23"
+ ]
+}

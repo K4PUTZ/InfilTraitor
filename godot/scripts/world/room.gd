@@ -9013,6 +9013,7 @@ func _process(_delta: float) -> void:
 	_sync_dev_overlay_view()
 	if _grenade_controller != null:
 		_grenade_controller.fuse_fx_tick(_delta)
+		_grenade_controller.launcher_arc_tick()
 	_tick_liquid_fire_lights(_delta)
 	for k in range(_liquid_flames.size()):    ## M6 F5: the flame balls of every burning body
 		var flame_sheet = _liquid_fire_sheets[k]

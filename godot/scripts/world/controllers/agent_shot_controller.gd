@@ -208,12 +208,20 @@ func choose_weapon(weapon_id: String) -> void:
 func put_away() -> void:
 	_close_flow_menu()
 	cancel_active()
+	if held_launcher() and room._grenade_controller != null and room._grenade_controller.is_in_targeting_mode():
+		room._grenade_controller.cancel_targeting()   ## the launcher's aim goes with it
 	var agent = room.agent
 	if agent == null or not is_instance_valid(agent):
 		return
 	agent.set_grip(GRIP_LOWERED)
 	if agent.pose != null:
 		agent.pose.shot_aim_dir = Vector2.ZERO
+
+
+## Whether the weapon out is a grenade launcher (MV-6): `GrenadeController` aims and fires it as the hand grenade.
+func held_launcher() -> bool:
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	return row != null and row.is_launcher() and _is_drawn()
 
 
 ## Whether stage 2 is open: a target is marked and its trigger is up (room.gd lets a click on an enemy through the menu then).
@@ -360,6 +368,24 @@ func _begin_flow(guard_index: int) -> void:
 	if agent == null or not is_instance_valid(agent):
 		return
 	_pending_guard = guard_index
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if row != null and row.is_launcher():
+		## MV-6: a grenade launcher comes out to the hip (it has no aimed stage) and its aim is the hand grenade's (`GrenadeController`, which
+		## sees the launcher drawn and fires from it): no enemy target, no stance menu
+		if not _is_drawn():
+			agent.set_shot_stance(STANCE_HIP)
+		agent.set_grip(GRIP_AIMED)
+		_flow = Flow.IDLE
+		## the aim opens once the launcher is at the hip: its arc starts at the muzzle, which is only measured there
+		for _frame in range(STANCE_WAIT_MAX_FRAMES):
+			await room.get_tree().process_frame   ## the figure reads the grip on its next frame
+			if not is_instance_valid(agent) or (agent.weapon_out() and agent.weapon_at_stance()):
+				break
+		if not is_instance_valid(agent) or not held_launcher():
+			return   ## put away or changed meanwhile
+		if room._grenade_controller != null and not room._grenade_controller.is_in_targeting_mode():
+			room._grenade_controller.enter_grenade_mode()
+		return
 	var stances: String = _shot_stance_for(Registries.get_weapon_registry().get_weapon(_weapon_id))
 	if not _is_drawn() and stances != "":
 		agent.set_shot_stance(stances)   ## the long draw stops at the hip (both shots), or goes on to the shoulder (the aimed one alone)

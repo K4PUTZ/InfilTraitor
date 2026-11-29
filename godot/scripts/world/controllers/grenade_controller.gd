@@ -29,6 +29,10 @@ var _targeting_mode: bool = false
 func is_targeting() -> bool:
 	return _targeting_mode
 var _targeting_grenade_index: int = -1
+## MV-6 (Director, 2026-11-27: "Em runtime, usamos o mesmo mecanismo da granada de mão"): the aim is a grenade LAUNCHER's when the agent holds one
+## drawn as it opens. The same bomb, range, arc, dome and fuse; but the figure keeps the launcher at its hip (no raise, no fuse sparks in a hand),
+## turns in place to the cell as a shot does, its arms follow the arc's launch angle, and the grenade leaves from the muzzle with the shot's kick.
+var _launcher: bool = false
 ## The cell the throw will actually use — ALREADY CLAMPED to throw range. The
 ## first pass kept no such state: the preview clamped `room._hovered_cell` for
 ## the bubble, and then `execute_grenade_throw()` re-read the RAW hovered cell,
@@ -459,9 +463,13 @@ func enter_grenade_mode() -> void:
 		print_debug("[T-MODE] no grenades left to throw")
 		return
 	_targeting_mode = true
+	_launcher = launcher_held()
 	_targeting_target_gu = room.agent.cell + DEFAULT_TARGET_OFFSET
 	_aim_body_at(_targeting_target_gu)
-	Telemetry.event("aim.enter", {"weapon": "grenade", "index": _targeting_grenade_index})
+	Telemetry.event("aim.enter", {"weapon": "launcher" if _launcher else "grenade", "index": _targeting_grenade_index})
+	if _launcher:
+		_update_grenade_targeting_display()
+		return
 	## Director, 2026-08-19: *"Quando o jogador selecionar a GU [...] o agente já
 	## mira."* The arm comes up the moment targeting opens and HOLDS there for the
 	## whole aim — `hold: true` freezes the raise on its last frame, which is the
@@ -589,8 +597,16 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	## The throw leaves the agent's HANDS, not their feet — the perimeter is a
 	## ground shape but the arc is not.
 	if room._throw_arc_overlay != null:
-		room._throw_arc_overlay.set_launch_height(room.agent.throw_launch_height())
-		room._throw_arc_overlay.show_arc(room.agent.throw_origin(), target_pos)
+		var from_muzzle: Dictionary = _launcher_origin() if _launcher else {}
+		if from_muzzle.is_empty():
+			room._throw_arc_overlay.set_launch_height(room.agent.throw_launch_height())
+			room._throw_arc_overlay.show_arc(room.agent.throw_origin(), target_pos)
+		else:
+			room._throw_arc_overlay.set_launch_height(float(from_muzzle["launch"]))
+			room._throw_arc_overlay.show_arc(from_muzzle["pos"], target_pos)
+			## the arms follow the arc: the barrel along the curve's first step, re-read as the cell changes
+			if room.agent.pose != null:
+				room.agent.pose.launch_elevation = room._throw_arc_overlay.launch_elevation(from_muzzle["pos"], target_pos, float(from_muzzle["launch"]))
 	_t = _split("aim: arc", _t)
 
 	## ⚠️ PRE-PRODUCTION STARTS HERE NOW, not on the throw.
@@ -671,12 +687,22 @@ func execute_grenade_throw() -> void:
 	_targeting_mode = false
 	_targeting_grenade_index = -1
 	_cleanup_grenade_targeting_ui()
+	var launched: bool = _launcher
+	_launcher = false
 
 	_prof_t0_ms = Time.get_ticks_msec()
 	_prof_f0 = int(Engine.get_process_frames())
 	_prof("RELEASE — throw starts, pre-production starts")
 
 	_begin_preproduction(target_gu)
+	if launched:
+		## the launcher fires at once: the shot's kick, the grenade out of the muzzle along the arc the player was shown
+		var from_muzzle: Dictionary = _launcher_origin()
+		room.agent.play_shot_kick()
+		_start_grenade_throw_animation(target_gu, grenade, from_muzzle)
+		if room.agent.pose != null:
+			room.agent.pose.launch_elevation = NAN
+		return
 	## THE ARC WAITS FOR THE HAND. The release sequence emits `throw_released` at
 	## the phase the grenade actually leaves — derived from the key list, not from
 	## a hardcoded frame — so the projectile and the arm agree even if the
@@ -689,10 +715,44 @@ func execute_grenade_throw() -> void:
 	_start_grenade_throw_animation(target_gu, grenade)
 
 
-## MOVEMENT 2026-11-12 (THROW_STUDY §5.1): the raised Agent turns in place to face the aimed cell.
+## MOVEMENT 2026-11-12 (THROW_STUDY §5.1): the raised Agent turns in place to face the aimed cell. A launcher turns as a shot does (the
+## weapon is out, `ActorPose.shot_aim_dir`).
 func _aim_body_at(target_gu: Vector2i) -> void:
 	if room.agent != null and room.agent.pose != null and target_gu != room.agent.cell:
-		room.agent.pose.throw_aim_dir = Vector2(target_gu - room.agent.cell)
+		if _launcher:
+			room.agent.pose.shot_aim_dir = Vector2(target_gu - room.agent.cell)
+		else:
+			room.agent.pose.throw_aim_dir = Vector2(target_gu - room.agent.cell)
+
+
+## Whether the agent holds a grenade launcher drawn (MV-6): its aim is the grenade's, fired from the launcher.
+func launcher_held() -> bool:
+	var shots = room._agent_shot_controller
+	return shots != null and shots.has_method("held_launcher") and bool(shots.call("held_launcher"))
+
+
+## A launcher's aim keeps its arc on the muzzle every frame (MV-6): the arms turning to the arc's angle move the muzzle, and the arc the
+## player reads must start where the grenade will leave. Only the arc and the angle: the dome, the rays and the prediction depend on the cell.
+func launcher_arc_tick() -> void:
+	if not _targeting_mode or not _launcher or room._throw_arc_overlay == null or room.agent == null:
+		return
+	var from_muzzle: Dictionary = _launcher_origin()
+	if from_muzzle.is_empty():
+		return
+	var target_pos: Vector2 = room.agent._cell_to_world(_targeting_target_gu)
+	room._throw_arc_overlay.set_launch_height(float(from_muzzle["launch"]))
+	room._throw_arc_overlay.show_arc(from_muzzle["pos"], target_pos)
+	if room.agent.pose != null:
+		room.agent.pose.launch_elevation = room._throw_arc_overlay.launch_elevation(from_muzzle["pos"], target_pos, float(from_muzzle["launch"]))
+
+
+## The launcher's arc start ({"pos", "floor", "launch"} as `Agent.grenade_release_points()` gives the hand's): the muzzle, its floor and its
+## height above it in px. Empty when the figure measures no muzzle (the caller keeps the hand's estimate).
+func _launcher_origin() -> Dictionary:
+	var m: Dictionary = room.agent.muzzle_points()
+	if m.is_empty() or (m["floor"] as Vector2) == room.agent.position and (m["pos"] as Vector2) == room.agent.muzzle_origin():
+		return {}
+	return {"pos": m["pos"], "floor": m["floor"], "launch": maxf((m["floor"] as Vector2).y - (m["pos"] as Vector2).y, 0.0)}
 
 
 ## Cancel targeting mode
@@ -704,6 +764,13 @@ func cancel_targeting() -> void:
 		fuse_fx_fade(_grenades[_targeting_grenade_index], Agent.THROW_CANCEL_SECONDS)
 	_targeting_grenade_index = -1
 	Telemetry.event("aim.cancel")
+	if _launcher:
+		## the launcher stays out at the hip (the weapon's own put-away is the shot flow's); only the arc's angle goes
+		_launcher = false
+		if room.agent.pose != null:
+			room.agent.pose.launch_elevation = NAN
+		_cleanup_grenade_targeting_ui()
+		return
 	## Director: *"cancelar a granada [...] bem rapidinho, só pra não sumir de
 	## repente."* The arm comes back down along the same path it went up, because
 	## this IS the raise sequence played backwards — see ActorPose's THROW_ROOT
@@ -847,7 +914,7 @@ const THROW_CLEARANCE_PX: float = 30.0
 ## SceneTree in Godot 4.6 — every throw raised "Invalid call. Nonexistent
 ## function 'get_physics_frame'" on the first iteration, aborted this coroutine,
 ## and the grenade never moved and never detonated.
-func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary) -> void:
+func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, launch_from: Dictionary = {}) -> void:
 	## Typed as the prop, not as Sprite2D: the flight drives the ground shadow
 	## through `set_flight_height_px()`, which only GrenadeProp has.
 	var prop: GrenadePropClass = grenade.get("prop")
@@ -865,7 +932,7 @@ func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary) ->
 	## Same origin the preview arc used — the agent's hands, not their feet.
 	var start_pos: Vector2 = room.agent.throw_origin()
 	## MOVEMENT 2026-11-12 (THROW_STUDY T2): with a throw timeline the grenade leaves from where it really was in the hand at the release.
-	var from_hand: Dictionary = room.agent.grenade_release_points()
+	var from_hand: Dictionary = launch_from if not launch_from.is_empty() else room.agent.grenade_release_points()
 	if not from_hand.is_empty():
 		start_pos = from_hand["pos"]
 

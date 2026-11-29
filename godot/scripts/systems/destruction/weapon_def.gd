@@ -214,6 +214,12 @@ static func from_json(data: Dictionary) -> WeaponDef:
 	return def
 
 
+## A grenade launcher (MV-6, 2026-11-27): its row's `gameplay.class` is "launcher". It is drawn like a long gun to the hip only, and fires the
+## hand grenade's bomb along the hand grenade's arc (`GrenadeController`), from the muzzle.
+func is_launcher() -> bool:
+	return String(gameplay.get("class", "")) == "launcher"
+
+
 ## The model's frame in its family reference's frame, on the figure `figure` (its own when the row has one, else the shared one).
 ## IDENTITY (the reference's own place) when the row names no grip for that figure, which its load already said.
 func held_rel_for(figure: String) -> Transform3D:

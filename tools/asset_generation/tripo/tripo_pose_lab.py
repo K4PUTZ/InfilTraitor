@@ -456,7 +456,11 @@ def _animated_keys(obj):
         return []
     act = sk.animation_data.action
     curves = [fc for l in act.layers for st in l.strips for cb in st.channelbags for fc in cb.fcurves] if getattr(act, "layers", None) else list(act.fcurves)
-    return sorted({fc.data_path.split('"')[1] for fc in curves if fc.data_path.startswith("key_blocks[")})
+    names = sorted({fc.data_path.split('"')[1] for fc in curves if fc.data_path.startswith("key_blocks[")})
+    dead = [n for n in names if n not in sk.key_blocks]
+    if dead:    # a curve whose key was deleted (2026-11-29: the launchers' timelines kept the lapel draw's LongDrawFix_* curves): nothing to drive
+        print(f"[tripo_pose_lab] {obj.name}: curves left by deleted keys, skipped: {dead}")
+    return [n for n in names if n in sk.key_blocks]
 
 
 def sequence(blend, name, seq_json, poses_dir):
@@ -482,6 +486,17 @@ def sequence(blend, name, seq_json, poses_dir):
         print("[tripo_pose_lab] no 'DrawFix' morph in this .blend: the coat stays closed through the sequence")
     action = arm.animation_data.action
     keyed = sorted({round(k.co[0]) for l in action.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves for k in fc.keyframe_points})
+    # a stop the Director's curves pass THROUGH (2026-11-29: every Bezier key there has AUTO handles, not AUTO_CLAMPED; `launcher_draw.flow_through`)
+    # passes in the game too, as he sees it in Blender
+    handles = {}
+    for l in action.layers:
+        for st in l.strips:
+            for cb in st.channelbags:
+                for fc in cb.fcurves:
+                    for k in fc.keyframe_points:
+                        if k.interpolation == "BEZIER":
+                            handles.setdefault(round(k.co[0]), set()).update((k.handle_left_type, k.handle_right_type))
+    flows = {f for f, h in handles.items() if h == {"AUTO"}}
     first, last = sc.frame_start, sc.frame_end
     markers = {m.frame: m.name for m in sc.timeline_markers}
     figure = arm["lab_figure"]
@@ -501,7 +516,7 @@ def sequence(blend, name, seq_json, poses_dir):
                "props": {prop: samples[-1]["gun"]}, "hips_pos": list(CM @ arm.pose.bones[PREFIX + "Hips"].matrix.translation)}
         with open(os.path.join(poses_dir, pose_id + ".json"), "w") as fh:
             json.dump(out, fh, indent=1)
-        passing = f != last and (f not in markers or markers[f] in PASSING_MARKERS)
+        passing = f != last and (f not in markers or markers[f] in PASSING_MARKERS or f in flows)
         stops.append({"id": pose_id, "frame": f, "weight": (f - first) / float(last - first), "passing": passing})
     shown = next((x["gun"] for x in samples if x["visible"]), None)
     for x in samples:    # a hidden object is not re-evaluated by Blender: its sampled placement is stale, and the game reads it between a hidden frame and the next one
@@ -878,7 +893,7 @@ LONG_COAT_KEY = "LongDrawFix"
 LONG_SUPPORT_FWD_DEG = 20.0
 LONG_SUPPORT_CURL_DEG = (45.0, 80.0, 50.0)    # each finger's three joints (knuckle, middle, tip)
 LONG_PALM_DEPTH = 0.008                       # from the hand's bone line to the palm's skin
-LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
+LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
                                                          # is its own (2026-11-24, `family_lab.py seq`)
 
 

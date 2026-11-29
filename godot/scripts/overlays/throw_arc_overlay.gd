@@ -166,6 +166,20 @@ static func apex_time(apex_px: float, launch_px: float) -> float:
 	return b / (2.0 * (launch_px + b))
 
 
+## The arc's launch angle above the horizontal, in radians, in the board's 3D space (MV-6: a grenade launcher's arms follow it): the curve's
+## first step, lifted to the world the way it is drawn. 0 when the overlay has no board yet.
+func launch_elevation(from_pos: Vector2, to_pos: Vector2, launch_px: float) -> float:
+	if _world == null:
+		return 0.0
+	var apex: float = arc_height_for(from_pos, to_pos, arc_height_ratio, launch_px)
+	var ground_from := from_pos + Vector2(0.0, launch_px)
+	var dt: float = 0.01
+	var a: Vector3 = _world.lift(arc_point(from_pos, to_pos, 0.0, apex, launch_px), ground_from)
+	var b: Vector3 = _world.lift(arc_point(from_pos, to_pos, dt, apex, launch_px), ground_from.lerp(to_pos, dt))
+	var d: Vector3 = b - a
+	return atan2(d.y, Vector2(d.x, d.z).length())
+
+
 ## Height above the ground during the landing hop. Same 0-at-both-ends shape as
 ## the arc, so the grenade leaves and rejoins the floor without a step.
 static func bounce_lift(t: float, height_px: float) -> float:

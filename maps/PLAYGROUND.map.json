@@ -910,6 +910,47 @@
           ]
         },
         {
+          "id": "agent_launcher_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@agent_close",
+              "view": "S",
+              "hold": 240
+            },
+            {
+              "frame": "wide",
+              "target": "@launcher_field",
+              "view": "S",
+              "hold": 342
+            },
+            {
+              "frame": "close",
+              "target": "@agent_close",
+              "view": "S",
+              "hold": 240
+            },
+            {
+              "frame": "wide",
+              "target": "@launcher_field",
+              "view": "S",
+              "hold": 342
+            },
+            {
+              "frame": "close",
+              "target": "@agent_close",
+              "view": "S",
+              "hold": 240
+            },
+            {
+              "frame": "wide",
+              "target": "@launcher_field",
+              "view": "S",
+              "hold": 342
+            }
+          ]
+        },
+        {
           "id": "agent_throw_rail",
           "keys": [
             {
@@ -1745,6 +1786,48 @@
           "length": 690,
           "seed": 1,
           "note": "MOVEMENT §11.6 step 3 (2026-11-22): the agent draws the shotgun from the coat's right flap (the left hand takes the barrel, turns it level at the hip), holds at the hip and puts it away (the timeline backwards); once per camera view S, E, N, W. Run with INFILTRAITOR_TRIPO_FIGURE=male|female."
+        },
+        {
+          "id": "launcher_draws",
+          "profile": "engine",
+          "rail": "agent_launcher_rail",
+          "steps": [
+            "draw grenade_launcher_zkvwhvu4tv",
+            "wait 1.6",
+            "aim 29,9",
+            "wait 1.0",
+            "aim 31,9",
+            "wait 1.0",
+            "throw 0 31,9",
+            "wait 4.5",
+            "shot_cancel",
+            "wait 1.6",
+            "draw grenade_launcher_phmpzcngoa",
+            "wait 1.6",
+            "aim 27,11",
+            "wait 1.0",
+            "aim 27,13",
+            "wait 1.0",
+            "throw 1 27,13",
+            "wait 4.5",
+            "shot_cancel",
+            "wait 1.6",
+            "draw scifi_grenade_launcher_r10gkf9yds",
+            "wait 1.6",
+            "aim 27,7",
+            "wait 1.0",
+            "aim 27,5",
+            "wait 1.0",
+            "throw 2 27,5",
+            "wait 4.5",
+            "shot_cancel",
+            "wait 1.6"
+          ],
+          "at_key": 0,
+          "after_hold": 0,
+          "length": 1890,
+          "seed": 1,
+          "note": "MV-6 (2026-11-29): the three grenade launchers (19, 20, 21), each drawn from the waist to the hip, aimed at a near cell then a far one (the body turns, the arms follow the arc's launch angle), fired: the hand grenade's bomb out of the muzzle along the hand grenade's arc; then put away. Run with INFILTRAITOR_TRIPO_FIGURE=male|female."
         },
         {
           "id": "long_own_draws",
@@ -2921,6 +3004,22 @@
         }
       ],
       "regions": [
+        {
+          "id": "launcher_field",
+          "box": {
+            "min": [
+              21,
+              3,
+              0
+            ],
+            "max": [
+              33,
+              15,
+              1
+            ]
+          },
+          "note": "MV-6 (2026-11-29): the agent on his close cell (27,9) and the cells the launcher take fires at (31,9 / 27,13 / 27,5), with the blasts' reach"
+        },
         {
           "id": "run_long_lane",
           "box": {

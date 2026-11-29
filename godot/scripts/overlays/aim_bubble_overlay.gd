@@ -82,9 +82,11 @@ class_name AimBubbleOverlay
 ## AIM_DOME_TONE picks the world's tint (0 flat, 1 a light at the impact, 2 hatch),
 ## AIM_DOME_MOTION the motion of the shell and the world (0 still, 1 curtain, 2 pulse,
 ## 3 shimmer; TIME in the shaders, no CPU), AIM_DOME_FLOW the curtain's direction (1 up,
-## -1 down), AIM_DOME_PATTERN the shell's dots (0 the cutaway's screen-space Bayer, 1 dots
+## -1 down), AIM_DOME_PATTERN the shell's marks (0 the cutaway's screen-space Bayer, 1 dots
 ## on the sphere: the screen pattern read flat and broke into square moiré when scaled,
-## Director 2026-11-29), AIM_DOME_GRID 1 keeps the lat/long grid, depth-tested. The floor
+## Director 2026-11-29; 2 LED crosses on the sphere whose brightness carries the motion),
+## AIM_DOME_DRIFT 1 slides the marks against the curtain, AIM_DOME_GRID 1 keeps the lat/long
+## grid, depth-tested. The floor
 ## disc, the wall patches, the volume and the rim are not built, and the shrapnel rays stay
 ## off unless AIM_DOME_RAYS asks for them (`GrenadeController`; Director: "sem os traços
 ## partindo do centro").
@@ -289,12 +291,14 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 	_proto_grid = DevFlag.on("AIM_DOME_GRID")
 	var pattern: int = DevFlag.num("AIM_DOME_PATTERN", 1)
 	var flow: float = float(DevFlag.num("AIM_DOME_FLOW", 1))
+	var drift: int = 1 if DevFlag.on("AIM_DOME_DRIFT") else 0
 	var ghost: ShaderMaterial = _material("aim_dome3d_shell_ghost", 0, true)
 	var shell: ShaderMaterial = _material("aim_dome3d_shell", 1, true)
 	for m: ShaderMaterial in [ghost, shell]:
 		m.set_shader_parameter("shell_motion", _proto_motion)
 		m.set_shader_parameter("shell_pattern", pattern)
 		m.set_shader_parameter("shell_flow", flow)
+		m.set_shader_parameter("shell_drift", drift)
 	ghost.next_pass = shell
 	if _proto_grid:
 		var grid: ShaderMaterial = _material("aim_dome3d_grid", 2, true)

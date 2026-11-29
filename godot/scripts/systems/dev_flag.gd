@@ -26,10 +26,11 @@ const PREFIX: String = "INFILTRAITOR_"
 const FLAGS: Dictionary = {
 	"AGENT_START_GU": ["", "\"x,y\": puts the agent's spawn (and so the camera's first centre) there without editing the map"],
 	"AIM_DOME_3D": ["", "1: the grenade aim dome as the 3D PROTOTYPE: a dithered shell with depth, the world inside the bubble tinted, motion (AimBubbleOverlay, BoardLook.apply_aim_dome)"],
+	"AIM_DOME_DRIFT": ["", "1: the 3D dome prototype's marks slide along the meridians against the curtain (needs AIM_DOME_3D)"],
 	"AIM_DOME_FLOW": ["1", "the 3D dome prototype's curtain direction: 1 up, -1 down (needs AIM_DOME_3D)"],
 	"AIM_DOME_GRID": ["", "1: the 3D dome prototype keeps the lat/long grid, depth-tested (needs AIM_DOME_3D)"],
 	"AIM_DOME_MOTION": ["1", "the 3D dome prototype's motion: 0 still, 1 curtain, 2 pulse, 3 shimmer (needs AIM_DOME_3D)"],
-	"AIM_DOME_PATTERN": ["1", "the 3D dome prototype's shell pattern: 0 the cutaway's screen-space Bayer, 1 dots on the sphere (needs AIM_DOME_3D)"],
+	"AIM_DOME_PATTERN": ["1", "the 3D dome prototype's shell pattern: 0 the cutaway's screen-space Bayer, 1 dots on the sphere, 2 LED crosses on the sphere (needs AIM_DOME_3D)"],
 	"AIM_DOME_RAYS": ["", "1: the shrapnel rays stay with the 3D dome prototype (off by default with AIM_DOME_3D)"],
 	"AIM_DOME_TONE": ["1", "the 3D dome prototype's tint of the world inside: 0 flat, 1 a light at the impact, 2 hatch (needs AIM_DOME_3D)"],
 	"BENCHMARK": ["", "1: run the detonation benchmark (`_run_detonation_benchmark`) once the map is up, then quit"],

@@ -1744,6 +1744,8 @@ func register_prop_light_material(mat: ShaderMaterial) -> void:
 		mat.set_shader_parameter("bucket_lum", PackedFloat32Array(_light_ladder))
 		mat.set_shader_parameter("soot_mult", Vector4(_soot_mult[0], _soot_mult[1], _soot_mult[2], _soot_mult[3]))
 		mat.set_shader_parameter("soot_char_range", Vector2(BoardLook.SOOT_CHAR_MIN, BoardLook.SOOT_CHAR_MAX))
+	if not _aim_dome.is_empty():
+		_apply_aim_dome_to(mat)
 
 
 ## R3D-SURFACES — a flat overlay lying on the floor (the ground transitions, `GroundTransitions3D`) is lit and sooted from the same
@@ -1779,6 +1781,31 @@ func _apply_overlay_uniforms(mat: ShaderMaterial) -> void:
 
 func unregister_prop_light_material(mat: ShaderMaterial) -> void:
 	_prop_materials.erase(mat)
+
+
+## AIM-DOME-3D PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29): the grenade aim dome's sphere and walls, in every board and prop material,
+## so the faces inside the bubble take its tint (`aim_dome3d_world.gdshaderinc`, pasted by `BoardLook.apply_aim_dome`). `params` holds
+## the uniforms by name (`AimBubbleOverlay._push_world`); empty = no dome. View, never state: it writes uniforms and nothing else.
+## Kept, so a prop material registered while the aim is open gets it too.
+var _aim_dome: Dictionary = {}
+
+
+func set_aim_dome(params: Dictionary) -> void:
+	_aim_dome = params
+	for i: int in range(_shader_materials.size()):
+		if not _material_glass[i]:
+			_apply_aim_dome_to(_shader_materials[i] as ShaderMaterial)
+	for pm: ShaderMaterial in _prop_materials:
+		_apply_aim_dome_to(pm)
+
+
+func _apply_aim_dome_to(m: ShaderMaterial) -> void:
+	if _aim_dome.is_empty():
+		m.set_shader_parameter("aim_dome_on", 0)
+		return
+	for key: String in _aim_dome:
+		m.set_shader_parameter(key, _aim_dome[key])
+	m.set_shader_parameter("aim_dome_on", 1)
 
 
 ## R3D-PROPS Tier 3/4 — one `PropMesh3D` (a plain `BoxMesh`, `mesh_size` wide, tinted by the

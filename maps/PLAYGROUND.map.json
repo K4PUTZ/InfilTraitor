@@ -1205,6 +1205,28 @@
               "hold": 600
             }
           ]
+        },
+        {
+          "id": "aim_dome_rail",
+          "keys": [
+            {
+              "frame": "detail",
+              "target": "@aim_dome_target",
+              "view": "S",
+              "hold": 380
+            }
+          ]
+        },
+        {
+          "id": "aim_dome_rail_n",
+          "keys": [
+            {
+              "frame": "detail",
+              "target": "@aim_dome_target",
+              "view": "N",
+              "hold": 380
+            }
+          ]
         }
       ],
       "takes": [
@@ -2552,6 +2574,38 @@
           "length": 540,
           "seed": 1,
           "note": "MOVEMENT 2026-11-17 (Director): the agent draws, fires and puts the weapon away BEFORE he walks, runs or does anything else; run with INFILTRAITOR_TRIPO_FIGURE=male|female: aimed, he kneels (the gun goes back first, then the kneel, then the crouched aim), then stands (the crouched gun goes back, the rise, the standing aim)"
+        },
+        {
+          "id": "aim_dome_proto",
+          "profile": "engine",
+          "rail": "aim_dome_rail",
+          "steps": [
+            "draw grenade_launcher_zkvwhvu4tv",
+            "wait 1.6",
+            "aim 23,4",
+            "wait 4.4"
+          ],
+          "at_key": 0,
+          "after_hold": 0,
+          "length": 380,
+          "seed": 1,
+          "note": "AIM-DOME-3D prototype (2026-11-29): the launcher drawn, the grenade aim held on 23,4 by the brick wall (the wall cuts the dome; its face inside the bubble and the contact line show), long enough for the motion. INFILTRAITOR_AIM_DOME_3D=1 for the prototype (AIM_DOME_TONE / AIM_DOME_MOTION / AIM_DOME_GRID pick its variants); without it, the current dome."
+        },
+        {
+          "id": "aim_dome_proto_n",
+          "profile": "engine",
+          "rail": "aim_dome_rail_n",
+          "steps": [
+            "draw grenade_launcher_zkvwhvu4tv",
+            "wait 1.6",
+            "aim 23,4",
+            "wait 4.4"
+          ],
+          "at_key": 0,
+          "after_hold": 0,
+          "length": 380,
+          "seed": 1,
+          "note": "AIM-DOME-3D prototype (2026-11-29): aim_dome_proto seen from the other side (view N), where the brick wall's face inside the bubble and the bubble's heart face the camera."
         }
       ]
     },
@@ -3000,6 +3054,22 @@
           ],
           "tags": [
             "event"
+          ]
+        },
+        {
+          "id": "aim_dome_target",
+          "at": [
+            23.5,
+            4.5,
+            1.0
+          ],
+          "extent": [
+            5.0,
+            5.0,
+            2.5
+          ],
+          "tags": [
+            "detail"
           ]
         }
       ],

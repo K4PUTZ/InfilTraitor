@@ -61,6 +61,29 @@ class_name AimBubbleOverlay
 ## calcular por edge e por slice" (Director, 2026-08-11) — a parapet must cut only
 ## the low part of the dome and let it bulge over the top.
 ## ============================================================================
+##
+## ============================================================================
+## AIM-DOME-3D PROTOTYPE (2026-11-29, dev flag AIM_DOME_3D) — A DOME THAT STANDS IN THE WORLD.
+##
+## Director: "queria experimentar um domo 3D de verdade. Podemos usar o mesmo mecanismo
+## da oclusão, com o dither, pra criar a bolha da explosão". With the flag on, three
+## layers replace the five passes above (which draw OVER everything, by the R3D decision):
+##
+##   shell   the hemisphere dithered as the occlusion cutaway ghosts a wall (a 4x4
+##           Bayer in screen space), denser at the silhouette, DEPTH-TESTED: a wall in
+##           front hides it. Cut by the walls as before        `aim_dome3d_shell`  1
+##   ghost   the same at a third of the density over everything, so a dome behind a
+##           wall is never lost                           `aim_dome3d_shell_ghost`  0
+##   world   the faces inside the bubble that the blast reaches take its tint, with a
+##           contact line where the sphere meets them: the board's and the props' own
+##           shaders (`aim_dome3d_world.gdshaderinc`, `BoardLook.apply_aim_dome`,
+##           `Board3DLive.set_aim_dome`). It IS the floor section and the wall patches.
+##
+## AIM_DOME_TONE picks the world's tint (0 flat, 1 a light at the impact, 2 hatch),
+## AIM_DOME_MOTION the motion of the shell and the world (0 still, 1 curtain, 2 pulse,
+## 3 shimmer; TIME in the shaders, no CPU), AIM_DOME_GRID 1 keeps the lat/long grid,
+## depth-tested. The floor disc, the wall patches, the volume and the rim are not built.
+## ============================================================================
 
 ## Tuning — `var` per architecture Rule 1. Widths are 2D canvas pixels at zoom 1
 ## (the 2D dome's units, kept so its calibration carries over).
@@ -112,6 +135,11 @@ var _floor: MeshInstance3D = null   ## unit disc, scaled by the radius
 var _patches: MeshInstance3D = null ## one quad per wall the sphere reaches, built in GU
 var _patch_mesh: ArrayMesh = null
 var _materials: Array[ShaderMaterial] = []  ## every pass, for the shared uniforms
+## The 3D prototype (AIM_DOME_3D), read when the nodes are built: see the header's second block.
+var _proto: bool = false
+var _proto_tone: int = 1
+var _proto_motion: int = 1
+var _proto_grid: bool = false
 
 
 func set_board3d(board: Node3D) -> void:
@@ -149,6 +177,8 @@ func clear() -> void:
 	_radius_gu = 0.0
 	if _root != null:
 		_root.visible = false
+	if _proto and _board != null:
+		_board.call("set_aim_dome", {})
 
 
 ## One move of the aim: place the dome, pack the walls into the uniforms, rebuild the wall quads.
@@ -157,6 +187,8 @@ func _apply() -> void:
 		return
 	if not visible or _radius_gu < 0.001:
 		_root.visible = false
+		if _proto:
+			_board.call("set_aim_dome", {})
 		return
 	var segments: PackedFloat32Array = _nearby_wall_segments()
 	_root.position = _board.call("ground_point", _center)
@@ -164,7 +196,8 @@ func _apply() -> void:
 	var geometry: Node3D = _board.get_node_or_null("Geometry") as Node3D
 	_root.scale = Vector3(1.0, geometry.scale.y if geometry != null else 1.0, 1.0)
 	_shell.scale = Vector3.ONE * _radius_gu
-	_floor.scale = Vector3.ONE * _radius_gu
+	if _floor != null:
+		_floor.scale = Vector3.ONE * _radius_gu
 	var count: int = mini(segments.size() / SEG_STRIDE, MAX_SEGMENTS)
 	if segments.size() / SEG_STRIDE > MAX_SEGMENTS:
 		push_warning("[AimBubbleOverlay] %d walls near the dome, the shaders take %d: the rest do not cut it"
@@ -183,8 +216,26 @@ func _apply() -> void:
 		m.set_shader_parameter("seg_count", count)
 		m.set_shader_parameter("seg_a", seg_a)
 		m.set_shader_parameter("seg_z", seg_z)
-	_build_patches(segments)
+	if _proto:
+		_push_world(count, seg_a, seg_z)
+	else:
+		_build_patches(segments)
 	_root.visible = true
+
+
+## The prototype's world layer: the sphere and its walls into every board and prop material (`Board3DLive.set_aim_dome`).
+func _push_world(count: int, seg_a: PackedVector4Array, seg_z: PackedVector2Array) -> void:
+	_board.call("set_aim_dome", {
+		"radius": _radius_gu,
+		"seg_count": count,
+		"seg_a": seg_a,
+		"seg_z": seg_z,
+		"aim_dome_center": _root.global_position,
+		"aim_dome_vscale": _root.scale.y,
+		"aim_dome_color": Vector3(dome_color.r, dome_color.g, dome_color.b),
+		"aim_dome_tone": _proto_tone,
+		"aim_dome_motion": _proto_motion,
+	})
 
 
 ## The nodes and materials, once per board. The shell and the disc are unit meshes; their scale is the radius.
@@ -194,6 +245,10 @@ func _build_nodes() -> void:
 	_root.visible = false
 	_board.add_child(_root)
 	var shell_mesh: ArrayMesh = _hemisphere_mesh()
+	_proto = DevFlag.on("AIM_DOME_3D")
+	if _proto:
+		_build_proto_nodes(shell_mesh)
+		return
 	var volume: ShaderMaterial = _material("aim_dome3d_volume", 0, true)
 	volume.set_shader_parameter("fill_alpha", fill_alpha)
 	var grid: ShaderMaterial = _material("aim_dome3d_grid", 2, true)
@@ -219,6 +274,31 @@ func _build_nodes() -> void:
 		patch_mat.set_shader_parameter(pair[0], pair[1])
 	_patch_mesh = ArrayMesh.new()
 	_patches = _mesh_node("WallPatches", _patch_mesh, patch_mat)
+
+
+## The prototype's shell: the ghost under the depth-tested shell, the grid (depth-tested) on top when AIM_DOME_GRID asks for it.
+## No floor disc and no wall patches: the board's own faces draw both (`_push_world`).
+func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
+	_proto_tone = DevFlag.num("AIM_DOME_TONE", 1)
+	_proto_motion = DevFlag.num("AIM_DOME_MOTION", 1)
+	_proto_grid = DevFlag.on("AIM_DOME_GRID")
+	var ghost: ShaderMaterial = _material("aim_dome3d_shell_ghost", 0, true)
+	var shell: ShaderMaterial = _material("aim_dome3d_shell", 1, true)
+	for m: ShaderMaterial in [ghost, shell]:
+		m.set_shader_parameter("shell_motion", _proto_motion)
+	ghost.next_pass = shell
+	if _proto_grid:
+		var grid: ShaderMaterial = _material("aim_dome3d_grid", 2, true)
+		## The same grid, depth-tested: it stands in the world with the shell.
+		var tested := Shader.new()
+		tested.code = grid.shader.code.replace("depth_test_disabled, ", "")
+		grid.shader = tested
+		grid.set_shader_parameter("grid_alpha", grid_alpha)
+		grid.set_shader_parameter("grid_width", grid_line_width)
+		grid.set_shader_parameter("long_meridians", float(long_meridian_count))
+		grid.set_shader_parameter("lat_rings", float(lat_ring_count))
+		shell.next_pass = grid
+	_shell = _mesh_node("Shell", shell_mesh, ghost)
 
 
 ## `unit`: the pass draws a unit mesh scaled by the radius (`vertex_scale`); otherwise its mesh is in GU already.

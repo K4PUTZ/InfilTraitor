@@ -25,6 +25,10 @@ const PREFIX: String = "INFILTRAITOR_"
 ## name -> [default, description]. Sorted by name. Dev-only: nothing here is a gameplay setting.
 const FLAGS: Dictionary = {
 	"AGENT_START_GU": ["", "\"x,y\": puts the agent's spawn (and so the camera's first centre) there without editing the map"],
+	"AIM_DOME_3D": ["", "1: the grenade aim dome as the 3D PROTOTYPE: a dithered shell with depth, the world inside the bubble tinted, motion (AimBubbleOverlay, BoardLook.apply_aim_dome)"],
+	"AIM_DOME_GRID": ["", "1: the 3D dome prototype keeps the lat/long grid, depth-tested (needs AIM_DOME_3D)"],
+	"AIM_DOME_MOTION": ["1", "the 3D dome prototype's motion: 0 still, 1 curtain, 2 pulse, 3 shimmer (needs AIM_DOME_3D)"],
+	"AIM_DOME_TONE": ["1", "the 3D dome prototype's tint of the world inside: 0 flat, 1 a light at the impact, 2 hatch (needs AIM_DOME_3D)"],
 	"BENCHMARK": ["", "1: run the detonation benchmark (`_run_detonation_benchmark`) once the map is up, then quit"],
 	"BENCH_GRENADE": ["0", "the benchmark's grenade index among the dev grenades"],
 	"BENCH_RUNS": ["3", "how many detonations the benchmark times"],

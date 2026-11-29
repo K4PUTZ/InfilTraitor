@@ -28,6 +28,7 @@ Director to sculpt the skirt (`docs/pipelines/timeline_coat_keys.md`).
 
   blender -b --python launcher_draw.py -- build <HIP timeline .blend> <out .blend> [stops: skirt,open,appear,lift,join frames; 5,9,11,15,19]
   blender -b --python launcher_draw.py -- zero_moves <timeline> <out .blend>   (the fingers' moves cleared after the idle)
+  blender -b --python launcher_draw.py -- flow <timeline> <out .blend>        (lift and join passed through, not stopped at)
   blender -b --python launcher_draw.py -- relax <timeline> <out .blend> [frame; the `skirt` marker]   (both hands at the rig's rest)
   blender -b --python launcher_draw.py -- transfer <finished launcher timeline> <HIP timeline .blend> <out .blend>
 """
@@ -319,6 +320,7 @@ def build(src, out, stops=(5, 9, 11, 15, 19)):
                                            "lean": LEAN_DEG, "trunk": TRUNK_SHARE})
     relax_hands(sc, arm, S["skirt"])
     zero_finger_moves(sc, arm, f_idle)
+    flow_through(sc, arm, gun)
     LGP._save(sc, arm, out)
 
 
@@ -364,6 +366,37 @@ def zero_moves(src, out):
         fail(f"{out} exists or is the input: a timeline is never written over")
     sc, arm, gun = _open_any(src)
     zero_finger_moves(sc, arm, {m.name: m.frame for m in sc.timeline_markers}["idle"])
+    LGP._save(sc, arm, out)
+
+
+FLOW_STOPS = ("lift", "join")
+
+
+def flow_through(sc, arm, gun, names=FLOW_STOPS):
+    """THE LAST STOPS FLOW (the Director, 2026-11-29: "o movimento das duas ultimas paradas ficou meio clunky"): AUTO_CLAMPED handles
+    bring every channel to rest at every key, so the arm all but stopped at lift and join (the right hand at 0.9 cm/frame against 3-8)
+    and the gun stepped back after each. At those stops the body's and the gun's Bezier keys get AUTO handles: the same poses, passed
+    through instead of stopped at. From the 19 on; the 20 is kept."""
+    mk = {m.name: m.frame for m in sc.timeline_markers}
+    at = {mk[n] for n in names if n in mk}
+    n = 0
+    for ob in (arm, gun):
+        if ob is None or not ob.animation_data:
+            continue
+        for fc in FL._curves(ob.animation_data):
+            for k in fc.keyframe_points:
+                if round(k.co[0]) in at and k.interpolation == "BEZIER":
+                    k.handle_left_type = k.handle_right_type = "AUTO"
+                    n += 1
+            fc.update()
+    print(f"[launcher_draw] {n} keys pass through frames {sorted(at)}")
+
+
+def flow(src, out):
+    if os.path.exists(out) or os.path.realpath(out) == os.path.realpath(src):
+        fail(f"{out} exists or is the input: a timeline is never written over")
+    sc, arm, gun = _open_any(src)
+    flow_through(sc, arm, gun)
     LGP._save(sc, arm, out)
 
 
@@ -467,6 +500,7 @@ def transfer(ref, src, out):
                     k.handle_left, k.handle_right = hl, hr
     relax_hands(sc, arm, mk["skirt"])
     zero_finger_moves(sc, arm, mk["idle"])
+    flow_through(sc, arm, gun)
     arm["lab_launcher_draw_ref"] = os.path.basename(ref)
     print(f"[launcher_draw] {os.path.basename(out)}: the body of {os.path.basename(ref)} at {stops}, {len(sculpt)} coat keys copied, the gun's turn in the hand at {sorted(turns)}")
     LGP._save(sc, arm, out + ".tmp.blend")
@@ -475,6 +509,9 @@ def transfer(ref, src, out):
 
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if len(a) >= 3 and a[0] == "flow":
+        flow(a[1], a[2])
+        return
     if len(a) >= 3 and a[0] == "zero_moves":
         zero_moves(a[1], a[2])
     elif len(a) >= 3 and a[0] == "relax":

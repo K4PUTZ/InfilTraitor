@@ -638,7 +638,12 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 
 	## T-FRAG: the shrapnel rays.
 	if room._shrapnel_preview_overlay != null:
-		room._shrapnel_preview_overlay.show_rays(_targeting_target_gu, gu_rings)
+		## AIM-DOME-3D prototype (Director, 2026-11-29: "sem os traços partindo do centro"): with the 3D dome the rays stay off
+		## unless AIM_DOME_RAYS asks for them.
+		if DevFlag.on("AIM_DOME_3D") and not DevFlag.on("AIM_DOME_RAYS"):
+			room._shrapnel_preview_overlay.clear()
+		else:
+			room._shrapnel_preview_overlay.show_rays(_targeting_target_gu, gu_rings)
 	_t = _split("aim: rays", _t)
 
 	## T-FILL: the affected GUs, at the base of the dome — Director: "assim como

@@ -69,11 +69,12 @@ class_name AimBubbleOverlay
 ## da oclusão, com o dither, pra criar a bolha da explosão". With the flag on, three
 ## layers replace the five passes above (which draw OVER everything, by the R3D decision):
 ##
-##   shell   the hemisphere dithered as the occlusion cutaway ghosts a wall (a 4x4
-##           Bayer in screen space), denser at the silhouette, DEPTH-TESTED: a wall in
-##           front hides it. Cut by the walls as before        `aim_dome3d_shell`  1
-##   ghost   the same at a third of the density over everything, so a dome behind a
-##           wall is never lost                           `aim_dome3d_shell_ghost`  0
+##   shell   the hemisphere drawn in marks ON the sphere (AIM_DOME_PATTERN: the cutaway
+##           dither's crosses as LEDs by default), denser and brighter at the silhouette,
+##           DEPTH-TESTED: a wall in front hides it. Cut by the walls as before
+##                                                              `aim_dome3d_shell`  1
+##   ghost   the same at `ghost_density` of it, drawn only where something hides the
+##           shell, so a dome behind a wall is never lost `aim_dome3d_shell_ghost`  0
 ##   world   the faces inside the bubble that the blast reaches take its tint, with a
 ##           contact line where the sphere meets them: the board's and the props' own
 ##           shaders (`aim_dome3d_world.gdshaderinc`, `BoardLook.apply_aim_dome`,
@@ -84,9 +85,9 @@ class_name AimBubbleOverlay
 ## 3 shimmer; TIME in the shaders, no CPU), AIM_DOME_FLOW the curtain's direction (1 up,
 ## -1 down), AIM_DOME_PATTERN the shell's marks (0 the cutaway's screen-space Bayer, 1 dots
 ## on the sphere: the screen pattern read flat and broke into square moiré when scaled,
-## Director 2026-11-29; 2 LED crosses on the sphere whose brightness carries the motion),
-## AIM_DOME_DRIFT 1 slides the marks against the curtain, AIM_DOME_GRID 1 keeps the lat/long
-## grid, depth-tested. The floor
+## Director 2026-11-29; 2, the default, LED crosses on the sphere whose brightness carries
+## the motion: the Director's pick, 2026-11-29), AIM_DOME_DRIFT 1 slides the marks against
+## the curtain, AIM_DOME_GRID 0 drops the lat/long grid (kept by default, depth-tested). The floor
 ## disc, the wall patches, the volume and the rim are not built, and the shrapnel rays stay
 ## off unless AIM_DOME_RAYS asks for them (`GrenadeController`; Director: "sem os traços
 ## partindo do centro").
@@ -283,13 +284,13 @@ func _build_nodes() -> void:
 	_patches = _mesh_node("WallPatches", _patch_mesh, patch_mat)
 
 
-## The prototype's shell: the ghost under the depth-tested shell, the grid (depth-tested) on top when AIM_DOME_GRID asks for it.
+## The prototype's shell: the ghost under the depth-tested shell, the grid (depth-tested) on top unless AIM_DOME_GRID is 0.
 ## No floor disc and no wall patches: the board's own faces draw both (`_push_world`).
 func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 	_proto_tone = DevFlag.num("AIM_DOME_TONE", 1)
 	_proto_motion = DevFlag.num("AIM_DOME_MOTION", 1)
-	_proto_grid = DevFlag.on("AIM_DOME_GRID")
-	var pattern: int = DevFlag.num("AIM_DOME_PATTERN", 1)
+	_proto_grid = DevFlag.value("AIM_DOME_GRID") != "0"
+	var pattern: int = DevFlag.num("AIM_DOME_PATTERN", 2)
 	var flow: float = float(DevFlag.num("AIM_DOME_FLOW", 1))
 	var drift: int = 1 if DevFlag.on("AIM_DOME_DRIFT") else 0
 	var ghost: ShaderMaterial = _material("aim_dome3d_shell_ghost", 0, true)

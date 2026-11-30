@@ -4,8 +4,9 @@
 //      image scaled by a factor that is not a whole number (a screenshot shrunk to fit, a sheet at 1.5x) turns its 1-px dots into square
 //      moiré zones (Director, 2026-11-29: "não parece esférico. Consigo ver claramente zonas quadradas, onde o padrão muda").
 //   1  DOTS on the sphere, a halftone: a dot's area is its cell's density x `dot_size` (round 3: "menorzinhas e menos densas").
-//   2  LEDs on the sphere: the cutaway dither's little crosses ("+" and "x", 3 x 3 pixels), all the same, one per mark; only the
-//      mark's place on the sphere and its brightness change, the brightness carrying the motion like an LED panel (Director, round 3).
+//   2  LEDs on the sphere, the default (the Director's pick, 2026-11-29): the cutaway dither's little crosses ("+" and "x", 3 x 3
+//      pixels), all the same, one per mark; only the mark's place on the sphere and its brightness change, the brightness carrying
+//      the motion like an LED panel (Director, round 3).
 // Marks sit on rings of latitude, each ring holding as many as its circumference fits, every other ring offset by half (`shell_mark`).
 // With `shell_drift` (AIM_DOME_DRIFT) they slide along the meridians AGAINST the curtain instead: fixed columns, thinned toward the
 // pole where the columns converge (the marks fade in and out there instead of popping).
@@ -19,7 +20,7 @@ uniform float shell_density = 0.30;      // share of the shell drawn, mid-shell
 uniform float shell_rim_density = 0.90;  // at the silhouette
 uniform float shell_rim_power = 3.0;     // how fast the density climbs toward the silhouette
 uniform float shell_alpha = 0.85;        // one drawn pixel's opacity
-uniform int shell_pattern = 1;
+uniform int shell_pattern = 2;
 uniform float shell_cell_px = 1.0;       // pattern 0: the dither cell, screen pixels (the cutaway's is 1)
 uniform float dot_spacing_gu = 0.13;     // pattern 1: the dots' pitch, GU
 uniform float dot_size = 0.45;           // pattern 1: the share of its cell's density a dot's area takes

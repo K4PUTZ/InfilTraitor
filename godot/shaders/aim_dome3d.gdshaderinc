@@ -1,4 +1,6 @@
-// AIM-DOME-3D (2026-10-09) — what every pass of the grenade aim dome shares (`AimBubbleOverlay`).
+// AIM-DOME-3D (2026-10-09) — what the grenade aim dome's shell passes share (`AimBubbleOverlay`: the shell and its ghost,
+// `aim_dome3d_shell.gdshaderinc`). The five passes that drew over everything (volume, floor, grid, wall patch, rim) were retired on
+// 2026-11-30, when the 3D dome was adopted; the world inside the bubble is the board's own faces (`aim_dome3d_world.gdshaderinc`).
 //
 // SPACE: `v_p` is the fragment's position relative to the dome's floor centre in GU, x = grid x, z = grid y, y = up in
 // storeys (1 storey == 1 GU, `GeometryCoords.LEVELS_PER_STOREY == VOXELS_PER_UNIT_AXIS`). The walls arrive in the same
@@ -8,12 +10,12 @@
 // |f| / |∇f| (screen-space derivatives) is the fragment's distance to it in pixels. The 2D widths were canvas pixels at
 // 2D zoom 1, i.e. `width / px_per_unit` world units; `px_per_world()` turns that into render-target pixels.
 //
-// The walls (`radius`, `seg_*`, `wall_hit()`, `dome_reaches()`) live in `aim_dome3d_walls.gdshaderinc` since 2026-11-29, where the
-// 3D dome prototype's world tint reads them too.
+// The walls (`radius`, `seg_*`, `wall_hit()`, `dome_reaches()`) live in `aim_dome3d_walls.gdshaderinc`, where the world tint reads
+// them too.
 #include "res://godot/shaders/aim_dome3d_walls.gdshaderinc"
 uniform vec3 dome_color = vec3(1.0, 0.66, 0.30);  // display value, decoded to linear once
 uniform float px_per_unit_2d = 112.0;
-// Model space to GU: the shell and the floor disc are unit meshes scaled by the radius here; the wall patches are built in GU.
+// Model space to GU: the shell is a unit hemisphere scaled by the radius here.
 uniform float vertex_scale = 1.0;
 
 // Every pass's vertex() sets it: `v_p = VERTEX * vertex_scale;`.
@@ -34,13 +36,6 @@ float line_cov(float f, float width_px) {
 	float g = length(vec2(dFdx(f), dFdy(f)));
 	float d = abs(f) / max(g, 1e-6);
 	return 1.0 - smoothstep(width_px * 0.5 - 0.6, width_px * 0.5 + 0.6, d);
-}
-
-// Coverage of a band `width_px` wide INSIDE a boundary where `f` falls to 0 (an outline drawn on the shape's own side).
-float edge_cov(float f, float width_px) {
-	float g = length(vec2(dFdx(f), dFdy(f)));
-	float d = f / max(g, 1e-6);
-	return 1.0 - smoothstep(width_px - 0.6, width_px + 0.6, d);
 }
 
 // Paints `over` (alpha) over `under`: everything here is one hue, so only the alpha composites.

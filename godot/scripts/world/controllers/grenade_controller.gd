@@ -629,22 +629,12 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	_begin_preproduction(_targeting_target_gu)
 	_t = _split("aim: preproduction", _t)
 
-	## The SAME wall-aware BFS the real blast floods with feeds both the rays and
-	## the highlighted footprint, so a cell the grenade cannot reach gets neither.
-	## Cheap enough to redo per hover: `max_ring` is 3, so this walks ~25 cells.
+	## The SAME wall-aware BFS the real blast floods with feeds the highlighted footprint, so a cell the grenade cannot reach is not
+	## lit. (It fed the shrapnel rays too, T-FRAG, until the 3D dome: the Director dropped them, 2026-11-29: "sem os traços partindo do
+	## centro".) Cheap enough to redo per hover: `max_ring` is 3, so this walks ~25 cells.
 	var gu_rings := _damaging_rings(BlastCalculatorClass.flood_gu_rings(
 		_targeting_target_gu, bomb_def, _aim_edges()[1], room._blocked_cells), bomb_def)
 	_t = _split("aim: flood", _t)
-
-	## T-FRAG: the shrapnel rays.
-	if room._shrapnel_preview_overlay != null:
-		## AIM-DOME-3D prototype (Director, 2026-11-29: "sem os traços partindo do centro"): with the 3D dome the rays stay off
-		## unless AIM_DOME_RAYS asks for them.
-		if DevFlag.on("AIM_DOME_3D") and not DevFlag.on("AIM_DOME_RAYS"):
-			room._shrapnel_preview_overlay.clear()
-		else:
-			room._shrapnel_preview_overlay.show_rays(_targeting_target_gu, gu_rings)
-	_t = _split("aim: rays", _t)
 
 	## T-FILL: the affected GUs, at the base of the dome — Director: "assim como
 	## no Phoenix Point, vamos realçar as GUs afetadas pela granada, para indicar
@@ -792,8 +782,6 @@ func _cleanup_grenade_targeting_ui() -> void:
 		room._aim_bubble_overlay.clear()
 	if room._throw_arc_overlay != null:
 		room._throw_arc_overlay.clear()
-	if room._shrapnel_preview_overlay != null:
-		room._shrapnel_preview_overlay.clear()
 	if room._blast_wireframe_overlay != null:
 		room._blast_wireframe_overlay.clear()
 	if room._target_cursor_overlay != null:

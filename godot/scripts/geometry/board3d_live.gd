@@ -1654,8 +1654,7 @@ func _material(material_id: String) -> int:
 				_is_glass_edge.append(false)
 			_fresh_twin[index] = _shader_materials.size() - 2
 			_solid_twin[_shader_materials.size() - 2] = _shader_materials.size() - 1
-		if BoardLook.aim_dome_enabled():
-			_add_dome_twins(first)
+		_add_dome_twins(first)
 	return int(_material_index[material_id])
 
 
@@ -1787,19 +1786,21 @@ func unregister_prop_light_material(mat: ShaderMaterial) -> void:
 	_prop_plain_shader.erase(mat)
 
 
-## AIM-DOME-3D PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29): the grenade aim dome's sphere and walls, so the faces inside the bubble
-## take its tint (`aim_dome3d_world.gdshaderinc`). `params` holds the uniforms by name (`AimBubbleOverlay._push_world`); empty = no dome.
-## View, never state: it writes uniforms and swaps materials, nothing else. The tint is in a TWIN of each material (`_dome_twin`,
+## AIM-DOME-3D (built 2026-11-29, adopted 2026-11-30): the grenade aim dome's sphere and walls, so the faces inside the bubble take its
+## tint (`aim_dome3d_world.gdshaderinc`). `params` holds the uniforms by name (`AimBubbleOverlay._push_world`); empty = no dome. View,
+## never state: it writes uniforms and swaps materials, nothing else. The tint is in a TWIN of each material (`_dome_twin`,
 ## `BoardLook.dome_shader`), and only the chunks the dome reaches draw with the twins (`_dome_chunks`, `_apply_chunk_materials`): an
 ## untaken uniform `if` costs on the Mali, and compiled into every board shader behind one the tint cost the Moto g04s 3.0 ms a frame
 ## with the aim closed (2026-11-29). The prop meshes swap their shader to its dome twin while the aim is open; they take the tint but
 ## not the walls' section grid (`aim_dome_grid_alpha` 0): the grid marks what cuts the dome, and a table does not. Kept, so a material
 ## made or registered while the aim is open gets it too.
 var _aim_dome: Dictionary = {}
-## Per material index: its dome twin's index, -1 for none (glass, the dome twins themselves). Built only while the flag is on.
+## Per material index: its dome twin's index, -1 for none (glass, the dome twins themselves).
 var _dome_twin: PackedInt32Array = PackedInt32Array()
 ## The chunks the dome reaches now (chunk -> true).
 var _dome_chunks: Dictionary = {}
+## True while `warm_aim_dome` draws every chunk with its twins.
+var _dome_warm: bool = false
 const DOME_SUFFIX: String = "#dome"
 ## A prop mesh material -> its own shader, while the aim is open and the material draws with the dome twin.
 var _prop_plain_shader: Dictionary = {}
@@ -1862,6 +1863,31 @@ func _update_dome_chunks() -> void:
 	for chunk: Vector2i in wanted:
 		if not previous.has(chunk):
 			_apply_chunk_materials(chunk)
+
+
+## The dome twins' shaders compile on their first draw: drawn first when the aim opened, they cost a session's first aim a hitch
+## (Moto g04s, 2026-11-29: its worst frame 158-171 ms against 80-85). At the map's load (`AimBubbleOverlay._warm`) every chunk draws
+## with its twins for `frames` frames, and every prop mesh with its shader's twin, the tint off (`aim_dome_on` 0: the same picture).
+func warm_aim_dome(frames: int) -> void:
+	_dome_warm = true
+	for chunk: Vector2i in _chunk_nodes:
+		_apply_chunk_materials(chunk)
+	var props: Array[ShaderMaterial] = []
+	for pm: ShaderMaterial in _prop_materials:
+		if not _prop_plain_shader.has(pm):
+			_prop_plain_shader[pm] = pm.shader
+			pm.shader = BoardLook.dome_shader(pm.shader)
+			props.append(pm)
+	for _f: int in range(frames):
+		await get_tree().process_frame
+	_dome_warm = false
+	for chunk: Vector2i in _chunk_nodes:
+		_apply_chunk_materials(chunk)
+	if _aim_dome.is_empty():   ## an aim opened meanwhile keeps its twins
+		for pm: ShaderMaterial in props:
+			if is_instance_valid(pm) and _prop_plain_shader.has(pm):
+				pm.shader = _prop_plain_shader[pm] as Shader
+				_prop_plain_shader.erase(pm)
 
 
 ## A prop mesh's material: its shader's dome twin while the aim is open (with the uniforms), its own shader back after.
@@ -2795,7 +2821,7 @@ func _apply_chunk_materials(chunk: Vector2i) -> void:
 	if node == null or node.mesh == null:
 		return
 	var cut: bool = _cut_chunks.has(chunk)
-	var dome: bool = _dome_chunks.has(chunk)
+	var dome: bool = _dome_warm or _dome_chunks.has(chunk)
 	var mats: PackedInt32Array = _chunk_surface_materials.get(chunk, PackedInt32Array())
 	for s: int in range(mini(mats.size(), node.mesh.get_surface_count())):
 		var material: int = mats[s]

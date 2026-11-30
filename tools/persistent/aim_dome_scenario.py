@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 ##
-## aim_dome_scenario.py — what the grenade aim dome costs on a handset (INTERFACE_MASTER_PLAN, AIM-DOME-3D, 2026-11-29): the old
-## dome (five passes over everything) against the 3D prototype (`AIM_DOME_3D=1`), and the prototype layer by layer.
+## aim_dome_scenario.py — what the grenade aim dome costs on a handset (INTERFACE_MASTER_PLAN, AIM-DOME-3D), layer by layer.
 ##
 ## WHAT IT MEASURES. One boot per run: PLAYGROUND, portrait, the gameplay zoom 1.0, view N, the camera on 23,4 (the brick wall the
-## `aim_dome_proto*` takes aim at). Segment `idle`: nothing drawn, no aim (with the flag on, the world tint is compiled into the
-## board but off). Segment `aim`: the launcher out and the aim held on 23,4. `bench_analyze.py` reads the board's frame time per
-## segment; the run's `aim - idle` is what the aim costs. Uncapped (MAX_FPS=0): the frame time is the GPU's.
+## `aim_dome_proto*` takes aim at). Segment `idle`: nothing drawn, no aim. Segment `aim`: the launcher out and the aim held on 23,4.
+## `bench_analyze.py` reads the board's frame time per segment; the run's `aim - idle` is what the aim costs. Uncapped (MAX_FPS=0):
+## the frame time is the GPU's. The PSS poll rides along (`--mem-poll 4`).
 ##
-## RUNS. Each positional argument is one boot, `label[@KEY=value@...]`: a label starting with `off` leaves AIM_DOME_3D unset, any
-## other sets it; the pairs are more dev flags. The layer ablation is `AIM_DOME_LAYERS` (ghost, shell, world, or none; the
-## lat/long grid is drawn in the shell's pass since the round-5 optimisation, `AIM_DOME_GRID=0` drops it). Every run's log line
-## `[DevFlags] N override(s) ...` is printed: a flag counts only once the handset says so.
+## RUNS. Each positional argument is one boot, `label[@KEY=value@...]`; the pairs are more dev flags. The layer ablation is
+## `AIM_DOME_LAYERS` (ghost, shell (with its grid), world, or none). Every run's log line `[DevFlags] N override(s) ...` is printed:
+## a flag counts only once the handset says so. ⚠️ The first boot after an install reads PSS 50-90 MiB higher (the shader cache
+## being built): lead a series with a warm boot.
 ##
 ## USAGE
-##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 off on off on
-##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 full "none@AIM_DOME_LAYERS=none" \
-##         "world@AIM_DOME_LAYERS=world" "shell@AIM_DOME_LAYERS=shell" "nogrid@AIM_DOME_GRID=0"
+##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 warm full full
+##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 warm full "none@AIM_DOME_LAYERS=none" \
+##         "world@AIM_DOME_LAYERS=world" "shell@AIM_DOME_LAYERS=shell"
 ## The APK must carry the code (`export_android.py --out temp/apk/<name>.apk --install --device <serial>`); the phone's screen on
 ## and unlocked. Logs land in `--out` (default temp/measure/aim_dome); the handset's dev_flags.cfg is removed at the end.
-## Moto g04s, 2026-11-29: idle 18.1 / 18.4 ms (flag off / on), aim 24.4 (old dome) / 28.3 (3D); layers: no dome 18.8, world +1.7,
-## ghost +0.0, shell +3.7, grid +3.4. Boots repeated to 0.1 ms. Round 5 (the tint in per-chunk twins, the grid in the shell's pass):
-## idle 18.1 / 18.0, aim 23.8 / 25.0; no dome 18.2, shell + grid +4.0, world +2.3.
+## Moto g04s, 2026-11-29 (the prototype behind AIM_DOME_3D): idle 18.1 / 18.4 ms (flag off / on), aim 24.4 (the old dome's five
+## passes) / 28.3 (3D); layers: no dome 18.8, world +1.7, ghost +0.0, shell +3.7, grid +3.4. Round 5 (the tint in per-chunk twins,
+## the grid in the shell's pass): idle 18.1 / 18.0, aim 23.8 / 25.0; no dome 18.2, shell + grid +4.0, world +2.3; aiming PSS +12 to
+## +17 MiB. Boots repeated to 0.1 ms. The old dome was retired on 2026-11-30 (the 3D one adopted, its shaders drawn at the map's
+## load): aiming 24.0, no aim 18.0-18.1, no dome 18.1; the first aim's worst frame 79-82 ms (75 with no dome); PSS at rest +~20 MiB.
 import argparse
 import subprocess
 import sys
@@ -48,7 +49,7 @@ def main() -> int:
     ap.add_argument("--device", required=True, help="adb serial (Moto g04s ZF524T5TG5, Galaxy A16 R5CY8122K7D)")
     ap.add_argument("--out", default=str(ROOT / "temp/measure/aim_dome"))
     ap.add_argument("--seconds", type=int, default=170)
-    ap.add_argument("runs", nargs="+", help="label[@KEY=value@...]; a label starting with 'off' leaves AIM_DOME_3D unset")
+    ap.add_argument("runs", nargs="+", help="label[@KEY=value@...]")
     args = ap.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import device_run
@@ -61,8 +62,6 @@ def main() -> int:
             parts = spec.split("@")
             label = parts[0]
             flags = {"MAP": "PLAYGROUND", "RNG_SEED": "1", "TELEMETRY": "1", "FRAME_PROBE": "1", "MAX_FPS": "0", "SCENARIO": SCENARIO}
-            if not label.startswith("off"):
-                flags["AIM_DOME_3D"] = "1"
             for kv in parts[1:]:
                 key, _, value = kv.partition("=")
                 flags[key] = value

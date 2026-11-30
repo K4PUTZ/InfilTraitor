@@ -1268,6 +1268,14 @@ themselves; what sound does in play is M6.0, the music is SOUNDTRACK. Visual and
 - **From M6.05 (merged):** the finish of the guard and Agent animations, the particles (noise, detection, alerts), the UI's animation
   and polish.
 - **The coat's slivers** (deferred 2026-11-12) and the other items recorded as "for the final polish" in the plans.
+- **The grenade aim dome's effect** (Director, 2026-11-30: *"Vamos refinar o efeito na fase de polish"*): the 3D dome was adopted
+  with ONE look (LED crosses on the sphere, the strong glow, the curtain running up, the lat/long grid, a light at the impact on the
+  faces inside, the walls' section grid). Refine it here. The variations tried while choosing it on 2026-11-29 were removed at
+  adoption and live in git (the last commit with all of them behind dev flags is `fcaab708`): the cutaway's screen-space Bayer,
+  dots on the sphere, marks drifting against the curtain, glow presets (round 3, bands, even), flat and hatched tints, pulse and
+  shimmer, the curtain running down, the shrapnel rays (T-FRAG). Owed with it: the ghost reads faint with the strong glow (seen from
+  view S behind the brick blocks); guards, soft sheets and prop fragments inside the bubble take no tint; the throw arc is still 2D
+  (`HERITAGE_AND_LOOSE_ENDS_PLAN` T2 W5). Record: `INTERFACE_MASTER_PLAN`'s AIM-DOME-3D blocks.
 - **The grip per weapon** (deferred 2026-11-23, `MOVEMENT_MASTER_PLAN` §11.6 step 2): the body fitted to each model of a hold family
   (its own hip and aim, read off the lab scenes, on both figures), in place of the one body every model of the family plays today.
   The first one is saved: the bullpup's hip and aim on the male, `ASSETS/ANIMATIONS/poses/male/grip_bullpup_{hip,aim}.json` (2026-11-24,

@@ -65,7 +65,6 @@ const ShrapnelOverlayClass = preload("res://godot/scripts/overlays/shrapnel_over
 const AimBubbleOverlayClass = preload("res://godot/scripts/overlays/aim_bubble_overlay.gd")
 const ThrowPerimeterOverlayClass = preload("res://godot/scripts/overlays/throw_perimeter_overlay.gd")
 const ThrowArcOverlayClass = preload("res://godot/scripts/overlays/throw_arc_overlay.gd")
-const ShrapnelPreviewOverlayClass = preload("res://godot/scripts/overlays/shrapnel_preview_overlay.gd")
 ## TEL-03 — preloaded like the overlays above, so no global class cache is needed.
 const ViewContextClass = preload("res://godot/scripts/systems/view_context.gd")
 const ScenarioRunnerClass = preload("res://godot/scripts/systems/scenario_runner.gd")
@@ -1960,17 +1959,16 @@ var _shrapnel_overlay: Node2D = null  ## E-FRAG — decorative shrapnel from bla
 var _aim_bubble_overlay: Node2D = null  ## E-BUBBLE — Phase B aim-bubble UI
 var _throw_perimeter_overlay: Node2D = null  ## T-MODE — throw range perimeter
 var _throw_arc_overlay: Node2D = null  ## T-ARC — parabolic throw arc
-var _shrapnel_preview_overlay: Node2D = null  ## T-FRAG — aiming shrapnel rays
 var _target_cursor_overlay: TargetCursorOverlay = null  ## T-CURSOR — virtual grenade marker (a mesh on the 3D board)
 
 ## T-Z: the aiming stack's slots in the flat "UI above everything" z tier, whose
 ## first occupant is `_blast_wireframe_overlay` at 100. Bottom to top, and the
 ## order is the reading order of the preview: which GUs are hit, how far you can
-## throw, the blast volume, the fragments, the trajectory, the grenade itself.
+## throw, the blast volume, the trajectory, the grenade itself. (103 held the
+## shrapnel rays, T-FRAG, dropped with the 3D dome on 2026-11-30.)
 const AIM_Z_FOOTPRINT: int = 100
 const AIM_Z_PERIMETER: int = 101
 const AIM_Z_DOME: int = 102
-const AIM_Z_RAYS: int = 103
 const AIM_Z_ARC: int = 104
 var _ember_overlay: EmberOverlay = null  ## VL-D4 — fading glow VFX for freshly blasted voxels
 var _smoke_spark_overlay: SmokeSparkOverlay = null  ## VFX-01 — smoke puffs + metal/stone sparks
@@ -2415,8 +2413,6 @@ func load_map(new_map_id: String, new_seed: int = 0) -> void:
 		_throw_perimeter_overlay.clear()  ## T-MODE: same reasoning as the overlays above
 	if _throw_arc_overlay != null:
 		_throw_arc_overlay.clear()  ## T-ARC: same reasoning as the overlays above
-	if _shrapnel_preview_overlay != null:
-		_shrapnel_preview_overlay.clear()  ## T-FRAG: same reasoning as the overlays above
 	if _target_cursor_overlay != null:
 		_target_cursor_overlay.clear()  ## T-CURSOR: same reasoning as the overlays above
 	if _camera_controller != null:
@@ -2711,13 +2707,6 @@ func _ready() -> void:
 	## T-ARC: throw arc parabola (UI layer).
 	_throw_arc_overlay = ThrowArcOverlayClass.new()
 	add_child(_throw_arc_overlay)
-
-	## T-FRAG: aiming shrapnel rays. Added AFTER the aim dome so it draws over
-	## it at the same z — the rays are the tactical information, the dome is the
-	## shape they travel inside.
-	_shrapnel_preview_overlay = ShrapnelPreviewOverlayClass.new()
-	add_child(_shrapnel_preview_overlay)
-	_shrapnel_preview_overlay.setup(VISUAL_GRID_OFFSET)
 
 	## T-CURSOR: the hatched grenade standing on the target cell, in place of
 	## SelectionOverlay's magenta diamond while a throw is being aimed.
@@ -3509,7 +3498,7 @@ func _attach_ground_overlays(live: Node3D) -> void:
 	for overlay in [movement_overlay, path_preview, selection_overlay, _throw_perimeter_overlay,
 			_noise_overlay, _gu_grid_overlay, _shadow_boundary_overlay, _tile_shadow, _tile_game, fog_of_war,
 			_blast_wireframe_overlay, _trail_overlay, _tracer_overlay, _throw_arc_overlay, _ceiling_overlay,
-			_aim_bubble_overlay, _shrapnel_preview_overlay, _target_cursor_overlay,
+			_aim_bubble_overlay, _target_cursor_overlay,
 			tile_labels_overlay, _occlusion_overlay, _light_ray_overlay]:
 		if overlay != null and is_instance_valid(overlay) and overlay.has_method("set_board3d"):
 			overlay.set_board3d(live)
@@ -5438,8 +5427,6 @@ func _apply_overhead_overlay_z(max_voxel_z_index: int) -> void:
 		_throw_perimeter_overlay.z_index = AIM_Z_PERIMETER
 	if _aim_bubble_overlay != null:
 		_aim_bubble_overlay.z_index = AIM_Z_DOME
-	if _shrapnel_preview_overlay != null:
-		_shrapnel_preview_overlay.z_index = AIM_Z_RAYS
 	if _throw_arc_overlay != null:
 		_throw_arc_overlay.z_index = AIM_Z_ARC
 	if _ceiling_overlay != null:

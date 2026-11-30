@@ -1,6 +1,6 @@
-// AIM-DOME-3D — the walls that SECTION the grenade aim dome, in one place. Every pass of the dome reads it through
-// `aim_dome3d.gdshaderinc`; the 3D dome PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29) also reads it from the board's own faces
-// (`aim_dome3d_world.gdshaderinc`), so the shell, the floor and the walls inside the bubble are cut by the same ray test.
+// AIM-DOME-3D — the walls that SECTION the grenade aim dome, in one place. The shell and its ghost read it through
+// `aim_dome3d.gdshaderinc`, and the board's own faces through `aim_dome3d_world.gdshaderinc`, so the shell, the floor and the walls
+// inside the bubble are cut by the same ray test.
 //
 // SPACE: a point relative to the dome's floor centre in GU, x = grid x, z = grid y, y = up in storeys (1 storey == 1 GU,
 // `GeometryCoords.LEVELS_PER_STOREY == VOXELS_PER_UNIT_AXIS`). The walls arrive in the same space as `seg_a` / `seg_z`, the

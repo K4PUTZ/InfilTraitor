@@ -25,16 +25,7 @@ const PREFIX: String = "INFILTRAITOR_"
 ## name -> [default, description]. Sorted by name. Dev-only: nothing here is a gameplay setting.
 const FLAGS: Dictionary = {
 	"AGENT_START_GU": ["", "\"x,y\": puts the agent's spawn (and so the camera's first centre) there without editing the map"],
-	"AIM_DOME_3D": ["", "1: the grenade aim dome as the 3D PROTOTYPE: a dithered shell with depth, the world inside the bubble tinted, motion (AimBubbleOverlay, BoardLook.apply_aim_dome)"],
-	"AIM_DOME_DRIFT": ["", "1: the 3D dome prototype's marks slide along the meridians against the curtain (needs AIM_DOME_3D)"],
-	"AIM_DOME_FLOW": ["1", "the 3D dome prototype's curtain direction: 1 up, -1 down (needs AIM_DOME_3D)"],
-	"AIM_DOME_GLOW": ["3", "the 3D dome prototype's LED brightness preset: 0 round 3's levels, 1 bands (a dim field, bright bands sweeping up), 2 even (a steady glow, a soft ripple), 3 strong (the default: unlit LEDs all but gone, lit ones hot, deep bands running faster) (needs AIM_DOME_3D)"],
-	"AIM_DOME_GRID": ["1", "the 3D dome prototype's lat/long grid, depth-tested, drawn in the shell's pass: kept by default (the Director's pick), 0 drops it (needs AIM_DOME_3D)"],
-	"AIM_DOME_LAYERS": ["ghost,shell,world", "the 3D dome prototype's layers drawn, a cost ablation: any of ghost, shell (with the grid), world, comma-separated, or none (needs AIM_DOME_3D)"],
-	"AIM_DOME_MOTION": ["1", "the 3D dome prototype's motion: 0 still, 1 curtain, 2 pulse, 3 shimmer (needs AIM_DOME_3D)"],
-	"AIM_DOME_PATTERN": ["2", "the 3D dome prototype's shell pattern: 0 the cutaway's screen-space Bayer, 1 dots on the sphere, 2 LED crosses on the sphere (the default, the Director's pick 2026-11-29) (needs AIM_DOME_3D)"],
-	"AIM_DOME_RAYS": ["", "1: the shrapnel rays stay with the 3D dome prototype (off by default with AIM_DOME_3D)"],
-	"AIM_DOME_TONE": ["1", "the 3D dome prototype's tint of the world inside: 0 flat, 1 a light at the impact, 2 hatch (needs AIM_DOME_3D)"],
+	"AIM_DOME_LAYERS": ["ghost,shell,world", "the grenade aim dome's layers drawn, a cost ablation (`aim_dome_scenario.py`): any of ghost, shell (with the grid), world, comma-separated, or none"],
 	"BENCHMARK": ["", "1: run the detonation benchmark (`_run_detonation_benchmark`) once the map is up, then quit"],
 	"BENCH_GRENADE": ["0", "the benchmark's grenade index among the dev grenades"],
 	"BENCH_RUNS": ["3", "how many detonations the benchmark times"],

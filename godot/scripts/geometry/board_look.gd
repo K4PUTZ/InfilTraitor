@@ -95,7 +95,7 @@ static func apply_grade(code: String) -> String:
 	return code.substr(0, at) + fn + code.substr(at, last - at) + "	ALBEDO = grade_linear(ALBEDO);\n" + code.substr(last)
 
 
-## ── THE 3D AIM DOME PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29) ────────────────────────────────────────────────────────────────
+## ── THE GRENADE AIM DOME'S WORLD TINT (AIM-DOME-3D, built 2026-11-29, adopted 2026-11-30) ────────────────────────────────────────
 ## The faces inside the grenade aim dome take its tint (`aim_dome3d_world.gdshaderinc`). It lives in a TWIN of each shader
 ## (`dome_shader`), never in the shader every face draws with: `Board3DLive` points only the chunks the dome reaches at their
 ## materials' dome twins, and only while the aim is open, and swaps the prop meshes' shader the same way. Compiled into every board
@@ -103,14 +103,10 @@ static func apply_grade(code: String) -> String:
 ## costs on the Mali, `lessons-performance`). Pasted after the grade: the dome is an aim overlay, its colour is not the scene's look.
 ## The uniforms come from `Board3DLive.set_aim_dome()`.
 const AIM_DOME_INCLUDE: String = "#include \"res://godot/shaders/aim_dome3d_world.gdshaderinc\"\n"
-const AIM_DOME_CALL: String = "	ALBEDO = aim_dome_apply(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), FRAGCOORD.xy, TIME, VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
+const AIM_DOME_CALL: String = "	ALBEDO = aim_dome_apply(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
 ## The board's face shaders already hand the fragment its world position and normal (`v_world`, `v_normal`; the board's faces are
 ## axis-aligned and the board never turns, so the mesh's normal is the world's): no matrix products per pixel for them.
-const AIM_DOME_CALL_BOARD: String = "	ALBEDO = aim_dome_apply(ALBEDO, v_world, normalize(v_normal), FRAGCOORD.xy, TIME, VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
-
-
-static func aim_dome_enabled() -> bool:
-	return DevFlag.on("AIM_DOME_3D")
+const AIM_DOME_CALL_BOARD: String = "	ALBEDO = aim_dome_apply(ALBEDO, v_world, normalize(v_normal), VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
 
 
 ## `code` with the dome's tint applied to its final `ALBEDO` (before the closing brace of `fragment()`, the last one in the text).

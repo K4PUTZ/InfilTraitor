@@ -1594,6 +1594,7 @@ static func _edge_shader(pane: Shader) -> Shader:
 ## This board's index for a material, registering it (and its shader material) on first use.
 func _material(material_id: String) -> int:
 	if not _material_index.has(material_id):
+		var first: int = _shader_materials.size()
 		_material_index[material_id] = _material_ids.size()
 		_material_ids.append(material_id)
 		_material_glass.append(GlassMaterials.is_glass(material_id))
@@ -1653,6 +1654,8 @@ func _material(material_id: String) -> int:
 				_is_glass_edge.append(false)
 			_fresh_twin[index] = _shader_materials.size() - 2
 			_solid_twin[_shader_materials.size() - 2] = _shader_materials.size() - 1
+		if BoardLook.aim_dome_enabled():
+			_add_dome_twins(first)
 	return int(_material_index[material_id])
 
 
@@ -1745,7 +1748,7 @@ func register_prop_light_material(mat: ShaderMaterial) -> void:
 		mat.set_shader_parameter("soot_mult", Vector4(_soot_mult[0], _soot_mult[1], _soot_mult[2], _soot_mult[3]))
 		mat.set_shader_parameter("soot_char_range", Vector2(BoardLook.SOOT_CHAR_MIN, BoardLook.SOOT_CHAR_MAX))
 	if not _aim_dome.is_empty():
-		_apply_aim_dome_to(mat)
+		_prop_dome(mat)
 
 
 ## R3D-SURFACES — a flat overlay lying on the floor (the ground transitions, `GroundTransitions3D`) is lit and sooted from the same
@@ -1781,30 +1784,107 @@ func _apply_overlay_uniforms(mat: ShaderMaterial) -> void:
 
 func unregister_prop_light_material(mat: ShaderMaterial) -> void:
 	_prop_materials.erase(mat)
+	_prop_plain_shader.erase(mat)
 
 
-## AIM-DOME-3D PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29): the grenade aim dome's sphere and walls, in every board and prop material,
-## so the faces inside the bubble take its tint (`aim_dome3d_world.gdshaderinc`, pasted by `BoardLook.apply_aim_dome`). `params` holds
-## the uniforms by name (`AimBubbleOverlay._push_world`); empty = no dome. View, never state: it writes uniforms and nothing else.
-## Kept, so a prop material registered while the aim is open gets it too.
+## AIM-DOME-3D PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29): the grenade aim dome's sphere and walls, so the faces inside the bubble
+## take its tint (`aim_dome3d_world.gdshaderinc`). `params` holds the uniforms by name (`AimBubbleOverlay._push_world`); empty = no dome.
+## View, never state: it writes uniforms and swaps materials, nothing else. The tint is in a TWIN of each material (`_dome_twin`,
+## `BoardLook.dome_shader`), and only the chunks the dome reaches draw with the twins (`_dome_chunks`, `_apply_chunk_materials`): an
+## untaken uniform `if` costs on the Mali, and compiled into every board shader behind one the tint cost the Moto g04s 3.0 ms a frame
+## with the aim closed (2026-11-29). The prop meshes swap their shader to its dome twin while the aim is open; they take the tint but
+## not the walls' section grid (`aim_dome_grid_alpha` 0): the grid marks what cuts the dome, and a table does not. Kept, so a material
+## made or registered while the aim is open gets it too.
 var _aim_dome: Dictionary = {}
+## Per material index: its dome twin's index, -1 for none (glass, the dome twins themselves). Built only while the flag is on.
+var _dome_twin: PackedInt32Array = PackedInt32Array()
+## The chunks the dome reaches now (chunk -> true).
+var _dome_chunks: Dictionary = {}
+const DOME_SUFFIX: String = "#dome"
+## A prop mesh material -> its own shader, while the aim is open and the material draws with the dome twin.
+var _prop_plain_shader: Dictionary = {}
 
 
 func set_aim_dome(params: Dictionary) -> void:
 	_aim_dome = params
-	for i: int in range(_shader_materials.size()):
-		if not _material_glass[i]:
-			_apply_aim_dome_to(_shader_materials[i] as ShaderMaterial)
+	for twin: int in _dome_twin:
+		if twin >= 0:
+			_apply_aim_dome_to(_shader_materials[twin] as ShaderMaterial, false)
 	for pm: ShaderMaterial in _prop_materials:
-		_apply_aim_dome_to(pm)
+		_prop_dome(pm)
+	_update_dome_chunks()
 
 
-func _apply_aim_dome_to(m: ShaderMaterial) -> void:
+## The dome twins of the materials from index `first` on (the ones `_material()` just made): each non-glass material, duplicated with
+## its shader's dome twin, appended to every per-material array as the solid and fresh twins are.
+func _add_dome_twins(first: int) -> void:
+	var last: int = _shader_materials.size()
+	while _dome_twin.size() < last:
+		_dome_twin.append(-1)
+	for i: int in range(first, last):
+		if _material_glass[i]:
+			continue
+		var twin := _shader_materials[i].duplicate() as ShaderMaterial
+		twin.shader = BoardLook.dome_shader(_shader_materials[i].shader)
+		_material_ids.append(_material_ids[i] + DOME_SUFFIX)
+		_material_glass.append(false)
+		_shader_materials.append(twin)
+		_solid_twin.append(-1)
+		_fresh_twin.append(-1)
+		_glass_edge_twin.append(-1)
+		_is_glass_edge.append(false)
+		_dome_twin.append(-1)
+		_dome_twin[i] = _shader_materials.size() - 1
+		if not _aim_dome.is_empty():
+			_apply_aim_dome_to(twin, false)
+
+
+## The chunks whose square meets the dome's circle (its contact line a quarter GU past the sphere) draw with the dome twins; a chunk
+## that joins or leaves the set swaps its surfaces' materials.
+func _update_dome_chunks() -> void:
+	var wanted: Dictionary = {}
+	if not _aim_dome.is_empty():
+		var centre: Vector3 = to_local(_aim_dome["aim_dome_center"] as Vector3)
+		var c := Vector2(centre.x, centre.z)
+		var reach: float = float(_aim_dome["radius"]) + 0.25
+		var side: float = float(CHUNK_VOXELS) / float(GeometryCoords.VOXELS_PER_UNIT_AXIS)
+		for cy: int in range(floori((c.y - reach) / side), floori((c.y + reach) / side) + 1):
+			for cx: int in range(floori((c.x - reach) / side), floori((c.x + reach) / side) + 1):
+				var lo := Vector2(float(cx), float(cy)) * side
+				var nearest := Vector2(clampf(c.x, lo.x, lo.x + side), clampf(c.y, lo.y, lo.y + side))
+				if nearest.distance_to(c) <= reach:
+					wanted[Vector2i(cx, cy)] = true
+	var previous: Dictionary = _dome_chunks
+	_dome_chunks = wanted
+	for chunk: Vector2i in previous:
+		if not wanted.has(chunk):
+			_apply_chunk_materials(chunk)
+	for chunk: Vector2i in wanted:
+		if not previous.has(chunk):
+			_apply_chunk_materials(chunk)
+
+
+## A prop mesh's material: its shader's dome twin while the aim is open (with the uniforms), its own shader back after.
+func _prop_dome(pm: ShaderMaterial) -> void:
+	if _aim_dome.is_empty():
+		if _prop_plain_shader.has(pm):
+			pm.shader = _prop_plain_shader[pm] as Shader
+			_prop_plain_shader.erase(pm)
+		return
+	if not _prop_plain_shader.has(pm):
+		_prop_plain_shader[pm] = pm.shader
+		pm.shader = BoardLook.dome_shader(pm.shader)
+	_apply_aim_dome_to(pm, true)
+
+
+func _apply_aim_dome_to(m: ShaderMaterial, prop: bool) -> void:
 	if _aim_dome.is_empty():
 		m.set_shader_parameter("aim_dome_on", 0)
 		return
 	for key: String in _aim_dome:
 		m.set_shader_parameter(key, _aim_dome[key])
+	if prop:
+		m.set_shader_parameter("aim_dome_grid_alpha", 0.0)
 	m.set_shader_parameter("aim_dome_on", 1)
 
 
@@ -2707,19 +2787,24 @@ func _collect_and_merge_chunk(chunk: Vector2i) -> Dictionary:
 		"collect_us": t1 - t0, "merge_us": t2 - t1}
 
 
-## PB-6: point a chunk's surfaces at the cuttable materials (`cut`) or at their solid twins. A surface already on a twin (a
-## never-cut face) or without one (glass, decals) is left as it is.
-func _apply_chunk_cut(chunk: Vector2i, cut: bool) -> void:
+## PB-6: point a chunk's surfaces at the cuttable materials (the cutaway reaches the chunk, `_cut_chunks`) or at their solid twins.
+## AIM-DOME-3D: then, while the grenade aim dome reaches the chunk (`_dome_chunks`), at that material's DOME twin. A surface with no
+## twin of a kind keeps its material for that kind (glass, decals, a never-cut face already on its solid twin).
+func _apply_chunk_materials(chunk: Vector2i) -> void:
 	var node: MeshInstance3D = _chunk_nodes.get(chunk) as MeshInstance3D
 	if node == null or node.mesh == null:
 		return
+	var cut: bool = _cut_chunks.has(chunk)
+	var dome: bool = _dome_chunks.has(chunk)
 	var mats: PackedInt32Array = _chunk_surface_materials.get(chunk, PackedInt32Array())
 	for s: int in range(mini(mats.size(), node.mesh.get_surface_count())):
-		var base: int = mats[s]
-		var twin: int = _solid_twin[base] if base < _solid_twin.size() else -1
-		if twin < 0:
-			continue
-		node.mesh.surface_set_material(s, _shader_materials[base if cut else twin])
+		var material: int = mats[s]
+		var twin: int = _solid_twin[material] if material < _solid_twin.size() else -1
+		if twin >= 0 and not cut:
+			material = twin
+		if dome and material < _dome_twin.size() and _dome_twin[material] >= 0:
+			material = _dome_twin[material]
+		node.mesh.surface_set_material(s, _shader_materials[material])
 
 
 ## PB-6: the chunks the cutaway reaches now, from the occlusion set's columns and revealed roof GUs; the chunks that changed side
@@ -2732,13 +2817,14 @@ func _update_cut_chunks(columns: Dictionary, roof_gus: Dictionary) -> void:
 		for corner: Vector2i in [Vector2i(0, 0), Vector2i(7, 0), Vector2i(0, 7), Vector2i(7, 7)]:
 			var c: Vector2i = gu * 8 + corner
 			wanted[Vector2i(floori(float(c.x) / float(CHUNK_VOXELS)), floori(float(c.y) / float(CHUNK_VOXELS)))] = true
-	for chunk: Vector2i in _cut_chunks:
-		if not wanted.has(chunk):
-			_apply_chunk_cut(chunk, false)
-	for chunk: Vector2i in wanted:
-		if not _cut_chunks.has(chunk):
-			_apply_chunk_cut(chunk, true)
+	var previous: Dictionary = _cut_chunks
 	_cut_chunks = wanted
+	for chunk: Vector2i in previous:
+		if not wanted.has(chunk):
+			_apply_chunk_materials(chunk)
+	for chunk: Vector2i in wanted:
+		if not previous.has(chunk):
+			_apply_chunk_materials(chunk)
 
 
 ## PB-6: the level from which the cutaway can ghost a voxel: a wall's ghost starts `BASE_VISIBLE_LEVELS` above its own base, and the
@@ -2821,7 +2907,7 @@ func _commit_chunk_mesh(chunk: Vector2i, surfaces: Dictionary) -> void:
 		_geometry_root.add_child(instance)
 		_chunk_nodes[chunk] = instance
 		_chunk_surface_materials[chunk] = surface_materials
-		_apply_chunk_cut(chunk, _cut_chunks.has(chunk))
+		_apply_chunk_materials(chunk)
 	else:
 		_chunk_surface_materials.erase(chunk)
 

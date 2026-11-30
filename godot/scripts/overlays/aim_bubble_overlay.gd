@@ -71,14 +71,18 @@ class_name AimBubbleOverlay
 ##
 ##   shell   the hemisphere drawn in marks ON the sphere (AIM_DOME_PATTERN: the cutaway
 ##           dither's crosses as LEDs by default), denser and brighter at the silhouette,
-##           DEPTH-TESTED: a wall in front hides it. Cut by the walls as before
-##                                                              `aim_dome3d_shell`  1
+##           DEPTH-TESTED: a wall in front hides it. Cut by the walls as before; the
+##           lat/long grid in the same pass, both faces        `aim_dome3d_shell`  1
 ##   ghost   the same at `ghost_density` of it, drawn only where something hides the
 ##           shell, so a dome behind a wall is never lost `aim_dome3d_shell_ghost`  0
 ##   world   the faces inside the bubble that the blast reaches take its tint, with a
 ##           contact line where the sphere meets them: the board's and the props' own
 ##           shaders (`aim_dome3d_world.gdshaderinc`, `BoardLook.apply_aim_dome`,
-##           `Board3DLive.set_aim_dome`). It IS the floor section and the wall patches.
+##           `Board3DLive.set_aim_dome`). It IS the floor section and the wall patches,
+##           their grid included, on the wall's face itself: a thick wall between the
+##           camera and its face toward the blast hides it (the 2D patch, drawn over
+##           everything, read as painted on the near face: PLAYGROUND's brick blocks
+##           from view S, Director 2026-11-29).
 ##
 ## AIM_DOME_TONE picks the world's tint (0 flat, 1 a light at the impact, 2 hatch),
 ## AIM_DOME_MOTION the motion of the shell and the world (0 still, 1 curtain, 2 pulse,
@@ -88,6 +92,7 @@ class_name AimBubbleOverlay
 ## Director 2026-11-29; 2, the default, LED crosses on the sphere whose brightness carries
 ## the motion: the Director's pick, 2026-11-29), AIM_DOME_DRIFT 1 slides the marks against
 ## the curtain, AIM_DOME_GRID 0 drops the lat/long grid (kept by default, depth-tested);
+## AIM_DOME_GLOW the LEDs' brightness preset (`glow_presets`: 0 round 3, 1 bands, 2 even);
 ## AIM_DOME_LAYERS, a cost ablation for the handset, names the layers drawn (ghost, shell,
 ## world; all by default, `none` for none of them). The floor
 ## disc, the wall patches, the volume and the rim are not built, and the shrapnel rays stay
@@ -117,6 +122,17 @@ var wall_grid_step_gu: float = 0.25
 ## the cell PAIR it separates, so the far cell of a boundary `radius_gu` out still
 ## has to be inside the scan.
 var wall_search_margin: float = 1.0
+## The 3D prototype's LED brightness (AIM_DOME_GLOW picks one; the shell's `led_*` / `curtain_*` uniforms): 0 round 3's levels;
+## 1 "bands", a dim field that bright bands sweep up; 2 "even", a steady glow with a soft ripple (Director, 2026-11-29: "trabalhar
+## melhor a porcentagem do brilho nos efeitos de movimentação").
+var glow_presets: Array[Dictionary] = [
+	{"led_full": 0.6, "led_curve": 1.0, "led_dim": 0.7, "led_bright": 1.5, "led_floor": 0.15,
+		"curtain_low": 0.35, "curtain_high": 1.45, "curtain_sharp": 1.0},
+	{"led_full": 0.55, "led_curve": 1.6, "led_dim": 0.5, "led_bright": 1.9, "led_floor": 0.06,
+		"curtain_low": 0.15, "curtain_high": 1.6, "curtain_sharp": 2.5},
+	{"led_full": 0.7, "led_curve": 0.8, "led_dim": 0.85, "led_bright": 1.3, "led_floor": 0.35,
+		"curtain_low": 0.6, "curtain_high": 1.25, "curtain_sharp": 1.0},
+]
 ## Mesh resolution of the shell and the floor disc (built once).
 var shell_segments: int = 64
 var shell_rings: int = 16
@@ -249,6 +265,11 @@ func _push_world(count: int, seg_a: PackedVector4Array, seg_z: PackedVector2Arra
 		"aim_dome_color": Vector3(dome_color.r, dome_color.g, dome_color.b),
 		"aim_dome_tone": _proto_tone,
 		"aim_dome_motion": _proto_motion,
+		## the walls' section grid, as the 2D dome's wall patch drew it
+		"aim_dome_grid_step": wall_grid_step_gu,
+		"aim_dome_grid_width": grid_line_width,
+		"aim_dome_grid_alpha": wall_grid_alpha,
+		"aim_dome_px_2d": float(_board.call("px_per_unit")),
 	})
 
 
@@ -290,8 +311,9 @@ func _build_nodes() -> void:
 	_patches = _mesh_node("WallPatches", _patch_mesh, patch_mat)
 
 
-## The prototype's shell: the ghost under the depth-tested shell, the grid (depth-tested) on top unless AIM_DOME_GRID is 0.
-## No floor disc and no wall patches: the board's own faces draw both (`_push_world`).
+## The prototype's shell: the ghost under the depth-tested shell, which also draws the lat/long grid (both faces) unless AIM_DOME_GRID
+## is 0: one pass, not two (Moto g04s, 2026-11-29: the grid's own pass cost 3.4 ms). No floor disc and no wall patches: the board's
+## own faces draw both, the walls' section grid included (`_push_world`).
 func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 	_proto_tone = DevFlag.num("AIM_DOME_TONE", 1)
 	_proto_motion = DevFlag.num("AIM_DOME_MOTION", 1)
@@ -299,6 +321,7 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 	var pattern: int = DevFlag.num("AIM_DOME_PATTERN", 2)
 	var flow: float = float(DevFlag.num("AIM_DOME_FLOW", 1))
 	var drift: int = 1 if DevFlag.on("AIM_DOME_DRIFT") else 0
+	var glow: Dictionary = glow_presets[clampi(DevFlag.num("AIM_DOME_GLOW", 0), 0, glow_presets.size() - 1)]
 	var ghost: ShaderMaterial = _material("aim_dome3d_shell_ghost", 0, true)
 	var shell: ShaderMaterial = _material("aim_dome3d_shell", 1, true)
 	for m: ShaderMaterial in [ghost, shell]:
@@ -306,7 +329,14 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 		m.set_shader_parameter("shell_pattern", pattern)
 		m.set_shader_parameter("shell_flow", flow)
 		m.set_shader_parameter("shell_drift", drift)
-	## AIM_DOME_LAYERS, a cost ablation for the handset: which of the ghost, the shell and the world tint are drawn.
+		for key: String in glow:
+			m.set_shader_parameter(key, glow[key])
+	shell.set_shader_parameter("shell_grid", 1 if _proto_grid else 0)
+	shell.set_shader_parameter("grid_alpha", grid_alpha)
+	shell.set_shader_parameter("grid_width", grid_line_width)
+	shell.set_shader_parameter("long_meridians", float(long_meridian_count))
+	shell.set_shader_parameter("lat_rings", float(lat_ring_count))
+	## AIM_DOME_LAYERS, a cost ablation for the handset: which of the ghost, the shell (with its grid) and the world tint are drawn.
 	var layers: PackedStringArray = DevFlag.value("AIM_DOME_LAYERS").split(",", false)
 	_proto_world = layers.has("world")
 	var passes: Array[ShaderMaterial] = []
@@ -314,17 +344,6 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 		passes.append(ghost)
 	if layers.has("shell"):
 		passes.append(shell)
-	if _proto_grid:
-		var grid: ShaderMaterial = _material("aim_dome3d_grid", 2, true)
-		## The same grid, depth-tested: it stands in the world with the shell.
-		var tested := Shader.new()
-		tested.code = grid.shader.code.replace("depth_test_disabled, ", "")
-		grid.shader = tested
-		grid.set_shader_parameter("grid_alpha", grid_alpha)
-		grid.set_shader_parameter("grid_width", grid_line_width)
-		grid.set_shader_parameter("long_meridians", float(long_meridian_count))
-		grid.set_shader_parameter("lat_rings", float(lat_ring_count))
-		passes.append(grid)
 	for i: int in range(passes.size() - 1):
 		passes[i].next_pass = passes[i + 1]
 	_shell = _mesh_node("Shell", shell_mesh, null if passes.is_empty() else passes[0])

@@ -9,17 +9,19 @@
 ## segment; the run's `aim - idle` is what the aim costs. Uncapped (MAX_FPS=0): the frame time is the GPU's.
 ##
 ## RUNS. Each positional argument is one boot, `label[@KEY=value@...]`: a label starting with `off` leaves AIM_DOME_3D unset, any
-## other sets it; the pairs are more dev flags. The layer ablation is `AIM_DOME_LAYERS` (ghost, shell, world, or none) with
-## `AIM_DOME_GRID=0`. Every run's log line `[DevFlags] N override(s) ...` is printed: a flag counts only once the handset says so.
+## other sets it; the pairs are more dev flags. The layer ablation is `AIM_DOME_LAYERS` (ghost, shell, world, or none; the
+## lat/long grid is drawn in the shell's pass since the round-5 optimisation, `AIM_DOME_GRID=0` drops it). Every run's log line
+## `[DevFlags] N override(s) ...` is printed: a flag counts only once the handset says so.
 ##
 ## USAGE
 ##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 off on off on
-##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 full "none@AIM_DOME_LAYERS=none@AIM_DOME_GRID=0" \
-##         "world@AIM_DOME_LAYERS=world@AIM_DOME_GRID=0" "shell@AIM_DOME_LAYERS=shell@AIM_DOME_GRID=0" "nogrid@AIM_DOME_GRID=0"
+##     python3 tools/persistent/aim_dome_scenario.py --device ZF524T5TG5 full "none@AIM_DOME_LAYERS=none" \
+##         "world@AIM_DOME_LAYERS=world" "shell@AIM_DOME_LAYERS=shell" "nogrid@AIM_DOME_GRID=0"
 ## The APK must carry the code (`export_android.py --out temp/apk/<name>.apk --install --device <serial>`); the phone's screen on
 ## and unlocked. Logs land in `--out` (default temp/measure/aim_dome); the handset's dev_flags.cfg is removed at the end.
 ## Moto g04s, 2026-11-29: idle 18.1 / 18.4 ms (flag off / on), aim 24.4 (old dome) / 28.3 (3D); layers: no dome 18.8, world +1.7,
-## ghost +0.0, shell +3.7, grid +3.4. Boots repeated to 0.1 ms.
+## ghost +0.0, shell +3.7, grid +3.4. Boots repeated to 0.1 ms. Round 5 (the tint in per-chunk twins, the grid in the shell's pass):
+## idle 18.1 / 18.0, aim 23.8 / 25.0; no dome 18.2, shell + grid +4.0, world +2.3.
 import argparse
 import subprocess
 import sys

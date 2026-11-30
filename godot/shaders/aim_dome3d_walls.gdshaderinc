@@ -17,17 +17,20 @@ uniform vec2 seg_z[MAX_SEGMENTS];  // (bottom, top) of the wall, storeys above t
 // a parapet cuts only the low part); a huge number when none. `AimBubbleOverlay._wall_hit_distance()`, per fragment.
 float wall_hit(vec3 dir) {
 	float best = 1e9;
+	// One reciprocal per axis, not a division per wall: this loop runs per pixel and is the dome's dearest line (Moto, 2026-11-29).
+	float inv_x = abs(dir.x) < 0.0001 ? 0.0 : 1.0 / dir.x;
+	float inv_z = abs(dir.z) < 0.0001 ? 0.0 : 1.0 / dir.z;
 	for (int i = 0; i < MAX_SEGMENTS; i++) {
 		if (i >= seg_count) {
 			break;
 		}
 		vec4 a = seg_a[i];
 		bool axis_x = a.x > 0.5;
-		float d_axis = axis_x ? dir.x : dir.z;
-		if (abs(d_axis) < 0.0001) {
+		float inv = axis_x ? inv_x : inv_z;
+		if (inv == 0.0) {
 			continue;
 		}
-		float t = a.y / d_axis;
+		float t = a.y * inv;
 		if (t <= 0.0 || t >= best) {
 			continue;
 		}

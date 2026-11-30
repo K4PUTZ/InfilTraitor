@@ -96,33 +96,36 @@ static func apply_grade(code: String) -> String:
 
 
 ## ── THE 3D AIM DOME PROTOTYPE (dev flag AIM_DOME_3D, 2026-11-29) ────────────────────────────────────────────────────────────────
-## The faces inside the grenade aim dome take its tint (`aim_dome3d_world.gdshaderinc`): the board's own face shaders (through
-## `shared_shader`) and the prop meshes' (`graded_shader(path, true)`). Like the grade, ABSENT from the compiled shader unless the flag
-## is on, so without it the board's pixels are byte-identical to before. Pasted after the grade: the dome is an aim overlay, its colour
-## is not the scene's look. The uniforms come from `Board3DLive.set_aim_dome()`.
+## The faces inside the grenade aim dome take its tint (`aim_dome3d_world.gdshaderinc`). It lives in a TWIN of each shader
+## (`dome_shader`), never in the shader every face draws with: `Board3DLive` points only the chunks the dome reaches at their
+## materials' dome twins, and only while the aim is open, and swaps the prop meshes' shader the same way. Compiled into every board
+## shader behind a uniform `if`, the tint cost the Moto g04s 3.0 ms a frame with the aim CLOSED (2026-11-29; an untaken uniform branch
+## costs on the Mali, `lessons-performance`). Pasted after the grade: the dome is an aim overlay, its colour is not the scene's look.
+## The uniforms come from `Board3DLive.set_aim_dome()`.
 const AIM_DOME_INCLUDE: String = "#include \"res://godot/shaders/aim_dome3d_world.gdshaderinc\"\n"
-const AIM_DOME_CALL: String = "	ALBEDO = aim_dome_apply(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), FRAGCOORD.xy, TIME);\n"
+const AIM_DOME_CALL: String = "	ALBEDO = aim_dome_apply(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), FRAGCOORD.xy, TIME, VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
+## The board's face shaders already hand the fragment its world position and normal (`v_world`, `v_normal`; the board's faces are
+## axis-aligned and the board never turns, so the mesh's normal is the world's): no matrix products per pixel for them.
+const AIM_DOME_CALL_BOARD: String = "	ALBEDO = aim_dome_apply(ALBEDO, v_world, normalize(v_normal), FRAGCOORD.xy, TIME, VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]) * 0.5);\n"
 
 
 static func aim_dome_enabled() -> bool:
 	return DevFlag.on("AIM_DOME_3D")
 
 
-## `code` with the dome's tint applied to its final `ALBEDO` (before the closing brace of `fragment()`, the last one in the text), or
-## `code` untouched while the prototype is off.
+## `code` with the dome's tint applied to its final `ALBEDO` (before the closing brace of `fragment()`, the last one in the text).
 static func apply_aim_dome(code: String) -> String:
-	if not aim_dome_enabled():
-		return code
 	var at: int = code.find("void fragment()")
 	var last: int = code.rfind("}")
 	if at < 0 or last < 0:
 		push_error("[BoardLook] apply_aim_dome: no fragment() to tint")
 		return code
-	return code.substr(0, at) + AIM_DOME_INCLUDE + code.substr(at, last - at) + AIM_DOME_CALL + code.substr(last)
+	var board: bool = code.contains("varying vec3 v_world;") and code.contains("varying vec3 v_normal;")
+	return code.substr(0, at) + AIM_DOME_INCLUDE + code.substr(at, last - at) + (AIM_DOME_CALL_BOARD if board else AIM_DOME_CALL) \
+		+ code.substr(last)
 
 
-## A shader FILE with the grade applied, cached (one `Shader` per path). `aim_dome`: the 3D dome prototype's tint too, when its flag
-## is on (the scenery that stands inside a blast: the prop meshes).
+## A shader FILE with the grade applied, cached (one `Shader` per path).
 ## PB-2 (2026-10-08): ONE Shader per distinct source text, shared by every material that uses it. Each `Shader` resource is
 ## compiled on its own (its pipelines and the driver's binaries), even when its code is identical to another's; the board
 ## made one per MATERIAL from the same opaque code, and on the Galaxy A16 the board build is where the driver's memory jumps.
@@ -130,7 +133,7 @@ static var _code_cache: Dictionary = {}
 
 
 static func shared_shader(code: String) -> Shader:
-	var graded: String = apply_aim_dome(apply_grade(code))
+	var graded: String = apply_grade(code)
 	if _code_cache.has(graded):
 		return _code_cache[graded]
 	var out := Shader.new()
@@ -139,19 +142,28 @@ static func shared_shader(code: String) -> Shader:
 	return out
 
 
-static func graded_shader(path: String, aim_dome: bool = false) -> Shader:
-	var dome: bool = aim_dome and aim_dome_enabled()
-	var key: String = path + ("|aim_dome" if dome else "")
-	if _shader_cache.has(key):
-		return _shader_cache[key]
+## The aim dome's twin of a shader: the same code with the dome's tint, one per distinct source (as `shared_shader`).
+static var _dome_cache: Dictionary = {}
+
+
+static func dome_shader(src: Shader) -> Shader:
+	if _dome_cache.has(src.code):
+		return _dome_cache[src.code]
+	var out := Shader.new()
+	out.code = apply_aim_dome(src.code)
+	_dome_cache[src.code] = out
+	return out
+
+
+static func graded_shader(path: String) -> Shader:
+	if _shader_cache.has(path):
+		return _shader_cache[path]
 	var src: Shader = load(path)
 	var out: Shader = src
-	if grade_enabled() or dome:
+	if grade_enabled():
 		out = Shader.new()
 		out.code = apply_grade(src.code)
-		if dome:
-			out.code = apply_aim_dome(out.code)
-	_shader_cache[key] = out
+	_shader_cache[path] = out
 	return out
 
 

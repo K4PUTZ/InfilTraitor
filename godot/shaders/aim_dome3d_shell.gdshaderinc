@@ -46,10 +46,11 @@ uniform float drift_speed = 0.35;        // marks per second
 uniform int shell_motion = 1;
 uniform float shell_flow = 1.0;          // the curtain's direction: 1 up, -1 down
 // The curtain: a mark's density times `curtain_low`..`curtain_high` as its band passes, the band's profile raised to
-// `curtain_sharp` (above 1: narrower bright bands, a darker field between them).
+// `curtain_sharp` (above 1: narrower bright bands, a darker field between them); `curtain_speed` scales how fast the bands run.
 uniform float curtain_low = 0.35;
 uniform float curtain_high = 1.45;
 uniform float curtain_sharp = 1.0;
+uniform float curtain_speed = 1.0;
 uniform float ghost_density = 0.35;      // the ghost draws this share of the main pass's density
 // The lat/long grid in this pass (`shell_grid` 1, the main shell only): meridians and rings on both faces of the hemisphere.
 uniform int shell_grid = 0;
@@ -81,7 +82,7 @@ float shell_dens(float h, float theta, float facing, vec2 spark) {
 		// curtain: bands running along the meridians, each strip at its own pace, as water on a curtain
 		float strip = floor((theta / TAU + 0.5) * 40.0);
 		float ph = shell_hash(vec2(strip, 7.0));
-		float wave = 0.5 + 0.5 * sin((h * 2.5 - shell_flow * TIME * (0.45 + 0.4 * ph) + ph) * TAU);
+		float wave = 0.5 + 0.5 * sin((h * 2.5 - shell_flow * curtain_speed * TIME * (0.45 + 0.4 * ph) + ph) * TAU);
 		dens *= mix(curtain_low, curtain_high, pow(wave, curtain_sharp));
 	} else if (shell_motion == 2) {
 		// pulse: a band climbs from the floor to the pole while the world's ring runs from the heart to the rim

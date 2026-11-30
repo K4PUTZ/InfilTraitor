@@ -92,7 +92,7 @@ class_name AimBubbleOverlay
 ## Director 2026-11-29; 2, the default, LED crosses on the sphere whose brightness carries
 ## the motion: the Director's pick, 2026-11-29), AIM_DOME_DRIFT 1 slides the marks against
 ## the curtain, AIM_DOME_GRID 0 drops the lat/long grid (kept by default, depth-tested);
-## AIM_DOME_GLOW the LEDs' brightness preset (`glow_presets`: 0 round 3, 1 bands, 2 even);
+## AIM_DOME_GLOW the LEDs' brightness preset (`glow_presets`: 0 round 3, 1 bands, 2 even, 3 strong, the default);
 ## AIM_DOME_LAYERS, a cost ablation for the handset, names the layers drawn (ghost, shell,
 ## world; all by default, `none` for none of them). The floor
 ## disc, the wall patches, the volume and the rim are not built, and the shrapnel rays stay
@@ -124,14 +124,18 @@ var wall_grid_step_gu: float = 0.25
 var wall_search_margin: float = 1.0
 ## The 3D prototype's LED brightness (AIM_DOME_GLOW picks one; the shell's `led_*` / `curtain_*` uniforms): 0 round 3's levels;
 ## 1 "bands", a dim field that bright bands sweep up; 2 "even", a steady glow with a soft ripple (Director, 2026-11-29: "trabalhar
-## melhor a porcentagem do brilho nos efeitos de movimentação").
+## melhor a porcentagem do brilho nos efeitos de movimentação"); 3 "strong", the default: an unlit LED all but gone, a lit one hot
+## and fully opaque, narrow deep bands running 1.6x faster (Director, after seeing 0 running: "o efeito do brilho quase não dá pra
+## ver. Queria mais diferença entre o brilho e o opaco e um movimento mais intenso").
 var glow_presets: Array[Dictionary] = [
-	{"led_full": 0.6, "led_curve": 1.0, "led_dim": 0.7, "led_bright": 1.5, "led_floor": 0.15,
-		"curtain_low": 0.35, "curtain_high": 1.45, "curtain_sharp": 1.0},
-	{"led_full": 0.55, "led_curve": 1.6, "led_dim": 0.5, "led_bright": 1.9, "led_floor": 0.06,
-		"curtain_low": 0.15, "curtain_high": 1.6, "curtain_sharp": 2.5},
-	{"led_full": 0.7, "led_curve": 0.8, "led_dim": 0.85, "led_bright": 1.3, "led_floor": 0.35,
-		"curtain_low": 0.6, "curtain_high": 1.25, "curtain_sharp": 1.0},
+	{"led_full": 0.6, "led_curve": 1.0, "led_dim": 0.7, "led_bright": 1.5, "led_floor": 0.15, "shell_alpha": 0.85,
+		"curtain_low": 0.35, "curtain_high": 1.45, "curtain_sharp": 1.0, "curtain_speed": 1.0},
+	{"led_full": 0.55, "led_curve": 1.6, "led_dim": 0.5, "led_bright": 1.9, "led_floor": 0.06, "shell_alpha": 0.85,
+		"curtain_low": 0.15, "curtain_high": 1.6, "curtain_sharp": 2.5, "curtain_speed": 1.0},
+	{"led_full": 0.7, "led_curve": 0.8, "led_dim": 0.85, "led_bright": 1.3, "led_floor": 0.35, "shell_alpha": 0.85,
+		"curtain_low": 0.6, "curtain_high": 1.25, "curtain_sharp": 1.0, "curtain_speed": 1.0},
+	{"led_full": 0.5, "led_curve": 2.0, "led_dim": 0.35, "led_bright": 2.4, "led_floor": 0.04, "shell_alpha": 1.0,
+		"curtain_low": 0.05, "curtain_high": 2.2, "curtain_sharp": 2.0, "curtain_speed": 1.6},
 ]
 ## Mesh resolution of the shell and the floor disc (built once).
 var shell_segments: int = 64
@@ -321,7 +325,7 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 	var pattern: int = DevFlag.num("AIM_DOME_PATTERN", 2)
 	var flow: float = float(DevFlag.num("AIM_DOME_FLOW", 1))
 	var drift: int = 1 if DevFlag.on("AIM_DOME_DRIFT") else 0
-	var glow: Dictionary = glow_presets[clampi(DevFlag.num("AIM_DOME_GLOW", 0), 0, glow_presets.size() - 1)]
+	var glow: Dictionary = glow_presets[clampi(DevFlag.num("AIM_DOME_GLOW", 3), 0, glow_presets.size() - 1)]
 	var ghost: ShaderMaterial = _material("aim_dome3d_shell_ghost", 0, true)
 	var shell: ShaderMaterial = _material("aim_dome3d_shell", 1, true)
 	for m: ShaderMaterial in [ghost, shell]:

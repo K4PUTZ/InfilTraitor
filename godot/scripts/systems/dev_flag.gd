@@ -29,6 +29,7 @@ const FLAGS: Dictionary = {
 	"AIM_DOME_DRIFT": ["", "1: the 3D dome prototype's marks slide along the meridians against the curtain (needs AIM_DOME_3D)"],
 	"AIM_DOME_FLOW": ["1", "the 3D dome prototype's curtain direction: 1 up, -1 down (needs AIM_DOME_3D)"],
 	"AIM_DOME_GRID": ["1", "the 3D dome prototype's lat/long grid, depth-tested: kept by default (the Director's pick), 0 drops it (needs AIM_DOME_3D)"],
+	"AIM_DOME_LAYERS": ["ghost,shell,world", "the 3D dome prototype's layers drawn, a cost ablation: any of ghost, shell, world, comma-separated, or none; the grid is AIM_DOME_GRID (needs AIM_DOME_3D)"],
 	"AIM_DOME_MOTION": ["1", "the 3D dome prototype's motion: 0 still, 1 curtain, 2 pulse, 3 shimmer (needs AIM_DOME_3D)"],
 	"AIM_DOME_PATTERN": ["2", "the 3D dome prototype's shell pattern: 0 the cutaway's screen-space Bayer, 1 dots on the sphere, 2 LED crosses on the sphere (the default, the Director's pick 2026-11-29) (needs AIM_DOME_3D)"],
 	"AIM_DOME_RAYS": ["", "1: the shrapnel rays stay with the 3D dome prototype (off by default with AIM_DOME_3D)"],

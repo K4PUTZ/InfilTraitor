@@ -87,7 +87,9 @@ class_name AimBubbleOverlay
 ## on the sphere: the screen pattern read flat and broke into square moiré when scaled,
 ## Director 2026-11-29; 2, the default, LED crosses on the sphere whose brightness carries
 ## the motion: the Director's pick, 2026-11-29), AIM_DOME_DRIFT 1 slides the marks against
-## the curtain, AIM_DOME_GRID 0 drops the lat/long grid (kept by default, depth-tested). The floor
+## the curtain, AIM_DOME_GRID 0 drops the lat/long grid (kept by default, depth-tested);
+## AIM_DOME_LAYERS, a cost ablation for the handset, names the layers drawn (ghost, shell,
+## world; all by default, `none` for none of them). The floor
 ## disc, the wall patches, the volume and the rim are not built, and the shrapnel rays stay
 ## off unless AIM_DOME_RAYS asks for them (`GrenadeController`; Director: "sem os traços
 ## partindo do centro").
@@ -148,6 +150,7 @@ var _proto: bool = false
 var _proto_tone: int = 1
 var _proto_motion: int = 1
 var _proto_grid: bool = false
+var _proto_world: bool = true
 
 
 func set_board3d(board: Node3D) -> void:
@@ -233,6 +236,9 @@ func _apply() -> void:
 
 ## The prototype's world layer: the sphere and its walls into every board and prop material (`Board3DLive.set_aim_dome`).
 func _push_world(count: int, seg_a: PackedVector4Array, seg_z: PackedVector2Array) -> void:
+	if not _proto_world:
+		_board.call("set_aim_dome", {})
+		return
 	_board.call("set_aim_dome", {
 		"radius": _radius_gu,
 		"seg_count": count,
@@ -300,7 +306,14 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 		m.set_shader_parameter("shell_pattern", pattern)
 		m.set_shader_parameter("shell_flow", flow)
 		m.set_shader_parameter("shell_drift", drift)
-	ghost.next_pass = shell
+	## AIM_DOME_LAYERS, a cost ablation for the handset: which of the ghost, the shell and the world tint are drawn.
+	var layers: PackedStringArray = DevFlag.value("AIM_DOME_LAYERS").split(",", false)
+	_proto_world = layers.has("world")
+	var passes: Array[ShaderMaterial] = []
+	if layers.has("ghost"):
+		passes.append(ghost)
+	if layers.has("shell"):
+		passes.append(shell)
 	if _proto_grid:
 		var grid: ShaderMaterial = _material("aim_dome3d_grid", 2, true)
 		## The same grid, depth-tested: it stands in the world with the shell.
@@ -311,8 +324,11 @@ func _build_proto_nodes(shell_mesh: ArrayMesh) -> void:
 		grid.set_shader_parameter("grid_width", grid_line_width)
 		grid.set_shader_parameter("long_meridians", float(long_meridian_count))
 		grid.set_shader_parameter("lat_rings", float(lat_ring_count))
-		shell.next_pass = grid
-	_shell = _mesh_node("Shell", shell_mesh, ghost)
+		passes.append(grid)
+	for i: int in range(passes.size() - 1):
+		passes[i].next_pass = passes[i + 1]
+	_shell = _mesh_node("Shell", shell_mesh, null if passes.is_empty() else passes[0])
+	_shell.visible = not passes.is_empty()
 
 
 ## `unit`: the pass draws a unit mesh scaled by the radius (`vertex_scale`); otherwise its mesh is in GU already.

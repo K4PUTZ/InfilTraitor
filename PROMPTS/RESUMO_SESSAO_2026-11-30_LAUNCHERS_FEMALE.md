@@ -28,12 +28,38 @@ The Director: *"vamos montar as sequências da female com o grenade launcher, te
 - Cuts (`gun_cuts.py`, game read): the 19 and 21 at his level or cleaner; the 20's hold at 23 puts the butt into her coat's right flank
   (7 coat + 5 left-sleeve triangles; his 4): a 0.5 cm shift of the whole hold to the right clears the coat.
 
-## Open for the Director
+## Open for the Director (as of the morning; see the evening pass below)
 
-1. The 0.5 cm shift of the 20's hold (her only extra cut).
+1. ~~The 0.5 cm shift of the 20's hold (her only extra cut).~~ Superseded: he re-posed the hold himself (below).
 2. His 21: the arm passes through lift and join (AUTO) but the gun's keys there stop (AUTO_CLAMPED) — copied as is; intended?
 3. His 20 keeps dead curves of the removed `LongDrawFix_*` keys with -0.014 at frame 11 (play nothing; not carried).
 4. Her poses and the video; he finishes in Blender, and a re-read is `tripo_pose_lab.py sequence` + `tripo_game_clips.gd`.
+
+## The Director's pass, read back (evening)
+
+The Director: *"Ajustei e salvei, pode ler de volta"*. Each saved file was diffed against the one built in the morning (keys, the
+evaluated pose at every frame, the gun, every shape key; nothing unkeyed was left in the saved pose):
+
+- **19 and 21:** the left arm and hand at `skirt` / `open` / `appear` (forearm 8.5°, hand 7° at 5; the thumb re-shaped by 40° and the
+  arm by 11° at 9 and 11). The 19: the right shoulder at 11 (9°; the gun moves 1.6 cm with it). The 21: the right hand at 9 (30°), the right
+  index from 9 on (23°), the right forearm at `join` (15°), the left fingers at `hip` (25°). Handle types as built (15 and 19 still pass).
+- **20:** a NEW GRIP: the right hand turned 56-67° from 9 on (20° at 15), its fingers re-shaped (thumb and pinky 75°), the gun re-placed
+  in it (one placement at 11 / 15 / 19 / 23: 5 cm and 53° in the hand; at the keys 1-5 cm and 3-33° in the world); a new hold at 23 (right
+  forearm 48°, left hand 38°); new keys at 17 (arms and hands, 46 bones), 20 (left arm, forearm, hand), 21 and 22 (left forearm). Read
+  back as stops; unmarked, so they pass.
+- **No coat change:** the six `LauncherDrawFix` sculpts and their value curves are as built, so the GLB's f09 morph stands.
+- Read back: the 19 / 21 six stops as before; the 20 ten (5, 9, 11, 15, 19, 23 rest; 17, 20, 21, 22 pass). Game set rebuilt
+  (`agent_female.res` 603 843 → 613 909 bytes). Filmed (take `launcher_draws` with `INFILTRAITOR_TRIPO_FIGURE=female`, 1894 frames); strips beside the morning's:
+  `temp/h3_family/launchers/fem/v/pass_game_strips.png`.
+- **Cuts** (`gun_cuts.py scan` 11-23, 4 samples a frame; the game read with the AUTO-handle stops passing, as the read-back plays them):
+  the 20's hold at 23 from 14 triangles to 3, so the 0.5 cm shift is not needed; but the new grip puts the gun into the coat's LEFT FLAP as
+  it appears (11-12.5: 17 triangles at worst, Blender and game; the morning's file had 5 at 11.5, in Blender only); the 19's appear cut is
+  now the belt and buckle only, behind the gun (54 triangles; the morning's 38 included the coat's); the 21's raise through the lapel, 46 →
+  32 at its worst sample. Stills: `temp/h3_family/launchers/fem/cuts/`.
+- **Questioned, not changed:** (a) the 20's appear cut; (b) finger LOCATIONS left in the pass: the 20's right pinky / middle / ring from
+  9 to 23 (0.51 cm on the bone, 0.61 cm at the tips) and the 21's left fingers at 23 (0.07 cm). The game reads rotations only (the
+  11-28 convention: location 0 after the idle), so the game does not show them either way; (c) `gun_cuts.py`'s game read still rests a
+  marked stop whose keys are all AUTO (the read-back passes it since 11-29): these numbers come from a corrected copy.
 
 ## Next (unchanged from the launchers' list)
 

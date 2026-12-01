@@ -1,7 +1,7 @@
-# Session record 2026-11-30 — the female's grenade launcher draws, carried from the male's, in the game
+# Session record 2026-11-30 / 12-01 — the female's grenade launcher draws in the game; every timeline and lab scene locked in location
 
 Picks up `RESUMO_SESSAO_2026-11-30_AIM_DOME_3D.md` §Next (the female's three launcher draws). The full record is `MOVEMENT_MASTER_PLAN`'s
-top block of 2026-11-30.
+top blocks of 2026-11-30 (the build, evening, night, late night) and 2026-12-01. Closed on 2026-12-01 (§Close, at the end).
 
 The Director: *"vamos montar as sequências da female com o grenade launcher, tentando aproveitar os ossos e as chaves do casaco do male"*
 (this replaces the 11-29 plan of generating hers from her own body).
@@ -141,9 +141,33 @@ The Director: *"Trava também"* (asked: "Travo também as cenas FAMILY_* de pega
 - **The builders:** `family_lab.lock_all_locations()` (every armature of the file) before the save of `build`, `build_long` and `swap`. Run:
   a new H1 line (17 Agents) and a new launchers' hip line (4) built into `temp/h3_family/lock_family/test/`, and `swap` (a launcher swapped
   for itself) on a copy of the unlocked original, each saved with 64 locked per Agent and the Hips free.
-- **Still unlocked:** the `POSE_*` files.
+- **Still unlocked:** the `POSE_*` files (9, the pistol's pose labs, last saved 2026-11-08/09).
+- **Seen, not changed: the moves the lab scenes already hold.** Every scene keeps the bone locations of the timeline it was frozen from, as
+  that timeline was then: equal to 0.0000 cm on every moved bone, read at the same marker (her H1 = her `SEQ_draw_pistol_FEMALE_arm6` at
+  `aim`, 30 bones; the male H3 scenes = his `SEQ_draw_shotgun_MALE` at `aim` / `hip`, 22 finger bones up to 0.96 cm; her snipers = her
+  shotgun's 3, up to 0.28 cm; his H1 none). The shotgun timelines show 3 to 5 more moved bones today, but below 0.00005 cm: float noise.
+  The oldest scene (`H3_aim`, 2026-11-23) has one finger (right middle 1) 0.1 cm off the shotgun timeline as it is now. Her pistol timeline
+  moves BOTH arms by the same amounts (forearms 0.95 cm, upper arms 0.32, hands 0.13), most likely a two-arm turn about the Median Point.
+  The rifles' last Agent (the bullpup, re-posed by him for its own grip on 2026-11-24) has finger moves of its own (aim: 9 bones differ from
+  the first Agent's, up to 1.04 cm; hip: 4, up to 0.92 cm). None of this reaches the game (rotations and the Hips' position only); the
+  Director's ruling below keeps it.
 
-## Next (unchanged from the launchers' list)
+## Close (2026-12-01)
 
-The launcher 20 renders almost black (its one dark palette texture: check it is the model); the holster as the draw reversed; the MV-6 v2
-conventions in the plan.
+The Director: *"tudo ok o importante é chegar certo nas próximas poses. vamos documentar tudo e encerrar a sessão"*.
+
+- **Ruling:** the location moves already in finished timelines and lab scenes stay as they are; what matters is that the NEXT poses arrive
+  right, which the lock and the builders that save locked now see to (the 11-28 convention, location 0 after the idle, still applies to the
+  new weapons' timelines).
+- **Commits:** `9d736909` (her three draws carried from his, in the game), `4efb2a16` (his evening pass), `c992aae1` (docs: he re-poses the
+  20's appear), `122baf7d` (his appear fix; her 20 / 21 finger moves zeroed), `9c75e956` (the 60 timelines locked; the timeline builders
+  lock), `2b5e2de4` (the 12 lab scenes locked; `family_lab` locks), and this record's close.
+- **Open for the Director** (asked before, not re-asked): his 21's gun keys stop (AUTO_CLAMPED) at lift and join while the arm passes
+  through them (AUTO): intended? His 20 keeps dead curves of the removed `LongDrawFix_*` keys (they play nothing).
+- **Open in the tools** (found, not changed): `gun_cuts.py`'s game read still rests a marked stop whose keys are all AUTO (the read-back
+  passes it since 11-29); `tripo_pose_lab.sequence` writes a hidden gun's stale placement into the pose files' `props` (the game places a
+  timeline's gun from the sequence, so it never reads them); H1's lab file names its sources by the layout before 2026-11-19 (§11.6).
+- **Next:** the launchers' list: the launcher 20 renders almost black (its one dark palette texture: check it is the model), the holster
+  as the draw reversed, the MV-6 v2 conventions in the plan. Then the long guns' list (`MOVEMENT` §11.6): the snipers' hip shot in the
+  engine, the H3 rows without a timeline of their own; and once draw / hip / aim stand for every weapon, step 12 (the pump on the short stock
+  and 02, the bolt on 09-12, then the reloads).

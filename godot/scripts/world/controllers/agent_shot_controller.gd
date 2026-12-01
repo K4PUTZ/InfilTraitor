@@ -89,8 +89,9 @@ const GRIP_AIMED: String = "_aimed"
 const GRIP_LOWERED: String = ""
 
 ## MOVEMENT §11.6 step 3 (Director, 2026-11-17): a LONG gun (a row held as the shotgun) has two shots: from the HIP (fast, misses more; standing
-## only; where its draw ends) and AIMED (on to the shoulder at the eye, one AP more; the only one kneeling, and a sniper rifle's only one). Their
-## numbers are GAMEPLAY-01's (shots spend no AP yet): this gives the choice and the figure's stance. A pistol has one shot (stance "").
+## only; where its draw ends) and AIMED (on to the shoulder at the eye, one AP more; the only one kneeling). A sniper rifle has both since
+## 2026-11-25 (Director: *"Vamos usar o hip também pros snipers, mas vão errar mais ainda"*): its hip misses even more. Their numbers are
+## GAMEPLAY-01's (shots spend no AP yet): this gives the choice and the figure's stance. A pistol has one shot (stance "").
 const STANCE_HIP: String = "hip"
 const STANCE_AIMED: String = "aimed"
 ## How many frames a long gun's shot waits for the figure to reach its stance before it goes anyway, loudly (the whole long draw is 1.25 s).
@@ -114,8 +115,8 @@ var _active_guard_index: int = -1
 
 ## THE STAGES (Director, 2026-11-23; DESIGN §8.7, MOVEMENT §11.6 step 3):
 ## 1. the weapon chosen comes out (`choose_weapon`: the number keys today, the HUD's buttons later). A long gun standing stops at the HIP and the
-##    menu over the agent asks: fire from the hip (less accurate) or raise it to the aim (one AP more; both numbers are GAMEPLAY-01's). A pistol,
-##    a long gun kneeling and a sniper rifle go straight to the aim.
+##    menu over the agent asks: fire from the hip (less accurate) or raise it to the aim (one AP more; both numbers are GAMEPLAY-01's); a sniper
+##    rifle too since 2026-11-25. A pistol and a long gun kneeling go straight to the aim.
 ## 2. the target: the one clicked, else the nearest enemy (D33); the figure turns in place to it (`ActorPose.shot_aim_dir`, the throw's way); the
 ##    menu over it is the mark and the trigger (D34: the trigger is a second input, its button, Enter, or a second click on the same enemy);
 ##    another enemy clicked becomes the target. No hit chance is shown until GAMEPLAY-01 gives its formula (the Director, the same day).
@@ -512,12 +513,13 @@ func _wait_away(agent) -> bool:
 
 
 ## The stance a shot of `def` is fired from with the agent as it stands: "" for a weapon with one shot (a pistol), "hip" for a long gun standing
-## (the menu offers both), "aimed" for a long gun kneeling or prone, or a sniper rifle (the aimed shot alone).
+## (the menu offers both; a sniper rifle too since 2026-11-25, its hip missing even more: GAMEPLAY-01's number), "aimed" for a long gun kneeling
+## or prone (the aimed shot alone).
 func _shot_stance_for(def) -> String:
 	if def == null or String(def.held_as) != "shotgun":
 		return ""
 	var standing: bool = room.agent == null or not is_instance_valid(room.agent) or room.agent.posture == Agent.Posture.STANDING
-	return STANCE_HIP if standing and not (def.tags as Array).has("sniper") else STANCE_AIMED
+	return STANCE_HIP if standing else STANCE_AIMED
 
 
 ## The figure takes `stance` ("" = the held weapon's one stance, a pistol's aim) and the shot waits until the weapon is there (at the hip, or on at

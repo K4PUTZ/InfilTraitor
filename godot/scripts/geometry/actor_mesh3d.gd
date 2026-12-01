@@ -145,6 +145,7 @@ var _pistol_holder: Node3D = null    ## carries the placement (the pose's, blend
 var _figure: String = ""            ## the Tripo figure ("male" / "female"): a family model's grip may be its own per figure
 var _held_id: String = ""            ## the weapon row whose model is in `_pistol_holder` (the family's reference until another is chosen)
 var _held_def: WeaponDef = null      ## its row: its model's place in the reference's frame (`held_rel_for`) and its muzzle
+var _held_rel: Transform3D = Transform3D.IDENTITY   ## that model's place in the holder as `_hold_model` set it: identity when a timeline of its own places it, else its row's grip on the reference
 var _attach_id: String = ""          ## the attachment on its muzzle ("" = none)
 var _attach_def: AttachmentDef = null
 ## MOVEMENT §11.6 step 5 — the held model's pieces a shot moves (`WeaponDef.fx_*`): the piece that flies (hidden from the shot until the
@@ -182,7 +183,7 @@ var _lower_s: float = AIM_LOWER_S    ## and back: the sequence's own duration to
 var _raise_s: float = AIM_RAISE_S    ## how long the weight takes to go 0 -> 1 (the sequence's own duration when there is one)
 ## THE CROUCHED DRAW (Director, 2026-11-15): a second aim layer from the timeline `draw_crouch_pistol` (the crouch's last frame held, the arms of the
 ## standing draw). One set per hold FAMILY and posture (`_aim_key`: "pistol:standing", "pistol:crouch", "shotgun:standing"), a Dictionary
-## {layer, seq, raise, lower, hip, coat, morphs}; the active one is in `_aim` / `_sequence` / `_raise_s` / `_lower_s` / `_aim_kind` and changes only with
+## {layer, seq, raise, lower, hip, coat, morphs, family}; the active one is in `_aim` / `_sequence` / `_raise_s` / `_lower_s` / `_aim_kind` and changes only with
 ## the gun away (`_aim_t` 0): a posture or weapon change while aimed lowers the gun, then raises it in the new set.
 const DRAW_CROUCH := "draw_crouch_pistol"
 ## THE LONG GUNS (MOVEMENT §11.6 step 3, Director 2026-11-17/18): a second hold family on the same gun node. Its timeline (`AimSequence.LONG_DRAW`) takes
@@ -197,7 +198,9 @@ const FAMILY_DRAWS := {
 const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
 var _aim_sets: Dictionary = {}
 var _aim_kind: String = "pistol:standing"
+var _aim_family: String = "pistol"   ## the active set's hold FAMILY ("pistol" / "shotgun"; a timeline of its own is its family's): what its shot kicks with
 var _aim_hip_w: float = 1.0          ## the active set's weight for the stance "hip" (its `hip` marker; 1 = the set has one stance)
+var _stance: String = "aimed"        ## the stance the figure is held at this frame (`ActorPose.shot_stance`): the hip shot's or the aimed one's
 var _aim_coat: MeshInstance3D = null ## the active set's own coat keys (the long draw's `LongDrawFix_f*`), with `_aim_morphs` name -> blend shape index
 var _aim_morphs: Dictionary = {}
 var _armed_id: String = ""           ## the weapon row `_armed` was read for
@@ -527,7 +530,9 @@ func _build_aim_layer(lib: AnimationLibrary, figure: String) -> void:
 	_raise_s = _sequence.raise_seconds() if _sequence != null else AIM_RAISE_S
 	_lower_s = _raise_s if _sequence != null else AIM_LOWER_S
 	_aim_kind = _aim_key("pistol", "standing")
-	_aim_sets[_aim_kind] = {"layer": _aim, "seq": _sequence, "raise": _raise_s, "lower": _lower_s, "hip": 1.0, "coat": null, "morphs": {}}
+	_aim_family = "pistol"
+	_aim_sets[_aim_kind] = {"layer": _aim, "seq": _sequence, "raise": _raise_s, "lower": _lower_s, "hip": 1.0, "coat": null, "morphs": {},
+		"family": "pistol"}
 	for family: String in FAMILY_DRAWS:
 		for posture: String in FAMILY_DRAWS[family]:
 			if not _aim_sets.has(_aim_key(family, posture)):
@@ -622,7 +627,7 @@ func _build_family_aim(lib: AnimationLibrary, figure: String, family: String, po
 			if idx >= 0:
 				morphs[morph] = idx   ## a key the coat lacks (an empty one, never shaped) plays without it
 	_aim_sets[_aim_key(own if own != "" else family, posture)] = {"layer": layer, "seq": seq, "raise": seq.raise_seconds(), "lower": seq.raise_seconds(),
-		"hip": seq.marker_weight("hip", 1.0), "coat": coat if not morphs.is_empty() else null, "morphs": morphs}
+		"hip": seq.marker_weight("hip", 1.0), "coat": coat if not morphs.is_empty() else null, "morphs": morphs, "family": family}
 
 
 ## The set `kind` becomes the active one (only with the gun away, `_aim_t` 0): its layer, timeline, paces, hip stop and coat keys, and the gun node
@@ -633,6 +638,7 @@ func _use_aim_set(kind: String) -> void:
 		_aim_coat.set_blend_shape_value(int(_aim_morphs[morph]), 0.0)
 	var aim_set: Dictionary = _aim_sets[kind]
 	_aim_kind = kind
+	_aim_family = String(aim_set["family"])
 	_aim = aim_set["layer"]
 	_sequence = aim_set["seq"]
 	_raise_s = float(aim_set["raise"])
@@ -808,12 +814,14 @@ func _hold_model(id: String) -> void:
 	var model := scene.instantiate() as Node3D
 	## its own timeline places the model itself; the family's places the reference, so the row's grip on it (`held_like`)
 	var own: bool = w.draw != "" and _aim_sets.has(_aim_key(w.draw, "standing"))
-	model.transform = Transform3D.IDENTITY if own else w.held_rel_for(_figure)
+	var rel: Transform3D = Transform3D.IDENTITY if own else w.held_rel_for(_figure)
+	model.transform = rel
 	_split_fx_pieces(model, w)   ## before the light: the split keeps the source materials the light converts
 	_pistol_holder.add_child(model)
 	_apply_board_light(model)
 	_held_id = id
 	_held_def = w
+	_held_rel = rel
 
 
 ## The row's moving pieces split off the model it just loaded (`ShotProjectiles3D.split_part`); a named piece the model lacks is said once.
@@ -931,7 +939,7 @@ func _hold_attachment(id: String) -> void:
 	if scene == null or _held_def.muzzle == Vector3.INF:
 		push_error("[ActorMesh3D] attachment '%s' has no row, no model, or '%s' has no muzzle: none mounted" % [id, _held_id])
 		return
-	var rel: Transform3D = _held_def.held_rel_for(_figure)
+	var rel: Transform3D = _held_rel
 	_attach_node = scene.instantiate() as Node3D
 	_attach_node.transform = rel * a.mount_in(_held_def, rel.basis.get_scale().x)
 	_pistol_holder.add_child(_attach_node)
@@ -939,14 +947,15 @@ func _hold_attachment(id: String) -> void:
 	_attach_def = a
 
 
-## Where the held model's round leaves, in the holder's frame (the reference's placement): the row's muzzle carried by `held_rel_for(figure)`.
-## INF when the row has no measured muzzle.
+## Where the held model's round leaves, in the holder's frame: the row's muzzle carried by the model's own place there (`_held_rel`: its grip on
+## the reference, or identity on a timeline of its own). INF when the row has no measured muzzle. (2026-12-01: it always took the grip on the
+## reference, so a row drawn on its own timeline with a `held_like` flashed and fired from a point well off its barrel.)
 func _held_muzzle() -> Vector3:
 	if _held_def == null or _held_def.muzzle == Vector3.INF:
 		return Vector3.INF
 	if _attach_node != null and _attach_def != null and _attach_def.muzzle != Vector3.INF:
 		return _attach_node.transform * _attach_def.muzzle   ## the round leaves the attachment's end
-	return _held_def.held_rel_for(_figure) * _held_def.muzzle
+	return _held_rel * _held_def.muzzle
 
 
 ## The pistol's placement at `weight` of the aim path: the stops' placements blended with the same easing the arms use (`ActorAimPose3D`): position and scale lerped,
@@ -996,9 +1005,10 @@ func _update_aim(state: Dictionary) -> void:
 	if stow:
 		_shot_hold = 0.0
 	var want: bool = not stow and ready and _armed and (String(state["grip"]) == "_aimed" or _shot_hold > 0.0)
+	_stance = String(state.get("stance", "aimed"))
 	_aim_target = 0.0
 	if want:
-		_aim_target = _aim_hip_w if String(state.get("stance", "aimed")) == "hip" else 1.0
+		_aim_target = _aim_hip_w if _stance == "hip" else 1.0
 	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
 	if _sequence != null:   ## his timeline: the coat, the gun's visibility and placement are what he keyed
@@ -1064,8 +1074,9 @@ func fire_kick() -> bool:
 	if _recoil == null or _pistol == null or not _pistol.visible or not _pistol_holder.is_inside_tree():
 		return false
 	var gt: Transform3D = _pistol_holder.global_transform
-	var stance: String = "hip" if _aim_hip_w < 1.0 and _aim_target < 1.0 else "aimed"
-	_recoil.kick(gt.basis.z, _recoil.profile_for(_aim_kind.get_slice(":", 0), stance))
+	## the held FAMILY at the stance the figure is held at (2026-12-01): a timeline of its own is keyed by its name, so the family read off that key
+	## kicked every such long gun with the pistol's profile; and a launcher's hip is its timeline's end, so the weights read its launch as aimed
+	_recoil.kick(gt.basis.z, _recoil.profile_for(_aim_family, "hip" if _stance == "hip" else "aimed"))
 	_shot_t = 0.0
 	_shot_hold = SHOT_HOLD_S
 	if _held_def == null or _held_def.fx_case:

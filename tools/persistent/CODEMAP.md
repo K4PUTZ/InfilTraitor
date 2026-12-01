@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104098 lines total** (under `godot/scripts/`)
+**359 scripts · 104111 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -625,7 +625,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1526 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1537 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -8096,7 +8096,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1661 lines
+`class_name AgentShotController` · 1663 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 

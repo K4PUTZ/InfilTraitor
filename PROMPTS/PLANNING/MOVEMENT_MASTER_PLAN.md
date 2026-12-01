@@ -1,6 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-01 (later) — the launchers' list closed; MV-6 v2, the conventions every NEW weapon timeline follows, written as §11.9 (Director: *"O lança granadas 20 é preto por causa do modelo, e porque não fizemos nenhuma skin ainda. Pode ignorar"*; *"Segue com os saques ao contrario e depois pode fazer o 3 também"*; *"Não precisa filmar. Pode seguir pra proxima tarefa"*):** the 20's near-black look is its model's (no skin yet): left as it is. **The three launchers' holster is their draw played backwards**, as he ruled on 2026-11-27 (*"Pra guardar volta ao contrário"*) and as the engine already plays every timeline: a put-away (`AgentShotController.put_away`, a move's stow, another weapon chosen) lowers the grip and `ActorMesh3D` runs the timeline from where the gun is back to frame 1 at the draw's own pace (`AimSequence.raise_seconds`), the gun's visibility and the coat's keys with it. Nothing built, not filmed (his word). Read in the code, not seen: put away while the arc is aimed, the arms' launch pitch (`ActorLaunchPitch3D`) eases off over its 0.2 s (`blend_s`) as the holster starts. **§11.9** gathers the conventions of 2026-11-28 to 12-01 (the hands at the rig's rest at stop 2, the fingers' location 0 after the idle, AUTO handles to pass a marked stop, the bones only turning, the holster as the draw backwards, the other figure from the finished timeline, his pass diffed before a read-back, the order into the game) and the gaps the tools still have. Next: the snipers' hip shot, the H3 rows without a timeline of their own, then step 12.
 > ⏭️ **2026-12-01 — the FAMILY lab scenes locked too (Director: *"Trava também"*, asked "Travo também as cenas FAMILY_* de pegada (hip/aim)?"):** the 12 `FAMILY_*.blend` (female 3, male 9; untracked, so backed up first to `temp/h3_family/lock_family/backup/`) get the same lock on every Agent of the line: 106 armatures, 64 bones each, the Hips free. Proof per file: the night's fingerprint plus the scene's properties, every object's material slots, the images, the labels and the collections, unchanged but the locks, except what ANY save does: Blender writes no data that has no user, so the zero-user materials these scenes carried are gone (3 to 9 per file: import duplicates such as `Body.001`, `Black.001`, `Main.002`, and in the two H3 scenes four `_tex` body materials nothing used; a plain save of `H3_SCIFI` with no lock drops the same ones; nothing pointed at them). `family_lab readback` reads the same before and after (`H3_LAUNCHERS_hip`, `H3_SCIFI_aim`; H1's cannot run on either, its sources predate the 2026-11-19 layout, §11.6). **`family_lab` locks every lab file it saves** (`lock_all_locations` in `build`, `build_long`, `swap`), run: a new H1 line and a new launchers' line in `temp/`, and `swap` on an unlocked copy, each saved with 64 locked per Agent. Still unlocked: the `POSE_*` files. **Seen, not changed:** every lab scene keeps the bone locations of the timeline it was frozen from, as that timeline was then (0.0000 cm apart at the same marker: her H1 her pistol aim's 30 bones, both arms moved alike, forearms 0.95 cm, most likely a two-arm Median Point turn; the male H3 scenes his shotgun's 22 finger moves, up to 0.96 cm; her snipers 3); the rifles' last Agent (the bullpup, his re-posed own grip) finger moves of its own, up to 1.04 cm. **The session's close (Director: *"tudo ok o importante é chegar certo nas próximas poses"*):** the moves already in finished timelines and lab scenes stay; the lock and the locking builders keep the next poses clean. Next: the launcher 20's near-black render, the holster as the draw reversed, the MV-6 v2 conventions; then the snipers' hip shot, the H3 rows without a timeline of their own, and step 12 once draw / hip / aim stand for every weapon. Record: `PROMPTS/RESUMO_SESSAO_2026-11-30_LAUNCHERS_FEMALE.md` (§Close).
 > ⏭️ **2026-11-30 (late night) — every TIMELINE's bones only TURN: location locked on all bones but the Hips (Director: *"Trava todas"*, asked "Travo a location dos ossos (menos o Hips) em todas as timelines?"):** the 60 `SEQ_*.blend` of both figures (female 31, male 29) get `lock_location` on their 64 bones but the Hips (`tripo_pose_lab.lock_locations`), so turning several bones together about the Median Point pivot turns each in place, as the game plays it (the read-back reads rotations and the Hips' position; the cause is the night block below). Proof per file (a scratch fingerprint, earned by a negative control that caught a changed key, a lock flag and a shape-key vertex): the scene, objects, armatures, every action's keys and handles, meshes, shape keys and texts unchanged, only the 64 locks; the read-backs of the female 20 and the male pistol draw identical to before. **The builders lock what they write:** `tripo_pose_lab` (`sequence_new`, `throw_new`, `draw_long_new`, `run_start_new`, `run_stop_new`, `walk_stop_new`, `draw_crouch_new`, `crouch_new`, `rebase_idle`), `family_lab` (`seq`, `in_step`, `raise_from_gun`) and `long_gun_pose._save` (so `launcher_draw` too: `zero_moves` on an unlocked timeline saved it with 64 locked and the Hips free; the other builders' calls are compiled, not run); a timeline made from a locked one keeps the lock. Not locked: the `FAMILY_*` lab scenes (locked on 2026-12-01, above) and the `POSE_*` files (not timelines). Git: the 60 delta against their old versions (all 60 pack to 11 MiB, the locked ones add ~0).
 > ⏭️ **2026-11-30 (night) — the Director's fix of the female 20's APPEAR read back; the finger moves zeroed (Director: *"Eu ajusto"*; *"Salvei, lê de volta"*; *"Zera os dedos, não fui eu que desloquei. Ou melhor pode ser que tenha sido eu, estou desconfiando que quando eu seleciono mais de um osso, o giro conjunto faz com que alguns deles saiam do lugar"*):** his save diffed first: the right shoulder at `open` 9 (6°) and `appear` 11 (11°), the right forearm at 11 (4.5°), the right arm at `lift` 15 (6.7°) and a NEW key at 12 on the right hand alone (5.5°; unmarked, so a passing stop: the 20 has eleven); the gun's keys as they were (it rides the hand, up to 5 cm at 11-16); no coat change, nothing unkeyed. Read back, game set rebuilt (`agent_female.res` 613 909 → 615 795 bytes), filmed (take `launcher_draws`, `TRIPO_FIGURE=female`). **Cuts** (`gun_cuts.py scan` 11-23, 4 a frame): the coat's left flap at the appear is clear (17 triangles at 12 → 0, Blender and game; left: 2 trouser triangles at 11-11.25, under the coat); cutting samples 14 → 9 (Blender), 15 → 10 (game); the sleeve at 15 / 21.5 and the hold's 3 at 23 unchanged. **The finger moves:** `launcher_draw.py zero_moves` on the 20 (right middle / ring / pinky, phalanges 1-2, 9-23, up to 0.61 cm at the tips) and the 21 (left fingers at 23, 0.07 cm), his saves kept in `temp/h3_family/launchers/fem/backup_his_2245/`; only finger locations changed, and a re-read gives the same sequences and the same bone rotations at every stop. **His suspicion, reproduced in Blender's UI** (a copy, three 2nd phalanges turned 30° together): with the pivot at `Median Point` (all three files) and no finger bone connected (0 of 40), each bone swings about the common centre and Blender keys the swing as a LOCATION (middle 0.62 cm, ring 0.11, pinky 0.58: his file's pattern); `Individual Origins`, or the location locked, turns each in place (0 cm, the same 30°), as the game plays it. **Found, not changed:** `tripo_pose_lab.sequence` writes a stop's `props` before it replaces a hidden gun's stale samples, so a pose file at a hidden stop (5 / 9) holds whatever Blender last evaluated; `ActorMesh3D` places a timeline's gun from the sequence's samples, so the game never reads it. Record: `PROMPTS/RESUMO_SESSAO_2026-11-30_LAUNCHERS_FEMALE.md` §Night.
@@ -559,7 +560,7 @@ pose stills are agreed before a generation is spent.
 | **MV-3** | The processing (§5) on the first situations' clips | each processed clip judged on a sheet |
 | **MV-4** | The engine plays the bank (§6), the Moto measured first | 🟡 **2026-11-05: first slice built and measured** (D105: an actor walks the grid on the Mixamo rig, `TRIPO_FIGURE`); open: the tempo, weapons / postures / throw, the AnimationTree, the LIGHT with the corrective keys |
 | **MV-5+** | The situations in the map's order (§7) | 🟡 **2026-11-16: the basic moves in use are CLOSED on both figures (§11.0)**; each further one ratified on the board and on a handset video |
-| **MV-6** | What is left (§11): every weapon in the hand (size, grip, muzzle), the poses and the shot per hold family, the cover bodies, the throws left, the devices and the fixed interactions | 🟡 **planned 2026-11-16, nothing built**; done step by step in §11.6's order, each on both figures and ratified on the board. Prone is suspended (GAMEPLAY-01) |
+| **MV-6** | What is left (§11): every weapon in the hand (size, grip, muzzle), the poses and the shot per hold family, the cover bodies, the throws left, the devices and the fixed interactions | 🟡 **planned 2026-11-16; building since 2026-11-17 in §11.6's order** (H1's 15 weapons and the H3 draws in the game on both figures; the top blocks record each step); every new weapon timeline follows §11.9 (MV-6 v2, 2026-12-01). Done step by step, each on both figures and ratified on the board. Prone is suspended (GAMEPLAY-01) |
 
 ---
 
@@ -752,7 +753,8 @@ suppressor) are cheaper MADE by a script than searched.**
 
 ### 11.6 The order of work (the Director's order, detailed)
 
-Each step lands on both figures before the next; a step with a look ends in a capture shown in the chat.
+Each step lands on both figures before the next; a step with a look ends in a capture shown in the chat. Every new weapon timeline follows
+§11.9 (MV-6 v2).
 
 0. ✅ **The grenade's size** (§11.5, fixed 2026-11-16).
 1. ✅ **The model sheet** (rendered 2026-11-16, `tools/asset_generation/weapons/gun_model_sheet.py` -> `temp/model_sheet/`).
@@ -1300,3 +1302,70 @@ Steps 0 to 5 are the Director's order. Steps 6 to 9 are in Claude's proposed ord
     milestone (`ITEMS_MASTER_PLAN`) gathers every model first.** Was: **Sizing 21 models by hand:** each one by hand (21 lab sessions), or the family's reference by hand and its siblings at the pack's
     own proportion to it, checked by eye on one sheet? *(Claude: by family; the pack is consistent WITHIN a type, its pistol-to-rifle
     gap is what needs the hand.)*
+
+### 11.9 MV-6 v2: the conventions for a weapon's timeline (from the 19 launcher on; written 2026-12-01)
+
+**v1 and v2.** The timelines finished before 2026-11-28 (the pistol's draws, the shotgun family's, the own long-gun draws, the 20
+launcher) are v1 and stay as they are: *"Não mexe no que já está pronto"* (2026-11-29), and on the location moves already in them,
+*"tudo ok o importante é chegar certo nas próximas poses"* (2026-12-01). v2 is what every NEW timeline follows: the next weapons (the
+snipers' hip, the H3 rows without a timeline of their own, step 12's pump, bolt and reloads, step 4's crouched draws) and each figure's
+copy of them. Each rule says who keeps it: a builder, by itself, or the read-back of the Director's save, by hand.
+
+1. **The file.** One timeline per weapon and figure: `ASSETS/MODELS/actors/agent/<fig>/work/SEQ_<draw>_<FIG>.blend`, `<draw>` the row's
+   `model.draw`. Frame 1 is the idle and makes no stop (the game starts the path from the pose the figure is in); the last frame ends the
+   draw and always rests. The timeline markers name the stops (the long guns: `idle` 1, `lapel` 12, `centre` 16, `hip` 23, `aim` 31; the
+   launchers: `idle` 1, `skirt` 5, `open` 9, `appear` 11, `lift` 15, `join` 19, `hip` 23 = the end, no aim); the game reads the `hip`
+   marker for the hip shot (`AimSequence.marker_weight`). A builder never writes over its input or over a file that exists; the
+   Director's saves are copied to `temp/` before a tool works on them.
+2. **The bones only turn** (*"Trava todas"*, 2026-11-30). The game reads each bone's rotation and the Hips' position, nothing else. Every
+   bone but the Hips has its location locked (`tripo_pose_lab.lock_locations`), so turning several bones together about Blender's
+   default pivot (Median Point) turns each in place instead of keying the swing as a location, a pose the game never plays. Every
+   timeline builder locks before it saves (`tripo_pose_lab`'s `*_new` and `rebase_idle`; `family_lab` `seq`, `in_step`,
+   `raise_from_gun`; `long_gun_pose._save`, so every `launcher_draw` command), and so does every save of a `FAMILY_*` lab scene
+   (`family_lab.lock_all_locations`); a timeline written any other way calls `lock_locations(arm)` before its save. The `POSE_*` files
+   are not locked.
+3. **The hands** (2026-11-28). Stop 2, the first after the idle: both Hand bones and all their fingers at the rig's rest (rotation 0,
+   location 0: the wrist straight on the forearm, the fingers in the rig's own pose), keyed there, and every later hold posed from it
+   (`launcher_draw.relax_hands`; the 19 and 21 got it on the right hand only). The finger bones keep location 0 at every key after the
+   idle; the idle keeps its own small moves (`launcher_draw.zero_finger_moves`). A long gun's read-back keeps the fingers only when its
+   timeline's name is in `tripo_pose_lab.LONG_GUN_SEQUENCES`: a new one goes into that list first.
+4. **The gun.** It rides ONE hand bone and is keyed in that hand: the pistol and the launchers the RIGHT hand (the left one opens the
+   coat), the other long guns the LEFT. Its visibility is keyed (hidden until the stop where it shows: the launchers' `appear`). Its
+   place, its visibility and the coat's keys are sampled at every frame and read at the body's eased weight
+   (`ActorAimPose3D.eased_weight`, 2026-11-26), so the gun stays in step with the hand.
+5. **Stops that rest, stops that pass.** Every frame the armature has a key on is a stop (`tripo_pose_lab.sequence`). It RESTS (between two
+   resting stops the body's path is eased by a smoothstep, so it comes to rest at each) unless it has no marker, or its marker is a passing one
+   (`PASSING_MARKERS`: `in-between`, `release`, `follow`, `centre`), or every Bezier key on it has AUTO handles: AUTO_CLAMPED brings
+   every channel to rest at the key, AUTO passes through it, in Blender and in the game alike (`launcher_draw.flow_through`, 2026-11-29,
+   the launchers' `lift` and `join`). So a key the Director adds without a marker reads back as a PASSING stop: the read-back report
+   says so.
+6. **The holster is the draw backwards** (the way back as quick as the way there, 2026-11-11; the launchers, 2026-11-27: *"Pra guardar
+   volta ao contrário"*): a put-away runs the same timeline from where the gun is back to frame 1 at the draw's own pace
+   (`AimSequence.raise_seconds`), the gun's visibility and the coat with it. No timeline is made for a holster.
+7. **The coat.** One key per stop on `Outfit_Coat`, `<Base>Fix_f<NN>` (`LongDrawFix_f13`, `LauncherDrawFix_f09`), value 1 on its own
+   frame and 0 at its neighbours; the names, the locks and the follow script are
+   [`docs/pipelines/timeline_coat_keys.md`](../../docs/pipelines/timeline_coat_keys.md). A key the Director sculpts reaches the game as
+   a morph added to the LIGHT Agent's GLB as a byte edit (`glb_add_morph.py`); a rebuild of the Agents (`build_agents.sh`) drops the
+   added morphs, which are then added again. An empty key plays nothing; the curves a deleted key left are skipped by the read-back.
+8. **The figures in step.** Every timeline is made for both figures. The other figure's starts from the first one's FINISHED timeline:
+   the long guns by `family_lab.py in_step` (his change from the family's timeline put on hers), the launchers by
+   `launcher_draw.py other_figure` (the two rigs rest with different bone axes: each turn is carried into her bones' axes, each hand
+   then solved onto his palm, his coat sculpt carried by the nearest point). The Director then finishes hers by hand.
+9. **The Director's pass, read back.** Before a read-back his save is diffed against the file it was built from: the keys, the
+   evaluated pose at every frame, the gun, every shape key, anything left unkeyed. A stray value (a 0.01, a moved finger, a handle type,
+   an unmarked key) is a question, never a silent fix. Then `blender -b --python tools/asset_generation/tripo/tripo_pose_lab.py --
+   sequence <SEQ .blend> <draw> ASSETS/ANIMATIONS/sequences/<fig>/<draw>.json ASSETS/ANIMATIONS/poses/<fig>/` and the game set.
+10. **Into the game, in this order:** the weapon's row (`weapons/<id>.json`: `held_as`, `model.draw` = the timeline's name); a new long
+    gun's timeline name in `LONG_GUN_SEQUENCES`; the read-back; a new or changed GLB imported (`Godot --headless --path . --import`, or
+    a take fails with "No loader found"); the game set (`Godot --headless --path . --script godot/scripts/tools/tripo_game_clips.gd`).
+    The game set collects the own draws FROM THE ROWS: built before the row, it silently plays the family's draw at the family's scale.
+    The check: `gun_cuts.py scan` in Blender and as the game plays it (4 samples a frame; a figure triangle the gun cuts counts unless
+    it is a sleeve within 6 cm of its wrist), then a take on both figures.
+
+**Gaps (found, not fixed).** Only `launcher_draw.py` applies 3 and 5 while it builds (`relax_hands`, `zero_finger_moves`,
+`flow_through`); a timeline from `family_lab.py seq` gets them from its `relax`, `zero_moves` and `flow` commands, which find their stops
+by the launchers' markers (`relax` the `skirt`, or the frame it is given; `zero_moves` the `idle`, which every timeline has; `flow` the
+`lift` and `join`, not a command-line argument yet). `gun_cuts.py`'s game read still
+rests a marked stop whose keys are all AUTO (the read-back passes it). `tripo_pose_lab.sequence` writes a hidden gun's stale placement
+into the pose files' `props` (the game places a timeline's gun from the sequence's samples, so it never reads them). H1's lab file names
+its sources by the layout before 2026-11-19, so its `family_lab readback` fails (step 2).

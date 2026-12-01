@@ -16,6 +16,8 @@ copied into `ASSETS/props/<id>/<id>.glb` (the game's import tree; the sources ma
   python3 tools/asset_generation/weapons/family_rows.py <male readback .json> --attachments [--dry]     -> attachments/<id>.json
   python3 tools/asset_generation/weapons/family_rows.py --h3 <male readbacks...> [--female <female readbacks...>] [--dry]
       -> the long guns with a draw of their own (`H3_OWN`): rows held as the shotgun, `model.draw` = their timeline
+  python3 tools/asset_generation/weapons/family_rows.py --h3-family <male readbacks...> [--female <female readbacks...>] [--dry]
+      -> the long guns that play the FAMILY's timeline (`H3_FAMILY`): rows held as the shotgun, the model on the reference by `held_like`
 
 `held_like.figures` names each figure's grip explicitly (Director, 2026-11-17): the male's read-back, and the female's with
 `--female`; a figure left out is warned at load (`WeaponDef`), never filled from the other.
@@ -129,7 +131,7 @@ def main():
             f.write("\n")
 
 
-if __name__ == "__main__" and "--attachments" not in sys.argv and "--h3" not in sys.argv:
+if __name__ == "__main__" and "--attachments" not in sys.argv and "--h3" not in sys.argv and "--h3-family" not in sys.argv:
     main()
 
 
@@ -196,17 +198,37 @@ H3_OWN = {
 }
 
 
-def write_h3_own(male_rbs, female_rbs, dry):
-    """`--h3 <male readback> [...] [--female <female readback> ...]`: one row per H3_OWN model found in the read-backs."""
+# ---- H3, the models that play the FAMILY's timeline (2026-12-01, the Director: "Fuzis e snipers"; planned 2026-11-26: the H3 rows of the
+# models without an own timeline, playing the family's at `held_like`) ---------------------------------------------------------------------
+# lab name -> (row id, template row, extra tags, surface materials). Held as the shotgun with no `model.draw`: the model rides the family's
+# reference by `held_like` on the shotgun's timeline, as H1's ride the pistol's. The pack's plain-named models fill the rows that had none
+# (`assault_rifle`, `sniper_rifle`, as `revolver` did in H1); the others keep their pack id, as the own rows do; the sniper the Director
+# stripped of its bipod (2026-11-25) keeps the folder of that edit. Their own grips (the snipers' head on the scope: `own_grip` in the
+# read-back) are POLISH-01's. The surface map is for the copy on a table or the floor (the hand keeps the model's own colours).
+LONG_PACK = dict(PACK, Main="painted_metal", MainDark="steel_dark", MainLight="metal", Green="painted_metal", Glass="plastic")
+H3_FAMILY = {
+    "05 Assault Rifle": ("assault_rifle", "assault_rifle", [], LONG_PACK),
+    "06 Assault Rifle-Bgvuu4CUMV": ("assault_rifle_bgvuu4cumv", "assault_rifle", [], LONG_PACK),
+    "07 Assault Rifle-fpLucho45C": ("assault_rifle_fplucho45c", "assault_rifle", [], LONG_PACK),
+    "09 Sniper Rifle": ("sniper_rifle", "sniper_rifle", [], LONG_PACK),
+    "10 Sniper Rifle-ASOMZIErq3": ("sniper_rifle_asomzierq3", "sniper_rifle", [], LONG_PACK),
+    "11 Sniper Rifle-TKaBjAEofL": ("sniper_rifle_tkabjaeofl", "sniper_rifle", [], LONG_PACK),
+    "12 Sniper Rifle-i65hEldsw6": ("sniper_rifle_no_bipod", "sniper_rifle", [], LONG_PACK),
+}
+
+
+def write_h3_own(male_rbs, female_rbs, dry, table=H3_OWN, own=True):
+    """`--h3 <male readback> [...] [--female <female readback> ...]`: one row per H3_OWN model found in the read-backs; with `table=H3_FAMILY,
+    own=False` (`--h3-family`) the rows play the family's timeline (no `model.draw`)."""
     fem = {}
     for f in female_rbs:
         fem.update(json.load(open(f))["models"])
     today = datetime.date.today().isoformat()
     for rbp in male_rbs:
         for lab, r in json.load(open(rbp))["models"].items():
-            if lab not in H3_OWN:
+            if lab not in table:
                 continue
-            wid, tmpl, tags, surf = H3_OWN[lab]
+            wid, tmpl, tags, surf = table[lab]
             path = os.path.join(WEAPONS, wid + ".json")
             if os.path.exists(path):
                 row = json.load(open(path))
@@ -219,12 +241,14 @@ def write_h3_own(male_rbs, female_rbs, dry):
             row["model"] = {
                 "path": "res://" + dst_rel,
                 "surface_materials": surf,
-                "draw": "draw_" + wid,
                 "held_like": held_like("shotgun", r, fem.get(lab)),
                 "size_certified": today,
                 "muzzle": r["muzzle_proposed"],
             }
-            print(f"[family_rows] {wid:24s} <- {lab:28s} ({tmpl}) draw_{wid}  figures {sorted(row['model']['held_like']['figures'])}")
+            if own:
+                row["model"]["draw"] = "draw_" + wid
+            print(f"[family_rows] {wid:24s} <- {lab:28s} ({tmpl}) {'draw_' + wid if own else 'the family timeline'}"
+                  f"  x{r['rel_scale']:.4f}  figures {sorted(row['model']['held_like']['figures'])}")
             if dry:
                 continue
             src, dst = os.path.join(ROOT, r["source"]), os.path.join(ROOT, dst_rel)
@@ -239,3 +263,10 @@ if __name__ == "__main__" and "--h3" in sys.argv:
     _m = [x for x in (_a[:_a.index("--female")] if "--female" in _a else _a) if not x.startswith("--")]
     _f = [x for x in _a[_a.index("--female") + 1:] if not x.startswith("--")] if "--female" in _a else []
     write_h3_own(_m, _f, "--dry" in sys.argv)
+
+
+if __name__ == "__main__" and "--h3-family" in sys.argv:
+    _a = sys.argv[sys.argv.index("--h3-family") + 1:]
+    _m = [x for x in (_a[:_a.index("--female")] if "--female" in _a else _a) if not x.startswith("--")]
+    _f = [x for x in _a[_a.index("--female") + 1:] if not x.startswith("--")] if "--female" in _a else []
+    write_h3_own(_m, _f, "--dry" in sys.argv, H3_FAMILY, False)

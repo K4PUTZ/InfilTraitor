@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104111 lines total** (under `godot/scripts/`)
+**359 scripts · 104116 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 316 lines
+`class_name ActorPose` · extends `Node` · 317 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -5784,7 +5784,7 @@ extends `Node` · 172 lines
 
 ### `actor_decisions_selftest.gd`
 
-extends `SceneTree` · 150 lines
+extends `SceneTree` · 154 lines
 
 `godot/scripts/tools/actor_decisions_selftest.gd`
 

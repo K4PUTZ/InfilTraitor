@@ -1,0 +1,85 @@
+{
+  "id": "assault_rifle_fplucho45c",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.75,
+    0.8,
+    0.7,
+    0.55,
+    0.4,
+    0.25
+  ],
+  "destroy_multiplier": 0.45,
+  "punch": 0.5,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "medium_long"
+  },
+  "tags": [
+    "firearm",
+    "rifle",
+    "automatic",
+    "assault_rifle"
+  ],
+  "blowout": 0.65,
+  "soot_radius": 3,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/assault_rifle_fplucho45c/assault_rifle_fplucho45c.glb",
+    "surface_materials": {
+      "Metal": "steel_dark",
+      "Black": "rubber",
+      "Black2": "rubber",
+      "LightMetal": "metal",
+      "DarkMetal": "steel_dark",
+      "Wood": "wood",
+      "DarkWood": "wood",
+      "Grey": "painted_metal",
+      "Main": "painted_metal",
+      "MainDark": "steel_dark",
+      "MainLight": "metal",
+      "Green": "painted_metal",
+      "Glass": "plastic"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 1.0,
+          "pos": [
+            0.09594,
+            -0.49933,
+            0.00814
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "female": {
+          "scale": 1.0,
+          "pos": [
+            0.09594,
+            -0.49933,
+            0.00814
+          ],
+          "quat": [
+            0.0,
+            0.0,
+            -0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-01",
+    "muzzle": [
+      3.7708,
+      0.6401,
+      -0.0005
+    ]
+  }
+}

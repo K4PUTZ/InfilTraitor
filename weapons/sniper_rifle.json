@@ -26,5 +26,62 @@
     "sniper"
   ],
   "soot_radius": 4,
-  "held_as": "shotgun"
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/sniper_rifle/sniper_rifle.glb",
+    "surface_materials": {
+      "Metal": "steel_dark",
+      "Black": "rubber",
+      "Black2": "rubber",
+      "LightMetal": "metal",
+      "DarkMetal": "steel_dark",
+      "Wood": "wood",
+      "DarkWood": "wood",
+      "Grey": "painted_metal",
+      "Main": "painted_metal",
+      "MainDark": "steel_dark",
+      "MainLight": "metal",
+      "Green": "painted_metal",
+      "Glass": "plastic"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 1.0,
+          "pos": [
+            -0.12,
+            -0.0141,
+            -0.0747
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "female": {
+          "scale": 1.0,
+          "pos": [
+            -0.12,
+            -0.0141,
+            -0.0747
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-01",
+    "muzzle": [
+      4.9581,
+      0.2065,
+      0.0
+    ]
+  }
 }

@@ -69,7 +69,11 @@ func _test_facing() -> void:
 
 func _test_refusals() -> void:
 	var s := _sprite()
-	_check(not s.set_weapon("assault_rifle") and s.weapon == "shotgun", "the rifle (no grip in the rig) is refused, the shotgun kept")
+	## the rifle was the row with no grip until 2026-12-01 (its `held_as` ""); it is a model of the long-gun family now, so the refusal is
+	## checked on a weapon no row names (the same branch: no grip in the rig for it)
+	_check(not s.set_weapon("no_such_weapon") and s.weapon == "shotgun", "a weapon the rig has no grip for is refused, the shotgun kept")
+	_check(s.set_weapon("assault_rifle") and s.weapon == "shotgun" and s.weapon_id == "assault_rifle",
+		"the rifle is held as the long gun (held_as shotgun, 2026-12-01), its own id kept")
 	_check(s.set_weapon("pistol") and s.weapon == "pistol" and s.weapon_id == "pistol", "the pistol is held")
 	_check(s.set_weapon("revolver") and s.weapon == "pistol" and s.weapon_id == "revolver", "a model of the pistol's family (held_as pistol, 2026-11-17) is held as the pistol, its own id kept")
 	s.set_grip("_ready")

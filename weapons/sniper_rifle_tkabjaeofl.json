@@ -1,0 +1,88 @@
+{
+  "id": "sniper_rifle_tkabjaeofl",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.95,
+    0.9,
+    0.85,
+    0.8,
+    0.7,
+    0.6,
+    0.5,
+    0.4,
+    0.3
+  ],
+  "destroy_multiplier": 0.7,
+  "punch": 0.7,
+  "projectile_count": 1,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "long"
+  },
+  "tags": [
+    "firearm",
+    "rifle",
+    "sniper",
+    "sniper_rifle"
+  ],
+  "soot_radius": 4,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/sniper_rifle_tkabjaeofl/sniper_rifle_tkabjaeofl.glb",
+    "surface_materials": {
+      "Metal": "steel_dark",
+      "Black": "rubber",
+      "Black2": "rubber",
+      "LightMetal": "metal",
+      "DarkMetal": "steel_dark",
+      "Wood": "wood",
+      "DarkWood": "wood",
+      "Grey": "painted_metal",
+      "Main": "painted_metal",
+      "MainDark": "steel_dark",
+      "MainLight": "metal",
+      "Green": "painted_metal",
+      "Glass": "plastic"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 1.0,
+          "pos": [
+            0.1718,
+            -0.1953,
+            -0.08148
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "female": {
+          "scale": 1.0,
+          "pos": [
+            0.1718,
+            -0.1953,
+            -0.08148
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-01",
+    "muzzle": [
+      5.3062,
+      0.4003,
+      0.001
+    ]
+  }
+}

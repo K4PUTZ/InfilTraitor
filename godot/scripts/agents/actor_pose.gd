@@ -46,7 +46,8 @@ var launch_elevation: float = NAN
 const POSTURES: PackedStringArray = ["standing", "crouch", "prone"]
 ## Grip suffixes the rig has actions for ("" = lowered).
 const GRIPS: PackedStringArray = ["", "_aimed"]
-## The grips the old rig holds a weapon with (a weapon row's `held_as`). The rifle has none in p2_grip_spike.GRIPS yet.
+## The grips the old rig holds a weapon with (a weapon row's `held_as`). Every row names one of them since 2026-12-01 (the rifles and
+## the snipers are models of the long-gun family).
 const HELD: PackedStringArray = ["shotgun", "pistol"]
 const STEPS := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 ## The facing a figure starts with: the step the bake's "N" frame drew (screen NE on the N lattice).
@@ -167,7 +168,7 @@ func preload_grip(name: String) -> bool:
 
 ## W-WEAPON-01 / HERITAGE T2 W1 — the HELD weapon, by its id (`weapons/<id>.json`). The rig holds it with the grip its
 ## row names (`held_as`); a weapon whose row names none the rig has is refused once, loudly, and the figure keeps the one
-## it has (the rifle today).
+## it has (the rifle until 2026-12-01, when its row became a model of the long-gun family).
 func set_weapon(id: String) -> bool:
 	var w: WeaponDef = WeaponRegistry.shared().get_weapon(id)
 	var held: String = w.held_as if w != null else ""

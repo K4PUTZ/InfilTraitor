@@ -1140,6 +1140,7 @@ def seq(family_blend, key, out_blend, stops):
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE")
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
+    tpl.lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[family_lab] wrote {os.path.relpath(out_blend, ROOT)}: the {arm['lab_figure']} {prop} draw on {os.path.basename(family_blend)}'s keys, "
           f"{', '.join(f'{m} {markers[m]}' for m in grips)} from the lab scenes, the draw to {draw_end} the family's")
@@ -1409,6 +1410,7 @@ def in_step(ref_blend, fin_blend, her_blend, out_blend):
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE")
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
+    tpl.lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[family_lab] wrote {os.path.relpath(out_blend, ROOT)}: the {arm['lab_figure']} {prop} draw in step with {os.path.basename(fin_blend)}, "
           f"on {os.path.basename(her_blend)}'s keys")
@@ -1588,6 +1590,9 @@ def raise_from_gun(src_blend, out_blend, f0, f1, breakdowns, bulge=RAISE_BULGE_M
     arm["lab_raise"] = json.dumps(rec)
     sc.frame_set(1)
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
+    sys.path.insert(0, os.path.join(ROOT, "tools", "asset_generation", "tripo"))
+    import tripo_pose_lab as tpl
+    tpl.lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[family_lab] wrote {os.path.relpath(out_blend, ROOT)}: {f0} and {f1} as saved, both hands on the {gun.name} at {sorted(breakdowns)}, "
           f"the slide re-keyed on {f0 + 1}-{f1 - 1}")

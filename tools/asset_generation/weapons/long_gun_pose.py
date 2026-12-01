@@ -100,6 +100,7 @@ def _save(sc, arm, out):
     sc.frame_set(sc.frame_start)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE")
+    tpl.lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
     print(f"[long_gun_pose] wrote {out}")
 

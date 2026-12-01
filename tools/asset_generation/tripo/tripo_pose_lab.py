@@ -540,6 +540,22 @@ def embed_coat_follow():
     mod.add_to_blend()
 
 
+def lock_locations(arm):
+    """THE BONES ONLY TURN (the Director, 2026-11-30: "Trava todas"). The game reads each bone's rotation and the Hips' position, never another
+    bone's location; but no Mixamo bone is connected, so turning several selected bones together in Blender about the default pivot (Median
+    Point) swings each about their common centre and keys the swing as a LOCATION, a pose the game never plays (reproduced: three 2nd
+    phalanges turned 30 deg together moved 0.62 / 0.11 / 0.58 cm). Every bone but the Hips gets its location locked, so the viewport turns
+    each in place, as Individual Origins does; Python assignments and keyed curves are untouched (the lock is the viewport's). Every builder
+    that writes a timeline calls it before saving; a timeline made from a locked one keeps the lock. Returns how many bones changed."""
+    n = 0
+    for pb in arm.pose.bones:
+        lock = pb.name != PREFIX + "Hips"
+        if tuple(pb.lock_location) != (lock, lock, lock):
+            pb.lock_location = (lock, lock, lock)
+            n += 1
+    return n
+
+
 def sequence_new(pose_blend, idle_json, draw_json, aim_json, out_blend, mid_at):
     """THE STARTING TIMELINE of a figure that has none (2026-11-10): the male's `SEQ_*` was the Director's to edit, and the female's starts as a plain version of it, to be edited the
     same way. Built from the figure's `POSE_<draw>` .blend (the LIGHT Agent, the pistol, the lab data), saved under another name: frames 1-23, markers idle 1 / draw 12 / in-between 17 /
@@ -620,6 +636,7 @@ def sequence_new(pose_blend, idle_json, draw_json, aim_json, out_blend, mid_at):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()   ## the coat's per-frame keys follow the timeline (coat_key_follow.py)
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} draw on one timeline (frames 1-23, in-between {mid_at} of the way)")
 
@@ -854,6 +871,7 @@ def throw_new(base_blend, clip_glb, out_blend, part):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()   ## the coat's per-frame keys follow the timeline (coat_key_follow.py)
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} overhand {part}, frames 1-{last}, clip turned {math.degrees(yaw):.1f} deg, "
           f"step {THROW_STEP}, travel {THROW_TRAVEL}, dip {THROW_DIP}")
@@ -1330,6 +1348,7 @@ def draw_long_new(base_blend, fire_glb, out_blend, gun_id="shotgun"):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} {gun_id} draw, frames 1-{LONG_DRAW_PLAN[-1][0]}, markers {[m for _f, m in LONG_DRAW_PLAN]}; "
           f"the left palm lands {worst * 1000:.1f} mm from the barrel's hold (Blender vs the solver)")
@@ -1672,6 +1691,7 @@ def run_start_new(base_blend, clip_glb, out_blend, gait="run", run_blend=None):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} {gait} start, frames 1-{T + 1}: the run from frame {f0:.2f} to {G['to']} "
           f"(clip turned {math.degrees(yaw):.1f} deg), travel {travel_run:.3f} m, end speed {v_end:.4f} m/frame; left foot {feet['L'][1]}, right foot {feet['R'][1]}")
@@ -1943,6 +1963,7 @@ def run_stop_new(base_blend, clip_glb, out_blend, side):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} stop on the {side.lower()} foot, frames 1-{T + 1}: the run from its contact "
           f"{fc} (flat at {fs}) braking to rest, travel {stop:.3f} m at {v0:.4f} m/frame (clip turned {math.degrees(yaw):.1f} deg); {side.lower()} {feet[side[0]][1]}, {other.lower()} {feet[other[0]][1]}")
@@ -2204,6 +2225,7 @@ def walk_stop_new(base_blend, clip_glb, out_blend, side="Left"):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} walk stop on the {side.lower()} foot, frames 1-{T + 1}: the walk from its contact "
           f"{fc} (flat at {fs}) braking to rest, travel {stop:.3f} m at {v0:.4f} m/frame (clip turned {math.degrees(yaw):.1f} deg); {side.lower()} {feet[side[0]][1]}, {other.lower()} {feet[other[0]][1]}")
@@ -2449,6 +2471,7 @@ def draw_crouch_new(draw_blend, crouch_blend, out_blend):
     arm["lab_pose"] = "draw_crouch_pistol"
     sc.frame_set(sc.frame_start)
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the crouch's last frame held, the arms from the standing draw, {held.name} held at 1")
 
@@ -2679,6 +2702,7 @@ def crouch_new(base_blend, out_blend, cone=False):
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
     embed_coat_follow()
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} crouch, frames 1-{T + 1}: hips down {hips_idle.z - hips_end.z:.3f} m to z {hips_end.z:.3f}, "
           f"right knee at ({K.x:+.3f} {K.y:+.3f} {K.z:.3f}), left ball ahead {(bL_end - bL).dot(fwd):.3f} m, right ball back {(bR - bR_end).dot(fwd):.3f} m")
@@ -2807,6 +2831,7 @@ def rebase_idle(blend, idle_json, out_blend, frames):
     arm["lab_idle_frame"] = idle_json
     bpy.context.scene.frame_set(frames[0])
     embed_coat_follow()   ## the coat's per-frame keys follow the timeline (coat_key_follow.py)
+    lock_locations(arm)   ## the bones only turn in the viewport (lock_locations)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[tripo_pose_lab] wrote {out_blend}: {changed} key values of frames {frames} are the idle of {os.path.basename(idle_json)}")
 

@@ -92,7 +92,28 @@ saiam do lugar"*.
   samples with the first shown placement, so a stop where the gun is hidden (the launchers' 5 / 9) carries whatever matrix Blender last
   evaluated, which depends on the frame the file was saved at; `ActorMesh3D` places a timeline's gun from the sequence's samples
   (`_sequence.at`), so the game never reads it.
-- **Open:** the location lock on the timelines' bones (all but the Hips), asked; `gun_cuts.py`'s AUTO rule (above, (c)).
+- **Open:** `gun_cuts.py`'s AUTO rule (above, (c)). The location lock was asked and done (below).
+
+## Late night: every timeline's bones locked in location
+
+The Director: *"Trava todas"* (asked: "Travo a location dos ossos (menos o Hips) em todas as timelines?").
+
+- **The 60 timelines** (`ASSETS/MODELS/actors/agent/{female,male}/work/SEQ_*.blend`, female 31, male 29; all tracked and clean before):
+  `lock_location` on the 64 bones but the Hips, by `tripo_pose_lab.lock_locations` (new). Turning several bones together about the Median
+  Point pivot now turns each in place (as Individual Origins does, as the game plays it); the keyed curves and Python assignments are
+  untouched, the lock is the viewport's.
+- **Proof, per file:** a scratch fingerprint before and after a save and reopen (the scene and markers, objects with parents, matrices,
+  modifiers, constraints and custom properties, armature bones, pose channels, every action's keys and handles, meshes with their shape keys,
+  texts): 60 of 60 unchanged but the 64 locks, one armature each, no bone locked before. The fingerprint was earned first: a negative control
+  (one key moved 0.001, one lock flag, one shape-key vertex) was caught three times. Read-backs after the lock: the female 20 identical to
+  before it (the sequence and its 11 pose files), the male pistol draw identical to HEAD's (the sequence and its 4 pose files).
+- **The builders lock what they write**, before saving: `tripo_pose_lab` (`sequence_new`, `throw_new`, `draw_long_new`, `run_start_new`,
+  `run_stop_new`, `walk_stop_new`, `draw_crouch_new`, `crouch_new`, `rebase_idle`), `family_lab` (`seq`, `in_step`, `raise_from_gun`),
+  `long_gun_pose._save` (so every `launcher_draw` command). Run: `launcher_draw.py zero_moves` on an UNLOCKED timeline (HEAD's 19) saved it
+  with 64 locked and the Hips free. The other builders' calls compile but were not run (each needs inputs of its own). A timeline made from a
+  locked one keeps the lock anyway.
+- **Not locked:** the `FAMILY_*` lab scenes (his hip / aim grips) and the `POSE_*` files: not timelines.
+- **Git cost:** the 60 old versions pack together to 11 MiB (they share the figure); the locked ones add ~0 beside them.
 
 ## Next (unchanged from the launchers' list)
 

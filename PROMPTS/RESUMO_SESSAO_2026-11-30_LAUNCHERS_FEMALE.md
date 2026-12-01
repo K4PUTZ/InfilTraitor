@@ -56,7 +56,8 @@ evaluated pose at every frame, the gun, every shape key; nothing unkeyed was lef
   it appears (11-12.5: 17 triangles at worst, Blender and game; the morning's file had 5 at 11.5, in Blender only); the 19's appear cut is
   now the belt and buckle only, behind the gun (54 triangles; the morning's 38 included the coat's); the 21's raise through the lapel, 46 →
   32 at its worst sample. Stills: `temp/h3_family/launchers/fem/cuts/`.
-- **Questioned, not changed:** (a) the 20's appear cut; (b) finger LOCATIONS left in the pass: the 20's right pinky / middle / ring from
+- **Questioned, not changed:** (a) the 20's appear cut: the Director re-poses it himself (*"Eu ajusto"*); his file was opened for
+  him at frame 12, the worst sample (9 coat triangles at `LeftUpLeg`, 8 at `Hips`), and his save is read back like this pass; (b) finger LOCATIONS left in the pass: the 20's right pinky / middle / ring from
   9 to 23 (0.51 cm on the bone, 0.61 cm at the tips) and the 21's left fingers at 23 (0.07 cm). The game reads rotations only (the
   11-28 convention: location 0 after the idle), so the game does not show them either way; (c) `gun_cuts.py`'s game read still rests a
   marked stop whose keys are all AUTO (the read-back passes it since 11-29): these numbers come from a corrected copy.

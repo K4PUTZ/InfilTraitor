@@ -1375,7 +1375,8 @@ as open questions in `WEAPON_MASTER_PLAN.md` §7c.
 **The shot in stages — `DESIGNED`, built 2026-11-23 *(Director, 2026-11-23; `WEAPON_MASTER_PLAN` D43)*.** Each stage is a pause for
 the player: **1.** the weapon chosen comes out; a long gun standing stops at the hip, where the player fires at once (losing accuracy) or
 raises it to the aim (one AP more); a pistol and a long gun kneeling go straight to the aim. A sniper rifle stops at the hip too, its hip
-shot missing even more (the Director's amendment of 2026-11-25, built 2026-12-01; `WEAPON_MASTER_PLAN` D43). **2.** The aim mode above: the
+shot missing even more (the Director's amendment of 2026-11-25, built 2026-12-01; `WEAPON_MASTER_PLAN` D43). The lightning gun fires from
+the hip alone and its odds do not depend on the aim (2026-12-01). **2.** The aim mode above: the
 nearest enemy first, any other one chosen, and at this stage the figure turns horizontally to the target, at the hip as at the aim, while
 the player weighs the odds. **3.** The shot, from the hip or from the shoulder. **4.** The weapon is not put away until the agent walks or
 another item is chosen; it stays where it fired (aimed, at the shoulder). Until GAMEPLAY-01 gives the formula no percentage is shown, only

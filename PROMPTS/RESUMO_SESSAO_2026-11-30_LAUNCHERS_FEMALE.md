@@ -56,11 +56,43 @@ evaluated pose at every frame, the gun, every shape key; nothing unkeyed was lef
   it appears (11-12.5: 17 triangles at worst, Blender and game; the morning's file had 5 at 11.5, in Blender only); the 19's appear cut is
   now the belt and buckle only, behind the gun (54 triangles; the morning's 38 included the coat's); the 21's raise through the lapel, 46 →
   32 at its worst sample. Stills: `temp/h3_family/launchers/fem/cuts/`.
-- **Questioned, not changed:** (a) the 20's appear cut: the Director re-poses it himself (*"Eu ajusto"*); his file was opened for
+- **Questioned, not changed** (a and b settled at night, below): (a) the 20's appear cut: the Director re-poses it himself (*"Eu ajusto"*); his file was opened for
   him at frame 12, the worst sample (9 coat triangles at `LeftUpLeg`, 8 at `Hips`), and his save is read back like this pass; (b) finger LOCATIONS left in the pass: the 20's right pinky / middle / ring from
   9 to 23 (0.51 cm on the bone, 0.61 cm at the tips) and the 21's left fingers at 23 (0.07 cm). The game reads rotations only (the
   11-28 convention: location 0 after the idle), so the game does not show them either way; (c) `gun_cuts.py`'s game read still rests a
   marked stop whose keys are all AUTO (the read-back passes it since 11-29): these numbers come from a corrected copy.
+
+## Night: the appear fix and the fingers
+
+The Director: *"Eu ajusto"* (the 20's appear cut), then *"Salvei, lê de volta"*; on the fingers: *"Zera os dedos, não fui eu que desloquei.
+Ou melhor pode ser que tenha sido eu, estou desconfiando que quando eu seleciono mais de um osso, o giro conjunto faz com que alguns deles
+saiam do lugar"*.
+
+- **His fix, diffed:** the right shoulder at 9 (6°) and 11 (11°), the right forearm at 11 (4.5°), the right arm at 15 (6.7°), a new key at
+  12 on the right hand alone (5.5°; unmarked, so a passing stop: the 20 has eleven, 5 / 9 / 11 / 15 / 19 / 23 rest, 12 / 17 / 20 / 21 / 22
+  pass). The gun's keys unchanged (it rides the hand: up to 5.3 cm at 11-16). No coat change, no unkeyed edit.
+- **Read back**, the game set rebuilt (`agent_female.res` 613 909 → 615 795 bytes), filmed (take `launcher_draws`,
+  `INFILTRAITOR_TRIPO_FIGURE=female`; the evening's film kept as `temp/videos/launcher_draws_female_1130_evening.mp4`; the appear at 30 fps
+  beside it: `temp/h3_family/launchers/fem/v/fix_appear_game_strips.png`).
+- **Cuts** (`gun_cuts.py scan` 11-23, 4 samples a frame): the coat's left flap at the appear is clear (17 triangles at 12 → 0, Blender and
+  game); left at the appear, 2 trouser triangles at 11-11.25 (under the coat); cutting samples 14 → 9 (Blender), 15 → 10 (game); the sleeve
+  at 15 / 21.5 and the hold's 3 at 23 unchanged. Stills: `temp/h3_family/launchers/fem/cuts/g20_appear_fix_before_after.png`.
+- **The fingers zeroed** (`launcher_draw.py zero_moves`, the 11-28 convention): the 20 (right middle / ring / pinky, phalanges 1 and 2, 9 to
+  23, up to 0.61 cm at the tips) and the 21 (left fingers at 23, 0.07 cm); the 19 had none. His saves are in
+  `temp/h3_family/launchers/fem/backup_his_2245/`. Diffed: only finger locations changed (the 20's fingers also get zero keys at its passing
+  stops 12 / 20 / 21 / 22). Re-read: the same sequences and the same bone rotations at every stop, so the game set is unchanged by it; the 5 / 9
+  pose files differ only in the hidden gun's placement (below), and the ones read from his saves stand. The 20's idle (frame 1) keeps its own
+  small finger moves from the build (right pinky / middle 0.26-0.28 cm, gone by 5), as the convention keeps the idle's; the 19 / 21 idles have
+  none.
+- **His suspicion, reproduced** in Blender's UI on a copy (nothing saved): the right hand's three 2nd phalanges (middle, ring, pinky) turned
+  30° together. Pivot `Median Point` (as in all three files; none of the 40 finger bones is connected): each swings about the common centre
+  and Blender keys the swing as a location (middle 0.62 cm, ring 0.11, pinky 0.58: his file's pattern, middle and pinky ~0.5, ring ~0.06).
+  `Individual Origins`: 0 cm, the same 30°. `Median Point` with the location locked: 0 cm, the same 30°.
+- **Found, not changed:** `tripo_pose_lab.sequence` writes each stop's pose file `props` (the gun) BEFORE it replaces a hidden gun's stale
+  samples with the first shown placement, so a stop where the gun is hidden (the launchers' 5 / 9) carries whatever matrix Blender last
+  evaluated, which depends on the frame the file was saved at; `ActorMesh3D` places a timeline's gun from the sequence's samples
+  (`_sequence.at`), so the game never reads it.
+- **Open:** the location lock on the timelines' bones (all but the Hips), asked; `gun_cuts.py`'s AUTO rule (above, (c)).
 
 ## Next (unchanged from the launchers' list)
 

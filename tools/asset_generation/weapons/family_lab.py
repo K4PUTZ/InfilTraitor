@@ -13,7 +13,8 @@ the reference, the roster's number) and a STARTING grip: same orientation as the
 its back: where the web of the hand sits; `grip_anchor`) on the reference's. Each model's object origin is its grip anchor, so S and
 R act about the hand. A label on the floor names each one. The Director sets the size and the grip of each by hand (object or Edit
 Mode, both are read back: the read-back fits the SOURCE model's vertices to where they now are, a similarity transform, so any mix
-of moves, turns and uniform scales is recovered; reshaping is reported) and saves.
+of moves, turns and uniform scales is recovered; reshaping is reported) and saves. Every Agent's bones but the Hips are locked in
+location (`lock_all_locations`, the Director 2026-12-01: "Trava também"): turning several at once turns each in place.
 
 The pose is the family's, shared by every model (§11.2): it is not edited here. The file is built ONCE and never rebuilt over his
 work (`pose_lab.py family` opens it as it is).
@@ -321,6 +322,15 @@ def freeze(scene, frame):
     bpy.context.view_layer.update()
 
 
+def lock_all_locations():
+    """Every Agent of the file only turns in the viewport (`tripo_pose_lab.lock_locations`; the Director, 2026-12-01, on the lab scenes:
+    "Trava também"): a lab file holds one armature per model, each locked but its Hips. Called before every save of a lab file.
+    Returns how many bones changed."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "asset_generation", "tripo"))
+    import tripo_pose_lab as tpl
+    return sum(tpl.lock_locations(o) for o in bpy.data.objects if o.type == "ARMATURE")
+
+
 def clone_figure(arm, meshes, offset, coll):
     a2 = arm.copy()
     coll.objects.link(a2)
@@ -533,6 +543,7 @@ def build(family, figure, out_blend, from_json=None, marker=None):
     bpy.context.view_layer.objects.active = None
     scene["lab_family"] = family
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
+    lock_all_locations()   ## the bones only turn in the viewport
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[family_lab] wrote {os.path.relpath(out_blend, ROOT)}: {len(rows) + 1} Agents, one model each")
 
@@ -673,6 +684,7 @@ def build_long(family, figure, out_blend, from_json=None, marker=None):
     bpy.context.view_layer.objects.active = None
     scene["lab_family"] = family
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
+    lock_all_locations()   ## the bones only turn in the viewport
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     print(f"[family_lab] wrote {os.path.relpath(out_blend, ROOT)}: {len(rows) + 1} Agents, one model each")
 
@@ -1625,6 +1637,7 @@ def swap(blend, key, old_glb, new_glb):
     bpy.data.objects.remove(new)
     bpy.data.meshes.remove(mesh_old)
     ob["lab_source"] = os.path.relpath(new_glb, ROOT)
+    lock_all_locations()   ## the bones only turn in the viewport
     bpy.ops.wm.save_mainfile()
     print(f"[family_lab] GUN_{key} in {os.path.basename(blend)}: {os.path.basename(new_glb)} in the place of the old source (x{s_:.5f}, rms {rms:.1e})")
 

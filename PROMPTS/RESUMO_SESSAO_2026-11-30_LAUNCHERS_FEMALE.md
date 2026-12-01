@@ -112,8 +112,36 @@ The Director: *"Trava todas"* (asked: "Travo a location dos ossos (menos o Hips)
   `long_gun_pose._save` (so every `launcher_draw` command). Run: `launcher_draw.py zero_moves` on an UNLOCKED timeline (HEAD's 19) saved it
   with 64 locked and the Hips free. The other builders' calls compile but were not run (each needs inputs of its own). A timeline made from a
   locked one keeps the lock anyway.
-- **Not locked:** the `FAMILY_*` lab scenes (his hip / aim grips) and the `POSE_*` files: not timelines.
+- **Not locked:** the `FAMILY_*` lab scenes (his hip / aim grips; locked the next day, below) and the `POSE_*` files: not timelines.
 - **Git cost:** the 60 old versions pack together to 11 MiB (they share the figure); the locked ones add ~0 beside them.
+
+## 2026-12-01: the FAMILY lab scenes locked too
+
+The Director: *"Trava também"* (asked: "Travo também as cenas FAMILY_* de pegada (hip/aim)?").
+
+- **The 12 lab scenes** (`ASSETS/MODELS/actors/agent/{female,male}/work/FAMILY_*.blend`: female H1 aim, H3 snipers aim / hip; male H1 aim,
+  H3 aim, launchers hip, rifles aim / hip, sci-fi aim, shotguns aim, snipers aim / hip). All untracked, so each was copied first to
+  `temp/h3_family/lock_family/backup/<fig>/` (md5 checked, 12 of 12). Inside: 106 armatures, every one the 65-bone Mixamo rig, no actions,
+  no bone constraints, none locked before. Each got the lock on its 64 bones but the Hips; no Blender was open.
+- **Proof, per file:** the timelines' fingerprint, plus a wider comparison (the scene's custom properties, every object's material slots,
+  every material by name, the images, the labels' text, the collections, the world) and every pose bone's four lock fields. Unchanged but
+  `lock_location` (False to True on 64 bones per Agent, the Hips untouched, rotation and scale locks untouched), with one exception that is
+  any save's: **Blender writes no data that has no user**, and these scenes carried zero-user materials, now gone. They are 3 to 9 per
+  file: import duplicates (`Body.001`, `Drum.001`, `Hook.001` in both H1 scenes; `Black.00x`, `Grey.00x`, `Main.002`, `White.002` in the
+  snipers' four; `Black.001`, `DarkMetal.001`, `DarkWood.001`, `Metal.001`, `Wood.001` in `H3_aim` and `H3_SCIFI_aim`) and, in those two,
+  four `_tex` body materials (`Body_Hair_tex`, `Outfit_Belt_tex`, `Outfit_Shirt_tex`, `Outfit_Trousers_tex`), so the four body images they
+  named fall from 2 users to 1 and stay packed. Nothing pointed at any of them (the user map is empty); a plain save of `H3_SCIFI_aim` with no
+  lock drops exactly the same. How they got into the files is inferred, not traced: written at a save where a mesh that was itself not
+  written (a replaced gun's) still used them.
+- **The external paths:** every image is packed, no libraries, so saving the copy in `temp/` and putting it back breaks no path (checked
+  for the timelines of the night too: the one external path, in her 20, is an absolute reference to the male's file, the same before).
+- **Read-back:** `family_lab readback` on the original and on the locked copy reads the same, the file's own name aside (`H3_LAUNCHERS_hip`
+  4 models, `H3_SCIFI_aim` 5). H1's read-back fails on both alike: its sources are named by the layout before 2026-11-19 (`ASSETS/MODELS/
+  sources/...`), as the plan's §11.6 already records.
+- **The builders:** `family_lab.lock_all_locations()` (every armature of the file) before the save of `build`, `build_long` and `swap`. Run:
+  a new H1 line (17 Agents) and a new launchers' hip line (4) built into `temp/h3_family/lock_family/test/`, and `swap` (a launcher swapped
+  for itself) on a copy of the unlocked original, each saved with 64 locked per Agent and the Hips free.
+- **Still unlocked:** the `POSE_*` files.
 
 ## Next (unchanged from the launchers' list)
 

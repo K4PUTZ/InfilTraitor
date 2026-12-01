@@ -546,7 +546,8 @@ def lock_locations(arm):
     Point) swings each about their common centre and keys the swing as a LOCATION, a pose the game never plays (reproduced: three 2nd
     phalanges turned 30 deg together moved 0.62 / 0.11 / 0.58 cm). Every bone but the Hips gets its location locked, so the viewport turns
     each in place, as Individual Origins does; Python assignments and keyed curves are untouched (the lock is the viewport's). Every builder
-    that writes a timeline calls it before saving; a timeline made from a locked one keeps the lock. Returns how many bones changed."""
+    that writes a timeline calls it before saving, and so does every save of a FAMILY lab scene (`family_lab.lock_all_locations`, every
+    Agent of the line; 2026-12-01: "Trava também"); a file made from a locked one keeps the lock. Returns how many bones changed."""
     n = 0
     for pb in arm.pose.bones:
         lock = pb.name != PREFIX + "Hips"

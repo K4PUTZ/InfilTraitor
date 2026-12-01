@@ -55,7 +55,16 @@ PROP_GLB = {"pistol": os.path.join(ROOT, "ASSETS", "props", "pistol_quaternius",
             "scifi_sniper_vu7qizyae0": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "scifi",
                                                     "Scifi_Sniper-VU7QiZYae0.glb"),
             "scifi_sniper_46615jyfm7": os.path.join(ROOT, "ASSETS", "props", "scifi_sniper_46615jyfm7",   # the pack model joined into one mesh
-                                                    "scifi_sniper_46615jyfm7.glb")}
+                                                    "scifi_sniper_46615jyfm7.glb"),
+            # the sci-fi rifles and the lightning gun (2026-12-01, the Director: sizes in FAMILY_H3_SCIFI_aim_MALE.blend; 14 and 15 his edited meshes)
+            "scifi_ar_mjmajtet9h": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_ar_mjmajtet9h",   # the pack model joined into one mesh
+                                                "scifi_ar_mjmajtet9h.glb"),
+            "scifi_assault_rifle_jqdhburerk": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_assault_rifle_jqdhbureerk",
+                                                           "scifi_assault_rifle_jqdhbureerk.glb"),
+            "scifi_assault_rifle_rgtbojnn3n": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_assault_rifle_rgtbojnn3n",
+                                                           "scifi_assault_rifle_rgtbojnn3n.glb"),
+            "lightning_gun_nl8qwerow2": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "scifi",
+                                                     "Lightning_Gun-Nl8qWErOw2.glb")}
 PREFIX = "mixamorig:"                       # the Blender importer keeps Tripo's colon; Godot turns it into an underscore
 HIDE = ("Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Body_Hair", "Icosphere")   # the pieces the game's DRESSED set hides (`TripoFigure.UNDRESSED_PIECES`)
 EPS_CHANGED = 1e-3                          # a bone the Director moved: its local rotation differs from the base by more than this (quaternion distance)
@@ -912,7 +921,7 @@ LONG_COAT_KEY = "LongDrawFix"
 LONG_SUPPORT_FWD_DEG = 20.0
 LONG_SUPPORT_CURL_DEG = (45.0, 80.0, 50.0)    # each finger's three joints (knuckle, middle, tip)
 LONG_PALM_DEPTH = 0.008                       # from the hand's bone line to the palm's skin
-LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
+LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds", "draw_scifi_ar_mjmajtet9h", "draw_scifi_assault_rifle_jqdhburerk", "draw_scifi_assault_rifle_rgtbojnn3n", "draw_lightning_gun_nl8qwerow2")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
                                                          # is its own (2026-11-24, `family_lab.py seq`)
 
 

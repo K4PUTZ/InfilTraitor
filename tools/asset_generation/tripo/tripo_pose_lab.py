@@ -64,7 +64,14 @@ PROP_GLB = {"pistol": os.path.join(ROOT, "ASSETS", "props", "pistol_quaternius",
             "scifi_assault_rifle_rgtbojnn3n": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_assault_rifle_rgtbojnn3n",
                                                            "scifi_assault_rifle_rgtbojnn3n.glb"),
             "lightning_gun_nl8qwerow2": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "scifi",
-                                                     "Lightning_Gun-Nl8qWErOw2.glb")}
+                                                     "Lightning_Gun-Nl8qWErOw2.glb"),
+            # the submachine guns, held as the rifles (2026-12-02, the Director: "A, como os fuzis"; sizes x1.0 of FAMILY_H3_SMGS_aim_MALE.blend)
+            "submachine_gun": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "quaternius_ultimate_guns_pack", "extracted",
+                                           "Submachine Gun.glb"),
+            "submachine_gun_nsp3juku73": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "quaternius_ultimate_guns_pack",
+                                                      "extracted", "Submachine Gun-nsP3JukU73.glb"),
+            "scifi_smg_nhyahntnim": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_smg_nhyahntnim",   # the pack model joined into one mesh
+                                                 "scifi_smg_nhyahntnim.glb")}
 PREFIX = "mixamorig:"                       # the Blender importer keeps Tripo's colon; Godot turns it into an underscore
 HIDE = ("Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Body_Hair", "Icosphere")   # the pieces the game's DRESSED set hides (`TripoFigure.UNDRESSED_PIECES`)
 EPS_CHANGED = 1e-3                          # a bone the Director moved: its local rotation differs from the base by more than this (quaternion distance)

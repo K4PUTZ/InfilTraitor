@@ -39,6 +39,13 @@ still numbered as in the one H3 file (the numbers he judges them by), the certif
 back relative to it). The grenade launchers have no aimed stage: their scene stands at the HIP (`hip` marker), on the shotgun's grip
 until a grip of their own exists.
 
+THE SUBMACHINE GUNS JOIN H3 (2026-12-02, the Director: "A, como os fuzis"). The plan's H2 (a compact two-handed hold of its own)
+was written before the models were looked at: all three carry a stock (the pack's folding and wire ones, the sci-fi set's solid one),
+so they are held as the rifles are, a sixth group (`H3_SMGS`, numbers 22-24 after the launchers), sized on the shotgun's aim and then
+its hip. Their trigger guards are the side silhouette's enclosed hole in front of the grip, found by rasterising the projected triangles
+(the same measure gives the shotgun's own anchor within 0.003 of its units); the pack's two open at the shotgun's factor, the sci-fi one
+as long as the pack's plain one (0.70 of the reference's length).
+
 A MODEL WITH A GRIP OF ITS OWN (2026-11-24, the Director on the bullpup: "A última arma especificamente tem um design diferente,
 então eu tive que modificar o esqueleto. Vamos já deixar essa empunhadura salva"). He may re-pose the Agent that holds one model.
 The game still plays ONE body per family until POLISH-01 ("a pegada individual por arma pra fase de polimento", 2026-11-23), so
@@ -48,7 +55,7 @@ pose file (`TripoFigure`'s format, the model in its own hand), so the grip is ke
 
 Run inside Blender:
   blender -b --python family_lab.py -- build  <family> <figure> <out .blend> [readback .json] [--marker <name>]
-      <family>: H1, H3, or one of H3's groups (H3_SHOTGUNS, H3_RIFLES, H3_SNIPERS, H3_SCIFI, H3_LAUNCHERS)
+      <family>: H1, H3, or one of H3's groups (H3_SHOTGUNS, H3_RIFLES, H3_SNIPERS, H3_SCIFI, H3_LAUNCHERS, H3_SMGS)
       with a read-back: every model opens where that read-back placed it relative to the reference (the female's file from the
       male's sizes; her own aim, the same pistol, so only the figures' difference is left to adjust)
       --marker: the line at another stop of the timeline than the family's (2026-11-24: the rifles' `hip` after their aim)
@@ -158,6 +165,11 @@ FAMILIES = {
             ("Grenade_Launcher-phmPZCnGOA", os.path.join(PP, "launchers", "Grenade_Launcher-phmPZCnGOA.glb"), 0.8,
              [["Z", 90], ["X", -90], ["Z", 180]], (-0.2432, -0.0885)),
             ("Scifi_Grenade_Launcher-r10Gkf9yDs", os.path.join(PP, "launchers", "Scifi_Grenade_Launcher-r10Gkf9yDs.glb"), 0.8, [["Z", 0]], (0.0988, 0.0616)),
+            # the submachine guns (2026-12-02, the module's header): the trigger guard is the silhouette's hole in front of the grip
+            # (01's stock has two holes of its own, behind it; the sci-fi one a thin slot in its stock)
+            ("Submachine Gun", os.path.join(PACK, "Submachine Gun.glb"), "pack", [["Z", 0]], (0.4198, 0.1234)),
+            ("Submachine Gun-nsP3JukU73", os.path.join(PACK, "Submachine Gun-nsP3JukU73.glb"), "pack", [["Z", 0]], (0.3569, 0.0696)),
+            ("Scifi_Smg-NHYaHnTNIM", os.path.join(PP, "scifi", "Scifi_Smg-NHYaHnTNIM.glb"), 0.70, [["Z", 0]], (0.2262, 0.1199)),
         ],
     },
 }
@@ -169,6 +181,7 @@ H3_GROUPS = {
     "H3_SNIPERS": {"numbers": (9, 10, 11, 12, 16, 17), "marker": "aim"},
     "H3_SCIFI": {"numbers": (13, 14, 15, 18), "marker": "aim"},
     "H3_LAUNCHERS": {"numbers": (19, 20, 21), "marker": "hip"},
+    "H3_SMGS": {"numbers": (22, 23, 24), "marker": "aim"},
 }
 for _group, _spec in H3_GROUPS.items():
     FAMILIES[_group] = dict(FAMILIES["H3"], numbers=list(_spec["numbers"]), marker=_spec["marker"],

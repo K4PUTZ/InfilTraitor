@@ -46,7 +46,7 @@ Hold family = `MOVEMENT_MASTER_PLAN` §11.3 (H1-H8, I1-I7), plus the new ones of
 |---|---|---|
 | Pistols ×4 (the certified one + 3) | H1 | ✅ Quaternius Ultimate Guns Pack |
 | Revolvers ×3 | H1 | ✅ same pack |
-| Submachine guns ×2 | H2 | ✅ same pack |
+| Submachine guns ×2 | H2, held as H3 (2026-12-02: they carry a stock; `MOVEMENT` §11.3) | ✅ same pack |
 | Shotguns ×4 (two full, short stock, sawed-off) | H3 (the sawed-off and the short stock maybe H2: the lab says) | ✅ same pack |
 | Assault rifles ×3 + the bullpup | H3 | ✅ same pack |
 | Sniper rifles ×4 | H3 | ✅ same pack |
@@ -137,7 +137,7 @@ anyone may carry anything, with the same animations (Director, 2026-11-16).
 |---|---|---|---|
 | Pistols | H1 | 4 (guns pack) | |
 | Revolvers | H1 | 3 (guns pack) | |
-| Submachine guns ("uzi") | H2 | 2 (guns pack) + a sci-fi SMG | |
+| Submachine guns ("uzi") | H2, held as H3 | 2 (guns pack) + a sci-fi SMG | |
 | Shotguns | H3 / H2 | 4 (guns pack) | |
 | Assault rifles, bullpup | H3 | 3 + 1 (guns pack) | |
 | Sniper rifles | H3 | 4 (guns pack) + 2 sci-fi | |

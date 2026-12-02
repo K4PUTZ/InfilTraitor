@@ -17,6 +17,12 @@
       "v": 1
     },
     "actors": {
+      "bodies": {
+        "4": "biker_female",
+        "6": "biker_male",
+        "7": "soldier_male",
+        "8": "corp_male"
+      },
       "officers": [
         5
       ],

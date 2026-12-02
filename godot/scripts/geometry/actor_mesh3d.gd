@@ -58,8 +58,14 @@ const RIG_BY_FAMILY := {
 ## whose game clips it plays. `maps`: the model's material name -> its painted map in the character's textures/ folder, read by
 ## the game itself so the Director's edit of that PNG reaches the board on save (Godot reimports it); it replaces the copy inside
 ## the GLB. A head and a uniform are separate maps (2026-11-20), so one head goes with any uniform. The rank-and-file guard (2026-11-19) is the FID's male Standard, retiring `agent_live_enemy_white.glb`.
+## The first THUGS (ENEMIES_MASTER_PLAN §12.15, 2026-12-02) are cut from one Tripo stack and painted from their reference sheet;
+## a map gives a guard one of them by name (`actors.bodies`, `GuardEnemy.body`): the family is "_" + that name.
 const TRIPO_BY_FAMILY := {
 	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}},
+	"_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_female_body.png"}},
+	"_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_male_body.png"}},
+	"_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_soldier_male_body.png"}},
+	"_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_corp_male_body.png"}},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6

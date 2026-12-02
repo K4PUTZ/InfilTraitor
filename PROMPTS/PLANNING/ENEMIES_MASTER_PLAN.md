@@ -820,3 +820,120 @@ instalar no game."*
   - The right piping's top end makes a small white tick at the waistband (Tripo's piece).
   - The Director may improve the uniform later.
   - The stray `Icosphere` still rides in the GLB.
+
+### 12.15 The first THUGS: one Tripo stack cut into four, on the Agent's skeleton, painted from the sheet, on the board (2026-12-02)
+
+The Director drew four characters of the common pool in one reference sheet, stacked from the top down
+(`REFERENCES/ACTORS/ENEMIES/THUGS1_front.png` and `THUGS1_side.png`, 894 x 5121 each), and Tripo made them as ONE model:
+`ASSETS/MODELS/actors/enemies/shared/source/THUGS1.glb`. It is one mesh, 1.0 m for the whole stack, with no UV, no material and no
+rig. It had been saved in the FID guard's `source/` by mistake and was never versioned there; `model_paths.enemy_shared()` names its
+folder now. His names, from the top:
+
+| Body (the map's name) | Folder | Who (§4.1) | Agent base |
+|---|---|---|---|
+| `biker_female` | `BUNSEN/biker_female` | the Bunsen Burners' Prospect, the woman (§12.5) | female |
+| `biker_male` | `BUNSEN/biker_male` | the Bunsen Burners' Prospect, the man (§12.5) | male |
+| `soldier_male` | `CALM_WATERS/soldier_male` | Calm Waters' Operator (§12.4) | male |
+| `corp_male` | `CORP/corp_male` | the Corporation's Operative (§12.6) | male |
+
+Each folder holds `game/ENEMY_<NAME>_LIGHT.glb` and `textures/enemy_<name>_body.png`, the one map (1024 x 1024).
+
+**The chain: three tools in `tools/asset_generation/tripo/`.** Each tool's header has the detail.
+
+1. **`enemy_split_stack.py` (new): cut and fit.**
+   - It cuts the stack at its gaps. Each figure is one closed shell.
+   - 40 loose pieces of up to 8 vertices (124 vertices in all) are reconstruction debris and are dropped.
+   - 4 small pieces are kept with the figure whose height band holds them.
+   - It checks that each figure faces -Y as the Agent does (the toes against the heels); a figure is never turned.
+   - It scales each figure to its Agent base's height: x4.26, x4.29, x4.33 and x4.42. A figure is not the stack's height over four.
+   - It centres each figure on the Agent's body in x and y only, by a point-to-surface fit between the ankles and the chin. The
+     figures moved 23-27 mm in y; the median distance to the Agent's surface is 13-16 mm.
+   - The scale is never fitted: a fitted scale would shrink a thick jacket onto the Agent's shirt.
+2. **`enemy_skin_from_agent.py` (§12.12's tool): the Agent's skeleton and weights.**
+   - Each figure gets the 65 joints and the Agent's weights, with 0 vertices unweighted.
+   - **The limb check, new, only REPORTS.** It counts a vertex of one limb that carries another limb's weight: an arm on a thigh is
+     the hand that would tear off in the walk.
+   - Its first version read the distance to the bare bone segment and flagged 39 of the soldier's vertices. The trousers' surface
+     beside a hand is 2 cm from the finger bones and 8 cm from the thigh's axis. "Repairing" those weights toward the thumb made a
+     sheet of trousers fly with the hand in the run; that was seen in the renders and reverted.
+   - It now reads each bone's CAPSULE: the segment minus the radius measured on the Agent. The four THUGS and both Agent bases carry
+     no crossed vertex.
+   - The red case: the soldier's left hand pushed 3 cm toward his thigh gives 68 crossed vertices; 2 cm gives none.
+   - Walk and run play in the four facings with no tear on all four (Blender renders, `temp/enemies/thugs1/clips/`).
+3. **`enemy_sheet_paint.py` (new): the light build and its map.**
+   - The build: decimated to 5 000 triangles (from 11.6-14.6 k), four influences, smart-projection UVs, one material `Enemy_body`,
+     one keyed rest frame.
+   - The map is the Director's drawing PROJECTED onto the model at rest.
+   - **The fit.** The drawing is laid on the model per view by silhouette overlap (intersection over union): the model's height to
+     the figure's rows, a zoom per axis (0.92-1.08) and a shift in whole pixels. The side drawing's facing is the one that overlaps
+     best. Tripo's models are deeper and wider than their drawings, because it follows the front. Front / side IoU:
+
+     | Body | Front | Side |
+     |---|---|---|
+     | biker_female | 0.914 | 0.913 |
+     | biker_male | 0.911 | 0.900 |
+     | soldier_male | 0.909 | 0.904 |
+     | corp_male | 0.922 (0.847 before the zoom) | 0.919 |
+
+   - **The projection.**
+     - Each texel is painted by the views that see it squarely: weight cos^4, nothing from 54° off (0.12).
+     - A depth buffer per view keeps what is covered unpainted.
+     - Only texels inside the drawing's silhouette are painted; the silhouette is eroded 2 px so the background's fringe stays off.
+     - The side views paint only the head, the neck and the lower body; the arms and the torso take the front alone.
+     - In each view, the lower body is not painted within 24 px of the model's arm.
+   - **The fill.** What no drawing sees squarely (the back, the armpits, between the legs) is filled by diffusion over the mesh's
+     faces, within one body part: the head; the neck with the collar; the torso with the shoulder bones; each arm; the lower body.
+     Each face is weighted by how squarely it was seen. A face no part reaches takes the nearest seen face's colour.
+   - **The rules learned on THUGS1, each from a defect seen in a render:**
+     - The side sheet has a thin line at a pasted tile's edge (column 603), which broke the figure's box. The mask is now opened
+       by 2 px.
+     - The side drawing's arms hang along the body, while the model's stand out as in the front. The side views painted the hands
+       blue with the trousers, and the torso's flanks with the drawn sleeve's shadow, which the fill spread over the whole back.
+       Hence the arms and the torso from the front only.
+     - The drawn hands left skin streaks down the thighs; hence the arm guard.
+     - A dark star on the back came from the shoulder bones counted as the arm; they belong to the torso.
+     - A ponytail was smeared on the back; under cos^4 0.12 a view does not paint.
+   - **The map is a PNG the game reads itself** (`TRIPO_BY_FAMILY` `maps`), so a hand edit reaches the board on save; the GLB
+     carries no image.
+   - **A rerun never overwrites an existing map**, which may carry the Director's hand paint; `ENEMY_PAINT_FORCE=1` repaints it.
+     There is no paint `.blend`: the PNG is the file to paint.
+
+**The engine.**
+- **A body is chosen per guard by the map.** `actors.bodies` maps a guard's index in `patrols`, as a string (the indices `officers`
+  lists), to a body name.
+- **How it reaches the guard.**
+  - It is saved and loaded with the section (`map_sections_v1.gd`).
+  - It is carried to `MapCompiler._build_enemy_defs` (`guard_bodies`) and to `GuardEnemy.body`, set before `attach_pose`.
+- **The name** is a `TRIPO_BY_FAMILY` family without its "_". `_biker_female` plays the female Agent's game clips; the three men
+  play the male's.
+- **A name the table does not hold** is a loud `push_error`, and the guard keeps the FID's uniform.
+- **A body set on an officer** wins over the officer's rig.
+- **This is E-2's "body by map data" (§7).** Faction and rank still have no rules: the four keep `faction = &"agency"`; only their
+  look changed.
+- **PLAYGROUND:** `"bodies": {"4": "biker_female", "6": "biker_male", "7": "soldier_male", "8": "corp_male"}`, at the anchors
+  `guard_4`, `guard_6`, `guard_7` and `guard_8`. The other guards keep the FID guard, and guard 5 is the officer.
+
+**Checked:**
+- **`mapfile_roundtrip_selftest` Test 7.**
+  - The bodies survive a save and a load.
+  - `_build_enemy_defs` gives guard 2 its body and guard 1 none.
+  - A map with no bodies gains no key.
+  - Red first: without the section's line it fails ("bodies did not survive").
+- **On the board.** `capture.py --map PLAYGROUND --still guard_<n> --mode detail --view all` for 4, 6, 7 and 8, with no error in the
+  logs; sheet `temp/takes/thugs1_on_board.png`.
+- **A bad name.** A misspelled body in the map prints the ERROR, and the guard is drawn in the FID uniform.
+- **`verify.py` smoke:** green.
+- **`look` was not run:** the change to PLAYGROUND's look is intended, so the light gate's baseline would differ by design.
+
+**Cost** (under the 5 % rule; not measured on the Moto):
+- Each map imports at 0.67 MiB (ETC2 / S3TC with mipmaps, 1024 x 1024 RGB); each mesh at ~0.2 MB.
+- PLAYGROUND now holds five distinct Tripo enemy bodies (the FID guard and these four). Their memory per distinct model is what §7
+  still owes.
+- The female body loads the female Agent's clip set too.
+
+**Left open:**
+- The three men show a tan patch at the back of the collar and the nape; the woman's collar has a pinkish patch. The cause is not
+  isolated; the neck part holds the skin and the collar together.
+- The drawings' own shading is baked into the albedo.
+- The faces are the drawing's, at the sheet's resolution; the Director may paint them on the PNG.
+- Faction, rank and the clothes' palette per actor are E-2's other half.

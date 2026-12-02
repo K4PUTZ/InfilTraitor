@@ -17,6 +17,8 @@ The layout: one folder per character, the stages inside it.
         agent/shared/          what both figures use: COAT_BASE, AGENT_SURFACE.json; source/ = shared downloads (ignored)
         shared/detail/         the tileable grain maps every actor's surface reads
         enemies/<FACTION>/<character>/   the same stages; skins/<skin>/ for a character's variations
+        enemies/shared/source/           a Tripo STACK: several characters in one download, of any faction (THUGS1), cut
+                                         by tripo/enemy_split_stack.py into each character's stages (ignored)
       props/                   Tripo's prop and gadget generations, raw and split (ignored)
       history/                 earlier steps, kept as record (ignored)
 
@@ -60,6 +62,11 @@ def enemy(faction: str, character: str, stage: str, name: str = "") -> str:
     return _join(MODELS, "actors/enemies", faction, character, stage, name)
 
 
+def enemy_shared(name: str = "") -> str:
+    """what several enemy characters share; source/<file> = a Tripo stack of several characters (enemy_split_stack.py)"""
+    return _join(MODELS, "actors/enemies/shared", name)
+
+
 def props(name: str = "") -> str:
     """Tripo's prop generations (tripo_props<n>_split / _zoned, hand_crossbow, the drone)"""
     return _join(MODELS, "props", name)
@@ -81,7 +88,7 @@ def _sh(figure: str) -> str:
 
 
 def _check(root: str) -> int:
-    dirs = [agent(f, s) for f in FIGURES for s in STAGES] + [agent_shared(), detail(), props(), history()]
+    dirs = [agent(f, s) for f in FIGURES for s in STAGES] + [agent_shared(), detail(), enemy_shared("source"), props(), history()]
     missing = [d for d in dirs if not os.path.isdir(os.path.join(root, d))]
     for d in missing:
         print(f"[model_paths] missing {d}")

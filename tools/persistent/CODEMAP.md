@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104124 lines total** (under `godot/scripts/`)
+**359 scripts · 104197 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -195,7 +195,7 @@
 
 ### `guard_enemy.gd`
 
-`class_name GuardEnemy` · extends `Node2D` · 1320 lines
+`class_name GuardEnemy` · extends `Node2D` · 1329 lines
 
 `godot/scripts/agents/guard_enemy.gd`
 
@@ -243,6 +243,7 @@
 - `var enemy_id: String = ""`
 - `var faction: StringName = &"agency"`
 - `var officer: bool = false`
+- `var body: String = ""`
 - `var cell: Vector2i = Vector2i.ZERO`
 - `var patrol_route: Array[Vector2i] = []`
 - `var patrol_index: int = 0`
@@ -625,7 +626,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1537 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1543 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -644,7 +645,7 @@ extends `ConfirmationDialog` · 64 lines
 - `HeadTurnRef` = `preload("res://godot/scripts/geometry/actor_head_turn3d.gd")`
 - `RIG_DIR` = `"res://ASSETS/ISOMETRIC/source_assets/imported_models/agent/"`
 - `RIG_BY_FAMILY` = `{ "": "agent_live.glb", ## The field officer (2026-11-08): the old agent's model, promoted when the Tripo figure became the agent. "_officer": "agent_live.glb", }`
-- `TRIPO_BY_FAMILY` = `{ "_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}}, }`
+- `TRIPO_BY_FAMILY` = `{ "_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}}, "_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_female_body.png"}}, "_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_male_body.png"}}, "_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_soldier_male_body.png"}}, "_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_corp_male_body.png"}}, }`
 - `METRES_TO_UNITS` = `1.0 / 1.6`
 - `TripoFigureRef` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `TRIPO_FIGURE_FLAG` = `"TRIPO_FIGURE"`
@@ -6785,7 +6786,7 @@ extends `SceneTree` · 58 lines
 
 ### `mapfile_roundtrip_selftest.gd`
 
-extends `SceneTree` · 410 lines
+extends `SceneTree` · 458 lines
 
 `godot/scripts/tools/mapfile_roundtrip_selftest.gd`
 
@@ -8534,7 +8535,7 @@ extends `Node` · 954 lines
 
 ### `file_map_source.gd`
 
-`class_name FileMapSource` · extends `RefCounted` · 220 lines
+`class_name FileMapSource` · extends `RefCounted` · 221 lines
 
 `godot/scripts/world/maps/file_map_source.gd`
 
@@ -8582,7 +8583,7 @@ extends `Node` · 954 lines
 
 ### `map_compiler.gd`
 
-`class_name MapCompiler` · extends `RefCounted` · 728 lines
+`class_name MapCompiler` · extends `RefCounted` · 732 lines
 
 `godot/scripts/world/maps/map_compiler.gd`
 
@@ -8718,7 +8719,7 @@ extends `Node` · 954 lines
 
 ### `map_sections_v1.gd`
 
-`class_name MapSectionsV1` · extends `RefCounted` · 441 lines
+`class_name MapSectionsV1` · extends `RefCounted` · 445 lines
 
 `godot/scripts/world/maps/persistence/map_sections_v1.gd`
 
@@ -8741,7 +8742,7 @@ extends `Node` · 954 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10499 lines
+extends `Node2D` · 10500 lines
 
 `godot/scripts/world/room.gd`
 

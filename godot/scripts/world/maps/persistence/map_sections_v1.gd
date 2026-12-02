@@ -367,11 +367,15 @@ static func register_props(registry) -> void:
 	))
 
 ## `officers` (optional, added 2026-11-08): the indices into `guards` of the guards that are field OFFICERS (they wear the old agent's
-## model, `GuardEnemy.officer`); absent = every guard is a soldier. Kept only when present, so a map that never names one round-trips
+## model, `GuardEnemy.officer`); absent = every guard is a soldier. `bodies` (optional, added 2026-12-02): an index into `guards`
+## (as a string) -> the BODY that guard wears (`GuardEnemy.body`, a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its "_");
+## absent = every guard wears the rank-and-file's. Each is kept only when present, so a map that never names one round-trips
 ## byte for byte.
 static func _actors_with_officers(source: Dictionary, out: Dictionary) -> Dictionary:
 	if source.has("officers"):
 		out["officers"] = source["officers"]
+	if source.has("bodies"):
+		out["bodies"] = source["bodies"]
 	return out
 
 

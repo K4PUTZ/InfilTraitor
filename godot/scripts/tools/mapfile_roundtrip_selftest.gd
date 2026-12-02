@@ -30,6 +30,8 @@ func _init() -> void:
 		all_pass = false
 	if not _test_actors_officers():
 		all_pass = false
+	if not _test_actors_bodies():
+		all_pass = false
 
 	print("\n" + "=".repeat(70))
 	if all_pass:
@@ -77,6 +79,52 @@ func _test_actors_officers() -> bool:
 		return false
 	print("  ✓ a map with no officers gains no key")
 	print("  PASS: actors_officers\n")
+	return true
+
+
+## Test 7 (2026-12-02): `actors.bodies` (an index into `guards`, as a string -> the body that guard wears, ENEMIES §12.15) survives a
+## save and a load, a map that never names one does NOT gain the key, and the compiler hands each guard its body (the others none).
+func _test_actors_bodies() -> bool:
+	print("[TEST 7] actors.bodies: kept when present, absent when not, on the guard's def\n")
+	var registry = MapSectionRegistryClass.new()
+	MapSectionsV1Class.register_all(registry)
+	var service = MapFileServiceClass.new(registry)
+	var path: String = "user://test_bodies.map.json"
+	var base = {"id": "BODIES_MAP", "meta": {"title": "Bodies"}, "sections": {
+		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
+		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]], [[6, 6], [7, 6]]], "bodies": {"1": "biker_female"}},
+	}}
+	var saved = service.save_file(path, base)
+	if not saved["ok"]:
+		print("  ✗ save failed: %s" % saved["errors"])
+		return false
+	var loaded = service.load_file(path)
+	if not loaded["ok"]:
+		print("  ✗ load failed: %s" % loaded["errors"])
+		return false
+	var bodies: Dictionary = (loaded["spec"]["sections"]["actors"] as Dictionary).get("bodies", {})
+	if bodies.size() != 1 or String(bodies.get("1", "")) != "biker_female":
+		print("  ✗ bodies did not survive: %s" % [loaded["spec"]["sections"]["actors"]])
+		return false
+	print("  ✓ bodies {1: biker_female} survived the save and the load")
+	var defs: Array[Dictionary] = MapCompiler._build_enemy_defs([[Vector2i(3, 3), Vector2i(4, 3)], [Vector2i(6, 6), Vector2i(7, 6)]],
+			Vector2i.ZERO, Vector2i(1, 1), {}, Vector2i(20, 15), [], bodies)
+	if defs.size() != 2 or String(defs[0]["body"]) != "" or String(defs[1]["body"]) != "biker_female":
+		print("  ✗ the compiler's defs carry the wrong bodies: %s" % [defs.map(func(d: Dictionary) -> String: return String(d["body"]))])
+		return false
+	print("  ✓ the compiler gives guard 2 the biker_female and guard 1 none")
+	var plain = {"id": "NO_BODIES_MAP", "meta": {"title": "Plain"}, "sections": {
+		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
+		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]]]},
+	}}
+	service.save_file(path, plain)
+	var reloaded = service.load_file(path)
+	DirAccess.remove_absolute(path)
+	if not reloaded["ok"] or (reloaded["spec"]["sections"]["actors"] as Dictionary).has("bodies"):
+		print("  ✗ a map with no bodies gained the key: %s" % [reloaded["spec"]["sections"]["actors"]])
+		return false
+	print("  ✓ a map with no bodies gains no key")
+	print("  PASS: actors_bodies\n")
 	return true
 
 

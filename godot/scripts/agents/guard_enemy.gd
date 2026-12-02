@@ -89,6 +89,10 @@ var faction: StringName = &"agency"
 ## A field OFFICER (2026-11-08): wears the old agent's model (`ActorMesh3D` family `_officer`) instead of the rank-and-file's body (the FID's Standard, `ActorMesh3D.TRIPO_BY_FAMILY`, 2026-11-19). Only the
 ## look so far; rank has no rules yet (GAMEPLAY milestone). Set by `Room._spawn_guards` from the map's `actors.officers`, before `attach_pose`.
 var officer: bool = false
+## The BODY a map gives this guard (2026-12-02, ENEMIES_MASTER_PLAN §12.15): a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its
+## leading "_" (biker_female, biker_male, soldier_male, corp_male); "" = the rank-and-file's (or the officer's). Only the look:
+## faction and rank have no rules yet. Set by `Room._spawn_guards` from the map's `actors.bodies`, before `attach_pose`.
+var body: String = ""
 var cell: Vector2i = Vector2i.ZERO
 var patrol_route: Array[Vector2i] = []
 var patrol_index: int = 0
@@ -1207,6 +1211,11 @@ func attach_pose(p_room: Node) -> bool:
 	## response from test_white (ambient 0.75) to prevent the "branco virou cinza"
 	## issue. The faceless dark-suit _enemy palette remains in the repo.
 	s.frame_family = "_officer" if officer else "_enemy_white"
+	if not body.is_empty():
+		if ActorMesh3D.TRIPO_BY_FAMILY.has("_" + body):
+			s.frame_family = "_" + body
+		else:
+			push_error("[GuardEnemy] %s: the map's body '%s' is not one of %s; it keeps '%s'" % [enemy_id, body, ActorMesh3D.TRIPO_BY_FAMILY.keys(), s.frame_family])
 	## WHITE-AMBIENT-01 bracket knob, dev-only: dress the guard in another baked
 	## palette family without editing this line between runs. A bracket compared
 	## across separate edits is a bracket compared across separate binaries, and

@@ -9,6 +9,8 @@
       agent/shared/         COAT_BASE, AGENT_SURFACE.json; source/ = the shared downloads (ignored)
       shared/detail/        the tileable grain maps
       enemies/<FACTION>/<character>/   the same stages; skins/<skin>/ for a character's variations
+      enemies/shared/source/  a Tripo STACK, several characters in one download, any faction (THUGS1.glb, 2026-12-02); cut into the
+                            characters' own folders by tools/asset_generation/tripo/enemy_split_stack.py (ignored)
     props/                  Tripo's prop and gadget generations, raw, split and zoned (was sources/tripo_props*; ignored)
     history/                earlier steps (ignored)
 

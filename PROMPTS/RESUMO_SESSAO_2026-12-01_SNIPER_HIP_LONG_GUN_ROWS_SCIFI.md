@@ -25,3 +25,12 @@ Picks up `RESUMO_SESSAO_2026-11-30_LAUNCHERS_FEMALE.md` §Close. The full record
 ## Next
 
 H2 (the submachine guns), then `MOVEMENT` §11.6 step 12 (pump, bolt, reloads). The clubs (10 CC0 models on his disk) wait for M1 / M2 a place in the order.
+
+## Planned for the next session (the Director, 2026-12-02)
+
+Four new characters generated in ONE Tripo model from a reference sheet (a woman in green henley and jeans; a bald bearded man, the same
+dress; a grey-haired man in grey tactical shirt and cargo trousers; a man in a purple shirt and black trousers). They were designed to wear
+the Agent's body and rig (as the FID guard: `enemy_skin_from_agent.py`), not Tripo's. He exports the stack at H = 4000 mm (THUGS1, GLB);
+then: split the four at their gaps, measure each and scale it to the Agent's height (not 4000 / 4: the gaps and the boots change it), face
+each forward and fit it to the matching Agent body (the woman to the female), skin with our rig. Owed by him: the file's path, and each
+one's faction and name (folders `ASSETS/MODELS/actors/enemies/<FACTION>/<character>/`). Tripo's own unit rule stays: one figure = 1 m.

@@ -1,0 +1,60 @@
+{
+  "id": "scifi_smg_nhyahntnim",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.85,
+    0.7,
+    0.5,
+    0.3
+  ],
+  "destroy_multiplier": 0.2,
+  "punch": 0.22,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "medium"
+  },
+  "tags": [
+    "firearm",
+    "automatic",
+    "smg",
+    "scifi"
+  ],
+  "soot_radius": 2,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/scifi_smg_nhyahntnim/scifi_smg_nhyahntnim.glb",
+    "surface_materials": {
+      "White": "plastic",
+      "Black": "rubber",
+      "Grey": "painted_metal",
+      "Main": "painted_metal"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 1.83899,
+          "pos": [
+            0.07342,
+            -0.43579,
+            -1e-05
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-02",
+    "muzzle": [
+      1.2563,
+      0.3853,
+      0.0003
+    ],
+    "draw": "draw_scifi_smg_nhyahntnim"
+  }
+}

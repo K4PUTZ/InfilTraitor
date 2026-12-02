@@ -928,7 +928,7 @@ LONG_COAT_KEY = "LongDrawFix"
 LONG_SUPPORT_FWD_DEG = 20.0
 LONG_SUPPORT_CURL_DEG = (45.0, 80.0, 50.0)    # each finger's three joints (knuckle, middle, tip)
 LONG_PALM_DEPTH = 0.008                       # from the hand's bone line to the palm's skin
-LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds", "draw_scifi_ar_mjmajtet9h", "draw_scifi_assault_rifle_jqdhburerk", "draw_scifi_assault_rifle_rgtbojnn3n", "draw_lightning_gun_nl8qwerow2")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
+LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds", "draw_scifi_ar_mjmajtet9h", "draw_scifi_assault_rifle_jqdhburerk", "draw_scifi_assault_rifle_rgtbojnn3n", "draw_lightning_gun_nl8qwerow2", "draw_submachine_gun", "draw_submachine_gun_nsp3juku73", "draw_scifi_smg_nhyahntnim")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
                                                          # is its own (2026-11-24, `family_lab.py seq`)
 
 

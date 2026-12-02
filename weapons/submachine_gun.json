@@ -1,0 +1,68 @@
+{
+  "id": "submachine_gun",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.85,
+    0.7,
+    0.5,
+    0.3
+  ],
+  "destroy_multiplier": 0.2,
+  "punch": 0.22,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "medium"
+  },
+  "tags": [
+    "firearm",
+    "automatic",
+    "smg"
+  ],
+  "soot_radius": 2,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/submachine_gun/submachine_gun.glb",
+    "surface_materials": {
+      "Metal": "steel_dark",
+      "Black": "rubber",
+      "Black2": "rubber",
+      "LightMetal": "metal",
+      "DarkMetal": "steel_dark",
+      "Wood": "wood",
+      "DarkWood": "wood",
+      "Grey": "painted_metal",
+      "Main": "painted_metal",
+      "MainDark": "steel_dark",
+      "MainLight": "metal",
+      "Green": "painted_metal",
+      "Glass": "plastic"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 1.0,
+          "pos": [
+            0.0696,
+            -0.3387,
+            0.0
+          ],
+          "quat": [
+            -0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-02",
+    "muzzle": [
+      2.2489,
+      0.5672,
+      -0.0
+    ],
+    "draw": "draw_submachine_gun"
+  }
+}

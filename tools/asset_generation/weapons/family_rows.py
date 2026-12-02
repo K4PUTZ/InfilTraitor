@@ -187,6 +187,7 @@ if __name__ == "__main__" and "--attachments" in sys.argv:
 # vai ser só pra o que ainda não foi feito"; the numbers copied from the family's row: "Sim, copia da família") ----------------------------------
 # lab name -> (row id = the model id of its timeline `draw_<id>`, template row, extra tags, surface materials). Held as the shotgun (one body);
 # `model.draw` names the row's own timeline, played on every figure that has it (`ActorMesh3D`), the family's with `held_like` on one that does not.
+LONG_PACK = dict(PACK, Main="painted_metal", MainDark="steel_dark", MainLight="metal", Green="painted_metal", Glass="plastic")
 H3_OWN = {
     # the pack's other PUMP shotgun (2026-11-26, the Director: "Para as outras shotguns que tem a bomba, usamos o mesmo mecanismo"; "Pode instalar")
     "02 Shotgun-ZmPTnh7njL": ("shotgun_zmptnh7njl", "shotgun", [], PACK),
@@ -202,6 +203,11 @@ H3_OWN = {
     "15 Scifi_Assault_Rifle-RGtBoJNn3N": ("scifi_assault_rifle_rgtbojnn3n", "assault_rifle", ["scifi"], SCIFI),
     "18 Lightning_Gun-Nl8qWErOw2": ("lightning_gun_nl8qwerow2", "assault_rifle", ["scifi", "energy"],
                                     dict(SCIFI, Barrel="metal", Detail="plastic", Trigger="rubber")),
+    # the submachine guns, held as the rifles (2026-12-02, the Director: "as tres submetralhadoras masculinas estão prontas. Pode instalar");
+    # by the own-row rule the id is the timeline's model id, so `smg` (the template, no model) keeps its numbers and stays modelless
+    "22 Submachine Gun": ("submachine_gun", "smg", [], LONG_PACK),
+    "23 Submachine Gun-nsP3JukU73": ("submachine_gun_nsp3juku73", "smg", [], LONG_PACK),
+    "24 Scifi_Smg-NHYaHnTNIM": ("scifi_smg_nhyahntnim", "smg", ["scifi"], SCIFI),
 }
 
 
@@ -212,7 +218,6 @@ H3_OWN = {
 # (`assault_rifle`, `sniper_rifle`, as `revolver` did in H1); the others keep their pack id, as the own rows do; the sniper the Director
 # stripped of its bipod (2026-11-25) keeps the folder of that edit. Their own grips (the snipers' head on the scope: `own_grip` in the
 # read-back) are POLISH-01's. The surface map is for the copy on a table or the floor (the hand keeps the model's own colours).
-LONG_PACK = dict(PACK, Main="painted_metal", MainDark="steel_dark", MainLight="metal", Green="painted_metal", Glass="plastic")
 H3_FAMILY = {
     "05 Assault Rifle": ("assault_rifle", "assault_rifle", [], LONG_PACK),
     "06 Assault Rifle-Bgvuu4CUMV": ("assault_rifle_bgvuu4cumv", "assault_rifle", [], LONG_PACK),

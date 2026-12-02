@@ -220,6 +220,13 @@ func is_launcher() -> bool:
 	return String(gameplay.get("class", "")) == "launcher"
 
 
+## A long gun fired from the HIP alone (Director, 2026-12-01, the lightning gun: *"a gente vai fazer só o tiro do HIP por padrão"*; `WEAPON` D43):
+## its row's `gameplay.stances` is ["hip"]. No hip / aim choice; the draw stops at the hip, which is its timeline's end.
+func hip_only() -> bool:
+	var s: Variant = gameplay.get("stances", [])
+	return s is Array and (s as Array).size() == 1 and String((s as Array)[0]) == "hip"
+
+
 ## The model's frame in its family reference's frame, on the figure `figure` (its own when the row has one, else the shared one).
 ## IDENTITY (the reference's own place) when the row names no grip for that figure, which its load already said.
 func held_rel_for(figure: String) -> Transform3D:

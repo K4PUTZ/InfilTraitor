@@ -1,0 +1,85 @@
+{
+  "id": "lightning_gun_nl8qwerow2",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.75,
+    0.8,
+    0.7,
+    0.55,
+    0.4,
+    0.25
+  ],
+  "destroy_multiplier": 0.45,
+  "punch": 0.5,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "medium_long",
+    "stances": [
+      "hip"
+    ]
+  },
+  "tags": [
+    "firearm",
+    "rifle",
+    "automatic",
+    "assault_rifle",
+    "scifi",
+    "energy"
+  ],
+  "blowout": 0.65,
+  "soot_radius": 3,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/lightning_gun_nl8qwerow2/lightning_gun_nl8qwerow2.glb",
+    "surface_materials": {
+      "White": "plastic",
+      "Black": "rubber",
+      "Grey": "painted_metal",
+      "Main": "painted_metal",
+      "Barrel": "metal",
+      "Detail": "plastic",
+      "Trigger": "rubber"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 0.96378,
+          "pos": [
+            -0.13492,
+            -0.39541,
+            -0.0
+          ],
+          "quat": [
+            -0.0,
+            -0.70711,
+            -0.0,
+            0.70711
+          ]
+        },
+        "female": {
+          "scale": 0.96379,
+          "pos": [
+            -0.13492,
+            -0.39541,
+            -0.0
+          ],
+          "quat": [
+            0.0,
+            -0.70711,
+            -0.0,
+            0.7071
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-01",
+    "muzzle": [
+      -0.0,
+      0.3608,
+      -3.1127
+    ],
+    "draw": "draw_lightning_gun_nl8qwerow2"
+  }
+}

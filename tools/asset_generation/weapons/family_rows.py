@@ -195,6 +195,13 @@ H3_OWN = {
     "08 Bullpup": ("bullpup", "assault_rifle", [], PACK),
     "16 Scifi_Sniper-46615JyFm7": ("scifi_sniper_46615jyfm7", "sniper_rifle", ["scifi"], SCIFI),
     "17 Scifi_Sniper-VU7QiZYae0": ("scifi_sniper_vu7qizyae0", "sniper_rifle", ["scifi"], SCIFI),
+    # the sci-fi rifles and the lightning gun (2026-12-01, the Director's sizes; 14 and 15 his edited meshes, 13 joined into one mesh; the
+    # lightning gun fires from the hip alone: its row gains `gameplay.stances` ["hip"] by hand, kept by every later run)
+    "13 Scifi_AR-MJmAjTeT9h": ("scifi_ar_mjmajtet9h", "assault_rifle", ["scifi"], SCIFI),
+    "14 Scifi_Assault_Rifle-JqdHbURERk": ("scifi_assault_rifle_jqdhburerk", "assault_rifle", ["scifi"], SCIFI),
+    "15 Scifi_Assault_Rifle-RGtBoJNn3N": ("scifi_assault_rifle_rgtbojnn3n", "assault_rifle", ["scifi"], SCIFI),
+    "18 Lightning_Gun-Nl8qWErOw2": ("lightning_gun_nl8qwerow2", "assault_rifle", ["scifi", "energy"],
+                                    dict(SCIFI, Barrel="metal", Detail="plastic", Trigger="rubber")),
 }
 
 

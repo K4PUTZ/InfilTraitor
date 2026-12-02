@@ -1,0 +1,78 @@
+{
+  "id": "scifi_assault_rifle_jqdhburerk",
+  "delivery": "LINE",
+  "step_multipliers": [
+    1.0,
+    0.75,
+    0.8,
+    0.7,
+    0.55,
+    0.4,
+    0.25
+  ],
+  "destroy_multiplier": 0.45,
+  "punch": 0.5,
+  "gameplay": {
+    "class": "firearm",
+    "range_band": "medium_long"
+  },
+  "tags": [
+    "firearm",
+    "rifle",
+    "automatic",
+    "assault_rifle",
+    "scifi"
+  ],
+  "blowout": 0.65,
+  "soot_radius": 3,
+  "held_as": "shotgun",
+  "model": {
+    "path": "res://ASSETS/props/scifi_assault_rifle_jqdhburerk/scifi_assault_rifle_jqdhburerk.glb",
+    "surface_materials": {
+      "White": "plastic",
+      "Black": "rubber",
+      "Grey": "painted_metal",
+      "Main": "painted_metal"
+    },
+    "held_like": {
+      "weapon": "shotgun",
+      "figures": {
+        "male": {
+          "scale": 2.27816,
+          "pos": [
+            -0.06214,
+            -0.3693,
+            0.0
+          ],
+          "quat": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "female": {
+          "scale": 2.27816,
+          "pos": [
+            -0.06214,
+            -0.3693,
+            0.0
+          ],
+          "quat": [
+            0.0,
+            0.0,
+            -0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "size_certified": "2026-12-01",
+    "muzzle": [
+      1.1678,
+      0.2755,
+      0.0002
+    ],
+    "draw": "draw_scifi_assault_rifle_jqdhburerk"
+  }
+}

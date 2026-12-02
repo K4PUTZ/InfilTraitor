@@ -392,7 +392,8 @@ func _begin_flow(guard_index: int) -> void:
 		agent.set_shot_stance(stances)   ## the long draw stops at the hip (both shots), or goes on to the shoulder (the aimed one alone)
 	## ⚠️ THE MENU IS THE FIRST THING THAT HAPPENS (Director, 2026-08-20: *"a gente poderia chamar o menu imediatamente no clique sobre o
 	## inimigo, e depois iniciar o cálculo"*): opening it costs 0.3 ms; the draw and the warm come after it.
-	var at_hip: bool = stances == STANCE_HIP and _held_stance() == STANCE_HIP
+	## a weapon with the hip shot alone (`WeaponDef.hip_only`: the lightning gun, 2026-12-01) skips the hip's choice and goes on to its target
+	var at_hip: bool = stances == STANCE_HIP and _held_stance() == STANCE_HIP and not (row != null and row.hip_only())
 	if at_hip:
 		_open_stance_menu()
 	agent.set_grip(GRIP_AIMED)   ## the draw (nothing when it is out already)

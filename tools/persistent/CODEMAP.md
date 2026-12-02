@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104116 lines total** (under `godot/scripts/`)
+**359 scripts · 104124 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -3981,7 +3981,7 @@ extends `RefCounted` · 63 lines
 
 ### `weapon_def.gd`
 
-`class_name WeaponDef` · 251 lines
+`class_name WeaponDef` · 258 lines
 
 `godot/scripts/systems/destruction/weapon_def.gd`
 
@@ -4030,6 +4030,7 @@ extends `RefCounted` · 63 lines
 
 **Public API**
 - `func is_launcher() -> bool:`
+- `func hip_only() -> bool:`
 - `func held_rel_for(figure: String) -> Transform3D:`
 - `func world_scale() -> float:`
 - `func world_size(rotation_deg: Vector3 = Vector3.ZERO) -> Vector3:`
@@ -8096,7 +8097,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1663 lines
+`class_name AgentShotController` · 1664 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 

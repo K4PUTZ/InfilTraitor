@@ -261,16 +261,23 @@ clips, so a coat generated on them needs keys for those alone.
 
 ## 7. What exists, and the engine gap
 
-- **On the board today:** the guards wear `agent_live_enemy_white.glb` (the pre-Tripo rig, 20 joints, a white blazer) and the field
-  officers `agent_live.glb` (the old Agent, promoted on 2026-11-08: `guard_enemy.gd`'s `officer`, the map's `actors.officers`), through
-  `ActorMesh3D.RIG_BY_FAMILY`. Rank has no rules yet (GAMEPLAY). Per faction, the actor shader knows only the reveal silhouette's colours
-  (`REVEAL_PALETTES`), not the clothes'.
+- **On the board today (2026-12-02):**
+  - The rank-and-file guards wear the FID's male Standard on the Tripo rig (`ENEMY_FID_MALE_LIGHT.glb`, §12.13-12.14).
+  - A map can give a guard one of the four THUGS by name (`actors.bodies`, §12.15).
+  - `agent_live_enemy_white.glb` is no longer read.
+  - The field officers still wear `agent_live.glb` through `ActorMesh3D.RIG_BY_FAMILY`. That is the old Agent, promoted on
+    2026-11-08: `guard_enemy.gd`'s `officer`, the map's `actors.officers`.
+  - Rank has no rules yet (GAMEPLAY).
+  - Per faction, the actor shader knows only the reveal silhouette's colours (`REVEAL_PALETTES`), not the clothes'.
+  - Until 2026-11-19 the guards wore `agent_live_enemy_white.glb`: the pre-Tripo rig, 20 joints, a white blazer.
 - **The path exists:** the `TRIPO_FIGURE` flag already puts the Tripo Agent on every actor of a room. Measured on the Moto (`ACTOR`
   D105): a room's 10 actors on the Tripo idle 20.8-20.9 ms against 20.5-20.7 on the old rig; 9 LIGHT figures walking +5.0 ms (about
   0.55 ms each); PSS +10 to +20 MB.
 - **The engine step (E-2):** a guard's model chosen by map data (faction, rank, body), the clothes' palette per actor, rigid pieces on
   sockets, the two old rigs retired; then the cost of N DISTINCT models in one segment on the Moto (the memory per model is unmeasured).
   This answers the mesh half of `PERFORMANCE_BUDGET` Q4; rule 2 already settled its rig half.
+  - **Built so far:** the guards on the Tripo rig (§12.13) and a guard's body by map data (§12.15).
+  - **Open:** faction and rank by map data, the clothes' palette per actor, the socket pieces, the officers' old rig and the Moto.
 
 ## 8. Findings for the owner plans (not acted on)
 
@@ -297,9 +304,9 @@ clips, so a coat generated on them needs keys for those alone.
 |---|---|
 | **E-0** ✅ | This survey (2026-11-18) |
 | E-1 | The answer to §9; the reference sheets for the first slice (prompts as in `ITEMS` §7, for Tripo): the FID pool, the FID officers' own pieces (hair, hats, shoes, belts, ties; shirts and trousers by texture, §6), Graves, the four sub-leaders at the station door, with Marlow and a few civilians (§3.5) |
-| E-2 | The engine (§7): guards on the Tripo rig by map data, the clothes' palette per actor, socket pieces, the old rigs retired; the Moto |
+| E-2 🟡 | The engine (§7): guards on the Tripo rig by map data, the clothes' palette per actor, socket pieces, the old rigs retired; the Moto. **Built:** the guards on the Tripo rig (§12.13); a guard's body by map data (§12.15) |
 | E-3 | The first slice through `build_agents.sh` (the light build), judged in the four real facings |
-| E-4 | The other three factions' pools and officers, one per territory, each measured on the Moto before the next |
+| E-4 | The other three factions' pools and officers, one per territory, each measured on the Moto before the next. **Started out of this order on 2026-12-02:** four pool bodies of three factions at once (the Bunsen Burners' biker woman and man, Calm Waters' soldier, the Corporation's man; §12.15). None was measured on the Moto |
 | E-5 | The named characters chapter by chapter; the counter units' gear with the counters' AI; the machines with theirs |
 
 ## 11. Totals
@@ -311,7 +318,7 @@ clips, so a coat generated on them needs keys for those alone.
 | ... of them heavy | 3: Kessler, Hardcastle, "Deacon" | |
 | Field officers | the Agent's two bodies + the coat in 4 faction colours (2 ranks; the 4 Freelance captains among them); per faction their own hair, hats, shoes, belts and ties (meshes) and shirts and trousers (textures), §6 | the old Agent, a placeholder |
 | Enemy weapons | `ITEMS`' models + a sling for the long guns; the carry poses are `MOVEMENT` §11.6 step 11 (§5a) | the pistol cycle only |
-| Pool bodies | route A ~10 shared, route B ~16 (4 per faction) | the white blazer, a placeholder |
+| Pool bodies | route A ~10 shared, route B ~16 (4 per faction) | 5: the FID's male guard (§12.12-12.14) and the four THUGS (§12.15). The white blazer placeholder is no longer read (2026-11-19) |
 | Rank pieces | `COSMETICS` §8.3's, rigid wherever they can be | none |
 | Counter-unit gear | ~22-26 pieces, 3 of them suits | none |
 | Machines | 16: 15 meshes + the K9 | none |

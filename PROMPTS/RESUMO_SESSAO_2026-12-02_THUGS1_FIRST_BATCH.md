@@ -29,3 +29,21 @@ Picks up `RESUMO_SESSAO_2026-12-01_SNIPER_HIP_LONG_GUN_ROWS_SCIFI.md` §"Planned
   5 % rule).
 - `look` was not run: the change to PLAYGROUND's look is intended. A stored light baseline older than `92c51437` shows the FID
   guards where the THUGS now stand: retake it (`verify.py --baseline`) before the next `look` / `full`.
+
+## Planned for the next session (the Director, 2026-12-02)
+
+Asked whether Claude should fix the collar patches in the tool or leave them to his hand paint, he answered: *"Vou trabalhar as
+roupas amanhã."* So the collar is his, inside his work on the THUGS' clothes. What that work starts from:
+
+- **The maps.** Each body's map is
+  `ASSETS/MODELS/actors/enemies/<FACTION>/<name>/textures/enemy_<name>_body.png`: 1024 x 1024, on smart-projection UVs.
+  - The islands are scattered pieces, not a tailor's layout, so painting on the model (Blender's texture paint) is easier than on
+    the flat PNG.
+  - A paint `.blend`, the model at rest wearing the PNG by path like the FID's `work/FACE_PAINT_ENEMY_FID_MALE.blend`, was not made.
+  - A saved PNG reaches the board, because Godot reimports it.
+- **A rerun of `enemy_sheet_paint.py`** refuses to overwrite a map. `ENEMY_PAINT_FORCE=1` repaints it and loses the hand paint.
+- **`enemy_uniform.py` does not apply as is.** It makes the FID guard's tailored uniform and expects Tripo's garments as separate
+  pieces: it stops without exactly one shirt and one trousers piece (§12.14). Each THUGS figure is one shell.
+- **The reproducible view** is `capture.py --map PLAYGROUND --still guard_<4|6|7|8> --mode detail --view all`.
+- **The previews and the walk / run renders** of this session came from scripts in the session's scratchpad, which were not kept.
+  Their outputs stay in `temp/enemies/thugs1/` until `temp/` is cleared.

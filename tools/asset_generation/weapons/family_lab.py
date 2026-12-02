@@ -55,7 +55,7 @@ pose file (`TripoFigure`'s format, the model in its own hand), so the grip is ke
 
 Run inside Blender:
   blender -b --python family_lab.py -- build  <family> <figure> <out .blend> [readback .json] [--marker <name>]
-      <family>: H1, H3, or one of H3's groups (H3_SHOTGUNS, H3_RIFLES, H3_SNIPERS, H3_SCIFI, H3_LAUNCHERS, H3_SMGS)
+      <family>: H1, H3, or one of H3's groups (H3_SHOTGUNS, H3_RIFLES, H3_SNIPERS, H3_SCIFI, H3_LAUNCHERS, H3_SMGS, M2_CLUBS)
       with a read-back: every model opens where that read-back placed it relative to the reference (the female's file from the
       male's sizes; her own aim, the same pistol, so only the figures' difference is left to adjust)
       --marker: the line at another stop of the timeline than the family's (2026-11-24: the rifles' `hip` after their aim)
@@ -170,6 +170,16 @@ FAMILIES = {
             ("Submachine Gun", os.path.join(PACK, "Submachine Gun.glb"), "pack", [["Z", 0]], (0.4198, 0.1234)),
             ("Submachine Gun-nsP3JukU73", os.path.join(PACK, "Submachine Gun-nsP3JukU73.glb"), "pack", [["Z", 0]], (0.3569, 0.0696)),
             ("Scifi_Smg-NHYaHnTNIM", os.path.join(PP, "scifi", "Scifi_Smg-NHYaHnTNIM.glb"), 0.70, [["Z", 0]], (0.2262, 0.1199)),
+            # the two-hand clubs, M2 (2026-12-02, the Director: "só prepara a cena com a família de porretes pra gente ratificar os
+            # tamanhos"): frame = the tip toward +X (the thicker end), anchor = the handle 10 % of the length from the knob (where the
+            # shotgun's grip is, in the right hand), found by a scratch probe on the meshes; lengths from ~0.84 m bats and a ~0.95 m golf club
+            ("Baseball_Bat-i2JCd3w8gh", os.path.join(PP, "clubs", "Baseball_Bat-i2JCd3w8gh.glb"), 0.80, [["Z", 0]], (-0.2574, 0.4393)),
+            ("Baseball_Bat-K24oYy6R7c", os.path.join(PP, "clubs", "Baseball_Bat-K24oYy6R7c.glb"), 0.80, [["Z", -90]], (-0.5353, -0.0078)),
+            ("Baseball_Bat-POXTjdMP2c", os.path.join(PP, "clubs", "Baseball_Bat-POXTjdMP2c.glb"), 0.80, [["Y", 90]], (-0.2739, 0.007)),
+            ("Basebat-dFBLs83Ncn", os.path.join(PP, "clubs", "Basebat-dFBLs83Ncn.glb"), 0.80, [["Y", 90]], (-1.7673, 0.0699)),
+            ("Wooden_Bat_Barbed-HSM4KnggSz", os.path.join(PP, "clubs", "Wooden_Bat_Barbed-HSM4KnggSz.glb"), 0.80, [["Z", -90], ["Z", 180]], (-0.2064, 0.0)),
+            ("Wooden_Bat_Saw-PIRZIV4aVN", os.path.join(PP, "clubs", "Wooden_Bat_Saw-PIRZIV4aVN.glb"), 0.80, [["Z", -90], ["Z", 180]], (-0.193, 0.0)),
+            ("Golf_Club-26nMm9C7Bw", os.path.join(PP, "clubs", "Golf_Club-26nMm9C7Bw.glb"), 0.90, [["Y", 90]], (-0.0167, 0.0)),
         ],
     },
 }
@@ -182,6 +192,7 @@ H3_GROUPS = {
     "H3_SCIFI": {"numbers": (13, 14, 15, 18), "marker": "aim"},
     "H3_LAUNCHERS": {"numbers": (19, 20, 21), "marker": "hip"},
     "H3_SMGS": {"numbers": (22, 23, 24), "marker": "aim"},
+    "M2_CLUBS": {"numbers": (25, 26, 27, 28, 29, 30, 31), "marker": "hip"},   # the clubs on the shotgun's hip, for their sizes only (ITEMS §2.3)
 }
 for _group, _spec in H3_GROUPS.items():
     FAMILIES[_group] = dict(FAMILIES["H3"], numbers=list(_spec["numbers"]), marker=_spec["marker"],

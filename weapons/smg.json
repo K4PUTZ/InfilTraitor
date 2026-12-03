@@ -20,5 +20,11 @@
     "automatic"
   ],
   "soot_radius": 2,
-  "held_as": "shotgun"
+  "held_as": "shotgun",
+  "burst": {
+    "count": 3,
+    "interval_s": 0.08,
+    "climb_deg": 1.5,
+    "kick": 0.75
+  }
 }

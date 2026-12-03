@@ -1082,7 +1082,9 @@ func fire_kick() -> bool:
 	var gt: Transform3D = _pistol_holder.global_transform
 	## the held FAMILY at the stance the figure is held at (2026-12-01): a timeline of its own is keyed by its name, so the family read off that key
 	## kicked every such long gun with the pistol's profile; and a launcher's hip is its timeline's end, so the weights read its launch as aimed
-	_recoil.kick(gt.basis.z, _recoil.profile_for(_aim_family, "hip" if _stance == "hip" else "aimed"))
+	## a burst's round kicks at its row's `burst.kick` share, its kicks adding up (MOVEMENT §11.6 step 5, 2026-12-03)
+	_recoil.kick(gt.basis.z, _recoil.profile_for(_aim_family, "hip" if _stance == "hip" else "aimed"),
+		_held_def.burst_kick if _held_def != null and _held_def.is_burst() else 1.0)
 	_shot_t = 0.0
 	_shot_hold = SHOT_HOLD_S
 	if _held_def == null or _held_def.fx_case:

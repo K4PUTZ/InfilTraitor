@@ -21,6 +21,12 @@
   ],
   "soot_radius": 2,
   "held_as": "shotgun",
+  "burst": {
+    "count": 3,
+    "interval_s": 0.08,
+    "climb_deg": 1.5,
+    "kick": 0.75
+  },
   "model": {
     "path": "res://ASSETS/props/submachine_gun_nsp3juku73/submachine_gun_nsp3juku73.glb",
     "surface_materials": {

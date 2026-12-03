@@ -40,10 +40,13 @@ var profiles: Dictionary = {
 		"rise_s": 0.045, "settle_s": 0.45, "gun_deg": 0.0, "gun_back": 0.0},
 }
 
+## A BURST (MOVEMENT §11.6 step 5, 2026-12-03): each round kicks at its row's `burst.kick` share (`kick`'s `scale`), and the kicks still moving
+## the body ADD (each on its own envelope), so the muzzle climbs round after round and settles from the last one.
+
 var _chain: Array = []                 ## [[bone, joint key], ...] parent before child
 var _profile: Dictionary = {}          ## the profile of the last kick
 var _axis: Vector3 = Vector3.ZERO      ## skeleton space, the pitch axis of this kick
-var _since: float = INF                ## seconds since the kick
+var _kicks: Array = []                 ## [seconds since, scale] of every kick still moving the body (a burst's rounds overlap)
 
 
 ## Resolves the chain's nine joints on `skeleton` (Mixamo names, either prefix). False (loud) when one is missing.
@@ -69,8 +72,9 @@ func profile_for(family: String, stance: String) -> String:
 	return family if profiles.has(family) else "pistol"
 
 
-## A shot: `axis_global` is the gun's lateral axis in global space (a positive turn about it raises the barrel); `profile` a key of `profiles`.
-func kick(axis_global: Vector3, profile: String = "pistol") -> void:
+## A shot: `axis_global` is the gun's lateral axis in global space (a positive turn about it raises the barrel); `profile` a key of `profiles`;
+## `scale` its share of the profile (a burst's round: its row's `burst.kick`). It adds to the kicks still moving the body, on the latest axis.
+func kick(axis_global: Vector3, profile: String = "pistol", scale: float = 1.0) -> void:
 	var skeleton: Skeleton3D = get_skeleton()
 	if skeleton == null or axis_global.length_squared() < 1e-8:
 		return
@@ -79,7 +83,7 @@ func kick(axis_global: Vector3, profile: String = "pistol") -> void:
 		profile = "pistol"
 	_profile = profiles[profile]
 	_axis = (skeleton.global_basis.orthonormalized().inverse() * axis_global).normalized()
-	_since = 0.0
+	_kicks.append([0.0, scale])
 
 
 ## The gun's own kick in the hand for the last shot: degrees up about its grip, model units back along the barrel.
@@ -103,15 +107,28 @@ func envelope(t: float) -> float:
 	return pow(1.0 - u, 2.0)
 
 
+## The body's kick now: every live kick's envelope times its scale, summed (one shot: its envelope).
+func envelope_now() -> float:
+	var e: float = 0.0
+	for k: Array in _kicks:
+		e += envelope(float(k[0])) * float(k[1])
+	return e
+
+
 func _process_modification_with_delta(delta: float) -> void:
-	if _since == INF:
+	if _kicks.is_empty():
 		return
-	_since += delta
-	var skeleton: Skeleton3D = get_skeleton()
-	var e: float = envelope(_since)
+	var span: float = float(_profile.get("rise_s", 0.035)) + float(_profile.get("settle_s", 0.26))
+	var live: Array = []
+	for k: Array in _kicks:
+		k[0] = float(k[0]) + delta
+		if float(k[0]) < span:
+			live.append(k)
+	_kicks = live
+	var e: float = envelope_now()
 	if e <= 0.0:
-		_since = INF
 		return
+	var skeleton: Skeleton3D = get_skeleton()
 	if skeleton != null:
 		apply_to(skeleton, e)
 

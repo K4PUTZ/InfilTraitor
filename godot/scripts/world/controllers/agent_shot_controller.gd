@@ -579,23 +579,10 @@ func _build_shot_plan(origin_gu: Vector2i, target_gu: Vector2i, weapon_def) -> D
 	## INFILTRAITOR_SHOT_WEAPON can name a LINE weapon, a cone-only plan predicts a
 	## spray of 24 pellets for a shot that fires one round — every warmed
 	## alternative wrong, and the impact frame paying for all of them again.
+	## Since 2026-12-03 both take their rounds from `_select_picks` (a burst's rounds included).
 	var is_line: bool = weapon_def.delivery == WeaponDef.DELIVERY_LINE
-	var picks: Array = []
-	if is_line:
-		var line_hit := BlastCalculatorClass.select_line_impact(
-			origin_gu, forward, PELLET_FLOOD_MAX_STEPS,
-			_blocked_edges_dict(), room._blocked_cells, offset, _glass_edges_dict(),
-			_glass_stop_edges_dict())
-		if not line_hit.is_empty():
-			picks.append(line_hit)
-	else:
-		picks = BlastCalculatorClass.select_cone_pellet_impacts(
-			origin_gu, forward, weapon_def.cone_half_angle_deg,
-			PELLET_FLOOD_MAX_STEPS, weapon_def.projectile_count,
-			_blocked_edges_dict(), room._blocked_cells, salt, offset, _glass_edges_dict(),
-			_glass_stop_edges_dict())
-	## GLASS G7 — a hole in every pane the round crossed on the way in.
-	picks = _flatten_glass_passthrough(picks)
+	## GLASS G7 — a hole in every pane the round crossed on the way in (flattened there).
+	var picks: Array = _select_picks(origin_gu, forward, offset, weapon_def, salt)
 	var destroyed: Dictionary = {}
 	var damaged: Array = []
 	var gus: Dictionary = {}
@@ -747,11 +734,14 @@ func fire_at_active(stance: String = "") -> void:
 	## That refusal is the point — the day a hit path exists it lands in one
 	## place, and until then nothing can reach it by accident.
 	var distance_gu: float = Vector2(target_gu - origin_gu).length()
-	var outcome: int = ShotHitRoll.roll(ShotPunchTable.SKILL_NEUTRAL, distance_gu, salt)
-	if outcome == ShotHitRoll.Outcome.HIT:
-		push_error("[AgentShotController] the to-hit roll returned HIT, and there is no hit path yet (§6c is the always-miss wave). Set ShotHitRoll.FORCE_OUTCOME back to Outcome.MISS, or build actor damage first.")
-		cancel_active()
-		return
+	## A burst rolls once per ROUND (MOVEMENT §11.6 step 5, 2026-12-03: each round its own die); the first keeps the shot's own salt.
+	var rounds: int = weapon_def.burst_count if weapon_def.delivery == WeaponDef.DELIVERY_LINE else 1
+	for r in range(rounds):
+		var outcome: int = ShotHitRoll.roll(ShotPunchTable.SKILL_NEUTRAL, distance_gu, salt if r == 0 else "%s:r%d" % [salt, r])
+		if outcome == ShotHitRoll.Outcome.HIT:
+			push_error("[AgentShotController] the to-hit roll returned HIT, and there is no hit path yet (§6c is the always-miss wave). Set ShotHitRoll.FORCE_OUTCOME back to Outcome.MISS, or build actor damage first.")
+			cancel_active()
+			return
 
 	## ── PART A: THE AIM LEAVES AN ACTOR, AND IT IS OFF-AXIS ────────────────
 	## The two actors are almost never on a shared grid axis, so the aim is
@@ -788,63 +778,14 @@ func fire_at_active(stance: String = "") -> void:
 	if not await _reach_stance(agent, stance):
 		return
 
-	## E-MUZZLE-01: the flash fires at the shot, before any damage resolves —
-	## the barrel does not wait to find out what it hit. The origin is the
-	## AGENT's own muzzle anchor (Part A), not a prop cell centre.
-	## HERITAGE T2 W4: the origin is the held weapon's own muzzle (a point of its model, carried by the gun in the hand).
-	var muzzle: Dictionary = agent.muzzle_points()
-	var muzzle_world: Vector2 = muzzle["pos"]
-	_muzzle_floor = muzzle["floor"]
-	var aim_world: Vector2 = _gu_centre_world(target_gu) - muzzle_world
-	print("[MUZZLE] origin %s floor %s (%s)" % [muzzle_world, _muzzle_floor, "the gun's muzzle" if agent.muzzle_origin() != muzzle_world else "the old anchor"])
-	## MOVEMENT §11.6 step 5: the row says what flashes (`fx.flash`): the powder's fire and smoke, a flash of the bolt's colour, nothing.
-	if aim_world != Vector2.ZERO:
-		match weapon_def.fx_flash:
-			"powder":
-				room.spawn_muzzle_flash(muzzle_world, aim_world.normalized(), _muzzle_floor)
-			"energy":
-				room.spawn_energy_flash(muzzle_world, aim_world.normalized(), weapon_def.fx_color, _muzzle_floor)
-	agent.play_shot_kick()   ## the recoil and the spent case (when the row throws one), on the flash's frame
-
-	var prof_t0: int = Time.get_ticks_usec()
-	var pellet_picks: Array = []
-	if weapon_def.delivery == WeaponDef.DELIVERY_LINE:
-		var line_hit := BlastCalculatorClass.select_line_impact(
-			origin_gu, forward, PELLET_FLOOD_MAX_STEPS,
-			_blocked_edges_dict(), room._blocked_cells, aim_offset_deg, _glass_edges_dict(),
-			_glass_stop_edges_dict())
-		if not line_hit.is_empty():
-			pellet_picks.append(line_hit)
-	else:
-		pellet_picks = BlastCalculatorClass.select_cone_pellet_impacts(
-			origin_gu, forward, weapon_def.cone_half_angle_deg,
-			PELLET_FLOOD_MAX_STEPS, weapon_def.projectile_count,
-			_blocked_edges_dict(), room._blocked_cells, salt, aim_offset_deg, _glass_edges_dict(),
-			_glass_stop_edges_dict())
-	## GLASS G7 (G-D5) — the round passes through glass; every pane it crossed
-	## takes a hole, resolved and applied by the same loop as the terminal hit.
-	pellet_picks = _flatten_glass_passthrough(pellet_picks)
-
-	var cell_to_voxel: Dictionary = {}
-	## W-TUNE-01: the tier tally is only readable PER MATERIAL. A shot walks a
-	## cone across whatever happens to be in front of it, and "8 destroyed, 23
-	## dented" says nothing about whether the ladder is right — metal and wood sit
-	## three resistance rows apart and are supposed to answer differently. Every
-	## calibration question the Director has asked about this ladder is a
-	## per-material question, so the print answers in those terms.
-	var cell_to_material: Dictionary = {}
-	var cell_to_depth: Dictionary = {}
-	var _impact_vfx_done: Dictionary = {}
-	var pellets_landed: int = 0
-	var punch_log: Array = []
-	var is_line: bool = weapon_def.delivery == WeaponDef.DELIVERY_LINE
-	## ROOF R-D9 / RF-S: the opaque wall voxels this shot DESTROYED (not glass: a pane has its own fall and rain; not a prop: its pile
-	## is the prop's), thrown as rubble once the board drops them.
-	var rubble_cells: Array = []
-	## PUNCH-OUT: per wall edge, per face slice, the indices THIS shot destroyed, for the materials whose middle is cut out and thrown forward.
-	var zone_hits: Dictionary = {}
-	var forward_cells: Array = []
-
+	## ── THE ROUNDS (MOVEMENT §11.6 step 5, 2026-12-03) ─────────────────────
+	## Picked before the first one leaves (`_select_picks`, the same picks the precook warmed): a single shot is ONE round (a cone's pellets all
+	## in it), a burst `burst_count` rounds `burst_interval_s` apart (Director: *"3 tiros, 0,08 s"*, *"Um buraco por tiro"*). Each round LEAVES
+	## on its own frame (`_fire_round`: the flash at the muzzle where the kick has carried the gun, its kick and its case, its picks resolved and
+	## its tracers drawn) and LANDS on its own frame, TRACER_FLIGHT_FRAMES later (`_land_round`: its holes; a burst's earlier rounds go on the
+	## board at once with their chips, the last one with the shot's own commit below). What a shot does once (the punch-out, the tallies, the
+	## base records, the soot, the render pass) waits for the last round.
+	##
 	## ── RESOLVE FIRST, THEN FLY, THEN BREAK ────────────────────────────────
 	## The pellet loop used to do all three in one pass, and the DECORATIVE
 	## PROJECTILE was invisible because of it. Measured 2026-08-19:
@@ -861,133 +802,88 @@ func fire_at_active(stance: String = "") -> void:
 	## the round crosses, then the wall reacts. `resolve_pellet_voxel()` is a
 	## lookup and mutates nothing, so moving it ahead of the flight changes no
 	## outcome; `apply_point_impact()` is the mutation and stays after.
-	## Declared before the resolve loop because the RENDER pass below needs it to
-	## scope its repaint, and the profile print needs it after that.
-	var impact_gus: Dictionary = {}
-	var resolved_picks: Array = []
-	var prop_index: Dictionary = BlastCalculatorClass.prop_shot_index(room._voxel_board.prop_blocks())
-	var body_thrown: bool = false   ## a row whose shot is a body throws ONE, at the first round that stopped
-	for i in range(pellet_picks.size()):
-		var resolved := BlastCalculatorClass.resolve_pellet_voxel(
-			pellet_picks[i], room._edge_registry, "%s:%d" % [salt, i])
-		if resolved.is_empty():
-			## R3D-PROPS: no wall on that edge — the round stopped against a prop's cell.
-			resolved = BlastCalculatorClass.resolve_prop_voxel(pellet_picks[i], prop_index, "%s:%d" % [salt, i])
-			if resolved.is_empty():
-				continue
-		resolved_picks.append({"index": i, "resolved": resolved})
-		if weapon_def.fx_projectile == "tracer" or weapon_def.fx_projectile == "bolt":
-			_draw_tracer(muzzle_world, pellet_picks[i], resolved, origin_gu,
-				weapon_def.fx_color if weapon_def.fx_projectile == "bolt" else Color(0.0, 0.0, 0.0, 0.0))
-		elif not body_thrown:
-			body_thrown = true
-			_throw_body(agent, pellet_picks[i], resolved, origin_gu)
-	## A void round (D15: nothing behind the target) still throws its body: it flies to where the line ends and falls there.
-	if not body_thrown and not pellet_picks.is_empty() and weapon_def.fx_projectile != "tracer" and weapon_def.fx_projectile != "bolt":
-		_throw_body(agent, pellet_picks[0], {}, origin_gu)
-
-	## NOTE THE NAME. This is RESOLVE only — the apply loop runs after the flight
-	## and was silently outside every earlier measurement, which is how ~250 ms of
-	## the impact frame went unaccounted for.
-	var prof_resolve_ms: float = float(Time.get_ticks_usec() - prof_t0) / 1000.0
-	var prof_apply0: int = 0
+	var pellet_picks: Array = _select_picks(origin_gu, forward, aim_offset_deg, weapon_def, salt)
+	var ctx: Dictionary = {
+		"agent": agent, "weapon_def": weapon_def, "origin_gu": origin_gu, "target_gu": target_gu, "salt": salt,
+		"is_line": weapon_def.delivery == WeaponDef.DELIVERY_LINE, "picks": pellet_picks,
+		"prop_index": BlastCalculatorClass.prop_shot_index(room._voxel_board.prop_blocks()),
+		"resolved": {},          ## round -> [{"index": pick index, "resolved": its voxel}, ...], filled as the round leaves
+		"body_thrown": false,    ## a row whose shot is a body throws ONE, at the first round that stopped
+		"cell_to_voxel": {},
+		## W-TUNE-01: the tier tally is only readable PER MATERIAL. A shot walks a
+		## cone across whatever happens to be in front of it, and "8 destroyed, 23
+		## dented" says nothing about whether the ladder is right — metal and wood sit
+		## three resistance rows apart and are supposed to answer differently. Every
+		## calibration question the Director has asked about this ladder is a
+		## per-material question, so the print answers in those terms.
+		"cell_to_material": {}, "cell_to_depth": {},
+		"punch_log": [], "pellets_landed": 0,
+		## PUNCH-OUT: per wall edge, per face slice, the indices THIS shot destroyed, for the materials whose middle is cut out and thrown forward.
+		"zone_hits": {},
+		## ROOF R-D9 / RF-S: the opaque wall voxels the round being landed DESTROYED (not glass: a pane has its own fall and rain; not a prop:
+		## its pile is the prop's), thrown as rubble once the board drops them; and a burst's cells of a punch-out material, held for the
+		## punch-out after the last round (its cut goes forward, never backward too).
+		"rubble": [], "rubble_held": [],
+		"touched": [],           ## the round being landed's voxels, for its commit
+		"resolve_us": 0, "apply_us": 0,
+	}
+	var left_on: Array[int] = []   ## the frame each round left on; -1 = not yet
+	for _r in range(rounds):
+		left_on.append(-1)
+	_fire_round(0, ctx)
+	left_on[0] = 0
+	var landed: int = 0
+	var frame: int = 0
+	var since: float = 0.0
+	var committed: Dictionary = {}   ## a burst's voxels already on the board (its rounds before the last), keyed as `_index_voxel`
+	var aim_3d := Vector3(aim.x, 0.0, aim.y)
+	var burst_rubble: int = 0        ## a burst's earlier rounds' rubble: cells, sub-voxels placed
+	var burst_placed: int = 0
+	var prof_tail0: int = 0
 	## Let the rounds cross. Frame-counted rather than timed, because what has to
 	## elapse is FRAMES DRAWN — the whole defect above was time passing without
-	## any being drawn.
-	for _f in range(TRACER_FLIGHT_FRAMES):
+	## any being drawn. A burst's later rounds leave by the frames' own time (`get_process_delta_time`: a fixed-FPS capture keeps the rhythm).
+	while landed < rounds:
 		await room.get_tree().process_frame
-	if not is_instance_valid(room) or not is_instance_valid(room._voxel_board):
-		push_warning("[AgentShotController] room went away mid-flight (map reload?) — shot abandoned")
-		return
+		if not is_instance_valid(room) or not is_instance_valid(room._voxel_board):
+			push_warning("[AgentShotController] room went away mid-flight (map reload?) — shot abandoned")
+			return
+		frame += 1
+		since += room.get_process_delta_time()
+		for r in range(1, rounds):
+			if left_on[r] < 0 and since >= float(r) * weapon_def.burst_interval_s - 0.0001:
+				_fire_round(r, ctx)
+				left_on[r] = frame
+		while landed < rounds and left_on[landed] >= 0 and frame - left_on[landed] >= TRACER_FLIGHT_FRAMES:
+			if landed == rounds - 1:
+				prof_tail0 = Time.get_ticks_usec()
+			_land_round(landed, ctx)
+			if landed < rounds - 1:
+				## A burst's round on the board on its own frame (ROOF R-D9's rule, per round): its holes and its chips.
+				var touched: Array = ctx["touched"]
+				var board_now: Node = room.board3d()
+				if board_now != null and not touched.is_empty():
+					board_now.on_shot_commit(touched)
+				for tv: Voxel in touched:
+					committed[Vector3i(tv.grid_pos.x, tv.grid_pos.y, tv.level)] = true
+				var round_rubble: Array = ctx["rubble"]
+				if not round_rubble.is_empty():
+					burst_rubble += round_rubble.size()
+					burst_placed += room.spawn_shot_rubble(round_rubble, aim_3d, "%s|r%d" % [salt, landed])
+			landed += 1
 
-	var prof_tail0: int = Time.get_ticks_usec()
-	prof_apply0 = Time.get_ticks_usec()
-	for entry in resolved_picks:
-		var i: int = int(entry["index"])
-		var resolved: Dictionary = entry["resolved"]
-		pellets_landed += 1
-		## R3D-PROPS: a prop hit carries the block and its voxel, no slice.
-		var prop_hit: bool = resolved.has("block")
-		var slice: Slice = null if prop_hit else resolved["slice"]
-		var hit_material: String = String(resolved["block"].material) if prop_hit else slice.material
-		## D30: one coefficient decides tier, neighbour count and cascade, and
-		## each projectile rolls its OWN luck — D36's independent pellets.
-		## Distance stays neutral for both shapes, as on the bench: D29's
-		## falloff is explicitly deferred and switching it on here would be a
-		## behaviour change nobody asked for in this wave.
-		## G-D17 — the round arrives at this pick already through `glass_depth`
-		## layers of glass, and everything downstream uses the weakened projectile:
-		## the hole it makes here, the pane roll below, and the mark on whatever
-		## wall it finally reaches. The precook loop above applies the identical
-		## attenuation, because it has to warm the alternatives this will land on.
-		var layer_depth: int = int(pellet_picks[i].get("glass_depth", 0))
-		var punch: float = ShotPunchTable.compute(
-			GlassShatter.punch_after_layers(weapon_def.punch, layer_depth),
-			hit_material, ShotPunchTable.SKILL_NEUTRAL,
-			1.0, "%s:%d" % [salt, i])
-		punch_log.append(snappedf(punch, 0.01))
-		## D32.4: the SHOOTER's GU decides which face the mark lands on — without
-		## it apply_point_impact() leaves carved_side NONE and the bullet hole
-		## renders on the voxel's top diamond.
-		## W-TUNE-02: `blowout` is the weapon's own hole-widening share — see
-		## WeaponDef.blowout. Passed rather than defaulted because the shotgun and
-		## the pistol both declare 0.0 and would otherwise crater like a rifle.
-		var plan_entries: Array
-		if prop_hit:
-			plan_entries = BlastCalculatorClass.plan_prop_impact(resolved["block"], resolved["voxel"], prop_index,
-				Face.delta(int(pellet_picks[i]["face"])), punch, "%s:%d" % [salt, i], origin_gu, weapon_def.blowout)
-		else:
-			plan_entries = BlastCalculatorClass.plan_point_impact(
-				slice, int(resolved["voxel_index"]), punch,
-				room._edge_registry, "%s:%d" % [salt, i],
-				weapon_def.step_multipliers if is_line else [],
-				origin_gu, weapon_def.blowout)
-		var touched: Array = []
-		for pe in plan_entries:
-			var pv: Voxel = pe["voxel"]
-			if not prop_hit and int(pe["state"]) == Voxel.DamageState.DESTROYED \
-					and pv.damage_state != Voxel.DamageState.DESTROYED and not GlassMaterials.is_glass(hit_material):
-				if not RubblePresetsRef.NO_FALL.has(hit_material):
-					rubble_cells.append({"grid_pos": pv.grid_pos, "level": pv.level, "material": hit_material})
-				if RubblePresetsRef.FORWARD_MATERIALS.has(hit_material):
-					var zone_slice: Slice = pe["container"]
-					var by_slice: Dictionary = zone_hits.get(zone_slice.edge_id, {})
-					var hit_set: Dictionary = by_slice.get(zone_slice.id, {})
-					hit_set[zone_slice.voxels.find(pv)] = true
-					by_slice[zone_slice.id] = hit_set
-					zone_hits[zone_slice.edge_id] = by_slice
-			pv.set_damage(int(pe["state"]), bool(pe["is_blast"]),
-				int(pe["carved_side"]), int(pe["variant"]), int(pe["substrate"]))
-			touched.append(pv)
-			var pkey := Vector3i(pv.grid_pos.x, pv.grid_pos.y, pv.level)
-			## The DEPTH is the Director's own vocabulary for calibrating this —
-			## *"uns 5 voxels na primeira slice e até 3 na segunda"* — so the report
-			## has to carry it. Min-wins: a voxel reached at both depths (only
-			## possible through D30.2's cascade) belongs to the shallower one.
-			var d: int = int(pe["depth"])
-			if not cell_to_depth.has(pkey) or d < int(cell_to_depth[pkey]):
-				cell_to_depth[pkey] = d
-			_index_voxel(cell_to_voxel, pv)
-			cell_to_material[pkey] = hit_material
-			if pv.damage_state != Voxel.DamageState.DESTROYED:
-				if not _impact_vfx_done.has(pkey) and _is_struck_voxel(pv, slice, resolved, prop_hit):
-					_impact_vfx_done[pkey] = true
-					room.dispatch_impact_vfx(pv.grid_pos, pv.level, hit_material, pv.damage_carved_side, origin_gu)
-			elif prop_hit:
-				## A prop's voxels never reach `process_dirty()` (no registry holds them), so the destruction
-				## notice a wall's voxel gets from it is sent here.
-				room._on_voxel_destroyed(pv.grid_pos, pv.level, hit_material)
-
-		## GLASS G3 (G-D11/G-D12/G-D13) — on top of the local hole, this pellet
-		## rolls its OWN chance to take the whole pane (or a region larger than
-		## its hole). After the local hole so the flood spreads from a real gap.
-		if not prop_hit:
-			_maybe_shatter_pane(slice, int(resolved["voxel_index"]), weapon_def,
-				"%s:%d" % [salt, i], cell_to_voxel, cell_to_material, cell_to_depth,
-				layer_depth)
-
-	_punch_out_zones(zone_hits, rubble_cells, forward_cells, cell_to_voxel, cell_to_material, cell_to_depth)
-	var prof_apply_ms: float = float(Time.get_ticks_usec() - prof_apply0) / 1000.0
+	var cell_to_voxel: Dictionary = ctx["cell_to_voxel"]
+	var cell_to_material: Dictionary = ctx["cell_to_material"]
+	var cell_to_depth: Dictionary = ctx["cell_to_depth"]
+	var punch_log: Array = ctx["punch_log"]
+	var pellets_landed: int = int(ctx["pellets_landed"])
+	## The last round's rubble, behind a burst's held punch-out cells (a single shot holds none: its list is as it always was).
+	var rubble_cells: Array = (ctx["rubble_held"] as Array) + (ctx["rubble"] as Array)
+	var forward_cells: Array = []
+	var impact_gus: Dictionary = {}
+	_punch_out_zones(ctx["zone_hits"], rubble_cells, forward_cells, cell_to_voxel, cell_to_material, cell_to_depth)
+	var prof_resolve_ms: float = float(int(ctx["resolve_us"])) / 1000.0
+	var prof_apply_ms: float = float(int(ctx["apply_us"])) / 1000.0
 	## B3: a round with no wall behind the target is VOID and nothing happens
 	## (D15). That is a legitimate outcome, not a failure, so it is reported
 	## rather than warned about — the capture for this wave is required to
@@ -1028,10 +924,10 @@ func fire_at_active(stance: String = "") -> void:
 		if not by_material[mat].has(tier_name):
 			by_material[mat][tier_name] = 0
 		by_material[mat][tier_name] += 1
-	print_debug("[AGENT-SHOT] from=%s at=%s outcome=MISS(forced) axis=%s offset=%.1f deg landed=%d/%d impacts=%s voxels=%d tiers=%s punch=%s" %
+	print_debug("[AGENT-SHOT] from=%s at=%s outcome=MISS(forced) axis=%s offset=%.1f deg landed=%d/%d impacts=%s voxels=%d tiers=%s punch=%s rounds=%d" %
 		[origin_gu, target_gu, forward, aim_offset_deg,
 		pellets_landed, pellet_picks.size(), impact_gus.keys(),
-		cell_to_voxel.size(), tiers, punch_log])
+		cell_to_voxel.size(), tiers, punch_log, rounds])
 	var tier_keys: Array = by_material.keys()
 	tier_keys.sort()
 	for mat in tier_keys:
@@ -1076,12 +972,25 @@ func fire_at_active(stance: String = "") -> void:
 	## remeshed HERE, and the broken voxels are replaced in the same frame by their sub-voxels (which hide the hole until they go).
 	var board3d: Node = room.board3d()
 	if board3d != null and not cell_to_voxel.is_empty():
-		board3d.on_shot_commit(cell_to_voxel.values() + reaped_voxels)
-	if not rubble_cells.is_empty() or not forward_cells.is_empty():
-		var placed: int = room.spawn_shot_rubble(rubble_cells, Vector3(aim.x, 0.0, aim.y), salt)
+		## A burst's earlier rounds are on the board already (`committed`): the last round's voxels and what came after them (the punch-out).
+		var to_commit: Array = cell_to_voxel.values()
+		if not committed.is_empty():
+			to_commit = (ctx["touched"] as Array).duplicate()
+			for key: Vector3i in cell_to_voxel:
+				if not committed.has(key):
+					to_commit.append(cell_to_voxel[key])
+		board3d.on_shot_commit(to_commit + reaped_voxels)
+	if not rubble_cells.is_empty() or not forward_cells.is_empty() or burst_rubble > 0:
+		## a single shot's salt as it always was; a burst's last round its own (its earlier ones threw theirs as they landed)
+		var rubble_salt: String = salt if rounds == 1 else "%s|r%d" % [salt, rounds - 1]
+		var placed: int = 0
+		if not rubble_cells.is_empty():
+			placed += room.spawn_shot_rubble(rubble_cells, aim_3d, rubble_salt)
 		if not forward_cells.is_empty():
-			placed += room.spawn_shot_rubble(forward_cells, Vector3(aim.x, 0.0, aim.y), salt + "|fwd", true)
-		print_debug("[SHOT-RUBBLE] %d voxel(s) broken (%d cut out and thrown forward), %d sub-voxel(s) in place" % [rubble_cells.size() + forward_cells.size(), forward_cells.size(), placed])
+			placed += room.spawn_shot_rubble(forward_cells, aim_3d, rubble_salt + "|fwd", true)
+		var burst_note: String = "" if rounds == 1 else " (%d round(s): %d voxel(s), %d sub-voxel(s) of them as their rounds landed)" % [rounds, burst_rubble, burst_placed]
+		print_debug("[SHOT-RUBBLE] %d voxel(s) broken (%d cut out and thrown forward), %d sub-voxel(s) in place%s"
+			% [burst_rubble + rubble_cells.size() + forward_cells.size(), forward_cells.size(), burst_placed + placed, burst_note])
 	## NOT awaited. The soot follows the hole: a stamp around the voxels this shot touched (~1 ms), two frames after the impact, into the
 	## soot map and the plane (SOOT-STAMP). It used to wait for the render passes below (~25 frames): with the hole now drawn on the
 	## impact frame, a bullet mark stayed clean and bright that long beside the dents, then darkened (Director, 2026-10-12).
@@ -1140,6 +1049,211 @@ func fire_at_active(stance: String = "") -> void:
 	print_debug("[AGENT-SHOT-PROF] resolve %.2f · apply+vfx %.2f · render-pass %.2f · repaint %.2f ms · %d voxel(s)"
 		% [prof_resolve_ms, prof_apply_ms, prof_render_ms, prof_repaint_ms,
 		cell_to_voxel.size()])
+
+
+## The ROUNDS one trigger fires, as `BlastCalculator` picks ({gu, face, steps, ...}), in flight order, the glass each crossed flattened in
+## front of it (`_flatten_glass_passthrough`): a LINE weapon's one round, or a burst's `burst_count` (each tagged with its `round`, every one
+## after the first `climb_deg` higher, `WeaponDef.burst_climb_deg` a round: the same line, its own hole), or a cone's pellets (one round).
+## ONE function for the shot and its plan (`_build_shot_plan`): the precook has to warm the rounds the shot fires.
+func _select_picks(origin_gu: Vector2i, forward: Vector2i, aim_offset_deg: float, weapon_def: WeaponDef, salt: String) -> Array:
+	var picks: Array = []
+	if weapon_def.delivery == WeaponDef.DELIVERY_LINE:
+		var line_hit := BlastCalculatorClass.select_line_impact(
+			origin_gu, forward, PELLET_FLOOD_MAX_STEPS,
+			_blocked_edges_dict(), room._blocked_cells, aim_offset_deg, _glass_edges_dict(),
+			_glass_stop_edges_dict())
+		if not line_hit.is_empty():
+			if not weapon_def.is_burst():
+				picks.append(line_hit)
+			else:
+				for r in range(weapon_def.burst_count):
+					var round_hit: Dictionary = line_hit.duplicate(true)
+					round_hit["round"] = r
+					if r > 0 and weapon_def.burst_climb_deg > 0.0:
+						round_hit["climb_deg"] = weapon_def.burst_climb_deg * float(r)
+					picks.append(round_hit)
+	else:
+		picks = BlastCalculatorClass.select_cone_pellet_impacts(
+			origin_gu, forward, weapon_def.cone_half_angle_deg,
+			PELLET_FLOOD_MAX_STEPS, weapon_def.projectile_count,
+			_blocked_edges_dict(), room._blocked_cells, salt, aim_offset_deg, _glass_edges_dict(),
+			_glass_stop_edges_dict())
+	## GLASS G7 (G-D5) — the round passes through glass; every pane it crossed
+	## takes a hole, resolved and applied by the same loop as the terminal hit.
+	return _flatten_glass_passthrough(picks)
+
+
+## A round LEAVES (MOVEMENT §11.6 step 5): the flash at the gun's muzzle where the shot's kick has carried it (`fx.flash`), the kick and the
+## spent case (`Agent.play_shot_kick`), then each of its picks resolved (a lookup: nothing is written until it lands) with its tracer, or the
+## row's body thrown. `ctx` is the shot's (`fire_at_active`): what it resolved goes into `ctx["resolved"][r]`.
+func _fire_round(r: int, ctx: Dictionary) -> void:
+	var t0: int = Time.get_ticks_usec()
+	var agent = ctx["agent"]
+	if agent == null or not is_instance_valid(agent):
+		return
+	var weapon_def: WeaponDef = ctx["weapon_def"]
+	var origin_gu: Vector2i = ctx["origin_gu"]
+	## E-MUZZLE-01: the flash fires at the shot, before any damage resolves —
+	## the barrel does not wait to find out what it hit. The origin is the
+	## AGENT's own muzzle anchor (Part A), not a prop cell centre.
+	## HERITAGE T2 W4: the origin is the held weapon's own muzzle (a point of its model, carried by the gun in the hand).
+	var muzzle: Dictionary = agent.muzzle_points()
+	var muzzle_world: Vector2 = muzzle["pos"]
+	_muzzle_floor = muzzle["floor"]
+	var aim_world: Vector2 = _gu_centre_world(ctx["target_gu"]) - muzzle_world
+	if r == 0:
+		print("[MUZZLE] origin %s floor %s (%s)" % [muzzle_world, _muzzle_floor, "the gun's muzzle" if agent.muzzle_origin() != muzzle_world else "the old anchor"])
+	## MOVEMENT §11.6 step 5: the row says what flashes (`fx.flash`): the powder's fire and smoke, a flash of the bolt's colour, nothing.
+	if aim_world != Vector2.ZERO:
+		match weapon_def.fx_flash:
+			"powder":
+				room.spawn_muzzle_flash(muzzle_world, aim_world.normalized(), _muzzle_floor)
+			"energy":
+				room.spawn_energy_flash(muzzle_world, aim_world.normalized(), weapon_def.fx_color, _muzzle_floor)
+	agent.play_shot_kick()   ## the recoil and the spent case (when the row throws one), on the flash's frame
+
+	var pellet_picks: Array = ctx["picks"]
+	var resolved_picks: Array = []
+	for i in range(pellet_picks.size()):
+		if int(pellet_picks[i].get("round", 0)) != r:
+			continue
+		var resolved := BlastCalculatorClass.resolve_pellet_voxel(
+			pellet_picks[i], room._edge_registry, "%s:%d" % [ctx["salt"], i])
+		if resolved.is_empty():
+			## R3D-PROPS: no wall on that edge — the round stopped against a prop's cell.
+			resolved = BlastCalculatorClass.resolve_prop_voxel(pellet_picks[i], ctx["prop_index"], "%s:%d" % [ctx["salt"], i])
+			if resolved.is_empty():
+				continue
+		resolved_picks.append({"index": i, "resolved": resolved})
+		if weapon_def.fx_projectile == "tracer" or weapon_def.fx_projectile == "bolt":
+			_draw_tracer(muzzle_world, pellet_picks[i], resolved, origin_gu,
+				weapon_def.fx_color if weapon_def.fx_projectile == "bolt" else Color(0.0, 0.0, 0.0, 0.0))
+		elif not bool(ctx["body_thrown"]):
+			ctx["body_thrown"] = true
+			_throw_body(agent, pellet_picks[i], resolved, origin_gu)
+	## A void round (D15: nothing behind the target) still throws its body: it flies to where the line ends and falls there.
+	if r == 0 and not bool(ctx["body_thrown"]) and not pellet_picks.is_empty() \
+			and weapon_def.fx_projectile != "tracer" and weapon_def.fx_projectile != "bolt":
+		_throw_body(agent, pellet_picks[0], {}, origin_gu)
+	(ctx["resolved"] as Dictionary)[r] = resolved_picks
+	ctx["resolve_us"] = int(ctx["resolve_us"]) + (Time.get_ticks_usec() - t0)
+
+
+## A round LANDS (MOVEMENT §11.6 step 5): every pick it resolved when it left, applied (D30's ladder, the pane roll, the sparks and dust).
+## Its voxels are left in `ctx["touched"]` and its broken opaque wall voxels in `ctx["rubble"]` for the caller's commit; a burst's cells of a
+## punch-out material go to `ctx["rubble_held"]` instead (the punch-out after the last round throws them forward).
+func _land_round(r: int, ctx: Dictionary) -> void:
+	var t0: int = Time.get_ticks_usec()
+	var weapon_def: WeaponDef = ctx["weapon_def"]
+	var pellet_picks: Array = ctx["picks"]
+	var salt: String = ctx["salt"]
+	var origin_gu: Vector2i = ctx["origin_gu"]
+	var prop_index: Dictionary = ctx["prop_index"]
+	var is_line: bool = ctx["is_line"]
+	var cell_to_voxel: Dictionary = ctx["cell_to_voxel"]
+	var cell_to_material: Dictionary = ctx["cell_to_material"]
+	var cell_to_depth: Dictionary = ctx["cell_to_depth"]
+	var zone_hits: Dictionary = ctx["zone_hits"]
+	var punch_log: Array = ctx["punch_log"]
+	var rubble_cells: Array = []
+	var round_touched: Array = []
+	var impact_vfx_done: Dictionary = {}   ## one impact VFX per struck voxel per round
+	var holding: bool = weapon_def.is_burst() and r < weapon_def.burst_count - 1
+	for entry in (ctx["resolved"] as Dictionary).get(r, []):
+		var i: int = int(entry["index"])
+		var resolved: Dictionary = entry["resolved"]
+		ctx["pellets_landed"] = int(ctx["pellets_landed"]) + 1
+		## R3D-PROPS: a prop hit carries the block and its voxel, no slice.
+		var prop_hit: bool = resolved.has("block")
+		var slice: Slice = null if prop_hit else resolved["slice"]
+		var hit_material: String = String(resolved["block"].material) if prop_hit else slice.material
+		## D30: one coefficient decides tier, neighbour count and cascade, and
+		## each projectile rolls its OWN luck — D36's independent pellets.
+		## Distance stays neutral for both shapes, as on the bench: D29's
+		## falloff is explicitly deferred and switching it on here would be a
+		## behaviour change nobody asked for in this wave.
+		## G-D17 — the round arrives at this pick already through `glass_depth`
+		## layers of glass, and everything downstream uses the weakened projectile:
+		## the hole it makes here, the pane roll below, and the mark on whatever
+		## wall it finally reaches. The precook loop above applies the identical
+		## attenuation, because it has to warm the alternatives this will land on.
+		var layer_depth: int = int(pellet_picks[i].get("glass_depth", 0))
+		var punch: float = ShotPunchTable.compute(
+			GlassShatter.punch_after_layers(weapon_def.punch, layer_depth),
+			hit_material, ShotPunchTable.SKILL_NEUTRAL,
+			1.0, "%s:%d" % [salt, i])
+		punch_log.append(snappedf(punch, 0.01))
+		## D32.4: the SHOOTER's GU decides which face the mark lands on — without
+		## it apply_point_impact() leaves carved_side NONE and the bullet hole
+		## renders on the voxel's top diamond.
+		## W-TUNE-02: `blowout` is the weapon's own hole-widening share — see
+		## WeaponDef.blowout. Passed rather than defaulted because the shotgun and
+		## the pistol both declare 0.0 and would otherwise crater like a rifle.
+		var plan_entries: Array
+		if prop_hit:
+			plan_entries = BlastCalculatorClass.plan_prop_impact(resolved["block"], resolved["voxel"], prop_index,
+				Face.delta(int(pellet_picks[i]["face"])), punch, "%s:%d" % [salt, i], origin_gu, weapon_def.blowout)
+		else:
+			plan_entries = BlastCalculatorClass.plan_point_impact(
+				slice, int(resolved["voxel_index"]), punch,
+				room._edge_registry, "%s:%d" % [salt, i],
+				weapon_def.step_multipliers if is_line else [],
+				origin_gu, weapon_def.blowout)
+		for pe in plan_entries:
+			var pv: Voxel = pe["voxel"]
+			if not prop_hit and int(pe["state"]) == Voxel.DamageState.DESTROYED \
+					and pv.damage_state != Voxel.DamageState.DESTROYED and not GlassMaterials.is_glass(hit_material):
+				if not RubblePresetsRef.NO_FALL.has(hit_material):
+					var cell := {"grid_pos": pv.grid_pos, "level": pv.level, "material": hit_material}
+					if holding and RubblePresetsRef.FORWARD_MATERIALS.has(hit_material):
+						(ctx["rubble_held"] as Array).append(cell)
+					else:
+						rubble_cells.append(cell)
+				if RubblePresetsRef.FORWARD_MATERIALS.has(hit_material):
+					var zone_slice: Slice = pe["container"]
+					var by_slice: Dictionary = zone_hits.get(zone_slice.edge_id, {})
+					var hit_set: Dictionary = by_slice.get(zone_slice.id, {})
+					hit_set[zone_slice.voxels.find(pv)] = true
+					by_slice[zone_slice.id] = hit_set
+					zone_hits[zone_slice.edge_id] = by_slice
+			pv.set_damage(int(pe["state"]), bool(pe["is_blast"]),
+				int(pe["carved_side"]), int(pe["variant"]), int(pe["substrate"]))
+			round_touched.append(pv)
+			var pkey := Vector3i(pv.grid_pos.x, pv.grid_pos.y, pv.level)
+			## The DEPTH is the Director's own vocabulary for calibrating this —
+			## *"uns 5 voxels na primeira slice e até 3 na segunda"* — so the report
+			## has to carry it. Min-wins: a voxel reached at both depths (only
+			## possible through D30.2's cascade) belongs to the shallower one.
+			var d: int = int(pe["depth"])
+			if not cell_to_depth.has(pkey) or d < int(cell_to_depth[pkey]):
+				cell_to_depth[pkey] = d
+			_index_voxel(cell_to_voxel, pv)
+			cell_to_material[pkey] = hit_material
+			if pv.damage_state != Voxel.DamageState.DESTROYED:
+				if not impact_vfx_done.has(pkey) and _is_struck_voxel(pv, slice, resolved, prop_hit):
+					impact_vfx_done[pkey] = true
+					room.dispatch_impact_vfx(pv.grid_pos, pv.level, hit_material, pv.damage_carved_side, origin_gu)
+			elif prop_hit:
+				## A prop's voxels never reach `process_dirty()` (no registry holds them), so the destruction
+				## notice a wall's voxel gets from it is sent here.
+				room._on_voxel_destroyed(pv.grid_pos, pv.level, hit_material)
+
+		## GLASS G3 (G-D11/G-D12/G-D13) — on top of the local hole, this pellet
+		## rolls its OWN chance to take the whole pane (or a region larger than
+		## its hole). After the local hole so the flood spreads from a real gap.
+		if not prop_hit:
+			var before: Dictionary = cell_to_voxel.duplicate() if holding else {}
+			_maybe_shatter_pane(slice, int(resolved["voxel_index"]), weapon_def,
+				"%s:%d" % [salt, i], cell_to_voxel, cell_to_material, cell_to_depth,
+				layer_depth)
+			if holding:
+				## what the pane's flood took goes on the board with this round
+				for key: Vector3i in cell_to_voxel:
+					if not before.has(key):
+						round_touched.append(cell_to_voxel[key])
+	ctx["rubble"] = rubble_cells
+	ctx["touched"] = round_touched
+	ctx["apply_us"] = int(ctx["apply_us"]) + (Time.get_ticks_usec() - t0)
 
 
 ## The grid-axis step whose direction best matches `aim`. Four candidates and a
@@ -1637,6 +1751,11 @@ func _flatten_glass_passthrough(picks: Array) -> Array:
 		for g in p.get("glass_passed", []):
 			var g2: Dictionary = g.duplicate()
 			g2["glass_depth"] = crossed
+			## a burst's round (MOVEMENT §11.6 step 5): its panes are crossed by that round, at its climb
+			if p.has("round"):
+				g2["round"] = p["round"]
+			if p.has("climb_deg"):
+				g2["climb_deg"] = p["climb_deg"]
 			crossed += 1
 			out.append(g2)
 		if p.has("gu"):

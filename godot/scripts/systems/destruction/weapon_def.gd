@@ -17,7 +17,9 @@
 ##
 ## Deliberately carries only fields something actually consumes today. Rarity,
 ## firerate, ammo and AP cost are NOT here — WEAPON_MASTER_PLAN D9 defers them,
-## and a speculative field that nothing reads is a field that rots.
+## and a speculative field that nothing reads is a field that rots. (The burst of
+## an automatic, `burst_*`, is the one rate here: the shot plays and lands by it,
+## its numbers provisional until GAMEPLAY-01.)
 class_name WeaponDef
 
 const JsonFileRef = preload("res://godot/scripts/systems/json_file.gd")
@@ -130,6 +132,17 @@ var fx_part: String = ""
 var fx_string: String = ""
 var fx_spin: String = ""
 
+## MOVEMENT §11.6 step 5 (Director, 2026-12-03: *"3 tiros, 0,08 s"*, *"Um buraco por tiro"*, the submachine guns and the assault rifles): an automatic's
+## trigger fires a BURST (`burst` in the row): `burst_count` rounds `burst_interval_s` apart, each a round of its own (its own punch, its own hole, landing
+## when its tracer does), each one after the first `burst_climb_deg` higher than the one before it (the muzzle's climb: rows on the wall at its distance).
+## PROVISIONAL: the count, the rate and the climb are GAMEPLAY-01's (WEAPON D9). A count of 1 is a single shot, every row without the section.
+var burst_count: int = 1
+var burst_interval_s: float = 0.0
+var burst_climb_deg: float = 0.0
+## Each round's kick as a share of the hold's recoil profile (`ActorRecoil3D`; a burst's kicks add up). Director, 2026-12-03: today's is the
+## MAXIMUM; better weapons, or the agent's strength / dexterity (GAMEPLAY-01), will soften it. 1.0 = a single shot's kick.
+var burst_kick: float = 1.0
+
 
 ## Factory: parse WeaponDef from a JSON dict — same contract as
 ## BombDef.from_json()/PropDef.from_json().
@@ -182,6 +195,25 @@ static func from_json(data: Dictionary) -> WeaponDef:
 			def.fx_projectile = "tracer"
 	else:
 		push_error("[WeaponDef] '%s': fx must be an object, got %s: the defaults are used" % [def.id, str(fx)])
+	var burst: Variant = data.get("burst", {})
+	if burst is Dictionary:
+		var b: Dictionary = burst
+		if not b.is_empty():
+			var count: int = int(b.get("count", 1))
+			var interval: float = float(b.get("interval_s", 0.0))
+			var climb: float = float(b.get("climb_deg", 0.0))
+			var kick: float = float(b.get("kick", 1.0))
+			if count < 1 or (count > 1 and interval <= 0.0) or climb < 0.0 or kick < 0.0:
+				push_error("[WeaponDef] '%s': burst wants count >= 1, interval_s > 0, climb_deg >= 0 and kick >= 0, got %s: it fires single shots" % [def.id, str(b)])
+			elif count > 1 and def.delivery != DELIVERY_LINE:
+				push_error("[WeaponDef] '%s': a burst is a LINE weapon's rounds, this one is %s: it fires single shots" % [def.id, def.delivery])
+			else:
+				def.burst_count = count
+				def.burst_interval_s = interval
+				def.burst_climb_deg = climb
+				def.burst_kick = kick
+	else:
+		push_error("[WeaponDef] '%s': burst must be an object, got %s: it fires single shots" % [def.id, str(burst)])
 	var model: Variant = data.get("model", null)
 	if model is Dictionary:
 		var m: Dictionary = model
@@ -218,6 +250,11 @@ static func from_json(data: Dictionary) -> WeaponDef:
 ## hand grenade's bomb along the hand grenade's arc (`GrenadeController`), from the muzzle.
 func is_launcher() -> bool:
 	return String(gameplay.get("class", "")) == "launcher"
+
+
+## Whether a trigger fires a burst of several rounds (`burst_count` > 1).
+func is_burst() -> bool:
+	return burst_count > 1
 
 
 ## A long gun fired from the HIP alone (Director, 2026-12-01, the lightning gun: *"a gente vai fazer só o tiro do HIP por padrão"*; `WEAPON` D43):

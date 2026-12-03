@@ -530,6 +530,11 @@ static func resolve_pellet_voxel(pick: Dictionary, edge_registry: EdgeRegistry, 
 			* tan(deg_to_rad(float(pick["half_angle_deg"])))
 		v_offset = int(roundf(float(pick["v_unit"]) * spread_gu
 			* float(GeometryCoords.VOXELS_PER_UNIT_AXIS)))
+	## A burst's later round (MOVEMENT §11.6 step 5, 2026-12-03): `climb_deg` above the aim, the muzzle's climb, as voxel rows at the
+	## round's distance (a level is a voxel tall). The first round has no key and lands as a single shot does.
+	if pick.has("climb_deg"):
+		v_offset += int(roundf(float(int(pick.get("steps", 0))) * tan(deg_to_rad(float(pick["climb_deg"])))
+			* float(GeometryCoords.VOXELS_PER_UNIT_AXIS)))
 	var level_offset: int = clampi(
 		chest_level - target_slice.start_storey * GeometryCoords.LEVELS_PER_STOREY + v_offset,
 		0, max_level_offset)

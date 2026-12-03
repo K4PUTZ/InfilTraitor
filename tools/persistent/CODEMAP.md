@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104197 lines total** (under `godot/scripts/`)
+**359 scripts · 104377 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -626,7 +626,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1543 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1545 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -712,7 +712,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_recoil3d.gd`
 
-`class_name ActorRecoil3D` · extends `SkeletonModifier3D` · 130 lines
+`class_name ActorRecoil3D` · extends `SkeletonModifier3D` · 147 lines
 
 `godot/scripts/geometry/actor_recoil3d.gd`
 
@@ -728,10 +728,11 @@ extends `ConfirmationDialog` · 64 lines
 **Public API**
 - `func setup(skeleton: Skeleton3D) -> bool:`
 - `func profile_for(family: String, stance: String) -> String:`
-- `func kick(axis_global: Vector3, profile: String = "pistol") -> void:`
+- `func kick(axis_global: Vector3, profile: String = "pistol", scale: float = 1.0) -> void:`
 - `func gun_kick_deg() -> float:`
 - `func gun_kick_back() -> float:`
 - `func envelope(t: float) -> float:`
+- `func envelope_now() -> float:`
 - `func apply_to(skeleton: Skeleton3D, e: float) -> void:`
 
 ---
@@ -3535,7 +3536,7 @@ extends `RefCounted` · 37 lines
 
 ### `blast_calculator.gd`
 
-`class_name BlastCalculator` · 1904 lines
+`class_name BlastCalculator` · 1909 lines
 
 `godot/scripts/systems/destruction/blast_calculator.gd`
 
@@ -3982,11 +3983,11 @@ extends `RefCounted` · 63 lines
 
 ### `weapon_def.gd`
 
-`class_name WeaponDef` · 258 lines
+`class_name WeaponDef` · 295 lines
 
 `godot/scripts/systems/destruction/weapon_def.gd`
 
-> WeaponDef — weapon definition resource. WEAPON_MASTER_PLAN Part 1 (D1/D2/D7). Mirrors BombDef's shape exactly (plain object + from_json() factory, not a Godot Resource), which itself mirrors PropDef — the fourth use of one proven pattern, not a new one. D1: a weapon that touches the scenario declares a DELIVERY SHAPE plus a STEP FALLOFF TABLE. `step_multipliers` is the generalisation of BombDef.ring_multipliers: index 0 is the weapon's own GU (full effect), each further index one step outward along whatever "outward" means for that shape, and the table's LENGTH is the weapon's range. What varies between a grenade, a shotgun and a rifle is only what one step means: RADIAL — a wall-aware BFS ring (BlastCalculator.flood_gu_rings) CONE   — the same BFS, gated to a wedge around a facing (flood_gu_cone) LINE   — penetration depth along a ray (not built yet) NONE   — no voxel damage at all; the effect belongs to perception/noise/AI Deliberately carries only fields something actually consumes today. Rarity, firerate, ammo and AP cost are NOT here — WEAPON_MASTER_PLAN D9 defers them, and a speculative field that nothing reads is a field that rots.
+> WeaponDef — weapon definition resource. WEAPON_MASTER_PLAN Part 1 (D1/D2/D7). Mirrors BombDef's shape exactly (plain object + from_json() factory, not a Godot Resource), which itself mirrors PropDef — the fourth use of one proven pattern, not a new one. D1: a weapon that touches the scenario declares a DELIVERY SHAPE plus a STEP FALLOFF TABLE. `step_multipliers` is the generalisation of BombDef.ring_multipliers: index 0 is the weapon's own GU (full effect), each further index one step outward along whatever "outward" means for that shape, and the table's LENGTH is the weapon's range. What varies between a grenade, a shotgun and a rifle is only what one step means: RADIAL — a wall-aware BFS ring (BlastCalculator.flood_gu_rings) CONE   — the same BFS, gated to a wedge around a facing (flood_gu_cone) LINE   — penetration depth along a ray (not built yet) NONE   — no voxel damage at all; the effect belongs to perception/noise/AI Deliberately carries only fields something actually consumes today. Rarity, firerate, ammo and AP cost are NOT here — WEAPON_MASTER_PLAN D9 defers them, and a speculative field that nothing reads is a field that rots. (The burst of an automatic, `burst_*`, is the one rate here: the shot plays and lands by it, its numbers provisional until GAMEPLAY-01.)
 
 **Constants / tuning**
 - `JsonFileRef` = `preload("res://godot/scripts/systems/json_file.gd")`
@@ -4028,9 +4029,14 @@ extends `RefCounted` · 63 lines
 - `var fx_part: String = ""`
 - `var fx_string: String = ""`
 - `var fx_spin: String = ""`
+- `var burst_count: int = 1`
+- `var burst_interval_s: float = 0.0`
+- `var burst_climb_deg: float = 0.0`
+- `var burst_kick: float = 1.0`
 
 **Public API**
 - `func is_launcher() -> bool:`
+- `func is_burst() -> bool:`
 - `func hip_only() -> bool:`
 - `func held_rel_for(figure: String) -> Transform3D:`
 - `func world_scale() -> float:`
@@ -8098,7 +8104,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1664 lines
+`class_name AgentShotController` · 1783 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 

@@ -25,6 +25,12 @@
   "blowout": 0.65,
   "soot_radius": 3,
   "held_as": "shotgun",
+  "burst": {
+    "count": 3,
+    "interval_s": 0.08,
+    "climb_deg": 1.5,
+    "kick": 0.75
+  },
   "model": {
     "path": "res://ASSETS/props/assault_rifle_fplucho45c/assault_rifle_fplucho45c.glb",
     "surface_materials": {

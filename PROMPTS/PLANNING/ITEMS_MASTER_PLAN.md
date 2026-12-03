@@ -71,6 +71,9 @@ Hold family = `MOVEMENT_MASTER_PLAN` §11.3 (H1-H8, I1-I7), plus the new ones of
 | **Swords: katana** | **M2, new: two-hand blade** | |
 | **Batons and clubs** | M1 (a baton, a cosh) / M2 (a bat) | the guards' baton too |
 | **Brass knuckles** | none: the FIST | "basicamente a mesma coisa que punch": the punch's animation with a mesh on the hand |
+| **Throwing axes** | M1, thrown with one hand | new (Director, 2026-12-03: *"aliás precisamos de throwing axes"*); MISSING: Tripo (§2.10) |
+
+**Every club can be THROWN (Director, 2026-12-03; `WEAPON_MASTER_PLAN` D45, `DESIGN` §10.2):** the desperation blow at range. M2 overhead with both hands, M1 with one; it lies where it lands and the Agent takes it back.
 
 ### 2.4 The wrist blade (Director, 2026-11-16)
 
@@ -153,6 +156,7 @@ anyone may carry anything, with the same animations (Director, 2026-11-16).
 | Daggers | M1 | 4 (`daggers`) | |
 | Katana, swords | M2 | 2 katanas + 4 swords (`swords`) | |
 | Batons, clubs, bats | M1 / M2 | 10 (`clubs`) | |
+| Throwing axes (2026-12-03) | M1, thrown | | ✳️ a throwing axe |
 | Brass knuckles | fist | | ✳️ brass knuckles |
 | Wrist blade (lethal / tranquiliser / berserk poison) | W | | ✳️ the bracer and its blade (a dart / needle variant) |
 | Grapple (move, pull, trigger at a distance) | W / H1 | | ✳️ the launcher, the hook, the line |

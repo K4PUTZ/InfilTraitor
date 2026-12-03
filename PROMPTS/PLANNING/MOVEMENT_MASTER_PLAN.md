@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-03 (end) — THE CLUB'S SEQUENCE (the Director):** draw from the lapel like the long guns (only the LEFT wrist tied to the club while it comes out, the right joins it at the grip) -> the alert grip -> the club idle (the alert loop, looping until the player holsters / swaps, attacks, or walks: walking holsters first) -> an attack on an ADJACENT GU: from the idle into a swing, three of them: from the right, from the left, overhead. First scene: `male/work/SEQ_draw_club_25_MALE.blend` (the shotgun draw to its `centre`, the grip at 26 = Agent 25's alert pose; the club an object driving the wrists by IK, the right's influence 0 -> 1 from 16 to 26). His grips read back to `temp/m2_clubs/grips_readback.json`; `FAMILY_M2_CLUBS_alert_IK_MALE.blend` is the line with the club driving both arms.
+> ⏭️ **2026-12-03 (end) — THE CLUB'S SEQUENCE (the Director):** draw from the lapel like the long guns (only the LEFT wrist tied to the club while it comes out, the right joins it at the grip) -> the alert grip -> the club idle (the alert loop, looping until the player holsters / swaps, attacks, or walks: walking holsters first) -> an attack on an ADJACENT GU: from the idle into a swing, three of them: from the right, from the left, overhead. **And the THROW (same day, `WEAPON` D45):** from the club idle, a long club (M2) raised overhead with both hands and thrown forward, a small one (M1) with one hand; hit or miss it leaves the hand and he goes on in the plain idle, empty-handed; taking it back is I6 (walk to its GU, crouch). First scene: `male/work/SEQ_draw_club_25_MALE.blend` (the shotgun draw to its `centre`, the grip at 26 = Agent 25's alert pose; the club an object driving the wrists by IK, the right's influence 0 -> 1 from 16 to 26). His grips read back to `temp/m2_clubs/grips_readback.json`; `FAMILY_M2_CLUBS_alert_IK_MALE.blend` is the line with the club driving both arms.
 > ⏭️ **2026-12-03 (later) — THE BURST built (`WEAPON` D44):** the four SMG rows and the seven assault rifles fire 3 rounds 0.08 s apart, each its own flash, kick, case, tracer and hole (climbing 1.5° a round); the kicks add up at the row's `burst.kick` (0.75, the maximum: better weapons / the agent's skills soften it later). Take `burst_shots`, filmed on both figures. Clubs: the alert line `male/work/FAMILY_M2_CLUBS_alert_MALE.blend` built for his grips; he is editing the meshes of 28-31 first (`temp/m2_clubs/meshes/`).
 
 > ⏭️ **2026-12-03 — the SUBMACHINE GUNS on BOTH figures; the clubs' ALERT LOOP prototyped (not in the game):** her three timelines (in step with his, posed by the Director) read back, take `smg_shots` filmed on her; `agent_male.res` with his SMG clips, left out of `79e0fbe8`, committed in `0fe74088`. The clubs (M2, 25-31): an alert loop on the idle's own 90→359 cycle (legs / Hips as idle deltas, spine sway ±8°, breath; arms untouched), carried from his 25 to every club, golf club flipped, fingers opened where possible; 28's thumbs / indexes and the thumbs of 26, 29, 30, 25 still pass through the handle (`temp/m2_clubs/alert_<nn>_h.blend`). NEXT: his hand touch, then the loops into the game, the female clubs, the burst. Record: `PROMPTS/RESUMO_SESSAO_2026-12-03_SMGS_BOTH_CLUBS_ALERT.md`.
@@ -668,7 +668,7 @@ USED (the EMP, the shadow generator, the camera-loop rig, the sound and firework
 | **I3** | **LEVER:** grab, then pull or push | wall lever (shoulder height) · floor lever (hip height, two hands) · a breaker's handle | one or two takes, by height |
 | **I4** | **WHEEL:** two hands turning, a loop | **valve** (`DESIGN` §5.4: steam, water) · the sluice gate's wheel (§14.2) | a loop, with its way in and out |
 | **I5** | **KNEEL AND WORK:** both hands low, a loop | lockpick (FID L2) · tying or searching a body (with H8) · a floor hatch | the kneel's legs + the arms |
-| **I6** | **PICK UP** | from the floor (a stone pile, a dropped item, the alarm clock taken back) · from a table (a glass, a weapon lying as scenery) | two reaches |
+| **I6** | **PICK UP** | from the floor (a stone pile, a dropped item, the alarm clock taken back, a thrown club or axe: crouched at its GU) · from a table (a glass, a weapon lying as scenery) | two reaches |
 | **I7** | **MOUNT / RIDE** | the getaway bike (Bunsen Burners L2; an extraction at marked points, `DESIGN` §15) | later, with the bike's model |
 
 **What the interactions need from the props** (owner: `PROP_PIPELINE_PLAN`, PP7's stateful props; a note for that plan, not designed
@@ -679,6 +679,9 @@ the actor stands on. The pose is solved to the anchor; no pose is authored per o
 daggers, batons, coshes), **M2 two-hand melee** (the katana, a bat), **W worn on the forearm** (the wrist blade: lethal, tranquiliser or a
 berserk poison; maybe the grapple). The hand crossbow for tranquiliser darts is H1 (the pistol's grip); brass knuckles are the FIST (the
 punch, a mesh on the hand); the grapple also PULLS guards and objects and triggers things at a distance (its hold is open there, §5 Q3).
+
+**Added 2026-12-03 (Director, `WEAPON` D45):** the clubs are THROWN too: **M2** raises the club overhead with both hands and throws it
+forward, **M1** throws with one hand (the throwing axe too, `ITEMS` §2.3). After the release he is in the plain idle, empty-handed.
 
 ### 11.4 The body postures, and what lies on each
 

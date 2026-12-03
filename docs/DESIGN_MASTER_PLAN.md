@@ -1525,6 +1525,8 @@ always costs mobility or stealth.***
 | 5 | Plasma weapon | 4–5 | High | 10 tiles |
 | 6 | Sonic weapon | Stuns 3×3 area | Very high | 5 tiles |
 
+**A melee weapon can be THROWN: the desperation blow (Director, 2026-12-03; `WEAPON_MASTER_PLAN` D45).** A club, or a throwing axe (a new item, `ITEMS_MASTER_PLAN` §2.3), is thrown at an enemy at range: a weaker blow than its strike that can still finish a hard enemy whose layers are down (§8.6, §9). The long clubs (two hands) are raised overhead with both hands and thrown forward, the small ones with one hand. Hit or miss, the weapon leaves his hand and he is empty-handed. It stays where it lands, as §5.4's thrown objects do, and he TAKES IT BACK by walking to its GU and crouching, if he survives the confrontation or can get there. Its numbers are open (§18).
+
 ### 10.3 Class 3 — Visor
 *Each visor fundamentally changes how the player reads the map.*
 
@@ -2334,6 +2336,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
+- [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);
   whether he may wear them bare-faced, and whether that is suspicious; whether infrared is a mode of its own (Claude: near-infrared,
   showing IR beams and tripwires) or §10.3's night vision.

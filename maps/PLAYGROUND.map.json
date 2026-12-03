@@ -2935,7 +2935,7 @@
             "wait 2.2",
             "shot_cancel",
             "wait 2.0",
-            "draw baseball_bat_i2jcd3w8gh",
+            "draw baseball_bat_k24oyy6r7c",
             "wait 2.2",
             "shot_cancel",
             "wait 2.0"
@@ -2944,7 +2944,7 @@
           "after_hold": 20,
           "length": 700,
           "seed": 1,
-          "note": "MOVEMENT §11.6 (2026-12-03, the Director: \"vamos instalar o draw no game e ver como fica o saque e guardando também\"): the first club (25, his timeline SEQ_draw_club_25_MALE) drawn from the lapel to its grip and held, then put away (the draw backwards), twice. Run with INFILTRAITOR_TRIPO_FIGURE=male."
+          "note": "MOVEMENT §11.6 (2026-12-03, the Director: \"vamos instalar o draw no game e ver como fica o saque e guardando também\"): the clubs installed so far, each on its own timeline (SEQ_draw_club_<nn>_MALE, posed by the Director: 25, 26), drawn from the lapel to its grip and held, then put away (the draw backwards), one after the other. Run with INFILTRAITOR_TRIPO_FIGURE=male."
         }
       ]
     },

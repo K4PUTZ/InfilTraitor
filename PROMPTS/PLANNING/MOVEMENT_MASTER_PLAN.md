@@ -1,6 +1,13 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-03 (night, later) — CLUB 26 IN THE GAME (male).** The Director's pass on `SEQ_draw_club_26_MALE` (save 20:49, copy
+> `temp/m2_clubs/SEQ_draw_club_26_MALE_his_2049.blend`): the left hand's fingers at 12, 13, 16 and 26, the left wrist at 13, the right
+> arm, hand and fingers at the grip; *"A pegada do grip é a que vale"* (his grip at 26 is club 26's base, as 25's is 25's). His save had
+> LOST the timeline's markers (no frame moved): `club_draw.py prepare` takes a third file and puts the first timeline's markers back in
+> the read-back copy only, so the stops rest where 25's do (lapel 12, grip 26). Row `weapons/baseball_bat_k24oyy6r7c.json` (as 25's; its
+> surface `Diffuse_Color` = wood); take `club_draw` draws 25, then 26.
+>
 > ⏭️ **2026-12-03 (night) — CLUB 25's DRAW IN THE GAME (male), the draw copied to 26-31.** The Director's adjusted timeline (save 19:01,
 > copy `temp/m2_clubs/SEQ_draw_club_25_MALE_his_1901.blend`; his file only read) read back through a prepared copy
 > (`tools/asset_generation/weapons/club_draw.py prepare`: the club as `PROP_<id>` on the LeftHand) into `sequences/male/draw_club_25.json`:

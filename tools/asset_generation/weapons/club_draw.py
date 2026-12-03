@@ -16,9 +16,11 @@ A club's timeline is named by its family number (`draw_club_<nn>`: the number he
       markers, the club's keys in the hand), club nn in its place, riding the LeftHand bone at its OWN family grip (its place in Agent nn's
       left hand in the alert line, carried by the change he made to the first club's place in the hand, frame by frame), and the last frame
       (`grip`) Agent nn's family pose, every bone. The club object is already the read-back's `PROP_<id>`. Never over a file that exists.
-  blender -b --python club_draw.py -- prepare <SEQ_draw_club_<nn> .blend> <out .blend>
+  blender -b --python club_draw.py -- prepare <SEQ_draw_club_<nn> .blend> <out .blend> [<markers from .blend>]
       A copy ready for `tripo_pose_lab.py sequence`: the club object named `PROP_<id>` with its bone (`lab_bone`) and the timeline's
       `lab_props`, for a timeline whose club still carries the lab's name (the first one: `GUN_25 ...`). The Director's file is only read.
+      With a third file (the first timeline), a timeline that LOST its markers gets that one's back in the copy (the read-back rests a
+      stop only at a marker: without them the lapel would pass); one that has markers keeps its own. Said loudly either way.
 
 The model id is the source file's name, lowered (`Baseball_Bat-i2JCd3w8gh.glb` -> `baseball_bat_i2jcd3w8gh`, an `_edit` copy the same id);
 `tripo_pose_lab.PROP_GLB[<id>]` must be that source (the read-back loads the model from there).
@@ -91,10 +93,17 @@ def as_read_back(rig, club, wid, nn):
     rig["lab_pose"] = "draw_club_" + nn
 
 
-def prepare(blend, out):
+def prepare(blend, out, markers_from=None):
     if os.path.exists(out):
         fail(f"{out} exists")
+    marks = None
+    if markers_from:
+        bpy.ops.wm.open_mainfile(filepath=markers_from)
+        marks = {m.name: m.frame for m in bpy.context.scene.timeline_markers}
+        if not marks:
+            fail(f"{os.path.basename(markers_from)} has no markers to give")
     bpy.ops.wm.open_mainfile(filepath=blend)
+    sc = bpy.context.scene
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     club = club_of(rig)
     if club.parent_bone != P + HAND:
@@ -102,6 +111,16 @@ def prepare(blend, out):
     wid = check_source(club)
     m = re.search(r"draw_club_(\d+)", os.path.basename(blend))
     as_read_back(rig, club, wid, m.group(1) if m else "")
+    if marks is not None:
+        own = {mk.name: mk.frame for mk in sc.timeline_markers}
+        if own:
+            print(f"[club_draw] {os.path.basename(blend)} keeps its own markers {own}")
+        else:
+            if max(marks.values()) != sc.frame_end:
+                fail(f"the markers of {os.path.basename(markers_from)} end at {max(marks.values())}, this timeline at {sc.frame_end}")
+            for name, f in marks.items():
+                sc.timeline_markers.new(name, frame=f)
+            print(f"[club_draw] {os.path.basename(blend)} had NO markers: {marks} put back in the copy, from {os.path.basename(markers_from)}")
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
     print(f"[club_draw] {os.path.basename(blend)} -> {out}: the club is PROP_{wid} on {HAND}")
 
@@ -215,8 +234,8 @@ def main():
         fail(__doc__)
     if a[0] == "copies" and len(a) >= 4:
         copies(a[1], a[2], a[3], a[4:] or NUMS[1:])
-    elif a[0] == "prepare" and len(a) == 3:
-        prepare(a[1], a[2])
+    elif a[0] == "prepare" and len(a) in (3, 4):
+        prepare(a[1], a[2], a[3] if len(a) == 4 else None)
     else:
         fail(__doc__)
 

@@ -1,0 +1,224 @@
+"""MOVEMENT_MASTER_PLAN §11.6 — the CLUBS' draw timelines (M2: the seven bats 25-31 of `family_lab.py`'s group `M2_CLUBS`).
+
+The Director posed the first one by hand, `SEQ_draw_club_25_MALE.blend` (2026-12-03): the long guns' lapel draw, the club coming out
+upside down in the LEFT hand, to the centre, the wrist turning it up, both hands meeting at the `grip` stop, the arms free (FK, the club
+riding the LeftHand bone). His rulings the same evening:
+  - "O movimento do draw vai servir pra todos os outros bastões (sai de ponta cabeça da lapela, segurado pela mão esquerda, vai pro
+    centro, gira o pulso e vira pra cima, e as duas mãos se encontram. O casaco não muda. Pode copiar tudo como está pros demais
+    bastões, com exceção do último frame (grip), usando a pose da família de bastões pra cada um."
+  - "Tive que mudar um pouco a última pegada no grip. Vamos usar ela como fonte de posição base das outras animações pra esse bastão."
+
+A club's timeline is named by its family number (`draw_club_<nn>`: the number he judges the clubs by), its weapon row by its model
+(`weapons/<id>.json`, `model.draw` = `draw_club_<nn>`).
+
+  blender -b --python club_draw.py -- copies <SEQ_draw_club_25 .blend> <FAMILY_M2_CLUBS_alert .blend> <out dir> [nn ...]
+      SEQ_draw_club_<nn>_<FIG>.blend for each club (26-31 by default): his first timeline AS IT IS (every bone key, the coat's keys, the
+      markers, the club's keys in the hand), club nn in its place, riding the LeftHand bone at its OWN family grip (its place in Agent nn's
+      left hand in the alert line, carried by the change he made to the first club's place in the hand, frame by frame), and the last frame
+      (`grip`) Agent nn's family pose, every bone. The club object is already the read-back's `PROP_<id>`. Never over a file that exists.
+  blender -b --python club_draw.py -- prepare <SEQ_draw_club_<nn> .blend> <out .blend>
+      A copy ready for `tripo_pose_lab.py sequence`: the club object named `PROP_<id>` with its bone (`lab_bone`) and the timeline's
+      `lab_props`, for a timeline whose club still carries the lab's name (the first one: `GUN_25 ...`). The Director's file is only read.
+
+The model id is the source file's name, lowered (`Baseball_Bat-i2JCd3w8gh.glb` -> `baseball_bat_i2jcd3w8gh`, an `_edit` copy the same id);
+`tripo_pose_lab.PROP_GLB[<id>]` must be that source (the read-back loads the model from there).
+"""
+import bpy, sys, os, re, json
+from mathutils import Matrix
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "asset_generation", "tripo"))
+import tripo_pose_lab as tpl   # noqa: E402
+
+P = "mixamorig:"
+HAND = "LeftHand"
+NUMS = ["25", "26", "27", "28", "29", "30", "31"]
+
+
+def fail(msg):
+    print(f"[club_draw] ERROR: {msg}")
+    sys.exit(1)
+
+
+def model_id(source):
+    """The weapon id of a club's source glb: its file name, `_edit` dropped, lowered, every other run of characters one underscore."""
+    base = os.path.splitext(os.path.basename(source))[0]
+    base = re.sub(r"_edit$", "", base)
+    return re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+
+
+def bags(idb):
+    ad = idb.animation_data
+    if ad is None or ad.action is None:
+        return []
+    return [cb for lay in ad.action.layers for st in lay.strips for cb in st.channelbags]
+
+
+def club_of(rig):
+    """The club on the timeline: the one object riding a hand bone of the armature (a lab `GUN_` or a read-back `PROP_`)."""
+    found = [o for o in bpy.data.objects if o.parent is rig and o.parent_type == "BONE" and o.name.startswith(("GUN_", "PROP_"))]
+    if len(found) != 1:
+        fail(f"expected one club on the armature's hand, found {[o.name for o in found]}")
+    return found[0]
+
+
+def hand_world(rig):
+    return rig.matrix_world @ rig.pose.bones[P + HAND].matrix
+
+
+def mute_hide(obj, mute):
+    """A hidden object is not re-evaluated by Blender (its matrix goes stale): its visibility curves are muted while it is measured."""
+    for cb in bags(obj):
+        for fc in cb.fcurves:
+            if fc.data_path.startswith("hide"):
+                fc.mute = mute
+
+
+def check_source(club):
+    source = club.get("lab_source", "")
+    if not source:
+        fail(f"{club.name} carries no `lab_source`: its model cannot be named")
+    wid = model_id(source)
+    if os.path.normpath(os.path.join(ROOT, source)) != os.path.normpath(tpl.PROP_GLB.get(wid, "")):
+        fail(f"tripo_pose_lab.PROP_GLB['{wid}'] must be {source} (the read-back loads the model from there)")
+    return wid
+
+
+def as_read_back(rig, club, wid, nn):
+    club.name = "PROP_" + wid
+    club["lab_bone"] = HAND
+    rig["lab_props"] = json.dumps([wid])
+    rig["lab_pose"] = "draw_club_" + nn
+
+
+def prepare(blend, out):
+    if os.path.exists(out):
+        fail(f"{out} exists")
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    club = club_of(rig)
+    if club.parent_bone != P + HAND:
+        fail(f"{club.name} rides {club.parent_bone}, the clubs ride {P + HAND}")
+    wid = check_source(club)
+    m = re.search(r"draw_club_(\d+)", os.path.basename(blend))
+    as_read_back(rig, club, wid, m.group(1) if m else "")
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+    print(f"[club_draw] {os.path.basename(blend)} -> {out}: the club is PROP_{wid} on {HAND}")
+
+
+def copies(first, family, out_dir, nums):
+    # the family's grips: each Agent's pose at the alert loop's first frame, its club's place in its left hand
+    bpy.ops.wm.open_mainfile(filepath=family)
+    sc = bpy.context.scene
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    fam = {}
+    for nn in nums:
+        gun = next((o for o in bpy.data.objects if o.name.startswith("GUN_" + nn + " ")), None)
+        if gun is None or gun.parent is None or gun.parent_bone != P + HAND:
+            fail(f"{os.path.basename(family)}: no GUN_{nn} on an Agent's {HAND}")
+        arm = gun.parent
+        if any(pb.rotation_mode != "QUATERNION" for pb in arm.pose.bones):
+            fail(f"{os.path.basename(family)}: Agent {nn} has a bone in an Euler mode")
+        fam[nn] = {"name": gun.name, "wid": check_source(gun),
+                   "rel": hand_world(arm).inverted() @ gun.matrix_world,
+                   "rot": {pb.name: pb.rotation_quaternion.copy() for pb in arm.pose.bones},
+                   "hips": arm.pose.bones[P + "Hips"].location.copy()}
+
+    # the first club's keys in the hand, as he left them
+    bpy.ops.wm.open_mainfile(filepath=first)
+    sc = bpy.context.scene
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    club = club_of(rig)
+    markers = {m.name: m.frame for m in sc.timeline_markers}
+    grip = markers.get("grip", sc.frame_end)
+    if grip != sc.frame_end:
+        fail(f"the `grip` marker is at {grip}, the timeline ends at {sc.frame_end}: the grip is the draw's last frame")
+    frames = sorted({round(k.co[0]) for cb in bags(club) for fc in cb.fcurves for k in fc.keyframe_points})
+    mute_hide(club, True)
+    rel, hidden = {}, {}
+    for f in frames:
+        sc.frame_set(f)
+        bpy.context.view_layer.update()
+        rel[f] = hand_world(rig).inverted() @ club.matrix_world
+    mute_hide(club, False)
+    for f in frames:
+        sc.frame_set(f)
+        hidden[f] = (club.hide_viewport, club.hide_render)
+    lift = {f: rel[f] @ rel[grip].inverted() for f in frames}    # his change of the club's place in the hand, relative to the grip
+
+    for nn in nums:
+        out = os.path.join(out_dir, os.path.basename(first).replace("club_25", "club_" + nn))
+        if out == first or os.path.exists(out):
+            fail(f"{out} exists: it may hold the Director's work and is never rebuilt")
+        bpy.ops.wm.open_mainfile(filepath=first)
+        sc = bpy.context.scene
+        rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        old = club_of(rig)
+        cols = list(old.users_collection)
+        bpy.data.objects.remove(old)
+        with bpy.data.libraries.load(family) as (src, dst):
+            dst.objects = [fam[nn]["name"]]
+        new = dst.objects[0]
+        for c in cols:
+            c.objects.link(new)
+        new.animation_data_clear()
+        new.parent = rig
+        new.parent_type = "BONE"
+        new.parent_bone = P + HAND
+        new.matrix_parent_inverse.identity()
+        new.rotation_mode = "QUATERNION"
+        # the grip: Agent nn's family pose, every bone (keyed over the first club's grip)
+        sc.frame_set(grip - 1)
+        bpy.context.view_layer.update()
+        before = {pb.name: pb.rotation_quaternion.copy() for pb in rig.pose.bones}
+        for pb in rig.pose.bones:
+            q = fam[nn]["rot"][pb.name].copy()
+            if before[pb.name].dot(q) < 0.0:
+                q.negate()   # the same turn on the near side of the sphere: the in-between takes the short way
+            pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=grip)
+        hb = rig.pose.bones[P + "Hips"]
+        hb.location = fam[nn]["hips"]
+        hb.keyframe_insert("location", frame=grip)
+        # the club in the left hand at every key of the first club: its own family place, moved as he moved the first one in the hand
+        for f in frames:
+            sc.frame_set(f)
+            bpy.context.view_layer.update()
+            new.matrix_world = hand_world(rig) @ lift[f] @ fam[nn]["rel"]
+            new.hide_viewport, new.hide_render = hidden[f]
+            for path in ("location", "rotation_quaternion", "scale", "hide_viewport", "hide_render"):
+                new.keyframe_insert(path, frame=f)
+        for cb in bags(new):
+            for fc in cb.fcurves:
+                if fc.data_path.startswith("hide"):
+                    for k in fc.keyframe_points:
+                        k.interpolation = "CONSTANT"
+        as_read_back(rig, new, fam[nn]["wid"], nn)
+        # the check: at the grip the body is Agent nn's and the club sits in the left hand where it sits in the family line
+        sc.frame_set(grip)
+        bpy.context.view_layer.update()
+        body = max(min((pb.rotation_quaternion - fam[nn]["rot"][pb.name]).magnitude, (pb.rotation_quaternion + fam[nn]["rot"][pb.name]).magnitude)
+                   for pb in rig.pose.bones)
+        here = hand_world(rig).inverted() @ new.matrix_world
+        place = max(abs(x) for row in (here - fam[nn]["rel"]) for x in row)
+        sc.frame_set(1)
+        tpl.lock_locations(rig)
+        bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+        print(f"[club_draw] {os.path.basename(out)}: PROP_{fam[nn]['wid']} on {HAND}, keys {frames}; at the grip ({grip}) the body is off "
+              f"Agent {nn}'s by {body:.1e} and the club off its family place by {place:.1e}")
+
+
+def main():
+    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if not a:
+        fail(__doc__)
+    if a[0] == "copies" and len(a) >= 4:
+        copies(a[1], a[2], a[3], a[4:] or NUMS[1:])
+    elif a[0] == "prepare" and len(a) == 3:
+        prepare(a[1], a[2])
+    else:
+        fail(__doc__)
+
+
+main()

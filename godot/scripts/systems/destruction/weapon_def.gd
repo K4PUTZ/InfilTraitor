@@ -252,6 +252,13 @@ func is_launcher() -> bool:
 	return String(gameplay.get("class", "")) == "launcher"
 
 
+## A melee weapon (MV-6, 2026-12-03: the clubs, M2): its row's `gameplay.class` is "melee". It is drawn on its own timeline to its grip (the
+## timeline's end) and held there; it fires nothing (`delivery` NONE): its attacks, the swings on an adjacent GU and the throw (`WEAPON` D45),
+## are their own animations, not built yet.
+func is_melee() -> bool:
+	return String(gameplay.get("class", "")) == "melee"
+
+
 ## Whether a trigger fires a burst of several rounds (`burst_count` > 1).
 func is_burst() -> bool:
 	return burst_count > 1

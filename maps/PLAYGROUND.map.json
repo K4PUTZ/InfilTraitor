@@ -2925,6 +2925,26 @@
           "length": 1100,
           "seed": 1,
           "note": "MOVEMENT §11.6 step 5 (2026-12-03, the Director: \"3 tiros, 0,08 s\", \"Um buraco por tiro\"): the BURST of an automatic, a submachine gun (22, its own timeline) and an assault rifle (05, the family's), each drawn, the hip burst, the aim, the aimed burst, put away. Run with INFILTRAITOR_TRIPO_FIGURE=male|female."
+        },
+        {
+          "id": "club_draw",
+          "profile": "engine",
+          "rail": "agent_long_shot_rail",
+          "steps": [
+            "draw baseball_bat_i2jcd3w8gh",
+            "wait 2.2",
+            "shot_cancel",
+            "wait 2.0",
+            "draw baseball_bat_i2jcd3w8gh",
+            "wait 2.2",
+            "shot_cancel",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 700,
+          "seed": 1,
+          "note": "MOVEMENT §11.6 (2026-12-03, the Director: \"vamos instalar o draw no game e ver como fica o saque e guardando também\"): the first club (25, his timeline SEQ_draw_club_25_MALE) drawn from the lapel to its grip and held, then put away (the draw backwards), twice. Run with INFILTRAITOR_TRIPO_FIGURE=male."
         }
       ]
     },

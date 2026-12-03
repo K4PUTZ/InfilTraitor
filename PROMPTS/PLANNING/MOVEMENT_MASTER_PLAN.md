@@ -1,6 +1,24 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-03 (night) — CLUB 25's DRAW IN THE GAME (male), the draw copied to 26-31.** The Director's adjusted timeline (save 19:01,
+> copy `temp/m2_clubs/SEQ_draw_club_25_MALE_his_1901.blend`; his file only read) read back through a prepared copy
+> (`tools/asset_generation/weapons/club_draw.py prepare`: the club as `PROP_<id>` on the LeftHand) into `sequences/male/draw_club_25.json`:
+> seven stops, resting at `lapel` (12) and `grip` (26), passing at 11, 13, 16 (`centre`), 19 and 22 (unmarked keys pass; Blender's
+> auto-clamped handles slow down at every key, so a key meant to REST needs a marker). His rulings: *"Tive que mudar um pouco a última pegada
+> no grip. Vamos usar ela como fonte de posição base das outras animações pra esse bastão"* (club 25's idle, swings and throw start from his
+> grip at 26) and *"O movimento do draw vai servir pra todos os outros bastões [...] Pode copiar tudo como está pros demais bastões, com
+> exceção do último frame (grip), usando a pose da família de bastões pra cada um."* `club_draw.py copies` made
+> `male/work/SEQ_draw_club_26..31_MALE.blend`: his timeline as it is (every bone key, the coat, the markers), club nn in the left hand at its
+> OWN family place moved as he moved 25's in the hand (keys 1, 12, 13, 16, 26), the grip = Agent nn's alert-line pose; at the grip the body
+> is off the family pose by at most 1.6e-08 and the club off its family place by at most 2.4e-07. The game: row
+> `weapons/baseball_bat_i2jcd3w8gh.json` (`gameplay.class` `melee`, `held_as` `shotgun` = the long-gun body on the LeftHand, delivery NONE,
+> `model.draw` = `draw_club_25`; the model copied to `ASSETS/props/baseball_bat_i2jcd3w8gh/`); `WeaponDef.is_melee()`;
+> `AgentShotController._begin_flow` draws a melee row to its grip and HOLDS it (no target, no stance menu, nothing fired: the swings and
+> the throw are not built); take `club_draw` (PLAYGROUND: draw, hold, holster, twice), filmed on the male. Not yet: the female (no club
+> timeline of hers yet; the take was filmed on the male only), 26-31 in the game (after the Director's pass on each), the club idle on
+> his new grip, the swings, the throw.
+>
 > ⏭️ **2026-12-03 (end) — THE CLUB'S SEQUENCE (the Director):** draw from the lapel like the long guns (only the LEFT wrist tied to the club while it comes out, the right joins it at the grip) -> the alert grip -> the club idle (the alert loop, looping until the player holsters / swaps, attacks, or walks: walking holsters first) -> an attack on an ADJACENT GU: from the idle into a swing, three of them: from the right, from the left, overhead. **And the THROW (same day, `WEAPON` D45):** from the club idle, a long club (M2) raised overhead with both hands and thrown forward, a small one (M1) with one hand; hit or miss it leaves the hand and he goes on in the plain idle, empty-handed; taking it back is I6 (walk to its GU, crouch). First scene: `male/work/SEQ_draw_club_25_MALE.blend` (the shotgun draw to its `centre`, the grip at 26 = Agent 25's alert pose; the ARMS FREE: the club rides the LEFT hand's bone at his grip's place, the right hand posed to meet it; Director, later: *"Nessa sequencia preciso que os braços estejam desbloqueados. Vamos usar os fixos nos swings/throwing"*: the IK rig, the club driving both wrists, is for the swings and the throws). His grips read back to `temp/m2_clubs/grips_readback.json`; `FAMILY_M2_CLUBS_alert_IK_MALE.blend` is the line with the club driving both arms.
 > ⏭️ **2026-12-03 (later) — THE BURST built (`WEAPON` D44):** the four SMG rows and the seven assault rifles fire 3 rounds 0.08 s apart, each its own flash, kick, case, tracer and hole (climbing 1.5° a round); the kicks add up at the row's `burst.kick` (0.75, the maximum: better weapons / the agent's skills soften it later). Take `burst_shots`, filmed on both figures. Clubs: the alert line `male/work/FAMILY_M2_CLUBS_alert_MALE.blend` built for his grips; he is editing the meshes of 28-31 first (`temp/m2_clubs/meshes/`).
 

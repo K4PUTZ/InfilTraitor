@@ -71,7 +71,15 @@ PROP_GLB = {"pistol": os.path.join(ROOT, "ASSETS", "props", "pistol_quaternius",
             "submachine_gun_nsp3juku73": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "quaternius_ultimate_guns_pack",
                                                       "extracted", "Submachine Gun-nsP3JukU73.glb"),
             "scifi_smg_nhyahntnim": os.path.join(ROOT, "ASSETS", "MODELS", "props", "scifi_smg_nhyahntnim",   # the pack model joined into one mesh
-                                                 "scifi_smg_nhyahntnim.glb")}
+                                                 "scifi_smg_nhyahntnim.glb"),
+            # the clubs (M2, 2026-12-03, `club_draw.py`): each a draw of its own, `draw_club_<nn>`; 28-31 the Director's edited meshes
+            "baseball_bat_i2jcd3w8gh": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Baseball_Bat-i2JCd3w8gh.glb"),
+            "baseball_bat_k24oyy6r7c": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Baseball_Bat-K24oYy6R7c.glb"),
+            "baseball_bat_poxtjdmp2c": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Baseball_Bat-POXTjdMP2c.glb"),
+            "basebat_dfbls83ncn": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Basebat-dFBLs83Ncn_edit.glb"),
+            "wooden_bat_barbed_hsm4knggsz": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Wooden_Bat_Barbed-HSM4KnggSz_edit.glb"),
+            "wooden_bat_saw_pirziv4avn": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Wooden_Bat_Saw-PIRZIV4aVN_edit.glb"),
+            "golf_club_26nmm9c7bw": os.path.join(ROOT, "ASSETS", "ISOMETRIC", "source_assets", "imported_models", "items_polypizza", "clubs", "Golf_Club-26nMm9C7Bw_edit.glb")}
 PREFIX = "mixamorig:"                       # the Blender importer keeps Tripo's colon; Godot turns it into an underscore
 HIDE = ("Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Body_Hair", "Icosphere")   # the pieces the game's DRESSED set hides (`TripoFigure.UNDRESSED_PIECES`)
 EPS_CHANGED = 1e-3                          # a bone the Director moved: its local rotation differs from the base by more than this (quaternion distance)
@@ -928,7 +936,7 @@ LONG_COAT_KEY = "LongDrawFix"
 LONG_SUPPORT_FWD_DEG = 20.0
 LONG_SUPPORT_CURL_DEG = (45.0, 80.0, 50.0)    # each finger's three joints (knuckle, middle, tip)
 LONG_PALM_DEPTH = 0.008                       # from the hand's bone line to the palm's skin
-LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds", "draw_scifi_ar_mjmajtet9h", "draw_scifi_assault_rifle_jqdhburerk", "draw_scifi_assault_rifle_rgtbojnn3n", "draw_lightning_gun_nl8qwerow2", "draw_submachine_gun", "draw_submachine_gun_nsp3juku73", "draw_scifi_smg_nhyahntnim")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
+LONG_GUN_SEQUENCES = ("draw_shotgun", "draw_bullpup", "draw_shotgun_sawed_off", "draw_shotgun_short_stock", "draw_shotgun_zmptnh7njl", "draw_scifi_sniper_vu7qizyae0", "draw_scifi_sniper_46615jyfm7", "draw_grenade_launcher_zkvwhvu4tv", "draw_grenade_launcher_phmpzcngoa", "draw_scifi_grenade_launcher_r10gkf9yds", "draw_scifi_ar_mjmajtet9h", "draw_scifi_assault_rifle_jqdhburerk", "draw_scifi_assault_rifle_rgtbojnn3n", "draw_lightning_gun_nl8qwerow2", "draw_submachine_gun", "draw_submachine_gun_nsp3juku73", "draw_scifi_smg_nhyahntnim", "draw_club_25", "draw_club_26", "draw_club_27", "draw_club_28", "draw_club_29", "draw_club_30", "draw_club_31")   # the long guns' draw timelines: their read-back keeps the fingers (`sequence`); the bullpup's
                                                          # is its own (2026-11-24, `family_lab.py seq`)
 
 

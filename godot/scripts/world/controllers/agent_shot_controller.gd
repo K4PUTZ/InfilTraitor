@@ -387,6 +387,14 @@ func _begin_flow(guard_index: int) -> void:
 		if room._grenade_controller != null and not room._grenade_controller.is_in_targeting_mode():
 			room._grenade_controller.enter_grenade_mode()
 		return
+	if row != null and row.is_melee():
+		## MV-6 (2026-12-03): a club comes out to its grip, the end of its own draw (no `hip` marker: the hip stance is the end), and is held
+		## there. It fires nothing: its swings and its throw (`WEAPON` D45) are not built, so it opens no target and no stance menu.
+		if not _is_drawn():
+			agent.set_shot_stance(STANCE_HIP)
+		agent.set_grip(GRIP_AIMED)
+		_flow = Flow.IDLE
+		return
 	var stances: String = _shot_stance_for(Registries.get_weapon_registry().get_weapon(_weapon_id))
 	if not _is_drawn() and stances != "":
 		agent.set_shot_stance(stances)   ## the long draw stops at the hip (both shots), or goes on to the shoulder (the aimed one alone)

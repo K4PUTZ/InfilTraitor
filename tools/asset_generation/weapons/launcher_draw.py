@@ -33,6 +33,8 @@ Director to sculpt the skirt (`docs/pipelines/timeline_coat_keys.md`).
   blender -b --python launcher_draw.py -- transfer <finished launcher timeline> <HIP timeline .blend> <out .blend>
   blender -b --python launcher_draw.py -- other_figure <his finished launcher timeline> <her timeline holding her idle> <out .blend>
       (the other figure's draw from a finished one: `other_figure`'s docstring)
+  blender -b --python launcher_draw.py -- other_figure <his> <hers> <out .blend> <hand bone> <coat key prefix> <markers, comma>
+      the same for a timeline whose model rides another hand, with other coat keys and markers (the clubs: LeftHand LongDrawFix idle)
 """
 import bpy, sys, os, math, json
 from mathutils import Matrix, Vector, Quaternion
@@ -573,7 +575,7 @@ def _relax_side(sc, arm, frame, side):
         b.keyframe_insert("location", frame=frame)
 
 
-def _read_finished(path):
+def _read_finished(path, bone="RightHand", need=("idle", "hip"), coat_prefix="LauncherDrawFix"):
     """What `other_figure` takes from a finished launcher timeline (read, never saved): its stops, every bone's turn and the Hips' place at
     each, each hand's turn and palm in the world, the handle types per frame, the gun's place in the world at its keys (read off the keys:
     a hidden object is not re-evaluated) and its visibility, its mesh's name, and the coat's Basis, triangles, launcher keys and their curves."""
@@ -581,14 +583,14 @@ def _read_finished(path):
     sc = bpy.context.scene
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     gun = next((o for o in bpy.data.objects if o.name.startswith("PROP_") and o.type == "MESH"), None)
-    if gun is None or gun.parent is not arm or gun.parent_bone != P + "RightHand" or gun.rotation_mode != "QUATERNION":
-        fail(f"{os.path.basename(path)}: no PROP_ riding the RightHand in quaternions (a launcher draw's gun)")
+    if gun is None or gun.parent is not arm or gun.parent_bone != P + bone or gun.rotation_mode != "QUATERNION":
+        fail(f"{os.path.basename(path)}: no PROP_ riding the {bone} in quaternions")
     if arm.mode != "OBJECT":
         bpy.context.view_layer.objects.active = arm
         bpy.ops.object.mode_set(mode="OBJECT")
     mk = {m.name: m.frame for m in sc.timeline_markers}
-    if "idle" not in mk or "hip" not in mk:
-        fail(f"{os.path.basename(path)}: the timeline needs its idle and hip markers")
+    if any(n not in mk for n in need):
+        fail(f"{os.path.basename(path)}: the timeline needs its {' and '.join(need)} markers")
     f_idle = mk["idle"]
     pb = arm.pose.bones
     keyed = sorted({round(k.co[0]) for fc in FL._curves(arm.animation_data) for k in fc.keyframe_points})
@@ -614,7 +616,7 @@ def _read_finished(path):
                     hs.setdefault(round(k.co[0]), set()).update((k.handle_left_type, k.handle_right_type))
         d["handles"][tag] = hs
     chans = {(fc.data_path, fc.array_index): fc for fc in FL._curves(gun.animation_data)}
-    hand = pb[P + "RightHand"]
+    hand = pb[P + bone]
     tail = Matrix.Translation((0.0, hand.bone.length, 0.0)) @ gun.matrix_parent_inverse
     for f in sorted({round(k.co[0]) for (p, _i), fc in chans.items() if p in ("location", "rotation_quaternion", "scale") for k in fc.keyframe_points}):
         sc.frame_set(f)
@@ -626,7 +628,7 @@ def _read_finished(path):
                                    Vector(val("scale", 3, gun.scale)))
         d["gun"][f] = arm.matrix_world @ hand.matrix @ tail @ basis
         if not gun.hide_viewport and max(abs(x - y) for ra, rb in zip(gun.matrix_world, d["gun"][f]) for x, y in zip(ra, rb)) > 1e-4:
-            fail(f"{os.path.basename(path)}: the gun's keys at {f} do not give its place on the RightHand")
+            fail(f"{os.path.basename(path)}: the gun's keys at {f} do not give its place on the {bone}")
     d["vis"] = [(fc.data_path, fc.array_index, [(tuple(k.co), k.interpolation) for k in fc.keyframe_points])
                 for fc in FL._curves(gun.animation_data) if fc.data_path.startswith("hide")]
     if any(s.link != "DATA" for s in gun.material_slots):
@@ -638,7 +640,7 @@ def _read_finished(path):
     M = coat.matrix_world
     d["coat_base"] = [M @ v.co for v in kb[0].data]
     d["coat_tris"] = [(p.vertices[0], p.vertices[k], p.vertices[k + 1]) for p in coat.data.polygons for k in range(1, len(p.vertices) - 1)]
-    keys = [k for k in kb if k.name.startswith("LauncherDrawFix")]
+    keys = [k for k in kb if k.name.startswith(coat_prefix)]
     d["coat_keys"] = [(k.name, [M.to_3x3() @ (k.data[i].co - kb[0].data[i].co) for i in range(len(kb[0].data))]) for k in keys]
     d["coat_curves"] = {}
     for fc in FL._curves(sk.animation_data):
@@ -649,7 +651,7 @@ def _read_finished(path):
     return d
 
 
-def other_figure(his_path, base_path, out):
+def other_figure(his_path, base_path, out, bone="RightHand", need=("idle", "hip"), coat_prefix="LauncherDrawFix"):
     """THE OTHER FIGURE FROM A FINISHED LAUNCHER DRAW (2026-11-30, the Director: "vamos montar as sequências da female com o grenade launcher,
     tentando aproveitar os ossos e as chaves do casaco do male"). His finished timeline (`his_path`) is put on her; `base_path` is a timeline of
     hers holding her idle on the same frame, her coat and her `lab_*` (`SEQ_draw_shotgun_FEMALE.blend`). Both are read, never saved.
@@ -672,7 +674,7 @@ def other_figure(his_path, base_path, out):
     from mathutils.bvhtree import BVHTree
     if os.path.exists(out) or os.path.realpath(out) in (os.path.realpath(his_path), os.path.realpath(base_path)):
         fail(f"{out} exists or is an input: a timeline is never written over")
-    H = _read_finished(his_path)
+    H = _read_finished(his_path, bone, need, coat_prefix)
     prop = H["props"][0]
     f_idle = H["idle"]
     bpy.ops.wm.open_mainfile(filepath=base_path)
@@ -769,10 +771,10 @@ def other_figure(his_path, base_path, out):
     arm.users_collection[0].objects.link(gun)
     gun.parent = arm
     gun.parent_type = "BONE"
-    gun.parent_bone = P + "RightHand"
+    gun.parent_bone = P + bone
     gun.matrix_parent_inverse = Matrix.Identity(4)
     gun.rotation_mode = "QUATERNION"
-    gun["lab_bone"] = "RightHand"
+    gun["lab_bone"] = bone
     gun["lab_node_scale"] = H["gun_node_scale"]
     gprev = None
     for f, G in sorted(H["gun"].items()):
@@ -795,7 +797,7 @@ def other_figure(his_path, base_path, out):
             kp.co = co
             kp.interpolation = interp
         fc.update()
-    print(f"[launcher_draw] the {prop} ({H['gun_mesh']}, his mesh) at his place in the world at {sorted(H['gun'])}, on her RightHand; visibility his")
+    print(f"[launcher_draw] the {prop} ({H['gun_mesh']}, his mesh) at his place in the world at {sorted(H['gun'])}, on her {bone}; visibility his")
 
     # his handle types: a stop he passes through (AUTO handles) she passes through
     for tag, ob in (("arm", arm), ("gun", gun)):
@@ -877,7 +879,10 @@ def other_figure(his_path, base_path, out):
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(a) >= 4 and a[0] == "other_figure":
-        other_figure(a[1], a[2], a[3])
+        if len(a) == 7:   ## <bone> <coat key prefix> <markers, comma>: a club's draw (club_draw.py other_figure, 2026-12-04)
+            other_figure(a[1], a[2], a[3], a[4], tuple(a[6].split(",")), a[5])
+        else:
+            other_figure(a[1], a[2], a[3])
         return
     if len(a) >= 3 and a[0] == "flow":
         flow(a[1], a[2])

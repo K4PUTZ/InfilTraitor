@@ -1,6 +1,21 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-03 (night, 23:00) — CLUB 28 IN THE GAME (male), its turn evened out.** The Director's pass on `SEQ_draw_club_28_MALE`
+> (save 22:40, copy `temp/m2_clubs/SEQ_draw_club_28_MALE_his_2240.blend`; markers kept): a new key at 9 on the left arm (a passing stop),
+> the left hand at 13, 16, 19 and 26, the club re-turned in the left hand at 13, 16 and 26, the right arm, hand and fingers at the grip;
+> and *"O movimento do giro do center até chegar no grip está meio duro, veja se consegue deixar mais suave nas chaves 19 e 22."* Measured
+> as Blender plays it: the club turned 96 degrees over 16-19, 147 over 19-22 (up to 59 a frame) and 59 over 22-26, its far end braking
+> from 21 to 5 cm a frame across 21-22; as the game plays it (stop to stop, eased between the resting 12 and 26) up to 72 a frame, the
+> left hand from 11-12 cm a frame to 2. `club_draw.py smooth` moves 19 and 22 ALONG HIS PATH: each takes the whole pose (every bone, the
+> Hips, the club's place in the hand) his curves give when the club has turned a third and two thirds of its turn (his 19.12 and 20.97),
+> and the curves pass through them (AUTO handles, §11.9 rule 5). After: 26-35 degrees a frame in Blender, easing 28, 20, 8 into the grip;
+> 39-49 in the game, then easing. *"Fica o suavizado"*: the smoothed timeline replaced his file (his save stays in `temp/`). Row
+> `weapons/basebat_dfbls83ncn.json` (as 25's; its one surface `Material.001` = wood; the model is his `_edit` copy, whose source folder is
+> git-ignored); take `club_draw` draws 25 to 28. **Owed:** its texture is a 4096×4096 colour palette (the other clubs' are 128-256),
+> imported lossless: by arithmetic ~85 MiB of video memory with mipmaps while it is in the hand, over the 5 % line on the Moto; a 256 copy
+> in the game's model would keep its flat swatches. Not changed. 25-27 keep their turn (the same one, from 25's timeline).
+>
 > ⏭️ **2026-12-03 (night, 22:00) — CLUB 27 IN THE GAME (male).** The Director's pass on `SEQ_draw_club_27_MALE` (save 22:00, copy
 > `temp/m2_clubs/SEQ_draw_club_27_MALE_his_2200.blend`; markers kept): the left wrist at 13 and 26, the left fingers, the right arm, hand and
 > fingers at the grip, and the CLUB itself re-placed in the left hand at 26 (at the grip it ends turned 12 degrees from the copy, the wrist's

@@ -21,11 +21,19 @@ A club's timeline is named by its family number (`draw_club_<nn>`: the number he
       `lab_props`, for a timeline whose club still carries the lab's name (the first one: `GUN_25 ...`). The Director's file is only read.
       With a third file (the first timeline), a timeline that LOST its markers gets that one's back in the copy (the read-back rests a
       stop only at a marker: without them the lapel would pass); one that has markers keeps its own. Said loudly either way.
+  blender -b --python club_draw.py -- smooth <SEQ_draw_club_<nn> .blend> <out .blend> [<from> <to> <key> ...]   (default 16 26 19 22)
+      THE TURN EVENED OUT (the Director, 2026-12-03, on the 28: "O movimento do giro do center até chegar no grip está meio duro, veja se
+      consegue deixar mais suave nas chaves 19 e 22"). Measured on his 28 as Blender plays it: the club turned 96 degrees over 16-19, 147
+      over 19-22 (up to 59 a frame) and 59 over 22-26, the far end of the club braking from 21 to 5 cm a frame across 21-22. The keys
+      between <from> and <to> are moved ALONG HIS PATH: each takes the whole pose (every bone, the Hips' place, the club's place in the
+      hand) his curves give at the moment the club has turned an equal share of the whole turn (thirds for two keys), and the curves pass
+      through them (AUTO handles: AUTO_CLAMPED rests every channel at its extremes, MOVEMENT §11.9 rule 5). The path is his; only how
+      fast it is travelled changes. Prints the turn per frame before and after. Never over a file that exists or over the input.
 
 The model id is the source file's name, lowered (`Baseball_Bat-i2JCd3w8gh.glb` -> `baseball_bat_i2jcd3w8gh`, an `_edit` copy the same id);
 `tripo_pose_lab.PROP_GLB[<id>]` must be that source (the read-back loads the model from there).
 """
-import bpy, sys, os, re, json
+import bpy, sys, os, re, json, math
 from mathutils import Matrix
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -228,6 +236,98 @@ def copies(first, family, out_dir, nums):
               f"Agent {nn}'s by {body:.1e} and the club off its family place by {place:.1e}")
 
 
+def turn_path(sc, club, a, b, steps=8):
+    """The club's turn from frame a to b as Blender plays it: [(frame, degrees turned since a)], one sample every 1/steps of a frame."""
+    out, prev, total = [], None, 0.0
+    for i in range((b - a) * steps + 1):
+        f = a + i / steps
+        sc.frame_set(int(f), subframe=f - int(f))
+        bpy.context.view_layer.update()
+        q = club.matrix_world.to_3x3().normalized().to_quaternion()
+        if prev is not None:
+            total += math.degrees(2.0 * math.acos(min(1.0, abs(prev.dot(q)))))
+        out.append((f, total))
+        prev = q
+    return out
+
+
+def at_share(path, share):
+    """The frame at which the turn reaches `share` of its whole (linear between samples)."""
+    goal = share * path[-1][1]
+    for (f0, s0), (f1, s1) in zip(path, path[1:]):
+        if s1 >= goal:
+            return f0 + (f1 - f0) * ((goal - s0) / (s1 - s0) if s1 > s0 else 0.0)
+    return path[-1][0]
+
+
+def per_frame(path, a, b):
+    at = dict(path)
+    return [round(at[f + 1] - at[f], 1) for f in range(a, b)]
+
+
+def smooth(src, out, a, b, keys):
+    if os.path.exists(out) or os.path.realpath(out) == os.path.realpath(src):
+        fail(f"{out} exists or is the input: a timeline is never written over")
+    if not keys or not (a < min(keys) and max(keys) < b) or sorted(keys) != keys:
+        fail(f"the keys {keys} must ascend strictly between {a} and {b}")
+    bpy.ops.wm.open_mainfile(filepath=src)
+    sc = bpy.context.scene
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    club = club_of(rig)
+    if club.rotation_mode != "QUATERNION" or any(pb.rotation_mode != "QUATERNION" for pb in rig.pose.bones):
+        fail("a bone or the club turns in an Euler mode")
+    mute_hide(club, True)
+    before = turn_path(sc, club, a, b)
+    taus = [at_share(before, (i + 1) / (len(keys) + 1)) for i in range(len(keys))]
+    # each key's new pose: his curves at the moment the club has turned its share
+    poses = {}
+    for k, tau in zip(keys, taus):
+        sc.frame_set(int(tau), subframe=tau - int(tau))
+        bpy.context.view_layer.update()
+        poses[k] = {"rot": {pb.name: pb.rotation_quaternion.copy() for pb in rig.pose.bones},
+                    "hips": rig.pose.bones[P + "Hips"].location.copy(),
+                    "club": (club.location.copy(), club.rotation_quaternion.copy(), club.scale.copy())}
+    for k in keys:
+        for pb in rig.pose.bones:
+            pb.rotation_quaternion = poses[k]["rot"][pb.name]
+            pb.keyframe_insert("rotation_quaternion", frame=k)
+        hb = rig.pose.bones[P + "Hips"]
+        hb.location = poses[k]["hips"]
+        hb.keyframe_insert("location", frame=k)
+        club.location, club.rotation_quaternion, club.scale = poses[k]["club"]
+        club.hide_viewport = club.hide_render = False
+        for path in ("location", "rotation_quaternion", "scale", "hide_viewport", "hide_render"):
+            club.keyframe_insert(path, frame=k)
+    n = 0
+    for ob in (rig, club):
+        for cb in bags(ob):
+            for fc in cb.fcurves:
+                for kp in fc.keyframe_points:
+                    if fc.data_path.startswith("hide"):
+                        kp.interpolation = "CONSTANT"
+                    elif round(kp.co[0]) in keys and kp.interpolation == "BEZIER":
+                        kp.handle_left_type = kp.handle_right_type = "AUTO"
+                        n += 1
+                fc.update()
+    after = turn_path(sc, club, a, b)
+    # the check: at each key the body and the club are his path's at its moment
+    worst = 0.0
+    for k in keys:
+        sc.frame_set(k)
+        bpy.context.view_layer.update()
+        worst = max([worst] + [min((pb.rotation_quaternion - poses[k]["rot"][pb.name]).magnitude,
+                                   (pb.rotation_quaternion + poses[k]["rot"][pb.name]).magnitude) for pb in rig.pose.bones])
+    mute_hide(club, False)
+    sc.frame_set(1)
+    tpl.lock_locations(rig)
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+    print(f"[club_draw] {os.path.basename(src)} -> {out}: the keys {keys} take his path's poses at "
+          f"{[round(t, 2) for t in taus]} (the club's turn in {len(keys) + 1} equal shares of {before[-1][1]:.0f} degrees over {a}-{b}); "
+          f"{n} keys pass through; at the keys off his path by {worst:.1e}")
+    print(f"[club_draw] the turn per frame {a}-{b}, before: {per_frame(before, a, b)}")
+    print(f"[club_draw] the turn per frame {a}-{b}, after:  {per_frame(after, a, b)} (whole {after[-1][1]:.0f} degrees)")
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not a:
@@ -236,6 +336,9 @@ def main():
         copies(a[1], a[2], a[3], a[4:] or NUMS[1:])
     elif a[0] == "prepare" and len(a) in (3, 4):
         prepare(a[1], a[2], a[3] if len(a) == 4 else None)
+    elif a[0] == "smooth" and (len(a) == 3 or len(a) >= 6):
+        a_, b_, keys = (int(a[3]), int(a[4]), [int(x) for x in a[5:]]) if len(a) >= 6 else (16, 26, [19, 22])
+        smooth(a[1], a[2], a_, b_, keys)
     else:
         fail(__doc__)
 

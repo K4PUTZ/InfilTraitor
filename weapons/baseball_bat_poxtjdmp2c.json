@@ -1,0 +1,31 @@
+{
+  "id": "baseball_bat_poxtjdmp2c",
+  "delivery": "NONE",
+  "destroy_multiplier": 0.0,
+  "punch": 0.0,
+  "blowout": 0.0,
+  "soot_radius": 0,
+  "gameplay": {
+    "class": "melee",
+    "range_band": "adjacent"
+  },
+  "tags": [
+    "melee",
+    "club",
+    "two_hand"
+  ],
+  "held_as": "shotgun",
+  "fx": {
+    "flash": "none",
+    "case": false
+  },
+  "model": {
+    "path": "res://ASSETS/props/baseball_bat_poxtjdmp2c/baseball_bat_poxtjdmp2c.glb",
+    "surface_materials": {
+      "M_PCL_Flat_Grey_Lighter": "metal",
+      "M_PCL_Flat_Black": "rubber"
+    },
+    "size_certified": "2026-12-03",
+    "draw": "draw_club_27"
+  }
+}

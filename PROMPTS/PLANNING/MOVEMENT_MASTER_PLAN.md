@@ -1,6 +1,13 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-03 (night, 22:00) — CLUB 27 IN THE GAME (male).** The Director's pass on `SEQ_draw_club_27_MALE` (save 22:00, copy
+> `temp/m2_clubs/SEQ_draw_club_27_MALE_his_2200.blend`; markers kept): the left wrist at 13 and 26, the left fingers, the right arm, hand and
+> fingers at the grip, and the CLUB itself re-placed in the left hand at 26 (at the grip it ends turned 12 degrees from the copy, the wrist's
+> turn included, its origin 3.4 mm off on the 1 m Blender figure); *"Tudo ok"*: his grip
+> at 26 is club 27's base, as for 25 and 26. Row `weapons/baseball_bat_poxtjdmp2c.json` (as 25's; its surfaces `M_PCL_Flat_Grey_Lighter` =
+> metal, `M_PCL_Flat_Black` = rubber: an aluminium bat with a taped handle); take `club_draw` draws 25, 26, then 27.
+>
 > ⏭️ **2026-12-03 (night, later) — CLUB 26 IN THE GAME (male).** The Director's pass on `SEQ_draw_club_26_MALE` (save 20:49, copy
 > `temp/m2_clubs/SEQ_draw_club_26_MALE_his_2049.blend`): the left hand's fingers at 12, 13, 16 and 26, the left wrist at 13, the right
 > arm, hand and fingers at the grip; *"A pegada do grip é a que vale"* (his grip at 26 is club 26's base, as 25's is 25's). His save had

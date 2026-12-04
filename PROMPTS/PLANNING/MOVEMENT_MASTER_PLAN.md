@@ -1,6 +1,17 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 (later) — THE CLUBS ON THE FEMALE, and the frame-24 fix.** (1) The Director found the RIGHT hand's fingers passing through the
+> club near frame 24 on every club; his fix (fingers of 22 keyed at 24, `LeftForeArm` -10° about global Z at 24) measured on the male (finger skin
+> inside the club at 24: 25 14 pts / 3.6 mm, 26 4, 27 8, 29 14, 31 4 -> 0; 28 had none; on 30 it made it WORSE, 0 -> 14 / 7.8 mm) and installed on
+> 25, 26, 27, 29, 31 (`f248dc25`; his files backed up in `temp/m2_clubs/fix24/`). (2) Her draws: the `other_figure` carry was set aside; her 25
+> (posed by the Director, fix included) is the pattern, and 26-31 are HER 25 with only the club swapped (*"usa a pegada do 25 mesmo. Só troca o
+> bastão"*: club nn placed relative to her 25's club as it sits relative to 25 at the carried grip); he adjusted all seven; read back and in the game
+> (`fe5511d3`). Her carried clubs had lost `lab_source`, so the read-back copies get it back from `tripo_pose_lab.PROP_GLB` (scratch `prep_f.py`;
+> `club_draw.py prepare` refuses them). (3) Her club idle: an alert line made by the 12-03 method (`temp/m2_clubs/scripts/club_alert.py`, `8 1.2 269
+> 6 90`) on her 25 grip with her bank idle, carried to each grip by `club_draw.py idle` -> `sequences/female/idle_club_nn.json` (`4283b1b3`). Not filmed
+> on either figure since (the Director tests later). NEXT: the swings (right, left, overhead), the throw. Record: `PROMPTS/RESUMO_SESSAO_2026-12-04_CLUBS_FEMALE_FIX24.md`.
+>
 > ⏭️ **2026-12-04 — THE CLUB IDLE IN THE GAME (male, the seven clubs; *"Agora o idle com bastão"*, then *"Instala como estão"*).** `club_draw.py idle`
 > carries the alert line's loop (`FAMILY_M2_CLUBS_alert_MALE`, Agent nn: the idle's 90->359 cycle as frames 1-269; legs, Hips, trunk, neck, head,
 > shoulders) onto his grip at the draw's last key (each keyed bone = grip @ line(1)^-1 @ line(f), the Hips' place grip + the line's move): frame 1

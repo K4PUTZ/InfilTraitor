@@ -1,6 +1,27 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 (17:00) — THE FIRST CLUB SWING, FROM THE RIGHT (male, club 25): a starting timeline for the Director's hand.** His request:
+> from the club idle, a two-hand swing from the right; the left foot a small step forward while both arms and shoulders turn back (the trunk
+> about still), then the whole body turns with the club forward, down and to the left, then back to the idle, the left foot home. No bank clip
+> holds a two-hand swing, so `tools/asset_generation/weapons/club_swing.py right` BUILDS one from `male/work/SEQ_idle_club_25_MALE.blend` (its
+> frame 1 is his grip) into `male/work/SEQ_swing_right_club_25_MALE.blend` (new; the built copy in `temp/m2_clubs/swing/`), on the arms FIXED
+> to the club (his 12-03 ruling: the club on `Spine2`, `IK_L_25` / `IK_R_25` riding it, a two-bone IK on each forearm, each hand copying its
+> empty: moving or turning the club carries both arms). 34 frames at 24 fps (1.4 s): 1 idle, 6 (the left foot in the air), 11 `windup` (the
+> club over the right shoulder, the left ankle 0.10 ahead, about 18 cm on a 1.8 m man), 13, 15 `impact` (the club level and straight ahead), 17,
+> 19 `finish` (down and to the left; the hips turned 34°, the trunk 20° more, the right heel up 24° on its ball), 24 (back up through the same
+> plane), 29 (the left foot in the air, going home), 34 `grip`; the unmarked stops and `impact` pass (AUTO handles, §11.9 rule 5). The strike is
+> ONE plane (its normal up and to the left, 45°): the club turns about that normal, the hands on an arc about the shoulders' midpoint, the
+> wrists cocked 60° at the top and not at all at the impact; the reach is capped at 0.96 of the arm. Every stop is ALSO keyed in FK with the pose
+> the IK gives (the wrists 0.0 mm off their empties at every stop, the IK live or muted; the FK keys alone stray up to 12.5 mm between stops, at
+> frame 31). Measured on the file: the arms reach 0.58-0.95, the legs 0.88-0.96; `gun_cuts.py scan` (Blender's curves, 4 samples a frame): one
+> left-sleeve triangle on `LeftForeArm` over 7.25-12.5 (the windup), nothing else. The first try's return (the finish slerped straight to the
+> grip) drove the knob through the coat's front (up to 17 triangles at 22.5-27.5): the return now goes back up through the plane (24), then
+> mixes to the grip (29). The right ball stays within 2.9 mm of its place; the planted left foot sinks up to 5 mm and slides up to 6 mm between
+> 19 and 24 (the FK in-betweens, on the 1 m figure). Not done: the read-back and the game row (the read-back reads the FK keys: a stop he
+> re-poses through the IK has to be baked into them first, a tool owed), the female (from his finished male, §11.9 rule 8), clubs 26-31, the
+> swings from the left and overhead, the throw. `gun_cuts` takes the `impact` marker for a resting stop (only its game mode is wrong here).
+>
 > ⏭️ **2026-12-04 (later) — THE CLUBS ON THE FEMALE, and the frame-24 fix.** (1) The Director found the RIGHT hand's fingers passing through the
 > club near frame 24 on every club; his fix (fingers of 22 keyed at 24, `LeftForeArm` -10° about global Z at 24) measured on the male (finger skin
 > inside the club at 24: 25 14 pts / 3.6 mm, 26 4, 27 8, 29 14, 31 4 -> 0; 28 had none; on 30 it made it WORSE, 0 -> 14 / 7.8 mm) and installed on

@@ -1,6 +1,11 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 (01:40) — EVERY CLUB'S TURN SMOOTHED (male; *"Pode suavizar"*).** `club_draw.py smooth` on 25, 26, 27, 29, 30, 31
+> (28 since 23:00), each from his file into a new one, then copied over it (no Blender open; his saves in `temp/m2_clubs/smooth_all/before_*`).
+> The turn per frame over 16-26 peaked at 65-66 degrees on 25-27 and 29 (47 on 30, 40 on 31); after, 33-39 at most, easing into the grip.
+> All read back (26 with 25's markers in the copy, as before) and agent_male.res rebuilt; take `club_draw` filmed.
+>
 > ⏭️ **2026-12-04 (01:10) — CLUB 31 IN THE GAME (male), as he saved it: all seven clubs' draws are in.** His pass on
 > `SEQ_draw_club_31_MALE` (save 01:04, copy `temp/m2_clubs/SEQ_draw_club_31_MALE_his_0104.blend`; markers kept): the left arm re-posed over
 > 9-26 (a new key at 9, the forearm at 19), the club re-placed in the hand at 13, 16 and 26, the right arm and shoulder moved from 22 to 19,

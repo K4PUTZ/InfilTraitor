@@ -6,7 +6,10 @@
 > fingers at the grip, and the CLUB itself re-placed in the left hand at 26 (at the grip it ends turned 12 degrees from the copy, the wrist's
 > turn included, its origin 3.4 mm off on the 1 m Blender figure); *"Tudo ok"*: his grip
 > at 26 is club 27's base, as for 25 and 26. Row `weapons/baseball_bat_poxtjdmp2c.json` (as 25's; its surfaces `M_PCL_Flat_Grey_Lighter` =
-> metal, `M_PCL_Flat_Black` = rubber: an aluminium bat with a taped handle); take `club_draw` draws 25, 26, then 27.
+> metal, `M_PCL_Flat_Black` = rubber: an aluminium bat with a taped handle); take `club_draw` draws 25, 26, then 27. **His correction (save
+> 22:10, copy `..._his_2210.blend`):** a new key at 24 on every right-hand finger (the hand on its way to the grip) and the right shoulder at
+> 22; the grip itself unchanged. Read back: eight stops (24 is a passing one, unmarked). The film against the 22:00 one: frames 3-544 (25,
+> 26) identical, 27's way to the grip and its way back the only real change (down to 38 dB), the rest of 27 encoder noise (~50 dB).
 >
 > ⏭️ **2026-12-03 (night, later) — CLUB 26 IN THE GAME (male).** The Director's pass on `SEQ_draw_club_26_MALE` (save 20:49, copy
 > `temp/m2_clubs/SEQ_draw_club_26_MALE_his_2049.blend`): the left hand's fingers at 12, 13, 16 and 26, the left wrist at 13, the right

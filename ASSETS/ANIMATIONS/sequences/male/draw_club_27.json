@@ -44,6 +44,12 @@
    "passing": true
   },
   {
+   "id": "seq_draw_club_27_f24",
+   "frame": 24,
+   "weight": 0.92,
+   "passing": true
+  },
+  {
    "id": "seq_draw_club_27_f26",
    "frame": 26,
    "weight": 1.0,

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**359 scripts · 104392 lines total** (under `godot/scripts/`)
+**359 scripts · 104464 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -563,7 +563,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_aim_pose3d.gd`
 
-`class_name ActorAimPose3D` · extends `SkeletonModifier3D` · 167 lines
+`class_name ActorAimPose3D` · extends `SkeletonModifier3D` · 199 lines
 
 `godot/scripts/geometry/actor_aim_pose3d.gd`
 
@@ -571,9 +571,12 @@ extends `ConfirmationDialog` · 64 lines
 
 **Public vars**
 - `var weight: float = 0.0`
+- `var released: bool = false`
 
 **Public API**
 - `func load_stops(skeleton: Skeleton3D, stops: Array) -> bool:`
+- `func take_last_from(skeleton: Skeleton3D) -> void:`
+- `func restore_last() -> void:`
 - `func eased_weight(w: float) -> float:`
 - `func apply_to(skeleton: Skeleton3D) -> void:`
 
@@ -626,7 +629,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1545 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1567 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -2080,7 +2083,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 686 lines
+`class_name TripoFigure` · extends `RefCounted` · 700 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -3983,7 +3986,7 @@ extends `RefCounted` · 63 lines
 
 ### `weapon_def.gd`
 
-`class_name WeaponDef` · 302 lines
+`class_name WeaponDef` · 306 lines
 
 `godot/scripts/systems/destruction/weapon_def.gd`
 
@@ -4021,6 +4024,7 @@ extends `RefCounted` · 63 lines
 - `var held_as: String = "shotgun"`
 - `var held_like: String = ""`
 - `var draw: String = ""`
+- `var idle: String = ""`
 - `var held_rel_figures: Dictionary = {}`
 - `var fx_flash: String = "powder"`
 - `var fx_case: bool = true`

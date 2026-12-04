@@ -572,14 +572,14 @@ static func _hips_at(clip: Animation, t: float) -> Variant:
 	return null
 
 
-static func footed_clip(figure: String, id: String, next_clip: Animation, prev_clip: Animation = null) -> Animation:
+static func footed_clip(figure: String, id: String, next_clip: Animation, prev_clip: Animation = null, looped: bool = false) -> Animation:
 	var path: String = CLIP_FILE % [figure, id]
 	var errors: Array = []
 	var row: Dictionary = JsonFile.read_object(path, "TripoFigure", errors)
 	var frames: Array = row.get("frames", []) as Array if row.get("frames") is Array else []
 	var fps: float = float(row.get("fps", 24.0))
 	var spec: Dictionary = FOOTED_CLIPS.get(id, {})
-	var held: bool = bool(spec.get("hold", false))   ## a passage INTO a held pose (the crouch): no clip after it, its last frame is the pose
+	var held: bool = looped or bool(spec.get("hold", false))   ## a passage INTO a held pose (the crouch): no clip after it, its last frame is the pose
 	if frames.size() < 2 or (next_clip == null and not held):
 		push_error("[TripoFigure] %s: %s" % [path, "no next clip to hand over to" if next_clip == null else "fewer than two frames"])
 		return null
@@ -591,7 +591,8 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 	var skel_path: String = String(holder.get_path_to(skeleton))
 	var hips_name: String = skeleton.get_bone_name(TripoPoseKitRef.find_bone(skeleton, HIPS))
 	holder.free()
-	var handoff: float = float(spec.get("next_frame", row.get("run_frame", 0))) / fps
+	var handoff_frame: Variant = spec.get("next_frame", row.get("run_frame", 0))
+	var handoff: float = (float(handoff_frame) if handoff_frame != null else 0.0) / fps   ## a loop has no frame to hand over at (null)
 	var n: int = frames.size()
 	var last: Dictionary = frames[n - 1]
 	var delta := Vector3.ZERO   ## a held pose ends exactly where the timeline put it
@@ -610,7 +611,7 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 		delta0 = (prev_hips as Vector3) - JsonFile.vector3((frames[0] as Dictionary).get("hips_pos"), Vector3.ZERO, "%s hips_pos" % path, errors)
 	var anim := Animation.new()
 	anim.length = float(n - 1) / fps
-	anim.loop_mode = Animation.LOOP_NONE
+	anim.loop_mode = Animation.LOOP_LINEAR if looped else Animation.LOOP_NONE
 	var tracks: Dictionary = {}
 	var hips_track: int = anim.add_track(Animation.TYPE_POSITION_3D)
 	anim.track_set_path(hips_track, NodePath("%s:%s" % [skel_path, hips_name]))
@@ -646,6 +647,12 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 	return anim
 
 
+## A LOOP read back like a footed clip (`tripo_pose_lab.py clip_out`), played in place and looping: a melee row's idle at its grip (`WeaponDef.idle`,
+## MOVEMENT 2026-12-04). Its first frame is the draw's last stop. Null (loud) when it cannot be built.
+static func loop_clip(figure: String, id: String) -> Animation:
+	return footed_clip(figure, id, null, null, true)
+
+
 ## The game set of `figure` built from the bank, for a skeleton whose Hips rest at `hips_rest` (what the tool writes): the clips, then the poses.
 static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
@@ -678,6 +685,13 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if d != "" and not own_draws.has(d) and FileAccess.file_exists(AimSequenceRef.SEQUENCE_FILE % [figure, d]):
 			own_draws.append(d)
 			timeline_ids.append_array(AimSequenceRef.pose_ids(figure, d))
+	for wid: String in WeaponRegistry.shared().registry:   ## a melee row's idle loop (2026-12-04): a figure without its file simply has none
+		var idle: String = String(WeaponRegistry.shared().registry[wid].idle)
+		if idle != "" and not lib.has_animation(idle) and FileAccess.file_exists(CLIP_FILE % [figure, idle]):
+			var loop: Animation = loop_clip(figure, idle)
+			if loop == null:
+				return null
+			lib.add_animation(idle, loop)
 	for id: String in timeline_ids:
 		var pose: Animation = bank_pose(figure, id)
 		if pose == null:

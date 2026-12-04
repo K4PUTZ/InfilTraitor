@@ -25,6 +25,7 @@
       "Diffuse_Color": "wood"
     },
     "size_certified": "2026-12-03",
-    "draw": "draw_club_26"
+    "draw": "draw_club_26",
+    "idle": "idle_club_26"
   }
 }

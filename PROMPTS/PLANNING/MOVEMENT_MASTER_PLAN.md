@@ -1,6 +1,17 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 — THE CLUB IDLE IN THE GAME (male, the seven clubs; *"Agora o idle com bastão"*, then *"Instala como estão"*).** `club_draw.py idle`
+> carries the alert line's loop (`FAMILY_M2_CLUBS_alert_MALE`, Agent nn: the idle's 90->359 cycle as frames 1-269; legs, Hips, trunk, neck, head,
+> shoulders) onto his grip at the draw's last key (each keyed bone = grip @ line(1)^-1 @ line(f), the Hips' place grip + the line's move): frame 1
+> IS his grip, the arms, hands, fingers and the club in the hand held, the coat's keys held at the grip. Files `male/work/SEQ_idle_club_25..31_MALE.blend`
+> (new; he may touch them), read back by `tripo_pose_lab.py clip_out` into `sequences/male/idle_club_<nn>.json`. The game: `model.idle` on each
+> club row (`WeaponDef.idle`), `TripoFigure.loop_clip` (a footed clip, looping, no handoff) in the game set; at the grip `ActorMesh3D` plays the
+> loop from its first frame and the draw layer stands aside (`ActorAimPose3D.released`); on the holster the pose the loop left becomes the path's
+> last stop (`take_last_from`, restored at weight 0), so the way back starts from the sway (measured on the take: no jump at the holster's first
+> frame). `agent_male.res` 0.87 -> 2.15 MB (seven loops of 269 frames; under the 5 % rule, not measured). Take `club_draw` filmed on the male. Not
+> yet: the female, the swings, the throw; walking from the idle holsters first as every weapon does.
+>
 > ⏭️ **2026-12-04 (01:40) — EVERY CLUB'S TURN SMOOTHED (male; *"Pode suavizar"*).** `club_draw.py smooth` on 25, 26, 27, 29, 30, 31
 > (28 since 23:00), each from his file into a new one, then copied over it (no Blender open; his saves in `temp/m2_clubs/smooth_all/before_*`).
 > The turn per frame over 16-26 peaked at 65-66 degrees on 25-27 and 29 (47 on 30, 40 on 31); after, 33-39 at most, easing into the grip.

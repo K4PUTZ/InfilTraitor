@@ -242,6 +242,8 @@ var _idle_t: float = 0.0             ## the idle clip's own clock
 ## `_crouch_t`: clip seconds, -1 = neither crouched nor rising.
 var _crouch: Dictionary = {}
 var _crouch_t: float = -1.0
+var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
+var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
 const IDLE_REFERENCE_FRAME := 90.0   ## the idle frame every pose layer starts from (24 fps)
 ## `FREEZE_IDLE` (the light gate, 2026-11-12): the idle clip holds its first frame, so a capture does not depend on how many frames a
@@ -1015,6 +1017,14 @@ func _update_aim(state: Dictionary) -> void:
 	_aim_target = 0.0
 	if want:
 		_aim_target = _aim_hip_w if _stance == "hip" else 1.0
+	if _aim.released and _aim_target < 1.0:
+		_aim.take_last_from(_skeleton)   ## the way back starts from where the idle loop left the body
+		_aim.released = false
+	elif not _aim.released and _aim_t <= 0.0:
+		_aim.restore_last()
+	_hold_clip = ""
+	if wdef != null and wdef.idle != "" and _player != null and _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, wdef.idle]):
+		_hold_clip = wdef.idle
 	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
 	if _sequence != null:   ## his timeline: the coat, the gun's visibility and placement are what he keyed
@@ -1346,6 +1356,18 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		## on the female): the moment one is asked for, the idle CUTS to it and holds, no blend, no wait.
 		var layered: bool = _aim_t > 0.0 or _throwing() or String(state["throw"]) != "" \
 			or (_armed and _aim_sets.has(_aim_key(String(state["weapon"]), "standing")) and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing")
+		if layered and _aim != null and _hold_clip != "" and _aim_t >= 1.0 and _aim_target >= 1.0:
+			## a melee row at its grip (2026-12-04): its idle loop plays, from its first frame (the grip itself), the layer standing aside
+			var hold: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _hold_clip]
+			if hold != _action:
+				_action = hold
+				_player.play(hold)
+				_hold_t = 0.0
+			else:
+				_hold_t = fposmod(_hold_t + get_process_delta_time(), _player.current_animation_length)
+			_aim.released = true
+			_player.seek(_hold_t, true)
+			return
 		if layered:
 			if not _idle_cut:
 				_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)

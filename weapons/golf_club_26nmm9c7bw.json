@@ -27,6 +27,7 @@
       "M_PCL_Flat_White_Darker": "metal"
     },
     "size_certified": "2026-12-03",
-    "draw": "draw_club_31"
+    "draw": "draw_club_31",
+    "idle": "idle_club_31"
   }
 }

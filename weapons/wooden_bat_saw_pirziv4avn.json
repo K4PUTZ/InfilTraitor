@@ -25,6 +25,7 @@
       "Atlas.019": "wood"
     },
     "size_certified": "2026-12-03",
-    "draw": "draw_club_30"
+    "draw": "draw_club_30",
+    "idle": "idle_club_30"
   }
 }

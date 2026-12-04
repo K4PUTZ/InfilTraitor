@@ -30,6 +30,14 @@ A club's timeline is named by its family number (`draw_club_<nn>`: the number he
       through them (AUTO handles: AUTO_CLAMPED rests every channel at its extremes, MOVEMENT §11.9 rule 5). The path is his; only how
       fast it is travelled changes. Prints the turn per frame before and after. Never over a file that exists or over the input.
 
+  blender -b --python club_draw.py -- idle <SEQ_draw_club_<nn> .blend> <FAMILY_M2_CLUBS_alert .blend> <out .blend>
+      THE CLUB IDLE (the Director, 2026-12-04, "Agora o idle com bastão"; his ruling of 12-03: the idle starts from his grip at 26). The
+      alert line's loop (Agent nn's: the idle's 90->359 cycle as frames 1-269, the legs, the Hips, the trunk, neck and head and the
+      shoulders keyed, the arms not) carried onto his grip: each keyed bone at frame f = his grip's rotation times the loop's turn since
+      its frame 1 (grip @ a1^-1 @ af), the Hips' place his grip's plus the loop's move since frame 1; the arms, hands and fingers and the
+      club's place in the hand are his grip's, held. So frame 1 IS his grip (the draw ends where the loop starts) and the club rides the
+      chest's sway. The coat's keys are held at their grip values. Never over a file that exists.
+
 The model id is the source file's name, lowered (`Baseball_Bat-i2JCd3w8gh.glb` -> `baseball_bat_i2jcd3w8gh`, an `_edit` copy the same id);
 `tripo_pose_lab.PROP_GLB[<id>]` must be that source (the read-back loads the model from there).
 """
@@ -328,6 +336,85 @@ def smooth(src, out, a, b, keys):
     print(f"[club_draw] the turn per frame {a}-{b}, after:  {per_frame(after, a, b)} (whole {after[-1][1]:.0f} degrees)")
 
 
+def idle(draw, line, out):
+    if os.path.exists(out):
+        fail(f"{out} exists")
+    m = re.search(r"draw_club_(\d+)", os.path.basename(draw))
+    if not m:
+        fail(f"{draw} is not a draw_club_<nn> timeline")
+    nn = m.group(1)
+    # the loop: Agent nn of the alert line, its keyed bones frame by frame
+    bpy.ops.wm.open_mainfile(filepath=line)
+    sc = bpy.context.scene
+    gun = next((o for o in bpy.data.objects if o.name.startswith("GUN_" + nn)), None)
+    if gun is None:
+        fail(f"no GUN_{nn} in {os.path.basename(line)}")
+    arm = gun.parent
+    keyed = sorted({cb_fc.data_path.split('"')[1] for cb in bags(arm) for cb_fc in cb.fcurves if cb_fc.data_path.startswith("pose.bones")})
+    f0, f1 = int(sc.frame_start), int(sc.frame_end)
+    loop = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        loop.append(({b: arm.pose.bones[b].rotation_quaternion.copy() for b in keyed}, arm.pose.bones[P + "Hips"].location.copy()))
+    # his grip: the draw's last frame
+    bpy.ops.wm.open_mainfile(filepath=draw)
+    sc = bpy.context.scene
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    club = club_of(rig)
+    if any(pb.rotation_mode != "QUATERNION" for pb in rig.pose.bones):
+        fail("a bone turns in an Euler mode")
+    grip_f = int(sc.frame_end)
+    sc.frame_set(grip_f)
+    grip = {pb.name: pb.rotation_quaternion.copy() for pb in rig.pose.bones}
+    grip_hips = rig.pose.bones[P + "Hips"].location.copy()
+    club_at = (club.location.copy(), club.rotation_quaternion.copy() if club.rotation_mode == "QUATERNION" else None,
+               club.rotation_euler.copy(), club.scale.copy())
+    off = max(min((grip[b] - loop[0][0][b]).magnitude, (grip[b] + loop[0][0][b]).magnitude) for b in keyed)
+    shapes = []
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o.data.shape_keys and o.data.shape_keys.animation_data:
+            vals = {kb.name: kb.value for kb in o.data.shape_keys.key_blocks}
+            o.data.shape_keys.animation_data_clear()
+            for kb in o.data.shape_keys.key_blocks:
+                kb.value = vals[kb.name]
+            shapes.append(o.name)
+    for o in bpy.data.objects:
+        if o is not rig and o is not club and o.animation_data and o.animation_data.action:
+            print(f"[club_draw] note: {o.name} keeps its own keys")
+    rig.animation_data_clear()
+    club.animation_data_clear()
+    club.location = club_at[0]
+    if club_at[1] is not None:
+        club.rotation_quaternion = club_at[1]
+    else:
+        club.rotation_euler = club_at[2]
+    club.scale = club_at[3]
+    club.hide_viewport = club.hide_render = False
+    for m_ in list(sc.timeline_markers):
+        sc.timeline_markers.remove(m_)
+    a1, h1 = loop[0]
+    for i, (af, hf) in enumerate(loop):
+        f = 1 + i
+        for pb in rig.pose.bones:
+            if pb.name in af:
+                pb.rotation_quaternion = grip[pb.name] @ a1[pb.name].inverted() @ af[pb.name]
+                pb.keyframe_insert("rotation_quaternion", frame=f)
+            elif i in (0, len(loop) - 1):
+                pb.rotation_quaternion = grip[pb.name]
+                pb.keyframe_insert("rotation_quaternion", frame=f)
+        hb = rig.pose.bones[P + "Hips"]
+        hb.location = grip_hips + (hf - h1)
+        hb.keyframe_insert("location", frame=f)
+    sc.frame_start, sc.frame_end = 1, len(loop)
+    rig["lab_pose"] = "idle_club_" + nn
+    sc.frame_set(1)
+    tpl.lock_locations(rig)
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+    print(f"[club_draw] {os.path.basename(draw)} (grip at {grip_f}) + Agent {nn}'s loop of {os.path.basename(line)} ({f0}-{f1}, "
+          f"{len(keyed)} bones) -> {out}: frames 1-{len(loop)}; the line's frame 1 off his grip by {off:.2e} on those bones; "
+          f"coat keys held on {shapes}")
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not a:
@@ -339,6 +426,8 @@ def main():
     elif a[0] == "smooth" and (len(a) == 3 or len(a) >= 6):
         a_, b_, keys = (int(a[3]), int(a[4]), [int(x) for x in a[5:]]) if len(a) >= 6 else (16, 26, [19, 22])
         smooth(a[1], a[2], a_, b_, keys)
+    elif a[0] == "idle" and len(a) == 4:
+        idle(a[1], a[2], a[3])
     else:
         fail(__doc__)
 

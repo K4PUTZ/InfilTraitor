@@ -13,6 +13,11 @@ extends SkeletonModifier3D
 
 ## 0..1 along the path of stops, set by the owner every frame.
 var weight: float = 0.0
+## At the last stop, a CLIP takes the body over (a melee row's idle loop, 2026-12-04, whose first frame is that stop): the layer stands aside while
+## `released` and `weight` is 1. Leaving it, `take_last_from` makes the pose the clip left the path's last stop, so the way back starts from it.
+var released: bool = false
+var _last_rots: Array = []                                  ## the last stop as loaded, while `take_last_from` has replaced it
+var _last_pos: Vector3 = Vector3.ZERO
 var _bones: PackedInt32Array = PackedInt32Array()
 var _stop_at: PackedFloat32Array = PackedFloat32Array()   ## each stop's weight, ascending, the last one 1.0
 var _passing: Array[bool] = []                              ## per stop: the path goes through it without resting (the last one never)
@@ -122,6 +127,33 @@ func _process_modification_with_delta(_delta: float) -> void:
 		apply_to(skeleton)
 
 
+## The skeleton's pose now (what the clip left) becomes the last stop, until `restore_last`.
+func take_last_from(skeleton: Skeleton3D) -> void:
+	if _bones.is_empty():
+		return
+	var last: int = _stop_rots.size() - 1
+	if _last_rots.is_empty():
+		_last_rots = _stop_rots[last]
+		if _pos_bone >= 0:
+			_last_pos = _stop_pos[last]
+	var rots: Array[Quaternion] = []
+	for bone: int in _bones:
+		rots.append(skeleton.get_bone_pose_rotation(bone))
+	_stop_rots[last] = rots
+	if _pos_bone >= 0:
+		_stop_pos[last] = skeleton.get_bone_pose_position(_pos_bone)
+
+
+## The last stop as loaded again.
+func restore_last() -> void:
+	if _last_rots.is_empty():
+		return
+	_stop_rots[_stop_rots.size() - 1] = _last_rots
+	if _pos_bone >= 0:
+		_stop_pos[_stop_pos.size() - 1] = _last_pos
+	_last_rots = []
+
+
 ## The stretch of the path `w` falls in: x = the resting stop it starts from (-1 for the pose the player wrote), y = the resting stop it ends at.
 func _span(w: float) -> Vector2i:
 	var end: int = 0
@@ -146,7 +178,7 @@ func eased_weight(w: float) -> float:
 
 ## The whole modification, on a skeleton handed in (the engine's call above passes its own; a selftest passes a rig it holds, with no tree and no frame).
 func apply_to(skeleton: Skeleton3D) -> void:
-	if weight <= 0.0 or _bones.is_empty():
+	if weight <= 0.0 or _bones.is_empty() or (released and weight >= 1.0):
 		return
 	var span: Vector2i = _span(weight)
 	var begin: int = span.x               ## the resting stop this stretch of the path starts from, -1 for the pose the player wrote

@@ -25,6 +25,7 @@
       "Material.001": "wood"
     },
     "size_certified": "2026-12-03",
-    "draw": "draw_club_28"
+    "draw": "draw_club_28",
+    "idle": "idle_club_28"
   }
 }

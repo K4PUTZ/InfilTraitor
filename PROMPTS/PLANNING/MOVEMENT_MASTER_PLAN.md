@@ -1,6 +1,12 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 (01:10) — CLUB 31 IN THE GAME (male), as he saved it: all seven clubs' draws are in.** His pass on
+> `SEQ_draw_club_31_MALE` (save 01:04, copy `temp/m2_clubs/SEQ_draw_club_31_MALE_his_0104.blend`; markers kept): the left arm re-posed over
+> 9-26 (a new key at 9, the forearm at 19), the club re-placed in the hand at 13, 16 and 26, the right arm and shoulder moved from 22 to 19,
+> the right forearm and hand at 22. Nine stops (24 passes). Row `weapons/golf_club_26nmm9c7bw.json` (black = rubber, the greys = metal);
+> take `club_draw` draws 25-31. Next: the turn of every club smoothed (his ruling).
+>
 > ⏭️ **2026-12-04 (00:45) — CLUB 30 IN THE GAME (male), as he saved it.** His pass on `SEQ_draw_club_30_MALE` (save 00:39, copy
 > `temp/m2_clubs/SEQ_draw_club_30_MALE_his_0039.blend`; markers kept; *"Esse último acho que fiz certo"*): the whole left arm re-posed at
 > 9-22 (a new key at 9, the forearm and shoulder keyed at 19), the left fingers at 12 and the grip, the right arm's and hand's 22 keys

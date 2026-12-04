@@ -1,6 +1,12 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-04 (00:45) — CLUB 30 IN THE GAME (male), as he saved it.** His pass on `SEQ_draw_club_30_MALE` (save 00:39, copy
+> `temp/m2_clubs/SEQ_draw_club_30_MALE_his_0039.blend`; markers kept; *"Esse último acho que fiz certo"*): the whole left arm re-posed at
+> 9-22 (a new key at 9, the forearm and shoulder keyed at 19), the left fingers at 12 and the grip, the right arm's and hand's 22 keys
+> removed, the right forearm at 22. Eight stops. Row `weapons/wooden_bat_saw_pirziv4avn.json` (`Atlas.019` = wood); take `club_draw`
+> draws 25-30. **The Director: *"Vamos suavizar todos no final"*: every club's turn (`club_draw.py smooth`) once 31 is in.**
+>
 > ⏭️ **2026-12-03 (night, 23:45) — CLUB 29 IN THE GAME (male), as he saved it.** His pass on `SEQ_draw_club_29_MALE` (save 23:42, copy
 > `temp/m2_clubs/SEQ_draw_club_29_MALE_his_2342.blend`; markers kept): the left arm keyed at 9 and at 16, the left hand at 16, the left
 > fingers at 12 and the grip and NEW keys at 19 and 22, the right arm's 11 moved to 9, the right hand and fingers at the grip, and a

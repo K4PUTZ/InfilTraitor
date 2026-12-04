@@ -1,6 +1,12 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-03 (night, 23:45) — CLUB 29 IN THE GAME (male), as he saved it.** His pass on `SEQ_draw_club_29_MALE` (save 23:42, copy
+> `temp/m2_clubs/SEQ_draw_club_29_MALE_his_2342.blend`; markers kept): the left arm keyed at 9 and at 16, the left hand at 16, the left
+> fingers at 12 and the grip and NEW keys at 19 and 22, the right arm's 11 moved to 9, the right hand and fingers at the grip, and a
+> LOCATION key on RightArm at 9 and 26 (the game reads rotations only). Seven stops. Its turn is the 28's as he left it (up to 65 degrees a
+> frame at 20 in Blender): not smoothed. Row `weapons/wooden_bat_barbed_hsm4knggsz.json` (`Atlas.018` = wood); take `club_draw` draws 25-29.
+>
 > ⏭️ **2026-12-03 (night, 23:00) — CLUB 28 IN THE GAME (male), its turn evened out.** The Director's pass on `SEQ_draw_club_28_MALE`
 > (save 22:40, copy `temp/m2_clubs/SEQ_draw_club_28_MALE_his_2240.blend`; markers kept): a new key at 9 on the left arm (a passing stop),
 > the left hand at 13, 16, 19 and 26, the club re-turned in the left hand at 13, 16 and 26, the right arm, hand and fingers at the grip;

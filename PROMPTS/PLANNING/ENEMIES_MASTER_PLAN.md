@@ -1007,3 +1007,8 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
   templates widened to the whole figure): `REFERENCES/ACTORS/ENEMIES/THUGS1_body/<name>_{front,side,back,side_r}.png`,
   key red = skin (face, neck, hands), green = shirt (torso and sleeves), blue = hair, yellow = trousers, magenta = shoes,
   cyan = anything else (belt, vest, accessory). Left / right stay geometric.
+- **Next (the Director, 2026-12-05): he will paint the slots ON THE MODEL'S SURFACE in Blender** instead of the orthographic
+  templates (easier than four flat views; he learns the tools first). What the chain then needs, NOT built: a work `.blend`
+  per thug with the fitted mesh (or its segments) and a colour attribute in the key above; a reader that turns that attribute
+  into the slot of each face of the light mesh (nearest painted surface, the same carry as `enemy_collar_paint.py`'s output),
+  replacing the template step. The templates (`THUGS1_collars`, `THUGS1_body`) stay as the fallback.

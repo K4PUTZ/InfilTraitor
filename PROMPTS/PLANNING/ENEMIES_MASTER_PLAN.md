@@ -994,3 +994,16 @@ mode by asking for the best quality (a hybrid: the drawing projected inside each
   (another face shape) and her skin is another tone; the sheet's face is better. At the detail zoom a guard's head is
   ~40 px on a 1280 x 720 capture; the face holds ~88 px of map, which is what the drawing has.
 - Not in the sheet, so not painted: the back pockets, anything drawn only behind.
+
+**RULED 2026-12-05 (Director): the batch mechanism is accepted for the thugs, with an asterisk for POLISH-01.** *"da pra
+ver que claramente a qualidade individual dos modelos caiu bastante, e é natural ... porque eu usei um crédito single pra 4
+modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
+- **Batch generation (4 figures in one Tripo stack) is for the rank-and-file pool** and, if wanted, the counter units (the
+  pool with gear). (*) Each batch model may be regenerated individually at POLISH-01.
+- **Leaders, sub-leaders and anyone who may appear in a cutscene are generated INDIVIDUALLY** (their own traits, close
+  views). Open for the Director: the specialists (EYE, HAND, WALL) and the store keepers are named and recurring on the
+  board; Claude's reading is individual too.
+- **The sleeves' defects are mitigated by the Director painting the FULL BODY in four views** per model (the collar
+  templates widened to the whole figure): `REFERENCES/ACTORS/ENEMIES/THUGS1_body/<name>_{front,side,back,side_r}.png`,
+  key red = skin (face, neck, hands), green = shirt (torso and sleeves), blue = hair, yellow = trousers, magenta = shoes,
+  cyan = anything else (belt, vest, accessory). Left / right stay geometric.

@@ -944,3 +944,32 @@ Each folder holds `game/ENEMY_<NAME>_LIGHT.glb` and `textures/enemy_<name>_body.
 - The drawings' own shading is baked into the albedo.
 - The faces are the drawing's, at the sheet's resolution; the Director may paint them on the PNG.
 - Faction, rank and the clothes' palette per actor are E-2's other half.
+
+### 12.16 Painting by Tripo's segments, and a thug to take the club (PLANNED 2026-12-04, next session)
+
+The Director had Tripo segment THUGS1: `ASSETS/MODELS/actors/enemies/shared/source/THUGS1-Segmented.glb` (63 parts, same stack
+and placement as `THUGS1.glb`; no material, no UV). Per figure it gives the head, the torso garment, each sleeve, the trousers,
+each shoe, each hand, and small parts (eyes, buttons, the first one's ponytail). Numbered render: `temp/thugs_seg/segments_front.png`
+(disposable; remake it by importing the GLB and colouring each part).
+
+Why: `enemy_sheet_paint.py` GUESSES the regions it fills within (head, collar, torso, arms, lower body) from geometry, which is
+where §12.15's defects come from (skin streaks on the trousers, the sleeve's shadow on the torso). The segments are the real
+regions.
+
+The workflow (proposed, the Director rules the painting mode at its start):
+1. **Label the parts.** A table per figure, part index -> slot (`head`, `torso`, `sleeve_l/r`, `trousers`, `shoe_l/r`,
+   `hand_l/r`, `detail`), written by a script from the parts' bounding boxes and checked on the numbered render.
+2. **Carry the labels** onto each skinned, decimated thug (its topology is not Tripo's): every face takes the label of the
+   nearest segment surface at rest, inside the figure's own slice of the stack (index 0 = top, as `enemy_split_stack.py`).
+   Stored as a face attribute; checked by a render coloured by label.
+3. **Paint within the labels** (`enemy_sheet_paint.py`, a `--segments` mode replacing its geometric parts): each slot takes only
+   the views that work on it (sleeves and torso the front, as now), and the diffusion fill never crosses a label. Two modes on
+   the table, the Director's choice: (a) the drawing projected per piece (keeps prints and drawn shading), (b) a flat colour per
+   piece from the sheet's mean, editable in a JSON without touching the map. Maps are never overwritten (`ENEMY_PAINT_FORCE=1`).
+4. **All four figures** rendered in the four game facings and shown before installing.
+
+Then the club test (MOVEMENT, the right swing): a thug facing the Agent in a COPY of `SEQ_swing_right_club_25_MALE.blend`
+(temp/, never his file), at the distance where the club's head meets him at the impact (frame 15); a bank hit clip
+(`hit_to_side`, `hit_to_head`, `hit_to_body_01/02`, `hit_to_stomach`; `defeat_02/03` for a fall) retargeted to his skeleton
+(same Mixamo rig) and started at 15; rendered at the game camera and half speed for the Director to choose the reaction.
+The swing's scratch scripts (`refine.py`, `glue_return3.py`) still wait to be ported into `club_swing.py` when he closes it.

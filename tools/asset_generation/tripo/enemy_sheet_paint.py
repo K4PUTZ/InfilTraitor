@@ -32,12 +32,24 @@ the material `Enemy_body` but not the image: the game reads the PNG itself (`Act
 edit reaches the board on save, and a copy inside the GLB would only be extracted and loaded for nothing. An existing map is
 never overwritten (it may carry a hand edit): ENEMY_PAINT_FORCE=1 repaints it.
 ENEMY_PAINT_FIT=<png> writes each drawing with the model's silhouette laid on it in red (front, then side).
+
+ENEMY_PAINT_SEGMENTS=<name>_segments.glb (ENEMIES_MASTER_PLAN §12.16, 2026-12-05) paints by Tripo's SEGMENTS instead of the
+bones' guess: `enemy_segment_labels.py` labels them, `enemy_collar_paint.py` moves the head / collar / hair line to the
+Director's painted templates. Each triangle takes the slot of the nearest segment surface (a `detail` part, a button, never:
+it lies on the garment it belongs to). Then:
+- a view paints a texel only SEG_EDGE px or more inside the projected region of the texel's own slot in that view, so a
+  drawing's edge (a drawn sleeve's shadow, a drawn hand beside the thigh) never crosses into the next piece; the arm guard
+  is not used. The border strip is filled from inside its own piece;
+- the side views paint the head, the hair, the trousers and the shoes (the side drawing's arms hang along the body);
+- the fill never crosses slots; a face its slot's fill cannot reach takes the nearest seen face OF ITS SLOT.
 """
 import os
 import sys
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tripo_common import textured_material, write_png  # noqa: E402
@@ -66,6 +78,28 @@ DILATE = 8              # texels of padding grown around each island (the mipmap
 BARY_EPS = 0.02
 PARTS = ("head", "torso", "left arm", "right arm", "lower body", "neck")
 LOWER = 4
+SEG_SLOTS = ("head", "hair", "torso", "sleeve_l", "sleeve_r", "hand_l", "hand_r", "trousers", "shoe_l", "shoe_r")
+SEG_SIDE = ("head", "hair", "trousers", "shoe_l", "shoe_r")   # the side drawing paints these
+SEG_EDGE = 3            # px: a view paints a texel this far or more inside its slot's projected region
+SEG_CHROMA = ("torso", "sleeve_l", "sleeve_r", "hand_l", "hand_r", "trousers")   # one-tone pieces: the colour gate
+SEG_CHROMA_MAX = 0.10   # L1 distance of chromaticity (r, g, b over their sum) from the piece's own, over which a sample is
+                        # another piece's (the side drawing's shirt hem over the trousers: olive 0.36/0.37/0.27 vs
+                        # jeans 0.25/0.33/0.42)
+SEGMENTS = os.environ.get("ENEMY_PAINT_SEGMENTS")
+SEG_OUT = 0.012         # m: a point's slot is the first segment met by a ray from this far OUTSIDE it, along its normal
+                        # (Tripo's segments are layers: the shirt goes on inside the trousers' waist, and the NEAREST
+                        # surface there was the hidden shirt: olive patches on the back of the hips)
+
+
+def seg_slot(trees, p, n) -> int:
+    """the slot of the outermost segment surface at p (normal n); the nearest surface when no ray meets one"""
+    o = Vector(p) + Vector(n) * SEG_OUT
+    d = -Vector(n)
+    hits = [(tr.ray_cast(o, d, 2.0 * SEG_OUT)[3], k) for k, tr in trees]
+    hits = [(h, k) for h, k in hits if h is not None]
+    if hits:
+        return min(hits)[1]
+    return min(((tr.find_nearest(Vector(p))[3] or 9e9), k) for k, tr in trees)[1]
 
 
 def fail(msg: str) -> None:
@@ -128,6 +162,15 @@ bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.006, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+if os.environ.get("ENEMY_PAINT_SEGMENTS"):
+    # smart projection after the decimation leaves islands overlapping (biker_female: 3 125 texels shared by a shirt and a
+    # trousers triangle, an olive patch on the hip in every paint: the last triangle written wins) and uses 30 % of the map
+    # an island of the projection can also fold onto ITSELF (a hem over the trousers along the projection axis): its edges
+    # become seams and each island is unwrapped again (angle based: no self-overlap), then packed
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.seams_from_islands()
+    bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.008)
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.008)   # 8 px: at 4 the mipmaps mixed the hair into the jeans (red specks)
 bpy.ops.object.mode_set(mode="OBJECT")
 
 me = mesh.data
@@ -160,6 +203,29 @@ for t, lt in enumerate(me.loop_triangles):
             w[names[g.group]] = w.get(names[g.group], 0.0) + g.weight
     if w:
         tri_part[t] = part_of(max(w, key=w.get))
+
+if SEGMENTS:
+    PARTS = SEG_SLOTS
+    before_objs = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(SEGMENTS))
+    seg_objs = [o for o in bpy.data.objects if o not in before_objs and o.type == "MESH"]
+    trees = []
+    for o in seg_objs:
+        slot = o.name.split("__")[0]
+        if slot in SEG_SLOTS:
+            trees.append((SEG_SLOTS.index(slot), BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices],
+                                                                      [p.vertices[:] for p in o.data.polygons])))
+        bpy.data.objects.remove(o)
+    SEG_TREES = trees
+    if not trees:
+        fail(f"{SEGMENTS}: no labelled segment")
+    P_c = P_v[TRI].mean(1)
+    e1, e2 = P_v[TRI[:, 1]] - P_v[TRI[:, 0]], P_v[TRI[:, 2]] - P_v[TRI[:, 0]]
+    N_c = np.cross(e1, e2)
+    N_c /= np.maximum(np.linalg.norm(N_c, axis=1, keepdims=True), 1e-12)
+    for t in range(N_TRI):
+        tri_part[t] = seg_slot(trees, P_c[t], N_c[t])
+    print(f"[{TAG}] segments {SEGMENTS}: " + ", ".join(f"{n} {int((tri_part == k).sum())}" for k, n in enumerate(SEG_SLOTS)))
 
 
 # ---- the sheets ----
@@ -338,7 +404,8 @@ print(f"[{TAG}] side: silhouette overlap {side_iou:.3f} at zoom {sv.zx:.2f} deep
 edge_warning(sv)
 views = [front]
 for depth_sign, label in ((-1.0, "side +X"), (1.0, "side -X")):
-    v = View(label, side_img, side_box, 1, sign, 0, depth_sign, parts=(0, LOWER, 5), zx=sv.zx, zz=sv.zz)
+    side_parts = tuple(SEG_SLOTS.index(n) for n in SEG_SIDE) if SEGMENTS else (0, LOWER, 5)
+    v = View(label, side_img, side_box, 1, sign, 0, depth_sign, parts=side_parts, zx=sv.zx, zz=sv.zz)
     v.shift = sv.shift.copy()
     views.append(v)
 buffers = [zbuffer(v) for v in views]
@@ -407,16 +474,45 @@ for v, (zbv, ib) in zip(views, buffers):
     seen = inside & (v.depth(pos) <= zbv[ri, ci] + DEPTH_TOL) & v.emask[ri, ci]
     if v.parts is not None:
         seen &= np.isin(part, v.parts)
-    arm_px = np.zeros((H_IMG, W_IMG), bool)
-    arm_px[ib >= 0] = np.isin(tri_part[ib[ib >= 0]], (2, 3))
-    guarded = (part == LOWER) & _grow(arm_px, ARM_GUARD)[ri, ci]
+    if SEGMENTS:
+        arm_px = np.zeros((H_IMG, W_IMG), bool)   # the drawn hand lies nearer the thigh than the model's: kept off the trousers
+        arm_px[ib >= 0] = np.isin(tri_part[ib[ib >= 0]], [SEG_SLOTS.index(n) for n in ("sleeve_l", "sleeve_r", "hand_l", "hand_r")])
+        arm_guard = (part == SEG_SLOTS.index("trousers")) & _grow(arm_px, ARM_GUARD)[ri, ci]
+        # the slot each sheet pixel shows, then each slot's region shrunk by SEG_EDGE: a texel paints only well inside its own
+        lab = np.full((H_IMG, W_IMG), -1, np.int16)
+        lab[ib >= 0] = tri_part[ib[ib >= 0]]
+        core = np.zeros((H_IMG, W_IMG), bool)
+        for k in range(len(SEG_SLOTS)):
+            core |= _shrink(lab == k, SEG_EDGE)
+        guarded = (seen & ~(core[ri, ci] & (lab[ri, ci] == part))) | (seen & arm_guard)
+    else:
+        arm_px = np.zeros((H_IMG, W_IMG), bool)
+        arm_px[ib >= 0] = np.isin(tri_part[ib[ib >= 0]], (2, 3))
+        guarded = (part == LOWER) & _grow(arm_px, ARM_GUARD)[ri, ci]
     seen &= ~guarded
     w = np.clip(nrm @ v.d, 0.0, None) ** FACING_POWER
     w = np.where(seen & (w >= SEEN_MIN), w, 0.0)
-    acc += w[:, None] * bilinear(v.img, rc)
+    sample = bilinear(v.img, rc)
+    if SEGMENTS:
+        chroma = sample / np.maximum(sample.sum(1, keepdims=True), 1e-6)
+        if v is views[0]:   # the front sets each one-tone piece's own chromaticity, from what it sees squarely
+            ref = {}
+            for n in SEG_CHROMA:
+                k = SEG_SLOTS.index(n)
+                m = (part == k) & (w >= SEEN_FULL)
+                if m.sum() > 50:
+                    ref[k] = np.median(chroma[m], axis=0)
+            print(f"[{TAG}] piece tones: " + ", ".join(f"{SEG_SLOTS[k]} {r[0]:.2f}/{r[1]:.2f}/{r[2]:.2f}" for k, r in ref.items()))
+        off = np.zeros(len(pos), bool)
+        for k, r in ref.items():
+            m = (part == k) & (w > 0)
+            off[m] = np.abs(chroma[m] - r).sum(1) > SEG_CHROMA_MAX
+        w = np.where(off, 0.0, w)
+        print(f"[{TAG}] {v.name}: {int(off.sum())} samples off their piece's tone")
+    acc += w[:, None] * sample
     wsum += w
     print(f"[{TAG}] {v.name}: {int((w > 0).sum())} of {len(pos)} texels painted, {int(guarded.sum())} of the lower body "
-          f"kept off by the arm")
+          f"kept off {'at a slot edge' if SEGMENTS else 'by the arm'}")
 drawn = acc / np.maximum(wsum, 1e-9)[:, None]
 
 # ---- the fill: diffusion over the faces, within a part, weighted by how squarely the drawings saw each face ----
@@ -455,7 +551,7 @@ unknown = ~known
 K = diffuse(pairs[same], np.where(known, conf, 0.0), unknown)
 # a patch of a part with no path to a seen face of its own part (THUGS1's collars: the neck bone's faces lie in islands) takes
 # its neighbours of any part, which are the garment or the skin it touches; before, the part's mean painted it a skin-and-shirt tan
-stray = unknown & (K == 0)
+stray = unknown & (K == 0) & (not SEGMENTS)   # a segment's slot is the truth: its fill never takes another slot
 K = diffuse(pairs, K, stray)
 for pid, label in enumerate(PARTS):
     mine = tri_part == pid
@@ -468,8 +564,10 @@ for pid, label in enumerate(PARTS):
 lone = K == 0
 if lone.any():   # a loose piece no drawing sees (THUGS1's soldier: a button of two faces): the nearest seen face's colour
     centre = P_v[TRI].mean(1)
-    src_i = np.where(known)[0]
     for f in np.where(lone)[0]:
+        src_i = np.where(known & (tri_part == tri_part[f]))[0] if SEGMENTS else np.where(known)[0]
+        if len(src_i) == 0:
+            src_i = np.where(known)[0]
         Cf[f] = Cf[src_i[np.argmin(np.linalg.norm(centre[src_i] - centre[f], axis=1))]]
     print(f"[{TAG}] {int(lone.sum())} faces of loose pieces no drawing sees take the nearest seen face's colour")
 # per part, a vertex takes the mean of its faces; a texel the barycentric mix of its triangle's three
@@ -482,6 +580,46 @@ fill = np.einsum("nk,nkj->nj", bary, VC[part[:, None], TRI[tri_of]])
 alpha = np.clip((wsum - SEEN_MIN) / (SEEN_FULL - SEEN_MIN), 0.0, 1.0)[:, None]
 alpha = alpha * alpha * (3.0 - 2.0 * alpha)
 col = alpha * drawn + (1.0 - alpha) * fill
+if SEGMENTS:
+    # a one-tone piece keeps its tone: a texel whose hue strays from its piece's (a fill seeded by a mixed edge sample: olive
+    # on the back of the trousers) takes the piece's chromaticity at its own brightness; the drawn shading stays
+    kept = 0
+    for k, r in ref.items():
+        m = part == k
+        tot = col[m].sum(1, keepdims=True)
+        ch = col[m] / np.maximum(tot, 1e-6)
+        bad = np.abs(ch - r).sum(1) > SEG_CHROMA_MAX
+        fixed = col[m]
+        fixed[bad] = r * tot[bad]
+        col[m] = fixed
+        kept += int(bad.sum())
+    print(f"[{TAG}] {kept} texels of one-tone pieces brought back to their piece's tone")
+if SEGMENTS:
+    # a slot's edge drawn by whole triangles is a row of teeth (a hem across 5 k triangles): along the edges each texel takes
+    # the slot of the segment nearest ITS position, and a texel whose slot is not its triangle's takes the colour of the
+    # nearest texel of that slot, from inside the piece
+    border_v = np.zeros(len(P_v), bool)
+    vs = np.zeros((len(P_v), len(SEG_SLOTS)), bool)
+    vs[TRI.ravel(), np.repeat(tri_part, 3)] = True
+    border_v = vs.sum(1) > 1
+    border_t = border_v[TRI].any(1)
+    on = np.where(border_t[tri_of])[0]
+    tslot = part.copy()
+    for i in on:
+        tslot[i] = seg_slot(SEG_TREES, pos[i], nrm[i])
+    moved = np.where(tslot != part)[0]
+    from mathutils.kdtree import KDTree
+    for k in np.unique(tslot[moved]):
+        src = np.where((part == k) & (tslot == k) & ~border_t[tri_of])[0]
+        if len(src) == 0:
+            continue
+        kd = KDTree(len(src))
+        for j, i in enumerate(src):
+            kd.insert(pos[i], j)
+        kd.balance()
+        for i in moved[tslot[moved] == k]:
+            col[i] = col[src[kd.find(pos[i])[1]]]
+    print(f"[{TAG}] slot edges: {len(on)} texels on edge triangles, {len(moved)} took the slot at their own position")
 
 tex = np.zeros((size, size, 3))
 filled = np.zeros((size, size), bool)

@@ -1,7 +1,7 @@
 """Relabel a figure's head / torso faces from the Director's painted templates (ENEMIES_MASTER_PLAN §12.16, 2026-12-05).
 
 Tripo's segments do not know where a collar ends (the corp's face was inside his torso part; every collar's rim leaned to one
-side or the other). The Director paints grey orthographic renders of each figure's upper third (front and side, cameras in
+side or the other). The Director paints grey orthographic renders of each figure's upper third (front, side, and optionally back and side_r, cameras in
 `frames.json`, made beside `enemy_segment_labels.py`'s output) in three colours, shaded by the render's light:
     red = skin (face, neck, ears)   -> head
     green = the garment (collar)    -> torso
@@ -35,7 +35,11 @@ CLASSES = ("head", "torso", "hair")   # red, green, blue
 SLOT_COLOURS = {"head": (0.95, 0.75, 0.55), "torso": (0.20, 0.55, 0.20), "hair": (0.35, 0.20, 0.10)}
 STRAY_FACES = 20        # a class this small inside one Tripo part is a brush stroke past an edge seen at a graze: it
                         # joins the part majority (5 collar faces behind the ponytail took the hair, biker_female)
-HIT_TOL = 0.004         # m: the camera ray's first hit this close to the face's centre is the face itself
+HIT_TOL = 0.004
+# view -> (toward the camera, the world axis read as the image's x, its sign): the cameras of frames.json, each an
+# orthographic view of the upper third; side = the figure's left (+X), side_r its right, back looks at its back
+VIEWS = {"front": (Vector((0, -1, 0)), 0, 1.0), "side": (Vector((1, 0, 0)), 1, 1.0),
+         "back": (Vector((0, 1, 0)), 0, -1.0), "side_r": (Vector((-1, 0, 0)), 1, -1.0)}         # m: the camera ray's first hit this close to the face's centre is the face itself
 
 
 def fail(msg: str) -> None:
@@ -73,12 +77,18 @@ for name in names:
     fr = frames[name]
     res, osc, cz = fr["res"], fr["ortho_scale"], fr["centre_z"]
     views = {}
-    for view, d in (("front", Vector((0, -1, 0))), ("side", Vector((1, 0, 0)))):
+    for view, (d, axis, sign) in VIEWS.items():
         p = os.path.join(paint_dir, f"{name}_{view}.png")
+        if not os.path.exists(p):
+            continue
         cls = load_paint(p)
         if (cls >= 0).sum() < 1000:
-            fail(f"{p}: no paint found (red / green / blue)")
-        views[view] = (d, cls)
+            print(f"[{TAG}] {name}: {view} has no paint yet, skipped")
+            continue
+        views[view] = (d, cls, axis, sign)
+    if not views:
+        fail(f"{name}: no painted view in {paint_dir}")
+    print(f"[{TAG}] {name}: painted views {', '.join(views)}")
     dg = bpy.context.evaluated_depsgraph_get()
     scene = bpy.context.scene
 
@@ -90,14 +100,14 @@ for name in names:
         votes = np.zeros((n, 3))
         for fi, poly in enumerate(o.data.polygons):
             c = poly.center
-            for view, (d, cls) in views.items():
+            for view, (d, cls, axis, sign) in views.items():
                 facing = poly.normal.dot(d)
                 if facing <= 0.05:
                     continue
                 hit, loc, _n, _i, hob, _m = scene.ray_cast(dg, c + d * 2.0, -d)
                 if not hit or hob.name != o.name or (loc - c).length > HIT_TOL:
                     continue
-                u = (c.x if view == "front" else c.y) / osc + 0.5
+                u = sign * c[axis] / osc + 0.5
                 v = 0.5 - (c.z - cz) / osc
                 x, y = int(u * res), int(v * res)
                 if not (0 <= x < res and 0 <= y < res) or cls[y, x] < 0:

@@ -973,3 +973,24 @@ Then the club test (MOVEMENT, the right swing): a thug facing the Agent in a COP
 (`hit_to_side`, `hit_to_head`, `hit_to_body_01/02`, `hit_to_stomach`; `defeat_02/03` for a fall) retargeted to his skeleton
 (same Mixamo rig) and started at 15; rendered at the game camera and half speed for the Director to choose the reaction.
 The swing's scratch scripts (`refine.py`, `glue_return3.py`) still wait to be ported into `club_swing.py` when he closes it.
+
+**Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
+mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
+- `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put
+  the corp's face inside his torso part (his "head" is the hair): split under the hair line.
+- **The collars are the Director's.** No rule finds where a collar ends; he paints grey orthographic templates of each
+  figure's upper third (`REFERENCES/ACTORS/ENEMIES/THUGS1_collars/<name>_{front,side,back,side_r}.png`, cameras in
+  `frames.json`) red = skin, green = garment, blue = hair, and `enemy_collar_paint.py` relabels the head / torso faces
+  from them (a face no view sees copies its own Tripo part; a class under 20 faces in a part is a brush stroke). The back
+  view is needed: without it the nape stepped.
+- `enemy_sheet_paint.py` with `ENEMY_PAINT_SEGMENTS=<name>_segments.glb` (the default path unchanged): each triangle's
+  slot is the OUTERMOST segment along its normal (Tripo's segments are layers: the shirt goes on inside the waist); a view
+  paints a texel only 3 px inside its slot's projected region, plus the arm guard on the trousers; one-tone pieces (shirt,
+  sleeves, hands, trousers) reject a sample off their tone and keep it in the fill; slot edges are re-decided per texel;
+  the fill never crosses slots. **The UV was the hip's olive patch in every paint since 12-02**: smart projection folds an
+  island onto itself, 3 125 texels shared by a shirt and a trousers triangle; now seams from the islands, angle-based
+  unwrap, packed at 8 px (4 px let the mipmaps mix the hair into the jeans).
+- Tried and dropped: the female Agent's painted face baked onto the thug's head. Her features land off the Tripo head's
+  (another face shape) and her skin is another tone; the sheet's face is better. At the detail zoom a guard's head is
+  ~40 px on a 1280 x 720 capture; the face holds ~88 px of map, which is what the drawing has.
+- Not in the sheet, so not painted: the back pockets, anything drawn only behind.

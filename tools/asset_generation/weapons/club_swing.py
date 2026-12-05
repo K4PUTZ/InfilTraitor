@@ -28,11 +28,25 @@ IK rig of `FAMILY_M2_CLUBS_alert_IK_MALE.blend`: the club rides Spine2, an empty
       every key (MOVEMENT §11.9 rule 5), the others keep Blender's AUTO_CLAMPED. The coat's keys stay as the idle holds them. Locations
       locked (§11.9 rule 2). Never over a file that exists.
 
+  blender -b --python club_swing.py -- release <SEQ_swing_right_club_<nn>_<FIG> .blend> <out .blend> [theta deg = -40] [open = 0.5]
+      THE RIGHT HAND LETS GO over the idle -> windup (the Director, 2026-12-04: "a mão direita não gira, ela abre os dedos, solta o cabo e
+      fica aberta enquanto o cabo está subindo e girando, e depois aperta de novo. O cotovelo pra baixo complementa o movimento"; "A mão
+      nasce desconectada já no primeiro frame, abrindo levemente os dedos, chega no meio das duas paradas na abertura máxima, começa a
+      apertar de novo e termina no windup"; "faz só até o windup"). The right hand is let go of the club (its IK, its copy of the empty's
+      turn and the empty go; the left hand stays on through its IK) and the right arm is keyed in FK at every stop: after the windup
+      exactly as the IK held it (baked: nothing there moves); over the idle -> windup the hand loose on the handle, the handle turning in
+      it about its own axis (the hand's place on the club turned `theta` * (f - first) / (windup - first) about the handle, so it grips
+      again at the windup turned `theta`), the fingers opening from the grip toward the rig's rest, most (`open` of the way) half way, and
+      closed on the handle again at the windup; the elbow there swivelled down from where the IK had it until the coat's right sleeve
+      first crosses the coat's side (the ribs), part of the way at the stops between. -40 is the most the grip turns and the right arm
+      still reaches the handle at the finish (measured on his 17:45 save), should the turned grip be kept through the strike.
+
 Not done here: the read-back (it reads the FK keys: a stop the Director re-poses through the IK has to be baked into them first), the
 female (§11.9 rule 8), the other clubs, the swings from the left and overhead.
 """
 import bpy, sys, os, math
 from mathutils import Matrix, Vector, Quaternion
+from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "asset_generation", "tripo"))
@@ -410,10 +424,211 @@ def swing(src, out, stops):
           f"{[(m.frame, m.name) for m in sorted(sc.timeline_markers, key=lambda m: m.frame)]}, passing {sorted(passing)}")
 
 
+def release(src, out, theta, open_):
+    """`release` (the module's header): the right hand let go of the club over the idle -> windup."""
+    if os.path.exists(out):
+        fail(f"{out} exists")
+    bpy.ops.wm.open_mainfile(filepath=src)
+    sc = bpy.context.scene
+    arm, rig = tpl.load_rig_from_blend()
+    if arm.matrix_world != Matrix.Identity(4):
+        fail("the armature is not at the world's origin")
+    club = next((o for o in bpy.data.objects if o.parent is arm and o.parent_type == "BONE" and o.name.startswith(("GUN_", "PROP_"))), None)
+    if club is None or club.parent_bone != PX + "Spine2":
+        fail("no club riding Spine2: the source is not a swing timeline")
+    coat = bpy.data.objects.get("Outfit_Coat")
+    if coat is None:
+        fail("no Outfit_Coat: the elbow's contact is measured on it")
+    fore, hand = arm.pose.bones[PX + "RightForeArm"], arm.pose.bones[PX + "RightHand"]
+    locks = [(fore, c) for c in fore.constraints if c.type == "IK"] + [(hand, c) for c in hand.constraints if c.type == "COPY_ROTATION"]
+    if not locks:
+        fail("the right hand is not held on the club (no IK on RightForeArm): it is let go already")
+    windup = next((m.frame for m in sc.timeline_markers if m.name == "windup"), None)
+    if windup is None:
+        fail("no 'windup' marker")
+    names = rig.names
+    rest_head = {n: arm.data.bones[PX + n].head_local.copy() for n in names}
+    curves = {}
+    for cb in bags(arm):
+        for fc in cb.fcurves:
+            if fc.data_path.endswith(".rotation_quaternion"):
+                curves[(fc.data_path.split('"')[1][len(PX):], fc.array_index)] = fc
+    stops = sorted({round(k.co[0]) for fc in curves.values() for k in fc.keyframe_points})
+    first = stops[0]
+    if first != sc.frame_start or windup not in stops:
+        fail(f"the stops {stops} do not start at the first frame or miss the windup ({windup})")
+
+    def read(f):
+        sc.frame_set(f)
+        bpy.context.view_layer.update()
+        return dict(P={n: arm.pose.bones[PX + n].matrix.to_3x3().normalized() for n in names},
+                    pos={n: arm.pose.bones[PX + n].head.copy() for n in names}, M=club.matrix_world.copy())
+
+    live = {f: read(f) for f in stops}                 # as the Director sees it: both hands on the club through the IK
+    sc.frame_set(first)
+    bpy.context.view_layer.update()
+    M1 = live[first]["M"]
+    hand_rel = M1.inverted() @ hand.matrix              # the right hand's place on the club at the grip
+    left_rel = M1.inverted() @ arm.pose.bones[PX + "LeftHand"].matrix
+    c_bb = sum((Vector(c) for c in club.bound_box), Vector()) / 8.0
+    hp = c_bb + Vector((1, 0, 0)) * ((hand_rel.translation + left_rel.translation) * 0.5 - c_bb).x    # a point of the handle's axis
+    fingers = [n for n in names if n.startswith("RightHand") and n != "RightHand"]
+    grip_q = {n: arm.pose.bones[PX + n].rotation_quaternion.copy() for n in fingers}
+    a_len, b_len = (rest_head["RightForeArm"] - rest_head["RightArm"]).length, (rest_head["RightHand"] - rest_head["RightForeArm"]).length
+    q0 = rig.R["RightForeArm"].transposed() @ rig.R["RightHand"]
+
+    def about_handle(th):
+        return Matrix.Translation(hp) @ Matrix.Rotation(math.radians(th), 4, "X") @ Matrix.Translation(-hp)
+
+    def axes(J, w):
+        ax = (w - J).normalized()
+        down = Vector((0.0, 0.0, -1.0))
+        down = (down - ax * down.dot(ax)).normalized()
+        return ax, down, ax.cross(down)
+
+    def swivel_of(J, w, e):
+        """the elbow's swivel about the shoulder -> wrist line, in degrees from straight down"""
+        ax, down, side = axes(J, w)
+        d = e - J
+        d -= ax * d.dot(ax)
+        return math.degrees(math.atan2(d.dot(side), d.dot(down)))
+
+    def solve(f, th, psi):
+        """the right arm at stop f: the hand on the club turned th about the handle, the elbow swivelled psi from straight down"""
+        L = live[f]
+        P = {n: m.copy() for n, m in L["P"].items()}
+        Hm = L["M"] @ about_handle(th) @ hand_rel
+        w, J = Hm.translation, L["pos"]["RightArm"]
+        _ax, down, side = axes(J, w)
+        pole = down * math.cos(math.radians(psi)) + side * math.sin(math.radians(psi))
+        return P, tpl._place_arm(P, L["pos"], rest_head, "Right", Hm.to_3x3().normalized(), w, pole), w
+
+    def local(P, n):
+        p = rig.parent[n]
+        return (rig.R[n].transposed() @ rig.R[p] @ P[p].transposed() @ P[n]).to_quaternion()
+
+    def bend(P):
+        """the wrist's bend from the rig's rest (degrees) and its remaining twist"""
+        D = q0.transposed() @ (P["RightForeArm"].transposed() @ P["RightHand"])
+        q = D.to_quaternion()
+        return math.degrees(math.acos(max(-1.0, min(1.0, D.col[1].normalized().y)))), (math.degrees(2.0 * math.atan2(q.y, q.w)) + 180.0) % 360.0 - 180.0
+
+    # ---- let go: the right hand's IK, its copy of the empty's turn, the empty
+    targets = {c.target for _pb, c in locks if getattr(c, "target", None) is not None}
+    kinds = [f"{c.type} on {pb.name[len(PX):]}" for pb, c in locks]
+    for pb, c in locks:
+        pb.constraints.remove(c)
+    gone = []
+    for e in targets:
+        if e.type == "EMPTY" and e.parent is club and not any(getattr(c, "target", None) is e for pb in arm.pose.bones for c in pb.constraints):
+            gone.append(e.name)
+            bpy.data.objects.remove(e, do_unlink=True)
+    print(f"[club_swing] the right hand let go: {kinds} removed, the empties {gone}")
+
+    # ---- the windup: the elbow swivelled from where the IK had it toward straight down until the right sleeve crosses the coat's side
+    gn = {g.index: g.name for g in coat.vertex_groups}
+    dom = [gn.get(max(v.groups, key=lambda x: x.weight).group, "") if v.groups else "" for v in coat.data.vertices]
+    polys = [tuple(p.vertices) for p in coat.data.polygons]
+    torso = [p for p in polys if all(dom[i] in {PX + "Hips", PX + "Spine", PX + "Spine1", PX + "Spine2"} for i in p)]
+    sleeve = [p for p in polys if all(dom[i] in {PX + "RightArm", PX + "RightForeArm"} for i in p)]
+
+    def contact():
+        """faces of the right sleeve within 8 cm of the elbow crossing faces of the coat's torso, in the pose the scene holds now"""
+        ev = coat.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        vs = [coat.matrix_world @ v.co for v in me.vertices]
+        ev.to_mesh_clear()
+        el = arm.pose.bones[PX + "RightForeArm"].head
+        near = [p for p in sleeve if min((vs[i] - el).length for i in p) < 0.08]
+        return len(BVHTree.FromPolygons(vs, torso).overlap(BVHTree.FromPolygons(vs, near)))
+
+    def pose_arm(P):
+        for n in ("RightArm", "RightForeArm", "RightHand"):
+            arm.pose.bones[PX + n].rotation_quaternion = local(P, n)
+        bpy.context.view_layer.update()
+
+    sc.frame_set(windup)
+    bpy.context.view_layer.update()
+    Lw = live[windup]
+    psi0 = swivel_of(Lw["pos"]["RightArm"], (Lw["M"] @ about_handle(theta) @ hand_rel).translation, Lw["pos"]["RightForeArm"])
+    step = 1.0 if psi0 < 0.0 else -1.0
+    psi_w = None
+    for i in range(181):
+        P, _r, w = solve(windup, theta, psi0 + step * i)
+        pose_arm(P)
+        if i == 0 and (arm.pose.bones[PX + "RightHand"].head - w).length > 1e-4:
+            fail("the posed arm did not hold in the scene (the animation took it back)")
+        if contact():
+            psi_w = psi0 + step * i
+            break
+    if psi_w is None:
+        fail(f"the right elbow never reaches the ribs swivelling down from {psi0:.0f} degrees")
+
+    # ---- the plan: (turn about the handle, the elbow's swivel, how open the fingers are) at the windup and the stops before it
+    plan = {windup: (theta, psi_w, 0.0)}
+    for f in stops:
+        if first < f < windup:
+            t = (f - first) / float(windup - first)
+            L = live[f]
+            w = (L["M"] @ about_handle(theta * t) @ hand_rel).translation
+            psi_old = swivel_of(L["pos"]["RightArm"], w, L["pos"]["RightForeArm"])
+            plan[f] = (theta * t, psi_old + (psi_w - psi_old) * t, open_ * (1.0 - abs(2.0 * t - 1.0)))
+    values = {}           # (bone, stop) -> its new turn
+    for f in stops:
+        if f in plan:
+            th, psi, op = plan[f]
+            P, reach, w = solve(f, th, psi)
+            for n in fingers:
+                values[(n, f)] = grip_q[n].slerp(Quaternion(), op) if op > 0.0 else grip_q[n].copy()
+            sw, tw = bend(P)
+            print(f"[club_swing] {f:2d}: the hand turned {th:.0f} about the handle, the elbow swivelled {psi:.0f} from down, "
+                  f"the fingers {op:.2f} open; the arm reaches {reach:.2f}; the wrist bent {sw:.0f} (twist {tw:.0f})")
+        else:
+            P = live[f]["P"]              # as the IK held it
+        for n in ("RightArm", "RightForeArm", "RightHand"):
+            values[(n, f)] = local(P, n)
+    # ---- the keys: written into the existing ones, each turn on the near side of the stop before it
+    for n in ("RightArm", "RightForeArm", "RightHand") + tuple(fingers):
+        prev = None
+        for f in stops:
+            q = values.get((n, f))
+            if q is None:
+                q = Quaternion([next(k.co[1] for k in curves[(n, i)].keyframe_points if round(k.co[0]) == f) for i in range(4)])
+            elif prev is not None and prev.dot(q) < 0.0:
+                q.negate()
+            if (n, f) in values:
+                for i in range(4):
+                    k = next((k for k in curves[(n, i)].keyframe_points if round(k.co[0]) == f), None)
+                    if k is None:
+                        fail(f"{n} has no key at {f}")
+                    k.co[1] = q[i]
+            prev = q
+    for fc in curves.values():
+        fc.update()
+    # ---- the check: at every stop the right wrist where it was asked (on the turned grip, or where the IK held it)
+    worst = 0.0
+    for f in stops:
+        sc.frame_set(f)
+        bpy.context.view_layer.update()
+        want = (live[f]["M"] @ about_handle(plan[f][0]) @ hand_rel).translation if f in plan else live[f]["pos"]["RightHand"]
+        worst = max(worst, (arm.pose.bones[PX + "RightHand"].head - want).length)
+    sc.frame_set(windup)
+    bpy.context.view_layer.update()
+    el = arm.pose.bones[PX + "RightForeArm"].head
+    print(f"[club_swing] the windup's elbow at z {el.z:.3f} (the shoulder {live[windup]['pos']['RightArm'].z:.3f}), its sleeve on the ribs "
+          f"({contact()} face pairs crossing); every stop's right wrist within {worst * 1000:.1f} mm of where it was asked")
+    sc.frame_set(first)
+    tpl.lock_locations(arm)
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+    print(f"[club_swing] -> {out}")
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(a) == 3 and a[0] == "right":
         swing(a[1], a[2], RIGHT)
+    elif 3 <= len(a) <= 5 and a[0] == "release":
+        release(a[1], a[2], float(a[3]) if len(a) > 3 else -40.0, float(a[4]) if len(a) > 4 else 0.5)
     else:
         fail(__doc__)
 

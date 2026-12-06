@@ -6,6 +6,10 @@ Director names their colour instead. `<fig>/work/face_colours.json` lists groups
 
     {"groups": [{"name": "undershirt", "rgb": [0.92, 0.92, 0.92], "faces": [11758, ...]}, ...]}
 
+A group may instead be DOTS (buttons): `"front_points": [[x, z], ...]` and `"radius"` (m). Each point is put on the key
+mesh's surface by a ray from the front (-Y, the figure faces -Y); a texel within `radius` of a dot takes its colour.
+Dots win over face groups.
+
 Each triangle of the light build takes the group of the nearest key face to its centre (the build is decimated, so a
 group's area is what the light mesh keeps of it), and its texels are painted the flat colour, grown DILATE px inside the
 triangle's own island so the mipmaps do not bring back the old colour at the edges. Run AFTER `enemy_sheet_paint.py`;
@@ -48,7 +52,16 @@ if key.mode != "OBJECT":
     bpy.ops.object.mode_set(mode="OBJECT")
 kc = np.array([key.matrix_world @ p.center for p in key.data.polygons])
 group_of = np.full(len(kc), -1)
+dots = []   # (group, point, radius)
+dg = bpy.context.evaluated_depsgraph_get()
 for gi, g in enumerate(spec["groups"]):
+    for x, z in g.get("front_points", []):
+        hit, loc, *_ = bpy.context.scene.ray_cast(dg, Vector((x, -2.0, z)), Vector((0.0, 1.0, 0.0)))
+        if not hit:
+            fail(f"group {g['name']}: no surface in front of ({x}, {z})")
+        dots.append((gi, np.array(loc[:]), float(g["radius"])))
+    if "front_points" in g:
+        continue
     f = np.array(g["faces"], int)
     if f.size == 0 or f.max() >= len(kc):
         fail(f"group {g['name']}: face index out of range (the key has {len(kc)} faces)")
@@ -84,6 +97,8 @@ for t, lt in enumerate(me.loop_triangles):
     # a triangle near no group face is skipped; one near a group decides PER TEXEL, by the key face nearest the
     # texel's own point (the light build is decimated: a whole triangle would paint a 1 cm button 5 cm wide)
     near = {group_of[i] for _, i, _ in tree.find_range(c, reach)} - {-1}
+    near_dots = [d_ for d_ in dots if np.linalg.norm(d_[1] - np.array(c[:])) < reach + d_[2]]
+    near = near or bool(near_dots)
     tri_group.append(1 if near else -1)
     uvs = np.array([uv[li].uv[:] for li in lt.loops]) * [W, H]
     uvs[:, 1] = H - uvs[:, 1]
@@ -104,7 +119,10 @@ for t, lt in enumerate(me.loop_triangles):
         V = np.array([v[:] for v in vw])
         l1i, l2i = l1[inside], l2[inside]
         P3 = l1i[:, None] * V[0] + l2i[:, None] * V[1] + (1 - l1i - l2i)[:, None] * V[2]
-        tex_group[yy, xx] = [group_of[tree.find(Vector(q))[1]] for q in P3]
+        tg = np.array([group_of[tree.find(Vector(q))[1]] for q in P3])
+        for gi_, pt, r in near_dots:
+            tg[np.linalg.norm(P3 - pt, axis=1) < r] = gi_
+        tex_group[yy, xx] = tg
 for _ in range(DILATE):   # grow each group over the texels of neighbouring triangles' gutters (unowned texels only)
     grown = tex_group.copy()
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -148,7 +166,7 @@ def texture_shade(kind, seed: int) -> np.ndarray:
 for gi, g in enumerate(spec["groups"]):
     m = tex_group == gi
     ntri = len(set(owner[m & (owner >= 0)].tolist()))
-    print(f"[{TAG}] {g['name']}: {len(g['faces'])} key faces -> {ntri} light triangles, {int(m.sum())} texels")
+    print(f"[{TAG}] {g['name']}: {len(g.get('faces', g.get('front_points', [])))} faces / dots -> {ntri} light triangles, {int(m.sum())} texels")
     if not m.any():
         print(f"[{TAG}] WARNING: {g['name']} paints no texel")
     shade = texture_shade(g.get("texture"), gi)

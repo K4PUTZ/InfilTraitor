@@ -1023,7 +1023,11 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
   86 key vertices moved (max 11.7 mm, 333 skin vertices); the skin-coloured collar band on the back is gone
   (`capture.py --map PLAYGROUND --still guard_8 --mode detail --view all`). Two clean-ups by script on his request: 39
   black brush faces (the brush's default colour) and 12 white ones (its secondary) took the neighbours' key.
-  Next: biker_male, soldier_male.
+  **Named colours (same day):** `enemy_face_colours.py` paints, after the sheet painter, the small pieces the Director
+  names in `<fig>/work/face_colours.json` (groups of key faces, an RGB, an optional `texture`: `leather` procedural,
+  `metal` = the library's metal facade). Decided PER TEXEL by the key face nearest the texel's 3D point (whole decimated
+  triangles turned a 1 cm button into a 5 cm black wedge). corp_male: undershirt white (the 12 faces in the V), button
+  black, belt brown leather, buckle metal (it was keyed skin: the light spot at the waist). Next: biker_male, soldier_male.
 - **The next thugs are generated from FOUR views (Director, 2026-12-06):** front, back, left and right in Tripo's four
   slots, not the front + side of the rule above. The corp's mesh defects (the skull through the hair, the collar) sit in the
   views Tripo was never shown.

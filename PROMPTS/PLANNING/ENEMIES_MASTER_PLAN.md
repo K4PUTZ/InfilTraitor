@@ -1012,3 +1012,18 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
   per thug with the fitted mesh (or its segments) and a colour attribute in the key above; a reader that turns that attribute
   into the slot of each face of the light mesh (nearest painted surface, the same carry as `enemy_collar_paint.py`'s output),
   replacing the template step. The templates (`THUGS1_collars`, `THUGS1_body`) stay as the fallback.
+- **Built 2026-12-06:** `tools/asset_generation/tripo/enemy_slot_key_blend.py` writes the work `.blend`
+  (`<fig>/work/SLOT_KEY_<FIG>.blend`: the segments joined, a face-corner `slot_key` attribute prefilled from the slots, a
+  `slot_key` palette, Vertex Paint with the face mask). The Director corrects the key AND may MOVE vertices (never add or
+  delete: the reader checks the count). `enemy_slot_key_read.py` (run with the key `.blend` open) writes a keyed
+  `<name>_segments.glb` (one object per slot; a face keeps its old slot when the key agrees, so left / right survive) and
+  `<name>_skin.glb` (the skinned figure moved by the key's displacements, inverse distance within 1 cm); a face that is not
+  one pure key colour fails loud. Then `enemy_sheet_paint.py` with `ENEMY_PAINT_SEGMENTS` on those two, as before.
+  **corp_male installed 2026-12-06** (outputs under `temp/enemies/thugs1/slot_key`, `paint_key`): 2 892 faces relabelled,
+  86 key vertices moved (max 11.7 mm, 333 skin vertices); the skin-coloured collar band on the back is gone
+  (`capture.py --map PLAYGROUND --still guard_8 --mode detail --view all`). Two clean-ups by script on his request: 39
+  black brush faces (the brush's default colour) and 12 white ones (its secondary) took the neighbours' key.
+  Next: biker_male, soldier_male.
+- **The next thugs are generated from FOUR views (Director, 2026-12-06):** front, back, left and right in Tripo's four
+  slots, not the front + side of the rule above. The corp's mesh defects (the skull through the hair, the collar) sit in the
+  views Tripo was never shown.

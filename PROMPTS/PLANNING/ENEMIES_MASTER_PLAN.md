@@ -1028,6 +1028,15 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
   `metal` = the library's metal facade). Decided PER TEXEL by the key face nearest the texel's 3D point (whole decimated
   triangles turned a 1 cm button into a 5 cm black wedge). corp_male: undershirt white (the 12 faces in the V), button
   black, belt brown leather, buckle metal (it was keyed skin: the light spot at the waist). Next: biker_male, soldier_male.
+- **Hair and face, corp_male (2026-12-06).** `enemy_hair_shape.py` reshapes the hair on the key toward the Director's
+  reference (short, volume on top, tight sides, tapered back): symmetry 0.7, Taubin smoothing, taper below the crown,
+  skull clearance, and skin poking out of the hair sunk under it; vertices moved only. Buttons became four dots
+  (`front_points`), the buckle dark grey. `enemy_face_island.py`, run LAST, gives the face ONE upright island projected
+  from the front (welded, 4x the body's texel density, ~200 x 250 px of the 1024 map), repacks and bakes the old map into
+  the new layout. The Director retouches the face in `textures/enemy_corp_male_body.psd` (layers: the chain's map, an
+  empty paint layer, the UV guide `work/enemy_corp_male_body_uv_guide.png`); the game reads the PNG.
+  ⚠️ **Rerunning the chain (reader -> sheet paint -> colours -> face island) rewrites the PNG and the UV: his face paint
+  is lost unless it is carried.** Owed: a carry of the PSD's paint layer through a rebuild.
 - **The next thugs are generated from FOUR views (Director, 2026-12-06):** front, back, left and right in Tripo's four
   slots, not the front + side of the rule above. The corp's mesh defects (the skull through the hair, the collar) sit in the
   views Tripo was never shown.

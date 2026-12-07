@@ -1040,3 +1040,12 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
 - **The next thugs are generated from FOUR views (Director, 2026-12-06):** front, back, left and right in Tripo's four
   slots, not the front + side of the rule above. The corp's mesh defects (the skull through the hair, the collar) sit in the
   views Tripo was never shown.
+
+**corp_male's head on FaceUV (2026-12-06, later).** The Director drew the corp's face as a full FaceUV unwrap
+(`corp_male/source/corp_male_face_faceuv.png`, the layout of the male Agent's `male_face_master.png`) and ruled the guard's
+route: a head mesh and map of its own. `enemy_head_faceuv.py`, run LAST (after `enemy_face_island.py`), takes the light
+triangles whose key face is hair, or skin above the nose tip - 5.5 cm (the jaw's underside near the axis stays on the body,
+the guard's rule), gives them the Agent's FaceUV moved by the nose offset and the material `Enemy_head`, writes the image as
+`textures/enemy_corp_male_head.png` and the GLB as two meshes (`Head`, `Body`); ActorMesh3D's `_corp_male` reads both maps.
+Corp: 1598 of 4999 triangles. Open: the hands (and the neck under the collar) are the body map's lighter skin, not the
+image's; the face island of the body map is now unused by the head.

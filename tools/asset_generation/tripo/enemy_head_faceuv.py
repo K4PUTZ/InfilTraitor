@@ -10,6 +10,10 @@ full FaceUV unwrap (the face upright at u = 0.5, the ears near the edges, the ha
 2. gives the head FaceUV (`face_uv_map.py`, the male Agent's params moved by the offset between his nose tip and this
    figure's), and the material `Enemy_head`; everything else keeps its UV and `Enemy_body`;
 3. writes the head map: the Director's face image at HEAD_N (FaceUV is a function of the position, so the image IS the map);
+   with ENEMY_HEAD_BAKE=1 the image is instead the BODY map the head was painted on, baked into FaceUV (each texel reads the
+   old map at the old UV of the same surface point; where FaceUV folds, an ear over the cheek, the surface farther from the
+   axis owns the texel), the gaps filled from their neighbours, so the figure's own face is the start of the hand paint;
+   and always `<out_head>_uv_guide.png`: the head's triangles on a transparent ground (a PSD layer, the positions to paint by);
 4. writes the GLB with two meshes on the one skeleton, `Head` and `Body` (the game reads the maps by material name,
    ActorMesh3D `maps`).
 
@@ -109,6 +113,7 @@ if len(head) < 100:
 
 # ---- 2. FaceUV and the material ----
 uvl = me.uv_layers.active.data
+old_uv = np.array([d.uv[:] for d in uvl])
 for p in me.polygons:
     if p.index not in head:
         continue
@@ -125,13 +130,78 @@ me.materials.append(hmat)
 for p in me.polygons:
     p.material_index = 1 if p.index in head else 0
 
-# ---- 3. the head map: the Director's image ----
+# ---- 3. the head map ----
+N = HEAD_N
 img = bpy.data.images.load(os.path.abspath(face_path))
-if tuple(img.size) != (HEAD_N, HEAD_N):
-    img.scale(HEAD_N, HEAD_N)
-px = np.array(img.pixels[:], np.float32).reshape(HEAD_N, HEAD_N, img.channels)[::-1, :, :3]
-write_png(out_head, (np.clip(px, 0, 1) * 255 + 0.5).astype(np.uint8))
-print(f"[{TAG}] wrote {out_head}")
+BAKE = os.environ.get("ENEMY_HEAD_BAKE", "") == "1"
+if not BAKE and tuple(img.size) != (N, N):
+    img.scale(N, N)
+W, H = img.size
+src = np.array(img.pixels[:], np.float32).reshape(H, W, img.channels)[..., :3]   # row 0 = v 0
+new_uv = np.array([d.uv[:] for d in uvl])
+me.calc_loop_triangles()
+head_tris = [lt for lt in me.loop_triangles if lt.polygon_index in head]
+out = np.zeros((N, N, 3), np.float32)
+depth = np.full((N, N), -1.0)
+guide = np.zeros((N, N, 4), np.uint8)
+for lt in head_tris:
+    nu = new_uv[list(lt.loops)] * N
+    x0, y0 = np.floor(nu.min(0)).astype(int)
+    x1, y1 = np.ceil(nu.max(0)).astype(int)
+    xs, ys = np.meshgrid(np.arange(max(x0, 0), min(x1 + 1, N)), np.arange(max(y0, 0), min(y1 + 1, N)))
+    q = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
+    A, Bv, Cv = nu
+    d = (Bv[1] - Cv[1]) * (A[0] - Cv[0]) + (Cv[0] - Bv[0]) * (A[1] - Cv[1])
+    if abs(d) < 1e-12:
+        continue
+    l1 = ((Bv[1] - Cv[1]) * (q[:, 0] - Cv[0]) + (Cv[0] - Bv[0]) * (q[:, 1] - Cv[1])) / d
+    l2 = ((Cv[1] - A[1]) * (q[:, 0] - Cv[0]) + (A[0] - Cv[0]) * (q[:, 1] - Cv[1])) / d
+    l3 = 1 - l1 - l2
+    ins = (l1 >= -0.01) & (l2 >= -0.01) & (l3 >= -0.01)
+    if not ins.any():
+        continue
+    yy, xx = ys.ravel()[ins], xs.ravel()[ins]
+    guide[yy, xx] = (0, 220, 255, 70)
+    if BAKE:
+        V = np.array([(mw @ me.vertices[v].co)[:] for v in lt.vertices])
+        L = np.stack([l1[ins], l2[ins], l3[ins]], 1)
+        r = fm.radius(L @ V, prm)
+        win = r > depth[yy, xx]
+        ou = L[win] @ old_uv[list(lt.loops)]
+        sx = np.clip((ou[:, 0] * W).astype(int), 0, W - 1)
+        sy = np.clip((ou[:, 1] * H).astype(int), 0, H - 1)
+        out[yy[win], xx[win]] = src[sy, sx]
+        depth[yy[win], xx[win]] = r[win]
+for lt in head_tris:   # the triangles' edges
+    nu = new_uv[list(lt.loops)] * N
+    for i in range(3):
+        a_, b_ = nu[i], nu[(i + 1) % 3]
+        for t in np.linspace(0, 1, int(max(abs(b_ - a_).max(), 1)) + 1):
+            x, y = (a_ + (b_ - a_) * t).astype(int)
+            if 0 <= x < N and 0 <= y < N:
+                guide[y, x] = (0, 255, 255, 255)
+if BAKE:
+    owned = depth >= 0
+    while not owned.all():   # fill the gaps from the neighbours
+        acc = np.zeros_like(out)
+        cnt = np.zeros((N, N))
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            so = np.roll(np.roll(owned, dy, 0), dx, 1)
+            sc = np.roll(np.roll(out, dy, 0), dx, 1)
+            m_ = (~owned) & so
+            acc[m_] += sc[m_]
+            cnt[m_] += 1
+        m_ = (~owned) & (cnt > 0)
+        out[m_] = acc[m_] / cnt[m_][:, None]
+        owned |= m_
+    print(f"[{TAG}] baked the head from {face_path}")
+else:
+    out = src
+write_png(out_head, (np.clip(out[::-1], 0, 1) * 255 + 0.5).astype(np.uint8))
+write_png(os.path.splitext(out_head)[0] + "_uv_guide.png", guide[::-1])
+print(f"[{TAG}] wrote {out_head} and its uv guide")
+img = bpy.data.images.new("enemy_head_map", N, N)
+img.pixels.foreach_set(np.concatenate([np.clip(out, 0, 1), np.ones((N, N, 1), np.float32)], -1).ravel())
 tex = hmat.node_tree.nodes.new("ShaderNodeTexImage")
 tex.image = img
 hmat.node_tree.links.new(tex.outputs["Color"], hmat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])

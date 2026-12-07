@@ -1041,11 +1041,13 @@ modelos. De qualquer maneira, para o tamanho reduzido na tela, ele passa."*
   slots, not the front + side of the rule above. The corp's mesh defects (the skull through the hair, the collar) sit in the
   views Tripo was never shown.
 
-**corp_male's head on FaceUV (2026-12-06, later).** The Director drew the corp's face as a full FaceUV unwrap
-(`corp_male/source/corp_male_face_faceuv.png`, the layout of the male Agent's `male_face_master.png`) and ruled the guard's
-route: a head mesh and map of its own. `enemy_head_faceuv.py`, run LAST (after `enemy_face_island.py`), takes the light
+**corp_male's head on FaceUV (2026-12-06, later).** Each head carries its own mesh and its own map (the Director): the
+FID guard's Black head will be put on the corp's body, its own mesh, to make other members of the corporation. The corp
+(the Asian face) now has its head on the male Agent's FaceUV, as the guard: `enemy_head_faceuv.py`, run LAST, takes the light
 triangles whose key face is hair, or skin above the nose tip - 5.5 cm (the jaw's underside near the axis stays on the body,
-the guard's rule), gives them the Agent's FaceUV moved by the nose offset and the material `Enemy_head`, writes the image as
-`textures/enemy_corp_male_head.png` and the GLB as two meshes (`Head`, `Body`); ActorMesh3D's `_corp_male` reads both maps.
-Corp: 1598 of 4999 triangles. Open: the hands (and the neck under the collar) are the body map's lighter skin, not the
-image's; the face island of the body map is now unused by the head.
+the guard's rule), gives them FaceUV moved by the nose offset and the material `Enemy_head` (1598 of 4999 triangles), and
+writes the GLB as two meshes (`Head`, `Body`); ActorMesh3D's `_corp_male` reads both maps. With `ENEMY_HEAD_BAKE=1` the face
+comes BAKED from the body map it was painted on (the farther surface wins where FaceUV folds), the start of his paint;
+without it, the image passed is the map. It always writes `<head>_uv_guide.png`. `textures/enemy_corp_male_head.psd`
+(head map / paint here / uv guide) is his: he replaces the face with a high-resolution one. Next: the guard's head on the
+corp's body. The body map's face island is no longer read by the head.

@@ -130,6 +130,7 @@ of docs rotted.
 - **[lighting_authoring_pipeline.md](pipelines/lighting_authoring_pipeline.md)**
 - **[character_bake_pipeline.md](pipelines/character_bake_pipeline.md)** — Blender model → posed GLB → Godot frame bake. Every env var, the height gate, and the eight traps it has already cost.
 - **[timeline_coat_keys.md](pipelines/timeline_coat_keys.md)** — the coat's corrective keys on a `SEQ_*` timeline: names by frame (`(inherited)` / `(next)`), the playhead-following lock (`coat_key_follow.py`), export names.
+- **[enemy_face_workflow.md](pipelines/enemy_face_workflow.md)** — an enemy's face on FaceUV from the Agent's master as template: head split, test-fit, Nano Banana, the head PSD, the map the game reads.
 - **[device_video_recording.md](pipelines/device_video_recording.md)** — record the game on the Moto/Galaxy, trimmed to a scenario, in one command (`tools/persistent/device_record.py`); recordings go to `temp/videos/`, the disposable folder. Cost measured, preconditions and traps.
 
 ## Audits and catalogues

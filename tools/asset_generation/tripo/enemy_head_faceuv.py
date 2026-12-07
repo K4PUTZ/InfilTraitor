@@ -220,5 +220,5 @@ bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.data.objects:
     o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(out_glb), use_selection=True, export_format="GLB",
-                          export_animations=True)
+                          export_animations=True, export_image_format="NONE")   # the game reads the PNG itself
 print(f"[{TAG}] wrote {out_glb}")

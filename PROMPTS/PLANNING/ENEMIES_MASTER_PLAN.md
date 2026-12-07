@@ -1051,3 +1051,8 @@ comes BAKED from the body map it was painted on (the farther surface wins where 
 without it, the image passed is the map. It always writes `<head>_uv_guide.png`. `textures/enemy_corp_male_head.psd`
 (head map / paint here / uv guide) is his: he replaces the face with a high-resolution one. Next: the guard's head on the
 corp's body. The body map's face island is no longer read by the head.
+
+**The face workflow (2026-12-07).** Written down in `docs/pipelines/enemy_face_workflow.md`. The baked face of 12-06 is only a
+rough reference: the Agent's `male_face_master.png` test-fitted on corp's head lands eyes, nose and mouth in place (captured), so the
+corp's face is drawn from that template, as the guard's was. The head PSD is now 2048 (template, baked reference hidden, paint here,
+guide); the GLB no longer packs the head image.

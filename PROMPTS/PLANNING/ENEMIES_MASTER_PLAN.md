@@ -1076,3 +1076,24 @@ vertices with shoulder weights got the other shoulder. Found in passing: the hai
 skull (the skull poked through on his right), and the good side's dent at the back of the crown became a V once mirrored.
 Next: the map on this head (`enemy_head_faceuv.py` takes the reformed `Head`; FaceUV's axis on the plane of symmetry; the neck
 laid below the jaw line as the guard's); the Director's PSD layers, placed on the old guide, will sit about 70 px off the new one.
+
+**corp_male's head map on the reformed head (2026-12-07, later).** The V at the back of the crown smoothed in place (a Taubin spot
+in `head_reform.json` `smooth`; the Director: *"dar uma borrada ali"*), and the joining strip's rungs under 0.5 mm welded shut
+(`STRIP_WELD`: 2 rungs, 3 triangles; a 0.12 mm rung turned a triangle over on the map). `enemy_head_faceuv.py` now takes the
+reformed `Head` (2133 triangles; `Body` 3349): FaceUV's axis on the plane of symmetry (`mirror.plane_x`), y and heights moved by
+the nose offset (-8.5, +11.7 mm). The neck is every face under the chin line (0.853 m) or touching the collar (17 vertices, 0.832
+to 0.886 m), plus the jaw's underside and the throat: one ring under one seam of 30 vertices, 123 triangles below the jaw line,
+laid by `tools/asset_generation/tripo/neck_layout.py`, which the guard now shares (its four outputs byte-identical to before).
+The guard's hang by distance turned triangles over here (the reformed weak side is folded at the millimetre scale at the throat;
+the seam's bumps), so a thug's neck is laid in the BAND between the seam's lower convex hull and a shallow foot over the map's
+bottom, the foot made to run one way along the collar (a tooth on his left runs back 15 degrees). Result: no triangle turned
+over or overlapping (the script fails on either); the guide's mirror axis at 1023.0 px of 2048 (u 0.4995), against 942 (u 0.460)
+on the old guide; a second run writes the same GLB bytes. `textures/enemy_corp_male_head.psd` rebuilt (*"pode sobrescrever o
+psd"*): his layers carried pixel for pixel, the bake redone on the new UVs, the old guide kept hidden; his PNG untouched (*"sem
+refazer o png"*, the script's `-`). Measured on his work: the PSD's `asian_corp_male_face` layer sits 7 px left of the new axis
+(centred: it was placed on the template, not on the old guide); the PNG he exported (the features alone, fitted to the old
+guide) sits 82 px left of it, so the game shows those features off centre until he re-places them. Seen in game after a
+reimport (`capture.py --map PLAYGROUND --still guard_8 --mode detail --view all`): no hole under the chin in any view, his PNG
+on the new head. ⚠️ Left in the mesh: slivers of zero width in the joining strip and a millimetre fold at the throat's front on
+the weak side.
+Next: the Director re-places the features on the new guide; then the guard's Black head on the corp's body, with dark hands.

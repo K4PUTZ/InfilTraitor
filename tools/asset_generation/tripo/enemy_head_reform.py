@@ -16,7 +16,12 @@ before `enemy_head_faceuv.py`. What it does is named in the figure's `work/head_
      nearest point of the good side's skin to the vertex's mirror image, mirrored back); the hair, the hairline and the
      border with the garment stay, the moves fade to half on the ring of vertices next to them. Vertex positions only.
    The hair's COLOUR is not the mesh's: the head map is a function of the position (FaceUV), so the hairline is where the
-   head map paints it.
+   head map paints it;
+4. with `"hair": true`, smooths the SPOTS listed under `smooth` (corp_male: Tripo's two folds at the back of the crown,
+   which the mirror turned into a V and an arrow, the Director 2026-12-07: "dar uma borrada ali"): each spot is a sphere,
+   full weight over its inner half, none at its radius, mirrored over the plane of symmetry; inside it the positions take
+   Taubin steps (a smooth that does not shrink; open edges and the cut plane's band stay) and the normals a Laplacian, so
+   the shading's fold goes with the shape's. The head stays symmetric (checked).
 
 The head's UVs are left as they were: `enemy_head_faceuv.py` gives the head its map.
 
@@ -24,9 +29,10 @@ The head's UVs are left as they were: `enemy_head_faceuv.py` gives the head its 
 
 head_reform.json:
     {"remove_shells": [{"name": "tripo_button", "near": [x, y, z], "max_faces": 60}],
-     "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true}}
+     "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true},
+     "smooth": {"iterations": 6, "spots": [{"name": "crown_folds", "centre": [x, y, z], "radius": 0.024}]}}
 keep_x_sign 1 keeps the figure's LEFT (+x: the right half of a front view and of the head map), -1 its right. "hair" is
-false when left out.
+false when left out; "smooth" needs it true.
 """
 import json
 import os
@@ -45,6 +51,12 @@ FIT_RANGE = 0.006       # m: the symmetry plane is fitted within plane_x +- this
 GOOD_MARGIN = 0.003     # m: good-side faces may reach this far past the plane (the faces on the midline)
 SIDE_TOL = 1e-6         # m: a vertex this close to the plane of symmetry is on it
 BAND_MARGIN = 0.004     # m: the cut plane passes this far over the collar's highest vertex
+TAUBIN_LAMBDA = 0.5     # a smoothing step toward the neighbours' mean ...
+TAUBIN_MU = -0.53       # ... and one back from it: together they smooth without shrinking (Taubin 1995)
+SMOOTH_CORE = 0.5       # a smoothing spot has full weight over this fraction of its radius, none at the radius
+PLANE_CLEAR = 0.003     # m: no smoothing this close to the cut plane (the strips, the kept neck)
+STRIP_WELD = 0.0005     # m: a rung of the strip this short, once the kept neck has moved, is welded shut (corp_male: one,
+                        # 0.12 mm, at the side of the neck; the neck's seam crossed it steeply on the head map, 2026-12-07)
 
 
 def fail(msg: str) -> None:
@@ -63,6 +75,18 @@ if mir is None or "plane_x" not in mir or mir.get("keep_x_sign") not in (1, -1):
 if not isinstance(mir.get("hair", False), bool):
     fail(f"{cfg_path}: 'mirror.hair' is true or false, not {mir['hair']!r}")
 X0, SIGN, WITH_HAIR = float(mir["plane_x"]), int(mir["keep_x_sign"]), bool(mir.get("hair", False))
+SMOOTH_SPOTS, SMOOTH_IT = [], 0
+if "smooth" in cfg:
+    sm = cfg["smooth"]
+    if not WITH_HAIR:
+        fail(f"{cfg_path}: 'smooth' works on the head made symmetric, with 'mirror.hair': true")
+    if not isinstance(sm.get("iterations"), int) or sm["iterations"] < 1 or not sm.get("spots"):
+        fail(f"{cfg_path}: 'smooth' needs 'iterations' (an integer >= 1) and 'spots'")
+    for s in sm["spots"]:
+        if (not isinstance(s.get("name"), str) or len(s.get("centre", [])) != 3
+                or not isinstance(s.get("radius"), (int, float)) or s["radius"] <= 0):
+            fail(f"{cfg_path}: a smoothing spot is {{'name', 'centre': [x, y, z], 'radius' > 0}}, not {s!r}")
+    SMOOTH_SPOTS, SMOOTH_IT = sm["spots"], sm["iterations"]
 
 # ---- the slot key: each light face takes the class of the nearest key face ----
 key = bpy.data.objects.get(f"{name}_SLOTS")
@@ -511,16 +535,69 @@ def symmetrize_head(hob, bob) -> None:
     for u, q in newp.items():
         u.co = Vector(q)
     mv = np.array([np.linalg.norm(newp[u] - start[u]) for u in newp]) * 1000.0 if newp else np.zeros(1)
+    # where the kept neck landed on a vertex of the copy, the strip closes: the kept end of a rung shorter than STRIP_WELD
+    # is welded to its copy end (the strip's two triangles on that rung go)
+    rungs = {}
+    for f in made:
+        for e in f.edges:
+            a_, b_ = e.verts
+            if a_[is_copy] != b_[is_copy] and e.calc_length() < STRIP_WELD:
+                kv, cv = (b_, a_) if a_[is_copy] else (a_, b_)
+                if kv in start and kv not in rungs and cv not in rungs.values():
+                    rungs[kv] = cv
+    welded = set(rungs.values())
+    if rungs:
+        nweld = len(bm.faces)
+        bmesh.ops.weld_verts(bm, targetmap=rungs)
+        made = [f for f in made if f.is_valid]
+        nweld -= len(bm.faces)
+
+    # the smoothing spots ("smooth"), mirrored: the head is symmetric here, and each step reads the old positions only
+    # (Jacobi), so the two halves move as mirror images
+    spots = []
+    for s in SMOOTH_SPOTS:
+        c = np.array(s["centre"], float) - shift
+        spots.append((c, float(s["radius"])))
+        if abs(c[0]) > SIDE_TOL:
+            spots.append((mir(c), float(s["radius"])))
+    ws = {}
+    for u in bm.verts:
+        if spots and height(u.co) > PLANE_CLEAR:
+            q = np.array(u.co[:])
+            t = max(min(max((r - float(np.linalg.norm(q - c))) / (r * (1.0 - SMOOTH_CORE)), 0.0), 1.0) for c, r in spots)
+            if t > 0.0:
+                ws[u] = t * t * (3.0 - 2.0 * t)
+    movers = [u for u in ws if not u.is_boundary]
+    if ws:
+        P = {u: np.array(u.co[:]) for u in bm.verts}
+        was = {f: fnormal(f, {}) for f in {f for u in movers for f in u.link_faces}}
+        for _ in range(SMOOTH_IT):
+            for lam in (TAUBIN_LAMBDA, TAUBIN_MU):
+                nxt = {}
+                for u in movers:
+                    q = P[u] + ws[u] * lam * (np.mean([P[e.other_vert(u)] for e in u.link_edges], axis=0) - P[u])
+                    if abs(P[u][0]) <= SIDE_TOL:
+                        q[0] = 0.0
+                    nxt[u] = q
+                P.update(nxt)
+        sm_mv = np.array([np.linalg.norm(P[u] - np.array(u.co[:])) for u in movers] or [0.0]) * 1000.0
+        sm_at = P[movers[int(np.argmax(sm_mv))]] if movers else np.zeros(3)
+        for u in movers:
+            u.co = Vector(P[u])
+        turned = [f for f, n_ in was.items() if np.dot(n_, fnormal(f, {})) < 0.0]
+        if turned:
+            fail(f"{len(turned)} triangles turn over under the smoothing, e.g. at "
+                 f"{[np.round(np.array(f.calc_center_median()[:]) + shift, 4).tolist() for f in turned[:5]]}")
 
     # normals, per corner, from the light figure's own
     bm.faces.ensure_lookup_table()
-    corner_n = []
+    items = []
     for f in bm.faces:
         c = np.array(f.calc_center_median()[:])
         for lp in f.loops:
             u = lp.vert
             p = np.array(u.co[:])
-            if f in copied or (f in made and u[is_copy]):
+            if f in copied or (f in made and u[is_copy]) or u in welded:
                 n = mir(field(mir(p), mir(c), True))
             elif u in start:
                 n0_ = field(start[u], c if f not in orig_c else orig_c[f], False)
@@ -529,11 +606,50 @@ def symmetrize_head(hob, bob) -> None:
                     n0_ = (1.0 - w[u]) * n0_ + w[u] * nm
                 n = n0_
             else:
-                n = field(p, c, False)
+                n = field(p, c, u in ws)   # in a spot, the good half reads the good side alone, as its copy does
             if abs(p[0]) <= SIDE_TOL:
                 n = n.copy()
                 n[0] = 0.0
-            corner_n.append(n / max(np.linalg.norm(n), 1e-12))
+            items.append((lp, n / max(np.linalg.norm(n), 1e-12)))
+    # in the spots the normals follow the smoothed shape: each corner toward its vertex's normal, blurred over the
+    # neighbours (Tripo's normals carry the folds as much as the positions do)
+    if ws:
+        vn = {}
+        for lp, n in items:
+            vn[lp.vert] = vn.get(lp.vert, np.zeros(3)) + n
+        vn = {u: q / max(np.linalg.norm(q), 1e-12) for u, q in vn.items()}
+        for _ in range(SMOOTH_IT):
+            nxt = {}
+            for u in ws:
+                m_ = np.mean([vn[o] for o in (e.other_vert(u) for e in u.link_edges) if o in vn], axis=0)
+                q = vn[u] + ws[u] * TAUBIN_LAMBDA * (m_ - vn[u])
+                nxt[u] = q / max(np.linalg.norm(q), 1e-12)
+            vn.update(nxt)
+        for i, (lp, n) in enumerate(items):
+            if lp.vert in ws:
+                q = (1.0 - ws[lp.vert]) * n + ws[lp.vert] * vn[lp.vert]
+                if abs(lp.vert.co.x) <= SIDE_TOL:
+                    q[0] = 0.0
+                items[i] = (lp, q / max(np.linalg.norm(q), 1e-12))
+        print(f"[{TAG}] smoothed {len(ws)} vertices in "
+              f"{', '.join(s['name'] for s in SMOOTH_SPOTS)} ({len(spots)} spots, {SMOOTH_IT} steps): "
+              f"{len(movers)} moved (median {np.median(sm_mv):.2f} mm, max {sm_mv.max():.2f} at "
+              f"{np.round(sm_at + shift, 4).tolist()}), "
+              f"{len(ws) - len(movers)} on open edges kept in place; their normals blurred; no triangle turned over")
+    corner_n = [n for lp, n in items]
+    # the head above the plane is its own mirror image: every vertex has one on the other side (the kept neck's vertices
+    # on the plane moved toward the mirror and may stand a hair above it: they are not part of the mirror)
+    above = [np.array(u.co[:]) for u in bm.verts if height(u.co) > 1e-6 and u not in start]
+    kd = KDTree(len(above))
+    for i, q in enumerate(above):
+        kd.insert(Vector(q), i)
+    kd.balance()
+    far = sorted(((kd.find(Vector(mir(q)))[2], q) for q in above), key=lambda t: -t[0])
+    mism = far[0][0]
+    if mism > 1e-6:
+        fail(f"the head above the plane is not symmetric: {sum(d > 1e-6 for d, _ in far)} vertices have no mirror image, "
+             f"e.g. {[(np.round(q + shift, 4).tolist(), round(height(q) * 1000, 2), round(d * 1000, 2)) for d, q in far[:5]]} "
+             f"(position, mm over the plane, mm to the nearest vertex at its mirror)")
     n_copied = sum(1 for u in bm.verts if u[is_copy] and u.co.x * SIGN < -SIDE_TOL)
     for u in bm.verts:
         u.co = Vector((inv @ np.append(np.array(u.co[:]) + shift, 1.0))[:3])
@@ -550,11 +666,13 @@ def symmetrize_head(hob, bob) -> None:
     print(f"[{TAG}] head made symmetric (the hair too) above the plane z = {a_pl:.4f} + {slope:.3f} y "
           f"({BAND_MARGIN * 1000:.0f} mm over the collar's highest vertex): {nf} faces before, {len(hme.polygons)} after; "
           f"{n_copied} vertices copied over the plane of symmetry, {swapped} of them with their Left / Right weights "
-          f"swapped; {strips} strips, {len(made)} triangles, along the cut")
+          f"swapped; {strips} strips, {len(made)} triangles, along the cut ({len(rungs)} rungs under "
+          f"{STRIP_WELD * 1000:.1f} mm welded shut{f', {nweld} triangles gone' if rungs else ''})")
     print(f"[{TAG}] the kept neck under the plane on the weak side: {len(keep)} vertices, {len(fixed)} on the collar stay, "
           f"{len(newp)} moved toward the mirror of the good side (median {np.median(mv):.2f} mm, max {mv.max():.2f}; "
           f"reduced by the turn-over guard: {sum(1 for u in tgt if w[u] != w_first[u])}); "
-          f"all {len(ckeys)} collar vertices are still the body's")
+          f"all {len(ckeys)} collar vertices are still the body's; above the plane every vertex has its mirror image "
+          f"(farthest {mism * 1e6:.3f} um)")
 
 
 if WITH_HAIR:

@@ -2,5 +2,8 @@
  "remove_shells": [
   {"name": "tripo_button", "near": [0.0123, -0.0542, 0.7852], "max_faces": 60}
  ],
- "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true}
+ "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true},
+ "smooth": {"iterations": 6, "spots": [
+  {"name": "crown_folds", "centre": [0.0, 0.050, 0.948], "radius": 0.028}
+ ]}
 }

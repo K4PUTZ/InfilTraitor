@@ -25,22 +25,35 @@ low resolution. It is a reference at most.
    - the head is made SYMMETRIC, keeping the side with the better geometry (`mirror.keep_x_sign`). With `"hair": true` the
      whole head, hair and ears too, is the good half and its mirror image above a cut plane just over the collar; under it the
      weak side keeps Tripo's neck, because the head must still meet the body's collar edge, and that edge is not symmetric
-     (corp's two sides are up to 12 mm apart). With `"hair": false` only the skin moves, vertex by vertex.
-   The output is the input of step 1. ⚠️ Not yet: `enemy_head_faceuv.py` still cuts the head out of the light figure itself
-   (ENEMIES §12.16 has where the change stands).
-1. **The head on FaceUV.** The enemy's head (hair, and skin above the nose tip - 5.5 cm) becomes a mesh `Head` with the material
-   `Enemy_head`; the rest stays `Body` (`Enemy_body`). FaceUV is the male Agent's (`male_faceuv.json`), MOVED by the offset between
-   his nose tip and the enemy's, so the template's features land on the enemy's.
-   ⚠️ The x of that offset is wrong: a decimated mesh's nose-tip vertex is not on the plane of symmetry (corp's is 3.6 mm to one
-   side, the Agent's 4.0 mm to the other), so corp's face landed 7.6 mm off centre (about 70 px of a 2048 map) and its ears at
-   different distances from the nose. FaceUV's axis belongs on the head's plane of symmetry; y and z may follow the nose.
+     (corp's two sides are up to 12 mm apart). With `"hair": false` only the skin moves, vertex by vertex;
+   - creases the mirror makes (a dent at the back of the crown becomes a V) are smoothed in place by `smooth` spots (Taubin,
+     centre and radius in metres, corp's crown 2026-12-07);
+   - the strip joining the two halves along the plane is collapsed onto it, and its rungs shorter than `STRIP_WELD` (0.5 mm)
+     are welded shut: a 0.12 mm rung turned a triangle over on the map.
+   The output is the input of step 1.
+1. **The head on FaceUV.** The head mesh `Head` (`Enemy_head`) gets FaceUV; the rest stays `Body` (`Enemy_body`). FaceUV is the
+   male Agent's (`male_faceuv.json`) with its axis ON THE HEAD'S PLANE OF SYMMETRY and its y and heights moved by the offset
+   between his nose tip and the enemy's, so the template's features land on the enemy's. Never the x of the nose tips: a
+   decimated mesh's nose-tip vertex is off the plane (corp's 3.6 mm one way, the Agent's 4.0 mm the other), which put corp's
+   face 7.6 mm off centre and its ears at different distances from the nose until 2026-12-07.
+   - The neck is laid below the jaw line (`tools/asset_generation/tripo/neck_layout.py`, shared): the faces under the chin
+     line, every face touching the collar (the head's open loop on the body), the jaw's underside and the throat leave FaceUV,
+     where they would be slivers, and unroll downward from the seam whose texels they share. The guard's neck HANGS by its
+     distance from the seam (`place="hang"`); the thugs' is laid in the BAND between the seam's lower hull and a shallow foot
+     over the map's bottom (`place="band"`), because a reformed weak side can be folded at the millimetre scale. The script
+     fails loudly if a triangle stays turned over or overlaps another.
+   - A triangle across the back seam (u 0 / 1) goes to the side that leaves less of it off the map.
    - FID guard: `enemy_texture.py` (its own chain, the head is Tripo's loose head piece).
-   - Thugs: `enemy_head_faceuv.py`, run last in the slot-key chain, with the slot key `.blend` open.
+   - Thugs: `enemy_head_faceuv.py`, run last, on step 0's output:
+     `Blender -b -P enemy_head_faceuv.py -- <reformed.glb> <head_reform.json> <face.png | -> <out.glb> <out_head.png>`.
+     `-` for the image writes no head map (the Director's PNG stays as it is); the guide `<out_head>_uv_guide.png` is written
+     at 2048, the PSD's size.
 2. **Test-fit the template.** Run step 1 with `male_face_master.png` as the face, capture in game
    (`capture.py --map PLAYGROUND --still <guard poi> --mode detail --view all`), and check eyes, nose and mouth sit on the head's.
-   corp_male (2026-12-07): the capture looked right, but the face was 7.6 mm off centre (step 1's warning): measure the guide's
-   centre against the template's (u = 0.5) instead of trusting the look. If they still do not meet, the head is not where the
-   Agent's is; stop and ask before scaling FaceUV (every face drawn for the template would move).
+   corp_male (2026-12-07): the capture looked right, but the face was 7.6 mm off centre (step 1): measure the guide's centre
+   (its mirror axis on the 2048 map) against the template's (u = 0.5, 1023.5 px) instead of trusting the look; corp's reformed
+   head measures 1023.0. If they still do not meet, the head is not where the Agent's is; stop and ask before scaling FaceUV
+   (every face drawn for the template would move).
 3. **The face image, 2048 x 2048, from the template.** Nano Banana edits `male_face_master.png` with the prompt of §12.14 (same
    layout, same feature positions, the person changed, hair added: the Agent's master is bald). Then the Director retouches it in
    the head PSD (below). The face must carry the hair (crown, sides, nape) and skin to every edge.
@@ -51,6 +64,8 @@ low resolution. It is a reference at most.
    - `uv guide (hide before saving)`: the head's real triangles on FaceUV (`<head>_uv_guide.png`, scaled up). Cyan where the mesh is.
      Dense knots are folds (the mouth's slit, the eyelids, the ears): paint across them, they are small on the model.
      Above the guide's top the crown is clamped to the top row: paint it hair.
+   - when the mesh changes under a PSD already painted, the PSD is rebuilt with the new guide and the bake, the Director's
+     layers carried pixel for pixel, and the old guide kept hidden (`uv guide OLD, ...`) to compare.
    Open it in the Photopea app (`open -a "$HOME/Applications/Chrome Apps.localized/Photopea.app" <psd>`).
 5. **The map the game reads.** Export the PNG (guide hidden) to `textures/enemy_<char>_head.png`; the game reads it by the
    `maps` entry of `ActorMesh3D.TRIPO_BY_FAMILY` (`"Enemy_head": ...`). Or pass the image to step 1 as the face: it is written
@@ -67,4 +82,8 @@ low resolution. It is a reference at most.
 - Under the chin there is no hole: the jaw's underside and the neck are the head's, laid below the jaw line on the map (the
   guard's way since 2026-11-20). Leaving the jaw's underside on the body is what opened corp's holes.
 - The face's skin tone must match the hands (they are on the body map).
-- Rerunning step 1 rewrites the head map from the image given: keep the Director's PNG as the input, never the template.
+- Rerunning step 1 rewrites the head map from the image given: keep the Director's PNG as the input, never the template, or
+  pass `-` to leave his PNG alone.
+- After a mesh change, measure where his painted features sit on the new guide (the mirror axis of the painted texels against
+  the guide's), never by eye: on 2026-12-07 the PSD's face layer sat 7 px off the new axis but the PNG he had exported, fitted
+  to the old guide, 82 px.

@@ -1053,6 +1053,26 @@ without it, the image passed is the map. It always writes `<head>_uv_guide.png`.
 corp's body. The body map's face island is no longer read by the head.
 
 **The face workflow (2026-12-07).** Written down in `docs/pipelines/enemy_face_workflow.md`. The baked face of 12-06 is only a
-rough reference: the Agent's `male_face_master.png` test-fitted on corp's head lands eyes, nose and mouth in place (captured), so the
-corp's face is drawn from that template, as the guard's was. The head PSD is now 2048 (template, baked reference hidden, paint here,
+rough reference: the corp's face is drawn from the Agent's `male_face_master.png`, as the guard's was. ⚠️ The test fit looked in
+place in the capture but was 7.6 mm off centre (below). The head PSD is now 2048 (template, baked reference hidden, paint here,
 guide); the GLB no longer packs the head image.
+
+**corp_male's head mesh reformed (2026-12-07, later).** The Director, on the map: holes under the chin, the face off centre in the
+PSD, the ears at very different distances from the nose. Measured: the holes are the jaw's underside, left on the body by the
+guard's old rule (the guard itself laid its neck below the jaw line on its map on 11-20); the off-centre face is FaceUV's axis,
+moved by the nose-tip vertex, which is 3.6 mm off corp's plane of symmetry and 4.0 mm the other way on the Agent: 7.6 mm, about
+70 px of a 2048 map (the guide's face centre at u = 0.466, the ears 0.37 and 0.44 from it; on the plane of symmetry 0.5, 0.41 and
+0.40). His rulings: the head a mesh of its own (heads go on other bodies), Tripo's shirt button removed, and the better side of
+the head (his left) mirrored, first without the hair, then with it (*"Espelha o cabelo"*).
+Built: `tools/asset_generation/tripo/enemy_head_reform.py` with `corp_male/work/head_reform.json`, run after the face island
+(output `temp/enemies/thugs1/head_reform/corp_male.glb`, the same bytes on a second run): the button was a loose shell of 17
+faces; `Head` is every skin and hair face connected to the nose, into the collar (1633 faces); with the hair the head is the
+good half and its mirror above a plane 4 mm over the collar's highest vertex. Moving vertices onto the mirror (the first try)
+crumpled the ear, the two hair edges being too different; the body's collar edge is not symmetric either (up to 12 mm between
+the sides), so under the plane his right neck stays, moved at most 1.55 mm toward the mirror, and two strips of triangles join
+the halves along the plane (the neck, and the hair cap where it hangs below the plane at the nape). Head 2136 faces; the
+normals carried from the light figure's own, which are not the decimated geometry's (18 degrees apart, median); the 4 copied
+vertices with shoulder weights got the other shoulder. Found in passing: the hair is a cap with an open lower edge over the
+skull (the skull poked through on his right), and the good side's dent at the back of the crown became a V once mirrored.
+Next: the map on this head (`enemy_head_faceuv.py` takes the reformed `Head`; FaceUV's axis on the plane of symmetry; the neck
+laid below the jaw line as the guard's); the Director's PSD layers, placed on the old guide, will sit about 70 px off the new one.

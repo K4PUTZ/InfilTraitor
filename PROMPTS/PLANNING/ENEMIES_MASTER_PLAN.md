@@ -1097,3 +1097,20 @@ reimport (`capture.py --map PLAYGROUND --still guard_8 --mode detail --view all`
 on the new head. ⚠️ Left in the mesh: slivers of zero width in the joining strip and a millimetre fold at the throat's front on
 the weak side.
 Next: the Director re-places the features on the new guide; then the guard's Black head on the corp's body, with dark hands.
+
+**corp_male's face installed, the buttons on the painted ones (2026-12-07, night).** The Director painted the face on the new
+guide and called the head ready (*"a cabeça está pronta"*): `textures/enemy_corp_male_head.png` and `.psd` as he saved them,
+reimported, in the game. He also saw that *"o modelo já veio com os botões da camisa embutidos"*: our black dots stood beside
+them. Measured on front orthographic probes of the light build: the shirt has NO modelled button (the bare geometry is smooth
+along the placket; Tripo's one loose button shell went at the head reform). The buttons are PAINTED in the map: the sheet
+painter projected the drawing's five buttons, a light core over a dark shadow, just right of the placket's stitch line. Their
+cores, by luminance centroid: x +0.0 to +0.8 mm at z 0.8120, 0.7694, 0.7224, 0.6787, 0.6364 (about 4.4 cm apart). The dots of
+12-06 were four, at x +12 mm, z 0.775 to 0.655 (4 cm apart). `work/face_colours.json` now holds the five measured points (the
+radius stays 3.5 mm, wider than a painted core, so none shows around its dot). The chain was rerun from the sheet painter's
+output (`temp/enemies/thugs1/paint_key`): `enemy_face_colours.py`, then `enemy_face_island.py`. With the OLD points the rerun
+rebuilt the committed map, the GLB and the UV guide byte for byte. With the new points the GLB and the guide are unchanged
+and only the map differs, by 482 texels: 228 on the body (5 dots painted at x -0.3 to +0.8 mm, within 0.6 mm of the measured
+cores; the 4 old dots back to the sheet's paint) and 254 in the gutters. `textures/enemy_corp_male_body.psd`'s map layer
+follows it, the empty paint layer and the guide unchanged.
+For the next thugs: a detail the drawing shows (buttons, a badge) is in the MAP, not the mesh. Place a named dot on it by
+measuring the sheet map on a front orthographic probe of the light build, never by eye.

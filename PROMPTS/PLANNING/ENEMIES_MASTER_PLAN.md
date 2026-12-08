@@ -1114,3 +1114,12 @@ cores; the 4 old dots back to the sheet's paint) and 254 in the gutters. `textur
 follows it, the empty paint layer and the guide unchanged.
 For the next thugs: a detail the drawing shows (buttons, a badge) is in the MAP, not the mesh. Place a named dot on it by
 measuring the sheet map on a front orthographic probe of the light build, never by eye.
+
+**The recipe (2026-12-07, the session's close).** corp_male's whole chain, from the stack to the game, with every command, the
+Director's Blender commands for the key, the checks and the traps: `docs/pipelines/enemy_thug_pipeline.md`. Three tools kept
+from the session's scratchpad: `enemy_view_blend.py` (his view file, never over an existing one), `enemy_front_probe.py` (is a
+detail modelled or painted, and where) and `enemy_find_dots.py` (painted spots to `front_points`). Run once each on corp: the
+probe and the finder give the five buttons again (the fourth 0.1 mm higher in the session's probe, one edge texel; the JSON
+keeps the value that made the map). Open: the head map imports with Godot's default (2048, lossless, no mipmaps, ~16 MiB),
+the guard's at 1024 VRAM-compressed with mipmaps; one convention is owed before more heads (record:
+`PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).

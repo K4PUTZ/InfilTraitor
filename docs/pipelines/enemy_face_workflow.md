@@ -70,8 +70,10 @@ low resolution. It is a reference at most.
 5. **The map the game reads.** Export the PNG (guide hidden) to `textures/enemy_<char>_head.png`; the game reads it by the
    `maps` entry of `ActorMesh3D.TRIPO_BY_FAMILY` (`"Enemy_head": ...`). Or pass the image to step 1 as the face: it is written
    as the map (FaceUV is the position, so the image IS the map). A 2048 image is stored at the map's size (1024).
-6. **See it.** `work/HEAD_BODY_<CHAR>.blend` is the game GLB at rest wearing both PNGs by path (Image > Reload, Alt+R); then
-   Godot's reimport and a capture.
+6. **See it.** A view `.blend` is the game GLB at rest wearing both PNGs by path (Image > Reload, Alt+R), made by
+   `tools/asset_generation/tripo/enemy_view_blend.py` (2026-12-07). It never writes over an existing file, so after a mesh change
+   the view is a NEW file: corp's `work/HEAD_BODY_CORP_MALE.blend` still holds the head before the reform. Then Godot's
+   reimport and a capture. The whole thug chain around this face is [`enemy_thug_pipeline.md`](enemy_thug_pipeline.md).
 
 ## Rules
 

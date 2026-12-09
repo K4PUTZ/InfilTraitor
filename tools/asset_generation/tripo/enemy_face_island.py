@@ -27,6 +27,10 @@ from mathutils.kdtree import KDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tripo_common import write_png  # noqa: E402
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_face_island"
 NECK_Z = 0.865          # m: the face starts above the jaw's underside (corp_male: chin ~0.87)
 FRONT_DOT = 0.25        # a face triangle's normal points at least this much toward -Y

@@ -28,6 +28,10 @@ import bpy
 import numpy as np
 from mathutils.kdtree import KDTree
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_slot_key_read"
 KEY = {(1, 0, 0): "skin", (0, 1, 0): "shirt", (0, 0, 1): "hair", (1, 1, 0): "trousers", (1, 0, 1): "shoes",
        (0, 1, 1): "other"}

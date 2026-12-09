@@ -45,6 +45,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_head_reform"
 SKIN, HAIR = (1, 0, 0), (0, 0, 1)
 FIT_RANGE = 0.006       # m: the symmetry plane is fitted within plane_x +- this, as a check printed beside the one used

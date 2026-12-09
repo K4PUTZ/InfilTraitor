@@ -57,6 +57,10 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tripo_common import textured_material, write_png  # noqa: E402
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_paint"
 BG_THRESHOLD = 0.06     # a sheet pixel this far from the background colour (largest channel, 0..1) is the figure
 BAND_MIN_ROWS = 200     # a run of figure rows shorter than this is not a figure

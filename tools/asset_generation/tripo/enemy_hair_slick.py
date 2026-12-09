@@ -60,6 +60,10 @@ from mathutils.kdtree import KDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tripo_common import crack_pairs  # noqa: E402
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_hair_slick"
 HAIR, SKIN = (0, 0, 1), (1, 0, 0)
 LAMBDA, MU = 0.5, -0.53     # Taubin: a smoothing step and one back, which smooth without shrinking

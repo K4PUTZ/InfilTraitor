@@ -22,6 +22,10 @@ import bmesh
 import bpy
 import numpy as np
 
+# a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
+if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 TAG = "enemy_shell_faces"
 NEAR = 0.005        # m: the shell's centroid lies this close to the point given
 

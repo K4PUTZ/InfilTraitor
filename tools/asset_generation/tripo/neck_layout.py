@@ -40,6 +40,8 @@ from collections import defaultdict
 
 import numpy as np
 
+U_EDGE = 0.01    # u: a seam vertex this close to the map's edge lies on FaceUV's back seam
+U_TIE = 1e-4     # u: the step between such vertices tied at one u
 FAN_MAX = 3   # triangles: the largest fan the seam may move to run one way (corp_male's chin needs 2)
 FOOT_BOW = 0.01   # place="band": the foot curve rises this far over VB at the map's two edges, a parabola through VB mid-map
 
@@ -50,7 +52,7 @@ def winding(U: np.ndarray) -> float:
 
 
 def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axis, tag: str, n: int = 1024,
-           place: str = "hang", skip=frozenset()):
+           place: str = "hang", skip=frozenset(), tolerate: int = 0):
     """tris: {face index: its three corners, world metres} for every head triangle, in a fixed order (the welding numbers the
     vertices in it); neck_faces: the faces that leave FaceUV; face_uv: FaceUV of triangles (T, 3, 3) -> (T, 3, 2) as a face's
     loops get it; k_v: FaceUV's v per metre of height; vb: the head square's foot; neck_axis: (x, y) of the neck's axis; n:
@@ -146,6 +148,15 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
         c0 = np.array(cu[loop[0]])
         lo_, hi_ = c0[np.argmin(c0[:, 0])], c0[np.argmax(c0[:, 0])]
         suv = np.array([lo_] + [cu[w][0] for w in loop[1:]] + [hi_], np.float64)
+        # a seam that runs down FaceUV's back seam itself (soldier_male's nape: vertices on the plane x = 0, 2 mm apart,
+        # 2026-12-09) has several vertices at u 0 (or 1): each tie is stepped by U_TIE away from the map's edge, so the seam
+        # runs one way; a seam that already does (the guard, corp_male) is untouched
+        for i in range(1, len(suv)):
+            if suv[i, 0] <= suv[i - 1, 0] and suv[i - 1, 0] < U_EDGE:
+                suv[i, 0] = suv[i - 1, 0] + U_TIE
+        for i in range(len(suv) - 2, -1, -1):
+            if suv[i, 0] >= suv[i + 1, 0] and suv[i + 1, 0] > 1.0 - U_EDGE:
+                suv[i, 0] = suv[i + 1, 0] - U_TIE
         return loop, suv, True
 
     absorbed, released = [], []
@@ -174,10 +185,10 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
 
     def islands() -> None:
         """a neck island apart from the main neck goes back to the face; a face island the neck surrounds joins it
-        (the chin line leaves specks on a decimated jaw: biker_male, 2026-12-08). Surrounded: the island has no open edge, so
-        each edge on its border is a neck triangle's. A piece of the face with an open edge is a shell of its own, not a speck
-        (biker_female's hair, a shell over the skull, joined the neck whole until 2026-12-09). Nothing to do on the guard or
-        corp_male."""
+        (the chin line leaves specks on a decimated jaw: biker_male, 2026-12-08): every edge on its border is a neck triangle's
+        or an open edge (soldier_male's throat has a small hole there). An island holding a `skip` face is never one:
+        biker_female's hair, a shell over the skull with an open edge, joined the neck whole until 2026-12-09. Nothing to do on
+        the guard or corp_male."""
         for comp in parts(neck)[1:]:
             neck.difference_update(comp)
             released.extend(comp)
@@ -185,7 +196,7 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
             cs = set(comp)
             fs_ = [e2f[(min(a, b), max(a, b))] for g in comp
                    for a, b in ((tri[g][0], tri[g][1]), (tri[g][1], tri[g][2]), (tri[g][2], tri[g][0]))]
-            if all(len(fs) == 2 for fs in fs_) and any(not cs.issuperset(fs) for fs in fs_):
+            if not (cs & skip) and any(not cs.issuperset(fs) for fs in fs_):
                 neck.update(comp)
                 absorbed.extend(comp)
 
@@ -346,6 +357,12 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
             m = s_ / c_
             ft += [m + (x - m) * 0.5 for x in sorted(vals)]
         ends = (pin[(a0, 0)][0], pin[(a1, 1)][0])
+        # equal u's (two foot vertices on FaceUV's back seam: soldier_male's nape, 2026-12-09) are stepped by U_TIE; a foot
+        # already running one way (the guard, corp_male) is untouched
+        for i in range(len(ft)):
+            lo = ends[0] if i == 0 else ft[i - 1]
+            if ft[i] <= lo:
+                ft[i] = lo + U_TIE
         if not np.all(np.diff([ends[0]] + ft + [ends[1]]) > 0.0):
             raise SystemExit(f"{tag} the neck's foot does not run one way across the map once made monotone")
         for w, t_ in zip(chain, ft):
@@ -461,8 +478,10 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
                 moved.append(w)
                 break
     bad = [fi for fi in neck if winding(out[fi]) * sign <= 1e-9]
-    if bad:
+    if len(bad) > tolerate:
         raise SystemExit(f"{tag} {len(bad)} neck triangles stay turned over on the head map: {bad}")
+    if bad:   # `tolerate`: a head whose small fault sits under the collar (the Director, 2026-12-09; the tool's fix is POLISH)
+        print(f"{tag} WARNING: {len(bad)} neck triangles turned over on the head map, tolerated: {bad}")
     # nothing of the neck may cover another triangle of the head map (FaceUV's own folds, the nose's underside, are not this one's)
     N = n
     cover = {0: np.zeros((N, N), np.int16), 1: np.zeros((N, N), np.int16)}
@@ -482,8 +501,10 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
         inside = (l0 > 0.02) & (l1 > 0.02) & (1.0 - l0 - l1 > 0.02)
         cover[int(fi in neck)][ys[inside].astype(int), xs[inside].astype(int)] += 1
     over = int(((cover[1] > 1) | ((cover[1] > 0) & (cover[0] > 0))).sum())
-    if over:
+    if over > tolerate:
         raise SystemExit(f"{tag} the neck overlaps the head map on {over} texels")
+    if over:
+        print(f"{tag} WARNING: the neck overlaps the head map on {over} texels, tolerated")
     if closed:
         print(tag, f"neck below the jaw line: seam {len(loop)} vertices, {len(absorbed)} face triangles joined the neck, cut "
               f"{len(cut)} vertices down the nape, {len(moved)} vertices moved into their ring, {int((cover[1] > 0).sum())} texels"

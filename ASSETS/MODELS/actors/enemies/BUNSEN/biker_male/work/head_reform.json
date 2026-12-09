@@ -1,3 +1,8 @@
 {
- "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true}
+ "mirror": {
+  "plane_x": 0.0,
+  "keep_x_sign": 1,
+  "hair": true
+ },
+ "neck_tolerate": 1
 }

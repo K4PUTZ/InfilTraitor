@@ -1,3 +1,49 @@
 {
- "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": true}
+ "mirror": {
+  "plane_x": 0.0,
+  "keep_x_sign": 1,
+  "hair": true
+ },
+ "drop_faces": [
+  {
+   "name": "nape_bowtie_a",
+   "near": [
+    0.0014,
+    0.04331,
+    0.90841
+   ]
+  },
+  {
+   "name": "nape_bowtie_b",
+   "near": [
+    0.00103,
+    0.04393,
+    0.90366
+   ]
+  },
+  {
+   "name": "nape_sliver_0",
+   "near": [
+    0.00037,
+    0.04266,
+    0.91431
+   ]
+  },
+  {
+   "name": "nape_sliver_1",
+   "near": [
+    0.00037,
+    0.04241,
+    0.91281
+   ]
+  },
+  {
+   "name": "nape_sliver_2",
+   "near": [
+    0.00037,
+    0.0424,
+    0.91349
+   ]
+  }
+ ]
 }

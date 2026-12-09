@@ -38,6 +38,7 @@ import os
 import sys
 from collections import defaultdict
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -57,6 +58,9 @@ from tripo_common import write_png  # noqa: E402
 TAG = "enemy_head_faceuv"
 HEAD_N = 1024           # the head map the game reads
 GUIDE_N = 2048          # the guide, the size of the Director's PSD
+NEAR_DROP = 0.0005       # m: a drop_faces point lies this close to its triangle's centre
+HOLE_FILL = 8          # vertices: the largest hole low in the head that is closed
+HOLE_OVER_CHIN = 0.012  # m: how far over the chin line such a hole may reach (the mouths' shells start 2.5 cm over it)
 CHIN_DROP = 0.055       # m below the nose tip: the chin line, the neck below it (the guard's)
 NEAR_AXIS = 0.042       # m from the axis: the jaw's underside (the guard's)
 UNDER_JAW_NZ = -0.7     # a face looking down at least this much, near the axis, is the jaw's underside (the guard's)
@@ -77,7 +81,8 @@ args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if len(args) != 5:
     fail("usage: -- <reformed.glb> <head_reform.json> <face.png | -> <out.glb> <out_head.png>")
 glb, cfg_path, face_path, out_glb, out_head = args
-X0 = float(json.load(open(cfg_path))["mirror"]["plane_x"])
+cfg = json.load(open(cfg_path))
+X0 = float(cfg["mirror"]["plane_x"])
 BAKE = os.environ.get("ENEMY_HEAD_BAKE", "") == "1"
 if BAKE and face_path == "-":
     fail("ENEMY_HEAD_BAKE=1 needs the body map as the image")
@@ -105,6 +110,25 @@ mw = hob.matrix_world
 rot = mw.to_3x3()
 if any(len(p.vertices) != 3 for p in me.polygons):
     fail("the head is not triangulated")
+# head_reform.json's `drop_faces`: triangles taken out of the head, each the one whose centre is nearest a point (within
+# NEAR_DROP), for a defect hidden under the collar that the neck's layout cannot take (soldier_male's nape: two triangles
+# touching at one vertex; the Director, 2026-12-09: accept the small fault on these, the tool's fix is for POLISH)
+drops = []
+for d_ in cfg.get("drop_faces", []):
+    q = Vector(d_["near"])
+    dist, fi = min((((mw @ p.center) - q).length, p.index) for p in me.polygons)
+    if dist > NEAR_DROP:
+        fail(f"drop_faces {d_.get('name', d_['near'])}: no triangle centre within {NEAR_DROP} m")
+    drops.append(fi)
+if drops:
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drops], context="FACES_ONLY")
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    print(f"[{TAG}] drop_faces: {len(drops)} triangles taken out of the head")
 ktree = KDTree(len(key_centres))
 for i, c in enumerate(key_centres):
     ktree.insert(c, i)
@@ -220,10 +244,49 @@ for p in me.polygons:
     if (c.z < chin_z or any(hkey[v] in collar_keys for v in p.vertices) or (low and r < NEAR_AXIS and nz < UNDER_JAW_NZ)
             or (low and r < THROAT_R)):
         neck.add(p.index)
+# a small hole low in the head (no higher than HOLE_OVER_CHIN over the chin line) is closed by a fan over its own vertices: the neck is laid as
+# an annulus or a disc, and a hole's edge would be taken for its foot (soldier_male's throat, a 5-vertex hole just over the
+# chin line, 2026-12-09). No vertex moves; the new triangles are the neck's
+e2p = defaultdict(list)
+for p in me.polygons:
+    vs = list(p.vertices)
+    for a, b in zip(vs, vs[1:] + vs[:1]):
+        e2p[tuple(sorted((hkey[a], hkey[b])))].append((p.index, a, b))
+fills = []
+for comp in open_loops:
+    if comp is collar or len(comp) > HOLE_FILL:
+        continue
+    if max(k[2] for k in comp) > chin_z + HOLE_OVER_CHIN:
+        continue
+    cs = set(comp)
+    bnd = [e2p[e][0] for e in e2p if len(e2p[e]) == 1 and e[0] in cs]
+    nxt = {hkey[b]: (hkey[a], a) for _, a, b in bnd}   # the hole runs against its faces' edges: b -> a
+    cyc, k = [], hkey[bnd[0][2]]
+    while len(cyc) <= len(bnd):
+        k, vi = nxt[k]
+        cyc.append(vi)
+        if k == hkey[bnd[0][2]]:
+            break
+    if len(cyc) == len(bnd) >= 3:
+        fills.append(cyc)
+if fills:
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    n0 = len(me.polygons)
+    for cyc in fills:
+        for i in range(1, len(cyc) - 1):
+            bm.faces.new([bm.verts[cyc[0]], bm.verts[cyc[i]], bm.verts[cyc[i + 1]]])
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    neck |= set(range(n0, len(me.polygons)))
+    print(f"[{TAG}] {len(fills)} small holes in the neck closed ({len(me.polygons) - n0} triangles)")
 print(f"[{TAG}] the collar: {len(collar)} vertices ({max(on_body)} on the body), {min(k[2] for k in collar):.4f} to "
       f"{max(k[2] for k in collar):.4f} high; the chin line {chin_z:.4f}; {len(neck)} triangles in the neck")
 tris = {p.index: [tuple(mw @ me.vertices[v].co) for v in p.vertices] for p in me.polygons}
-neck_uv, _ = nl.layout(tris, neck, face_uv, K_V, VB, neck_axis, f"[{TAG}]", place="band", skip=hair | apart)
+neck_uv, _ = nl.layout(tris, neck, face_uv, K_V, VB, neck_axis, f"[{TAG}]", place="band", skip=hair | apart,
+                       tolerate=int(cfg.get("neck_tolerate", 0)))   # head_reform.json: faults tolerated under the collar
 neck = set(neck_uv)   # the faces laid below the jaw line
 if neck & hair:
     fail(f"{len(neck & hair)} hair triangles joined the neck")

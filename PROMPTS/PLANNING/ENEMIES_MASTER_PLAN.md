@@ -1161,3 +1161,15 @@ OK, then his face (step 13). Three body maps that a step-10 run had copied alone
 soldier_male: maps made for the new chain's GLBs, not the installed ones) were put back to the committed ones, the copies kept in
 `temp/enemies/thugs1/overwritten_2026-12-08/`. The recipe (`docs/pipelines/enemy_thug_pipeline.md`) has the new step 5, the
 reader's rule, the button list, step 12's key and top row, and where each thug stands.
+
+**biker_male and soldier_male installed (2026-12-09).** Steps 6-12 for both; GLB, body map, the rough-bake head map and both
+guides in their folders, the head map named in `ActorMesh3D`'s rows; on the board as PLAYGROUND's guards 6 and 7. The Director
+will paint the three heads (biker_female, biker_male, soldier_male). Their high collars hide defects that step 12's neck layout
+could not take; he ruled (*"Opção 1 agora"*) to accept a small fault there and fix the tool at POLISH. `head_reform.json` holds
+the per-thug answer: biker_male `neck_tolerate: 1` (one texel of the nape's neck over the face), soldier_male `drop_faces` (five
+nape triangles under the collar removed: a bowtie, two triangles meeting at one vertex, and three slivers on FaceUV's back
+seam that wrapped the whole map). Step 12 also closes a small hole low in the head with a fan (soldier_male's throat, five
+vertices), lets a face island beside an open edge join the neck, and steps seam / foot vertices tied at u 0 by `U_TIE`. The
+keys are opened in Object Mode (soldier_male's, saved in Edit Mode, read with no colours: commit `31cb009f`). corp_male's GLB,
+the guard's GLB and body, and biker_female's GLB rebuild byte for byte. POLISH owes: the neck layout without `drop_faces` /
+`neck_tolerate` (a bowtie vertex split, a triangle across the back seam taking one side's copy).

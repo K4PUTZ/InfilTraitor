@@ -171,7 +171,12 @@ rerunning two steps from `$T/paint_key`.
 - **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
   installed on 2026-12-09 (no named colours, no buttons: none asked). Her head map is the rough bake (step 12's
   `ENEMY_HEAD_BAKE=1`), a placeholder the game needs until his face (step 13).
-- **biker_male, soldier_male**: keys saved by the Director (2026-12-08); next, from step 6. Their first runs on 2026-12-08
-  stopped at step 12 ("the neck overlaps the head map on 1 texels"; soldier_male "not one simple loop or path"), before the
-  hair was read from the key.
+- **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
+  defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
+  fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel
+  of the neck over the face at the nape); soldier_male `drop_faces` (five triangles of the nape under the collar taken out:
+  a bowtie and three slivers on FaceUV's back seam). What step 12 gained for them, harmless on the others (corp_male, the
+  guard and biker_female rebuilt byte for byte): a small hole low in the head is closed by a fan (soldier_male's throat), an
+  island next to an open edge may join the neck, a seam or foot tied at u 0 on the back seam is stepped by `U_TIE`.
+  The keys are opened in Object Mode first (soldier_male's was saved in Edit Mode and read with no colours).
 - **Next stacks**: four views (rulings above).

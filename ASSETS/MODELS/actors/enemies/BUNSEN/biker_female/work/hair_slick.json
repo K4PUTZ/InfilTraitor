@@ -1,0 +1,7 @@
+{
+ "skull_z0": 0.80,
+ "cap": {"t_min": 0.002, "t_max": 0.009, "t_edge": 0.002, "edge_rings": 3, "smooth": 30},
+ "tail": {"from_th": 0.010, "to_th": 0.018, "y_min": 0.02, "z_max": 0.955, "smooth": 8, "band_smooth": 15},
+ "tie": {"near": [-0.0075, 0.0433, 0.873]},
+ "clear": 0.002, "sink_ray": 0.012, "sink_z0": 0.86
+}

@@ -15,7 +15,13 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    where they are slivers, and unroll downward from the seam whose texels they share; the rest stays on FaceUV. The collar's
    faces make the neck one ring under one seam, as the guard's: corp_male's collar climbs 5 cm from the throat to the nape, over
    the chin line from the sides back, and its light mesh fans down to single collar vertices there, so a seam by height alone
-   met the collar at the sides and touched it at points (2026-12-07);
+   met the collar at the sides and touched it at points (2026-12-07). The HAIR never joins the neck: it stays on FaceUV (its
+   faces are the slot key's blue ones, read from the key open in Blender). biker_female's ponytail hangs below the chin line,
+   and at her nape the collar's open loop runs into her hair's open edge at single vertices, up to the crown: 112 hair
+   triangles joined the neck (2026-12-09). The hair that hangs below the jaw line, where FaceUV would lay it on the neck, goes
+   on the top row, the hair's own, with all the hair lower than it: biker_female's ponytail would have shared the nape's texels
+   (2026-12-09). The skin apart from the main skin (her lone triangles under the ponytail's root, corp_male's mouth) keeps
+   FaceUV and is left out of the neck's overlap check: a piece of it at the nape shares the band's texels, skin on skin;
 3. writes `<out_head>_uv_guide.png` at GUIDE_N (the head's triangles on a transparent ground, a PSD layer, the positions to
    paint by) and, when an image is given, the head map at HEAD_N: the image itself (FaceUV is a function of the position, so
    the image IS the map), or with ENEMY_HEAD_BAKE=1 the BODY map the head was painted on, baked into the new UVs (each texel
@@ -24,7 +30,7 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    Director's PNG stays as it is (2026-12-07: "sem refazer o png");
 4. writes the GLB: `Head` and `Body` on the one skeleton; the game reads the maps by material name (ActorMesh3D `maps`).
 
-    Blender -b -P enemy_head_faceuv.py -- <reformed.glb> <head_reform.json> <face.png | -> <out.glb> <out_head.png>
+    Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_faceuv.py -- <reformed.glb> <head_reform.json> <face.png | -> <out.glb> <out_head.png>
 """
 import json
 import math
@@ -72,6 +78,14 @@ BAKE = os.environ.get("ENEMY_HEAD_BAKE", "") == "1"
 if BAKE and face_path == "-":
     fail("ENEMY_HEAD_BAKE=1 needs the body map as the image")
 
+# the slot key open in Blender: its blue faces are the hair, which stays on FaceUV
+keys = [o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_SLOTS") and "slot_key" in o.data.color_attributes]
+if len(keys) != 1:
+    fail(f"{len(keys)} slot keys open: run with the figure's key, Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_faceuv.py")
+key_attr = keys[0].data.color_attributes["slot_key"]
+key_centres = [keys[0].matrix_world @ p.center for p in keys[0].data.polygons]
+key_hair = [tuple(int(round(c)) for c in key_attr.data[p.loop_indices[0]].color[:3]) == (0, 0, 1)
+            for p in keys[0].data.polygons]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(glb))
 arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
@@ -87,7 +101,39 @@ mw = hob.matrix_world
 rot = mw.to_3x3()
 if any(len(p.vertices) != 3 for p in me.polygons):
     fail("the head is not triangulated")
-print(f"[{TAG}] Head {len(me.polygons)} triangles, Body {len(bob.data.polygons)} ({bob.data.materials[0].name})")
+ktree = KDTree(len(key_centres))
+for i, c in enumerate(key_centres):
+    ktree.insert(c, i)
+ktree.balance()
+hair = {p.index for p in me.polygons if key_hair[ktree.find(mw @ p.center)[1]]}
+# the skin apart from the main skin (no edge joins it to the main skin: corp_male's mouth, biker_female's lone triangles under
+# her hair) keeps FaceUV and is left out of the neck's overlap check: one of hers, under the ponytail's root, falls on the
+# nape's band, skin on skin
+wkey = [tuple(round(c, 6) for c in (mw @ v.co)) for v in me.vertices]
+e2skin = defaultdict(list)
+for p in me.polygons:
+    if p.index not in hair:
+        for a, b in zip(p.vertices, list(p.vertices[1:]) + [p.vertices[0]]):
+            e2skin[tuple(sorted((wkey[a], wkey[b])))].append(p.index)
+skin_parts, seen = [], set()
+for p in me.polygons:
+    if p.index in hair or p.index in seen:
+        continue
+    st, comp = [p.index], []
+    seen.add(p.index)
+    while st:
+        g = st.pop()
+        comp.append(g)
+        vs = me.polygons[g].vertices
+        for a, b in zip(vs, list(vs[1:]) + [vs[0]]):
+            for h in e2skin[tuple(sorted((wkey[a], wkey[b])))]:
+                if h not in seen:
+                    seen.add(h)
+                    st.append(h)
+    skin_parts.append(comp)
+apart = {f for comp in sorted(skin_parts, key=len)[:-1] for f in comp}
+print(f"[{TAG}] Head {len(me.polygons)} triangles ({len(hair)} hair, on FaceUV; {len(apart)} skin triangles apart from the "
+      f"main skin), Body {len(bob.data.polygons)} ({bob.data.materials[0].name})")
 
 # ---- 1. FaceUV: the Agent's, its axis on this head's plane of symmetry, moved to this nose in y and height ----
 prm = json.load(open(mp.agent("male", "textures", "male_faceuv.json")))
@@ -161,6 +207,8 @@ collar_keys = set(collar)
 chin_z = nose.z - CHIN_DROP
 neck = set()
 for p in me.polygons:
+    if p.index in hair:
+        continue
     c = mw @ p.center
     nz = (rot @ p.normal).normalized().z
     r = math.hypot(c.x - X0, c.y - prm["yc"])
@@ -171,14 +219,54 @@ for p in me.polygons:
 print(f"[{TAG}] the collar: {len(collar)} vertices ({max(on_body)} on the body), {min(k[2] for k in collar):.4f} to "
       f"{max(k[2] for k in collar):.4f} high; the chin line {chin_z:.4f}; {len(neck)} triangles in the neck")
 tris = {p.index: [tuple(mw @ me.vertices[v].co) for v in p.vertices] for p in me.polygons}
-neck_uv, _ = nl.layout(tris, neck, face_uv, K_V, VB, neck_axis, f"[{TAG}]", place="band")
+neck_uv, _ = nl.layout(tris, neck, face_uv, K_V, VB, neck_axis, f"[{TAG}]", place="band", skip=hair | apart)
 neck = set(neck_uv)   # the faces laid below the jaw line
+if neck & hair:
+    fail(f"{len(neck & hair)} hair triangles joined the neck")
+
+
+def cover(U: np.ndarray, n: int) -> tuple:
+    """the texels (rows, columns) of an n map inside a uv triangle by more than the overlap check's 2 % margin"""
+    P = U * n
+    (x_0, y_0), (x_1, y_1) = np.floor(P.min(0)).astype(int), np.ceil(P.max(0)).astype(int)
+    xs, ys = np.meshgrid(np.arange(max(x_0, 0), min(x_1, n - 1) + 1) + 0.5, np.arange(max(y_0, 0), min(y_1, n - 1) + 1) + 0.5)
+    (ax, ay), (bx, by), (cx, cy) = P
+    den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+    if abs(den) < 1e-12:
+        return ys[:0].astype(int), xs[:0].astype(int)
+    l0 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / den
+    l1 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / den
+    inside = (l0 > 0.02) & (l1 > 0.02) & (1.0 - l0 - l1 > 0.02)
+    return ys[inside].astype(int), xs[inside].astype(int)
+
+
+# the hair on FaceUV, save what hangs below the jaw line: where FaceUV lays hair on the neck below it (biker_female's
+# ponytail, down the nape to the shoulders), that hair and all the hair lower than it go on the top row, the hair's own as
+# the hair above the Agent's crown (each triangle reads one row: the hair's colour)
+hair_uv = {fi: face_uv(np.array([tris[fi]], np.float64))[0] for fi in hair}
+band = np.zeros((HEAD_N, HEAD_N), bool)
+for fi in neck:
+    band[cover(neck_uv[fi], HEAD_N)] = True
+on_band = [fi for fi in hair if band[cover(hair_uv[fi], HEAD_N)].any()]
+if on_band:
+    hz = {fi: float(np.mean([c[2] for c in tris[fi]])) for fi in hair}
+    z_cut = max(hz[fi] for fi in on_band)
+    hang = sorted(fi for fi in hair if hz[fi] <= z_cut)
+    for fi in hang:
+        hair_uv[fi][:, 1] = 0.996
+    still = [fi for fi in hair if band[cover(hair_uv[fi], HEAD_N)].any()]
+    if still:
+        fail(f"{len(still)} hair triangles stay on the neck below the jaw line")
+    print(f"[{TAG}] {len(on_band)} hair triangles fell on the neck: the {len(hang)} hanging up to {z_cut:.4f} high go on "
+          f"the top row, the hair's own")
 
 uvl = me.uv_layers.active.data
 old_uv = np.array([d.uv[:] for d in uvl])
 for p in me.polygons:
     if p.index in neck:
         U = neck_uv[p.index]
+    elif p.index in hair:
+        U = hair_uv[p.index]
     else:
         U = face_uv(np.array([tris[p.index]], np.float64))[0]
     for li, (u, v) in zip(p.loop_indices, U):

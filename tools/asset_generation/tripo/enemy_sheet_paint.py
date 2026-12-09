@@ -32,6 +32,9 @@ the material `Enemy_body` but not the image: the game reads the PNG itself (`Act
 edit reaches the board on save, and a copy inside the GLB would only be extracted and loaded for nothing. An existing map is
 never overwritten (it may carry a hand edit): ENEMY_PAINT_FORCE=1 repaints it.
 ENEMY_PAINT_FIT=<png> writes each drawing with the model's silhouette laid on it in red (front, then side).
+ENEMY_PAINT_REMOVE=<work/remove_shells.json> takes faces out of the skinned mesh before anything else (`remove_faces`: a name
+and the centroids of its faces, read from the slot key; one that matches no face fails the paint): Tripo's loose shirt button
+on the thugs (2026-12-08), which the weld and the decimation would fuse into the cloth under it.
 
 ENEMY_PAINT_SEGMENTS=<name>_segments.glb (ENEMIES_MASTER_PLAN §12.16, 2026-12-05) paints by Tripo's SEGMENTS instead of the
 bones' guess: `enemy_segment_labels.py` labels them, `enemy_collar_paint.py` moves the head / collar / hair line to the
@@ -137,6 +140,35 @@ def world_coords() -> np.ndarray:
     m = mesh.matrix_world
     return np.array([(m @ v.co)[:] for v in mesh.data.vertices])
 
+
+REMOVE = os.environ.get("ENEMY_PAINT_REMOVE")   # a work/remove_shells.json: faces taken out BEFORE the weld and the
+# decimation, which fuse a loose shell into the cloth under it (biker_male, soldier_male: Tripo's shirt button, loose in the
+# slot key, fused in the light build, 2026-12-08). Each entry lists the centroids of its faces, read from the slot key;
+# every one must match a face of this mesh within REMOVE_TOL, or the paint fails.
+REMOVE_TOL = 1e-4       # m
+if REMOVE:
+    import bmesh
+    import json
+    from mathutils.kdtree import KDTree
+    m = mesh.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bm.faces.ensure_lookup_table()
+    kd = KDTree(len(bm.faces))
+    for f in bm.faces:
+        kd.insert(m @ f.calc_center_median(), f.index)
+    kd.balance()
+    drop = set()
+    for entry in json.load(open(REMOVE)).get("remove_faces", []):
+        got = [kd.find(Vector(c)) for c in entry["centroids"]]
+        miss = sum(1 for _, _, d in got if d > REMOVE_TOL)
+        if miss:
+            fail(f"{REMOVE} '{entry['name']}': {miss} of {len(got)} centroids match no face within {REMOVE_TOL} m")
+        drop |= {i for _, i, _ in got}
+        print(f"[{TAG}] removing '{entry['name']}': {len(got)} faces")
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in sorted(drop)], context="FACES")
+    bm.to_mesh(mesh.data)
+    bm.free()
 
 V0 = world_coords()
 lo, hi = V0.min(0), V0.max(0)

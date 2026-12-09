@@ -1,10 +1,11 @@
 # A thug from Tripo to the game: the recipe (2026-12-07)
 
-How one pool body (a "thug") goes from a Tripo stack to the board, the way corp_male went on 2026-12-06/07, so biker_male,
-soldier_male and the next stacks are done the same way. Owner plan: `PROMPTS/PLANNING/ENEMIES_MASTER_PLAN.md` §12.15 (the stack,
+How one pool body (a "thug") goes from a Tripo stack to the board, the way corp_male went on 2026-12-06/07 (and biker_female's
+mesh fixes on 2026-12-08/09), so biker_male, soldier_male and the next stacks are done the same way. Owner plan: `PROMPTS/PLANNING/ENEMIES_MASTER_PLAN.md` §12.15 (the stack,
 THUGS1) and §12.16 (the slot key, the named colours, the face, the head reform, the buttons). The head's face has its own
 document, [`enemy_face_workflow.md`](enemy_face_workflow.md); this one covers the whole chain and points there for the face.
-Session record: `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`.
+Session records: `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md` (corp_male); biker_female's is the
+commits of 2026-12-09.
 
 ## The Director's rulings that shape it
 
@@ -33,7 +34,7 @@ K=$D/work/SLOT_KEY_CORP_MALE.blend             # the Director's slot key
 ```
 
 Every step reads the previous step's output under `$T`. `temp/` may be deleted at any moment: everything there is rebuilt from
-versioned inputs (the stack, the key `.blend`, the two JSON files below) plus the drawings, which are on the Director's disk only
+versioned inputs (the stack, the key `.blend`, the figure's JSON files in `$D/work/`) plus the drawings, which are on the Director's disk only
 (`REFERENCES/` is git-ignored). Keep a thug's `$T` folders until the thug is finished: on 2026-12-07 the buttons were moved by
 rerunning two steps from `$T/paint_key`.
 
@@ -51,19 +52,39 @@ rerunning two steps from `$T/paint_key`.
    Before reading, count the faces that are not one pure key colour. A brush stroke in the default black left a 39-face stain on
    corp's shirt; its secondary white left 12 faces. Those take their neighbours' key by script, on his OK, keeping a copy of the
    key first (`temp/slot_key/`).
-5. **The hair, when Tripo's is ragged** (optional): `$B -b $K -P $X/enemy_hair_shape.py -- $N <out.blend>` (symmetry, Taubin
-   smoothing, tapered sides and back, the skull sunk under the hair; vertices moved only). Show him the result; it replaces the
-   key only on his OK, after a copy of the old one.
+5. **The mesh, where Tripo's is wrong** (optional). Each tool moves vertices only and writes a NEW `.blend`; show him the result,
+   and it replaces the key only on his OK, after a copy of the old key in `temp/slot_key/`. Chain them, each on the last one's
+   output:
+   - ragged short hair: `$B -b $K -P $X/enemy_hair_shape.py -- $N <out.blend>` (corp_male: symmetry, Taubin smoothing, tapered
+     sides and back, the skull sunk under the hair);
+   - a slicked cap with a ponytail: `$B -b $K -P $X/enemy_hair_slick.py -- $N $D/work/hair_slick.json <out.blend>` (biker_female:
+     the cap on an offset of the skull, the tail a symmetric tube down the middle of the back, the hair tie with it, the shell's
+     holes closed, the skull that pierced the hair sunk under it);
+   - a detail Tripo made on one side only: `$B -b <in.blend> -P $X/enemy_mirror_region.py -- $N $D/work/mirror_regions.json <out.blend>`
+     (biker_female's box pocket on the left hip, which her drawing has not: the region takes the shape of the other side's
+     mirror image; a box per region, the key classes it moves).
+   biker_female's key is `enemy_hair_slick.py` then `enemy_mirror_region.py` on the key saved before (kept in `temp/slot_key/`),
+   rebuilt by the versioned tools and JSON files to the same positions and colours (2026-12-09). Tripo cuts its surface along
+   garment and piece borders into slits whose two sides lie within 0.1 mm (`tripo_common.crack_pairs`): these tools move the two
+   sides of a slit as one point, or the eye sees through the gap.
 6. **Read the key**: `$B -b $K -P $X/enemy_slot_key_read.py -- $T/segments/${N}_segments.glb $T/skin/$N.glb $T/slot_key $N`
    (`<name>_segments.glb` relabelled, `<name>_skin.glb` with his moved vertices; a face that is not one pure key colour fails loud).
+   The skinned figure and the key come from one mesh: a skin vertex takes its key twin's move exactly, nothing when the twin did
+   not move. Until 2026-12-09 every vertex took the moves of the nearest moved ones, which dragged an unmoved skull or nape with
+   a moved lock of hair (biker_female's nape 27 mm; corp_male's installed figure has 252 such vertices, at most 9.2 mm, at the
+   button's place on the chest: not rebuilt).
 7. **Paint from the drawing**:
    ```bash
-   ENEMY_PAINT_SEGMENTS=$T/slot_key/${N}_segments.glb ENEMY_PAINT_FORCE=1 $B -b -P $X/enemy_sheet_paint.py -- \
+   ENEMY_PAINT_SEGMENTS=$T/slot_key/${N}_segments.glb ENEMY_PAINT_REMOVE=$D/work/remove_shells.json ENEMY_PAINT_FORCE=1 \
+     $B -b -P $X/enemy_sheet_paint.py -- \
      $T/slot_key/${N}_skin.glb REFERENCES/ACTORS/ENEMIES/THUGS1_front.png REFERENCES/ACTORS/ENEMIES/THUGS1_side.png 3 \
      $T/paint_key/$N.glb $T/paint_key/${N}_body.png
    ```
    The `3` is the figure's place in the sheet from the top, counting from 0 (THUGS1: biker_female 0, biker_male 1, soldier_male
    2, corp_male 3). `ENEMY_PAINT_FORCE=1` only because these are temp outputs: the painter refuses an existing PNG.
+   `ENEMY_PAINT_REMOVE` takes Tripo's loose shirt button out first (the Director, 2026-12-08: off every mesh). Its list is read
+   from the key: `$B -b $K -P $X/enemy_shell_faces.py -- tripo_button <x,y,z on the button> 60 $D/work/remove_shells.json`.
+   corp_male's button went in step 11 instead (`head_reform.json`'s `remove_shells`).
 8. **The named colours**: `$D/work/face_colours.json` (groups of key faces with an RGB and an optional `leather` / `metal`
    texture; dots for buttons, step 9). The Director names a piece and says how to find it: the 12 white faces in the V, the belt's
    cyan ("other") faces, the buckle he had keyed as skin. Claude lists those key faces in a group. Then:
@@ -84,14 +105,20 @@ rerunning two steps from `$T/paint_key`.
    circle; `dots.json` holds the points. Probe the sheet painter's map, before step 8, where no old dot hides a button.
 10. **The face's island on the body map**: `$B -b $K -P $X/enemy_face_island.py -- $T/paint_key/$N.glb $T/paint_key/${N}_body_fc.png $N $T/face_island/$N.glb $T/face_island/${N}_body.png`.
     Copy the map to `$D/textures/enemy_${N}_body.png` and its guide (`${N}_body_uv_guide.png`) to
-    `$D/work/enemy_${N}_body_uv_guide.png`. The body PSD (`map (from the chain)`, `paint
+    `$D/work/enemy_${N}_body_uv_guide.png` TOGETHER with step 12's GLB: the map's UVs are the new GLB's. Three maps copied
+    alone on 2026-12-08 sat on the old GLBs until they were put back. The body PSD (`map (from the chain)`, `paint
     here`, `uv guide (hide before saving)`) is for the Director's retouch of the body; its map layer follows every new map.
 11. **The head, a mesh of its own and symmetric**: `$B -b $K -P $X/enemy_head_reform.py -- $T/face_island/$N.glb $N $D/work/head_reform.json $T/head_reform/$N.glb`
     (`head_reform.json`: the loose shells to remove, the side to keep, the hair mirrored or not, `smooth` spots for the creases
     the mirror makes). [`enemy_face_workflow.md`](enemy_face_workflow.md) step 0 has each setting.
-12. **The head on FaceUV**, written straight to the game: `$B -b -P $X/enemy_head_faceuv.py -- $T/head_reform/$N.glb $D/work/head_reform.json - $D/game/ENEMY_CORP_MALE_LIGHT.glb $D/work/enemy_${N}_head.png`.
+12. **The head on FaceUV**, written straight to the game: `$B -b $K -P $X/enemy_head_faceuv.py -- $T/head_reform/$N.glb $D/work/head_reform.json - $D/game/ENEMY_<NAME>_LIGHT.glb $D/work/enemy_${N}_head.png`.
     The `-` leaves his head PNG alone. The last path only names the guide, `work/enemy_<name>_head_uv_guide.png` (2048). A rough
     bake of the body's face, as a colour reference only: `ENEMY_HEAD_BAKE=1`, the body map instead of `-`, outputs to `$T`.
+    The key is open (`-b $K`) because the hair is read from it (2026-12-09): the hair never joins the neck. Hair that hangs below
+    the jaw line, where FaceUV would lay it on the neck's band (biker_female's ponytail), reads the map's TOP ROW instead, with
+    all the hair lower than it: paint the top row in the hair's colour, as the crown above it. The skin apart from the main skin
+    (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the nape's band, skin
+    on skin.
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
@@ -138,9 +165,13 @@ rerunning two steps from `$T/paint_key`.
   fourth button came out 0.1 mm higher (z 0.6787 against the tool's 0.6786): one texel at a dot's edge. `face_colours.json`
   keeps 0.6787, the value that made the installed map.
 
-## Where each thug stands (2026-12-07)
+## Where each thug stands (2026-12-09)
 
 - **corp_male**: done through step 15, the reference (his face painted, the buttons on the painted ones).
-- **biker_female**: segment-painted on 2026-12-05; no key, no head of its own.
-- **biker_male, soldier_male**: the 2026-12-02 paint only; next, from step 4.
+- **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket) and approved;
+  steps 6-12 run into `$T` (no named colours, no buttons: none asked). Waiting for his OK to install (step 12's GLB, step 10's
+  map and both guides), then his face (step 13).
+- **biker_male, soldier_male**: keys saved by the Director (2026-12-08); next, from step 6. Their first runs on 2026-12-08
+  stopped at step 12 ("the neck overlaps the head map on 1 texels"; soldier_male "not one simple loop or path"), before the
+  hair was read from the key.
 - **Next stacks**: four views (rulings above).

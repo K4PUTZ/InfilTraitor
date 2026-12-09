@@ -1,6 +1,6 @@
 # tripo_common.py — what the Tripo tools share (ACTOR D85): load a Tripo rigged GLB in its REST pose, read and write skin weights, the welded
-# islands, the LONG COAT's weight rules, and the clay review renders and sheets. Imported by scripts run with `blender -b -P <script>`; each script
-# puts this folder on sys.path itself.
+# islands and the cracks (crack_pairs), the LONG COAT's weight rules, and the clay review renders and sheets. Imported by scripts run with
+# `blender -b -P <script>`; each script puts this folder on sys.path itself.
 #
 # The coat's rules (measured on the first detective, 2026-10-26: Tripo's auto-rig binds in the A pose it generated, where the hands hang beside the
 # coat's skirt, so it gives the skirt to the HANDS; of the skirt's vertices off the legs only 97 followed the thighs). On every vertex except the
@@ -12,8 +12,10 @@
 # Islands are read on the WELDED surface: Tripo splits vertices along every hard edge (its faceted shading). Lengths are fractions of the FIGURE's
 # height H (Tripo exports a 1 m figure standing on z = 0). Weights keep 4 influences (the glTF export and the handsets' skinning).
 import bpy, math, os, sys
+from collections import defaultdict
 import numpy as np
 from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 ARM_R, LEG_IN, LEG_OUT = 0.055, 0.055, 0.075           # fractions of the height (see the header)
 NEED = ("Hips", "Spine", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
@@ -119,6 +121,36 @@ def welded_islands(V, edges, H):
         if a != b:
             par[a] = b
     return np.array([find(rep[i]) for i in range(len(V))])
+
+
+CRACK_TOL = 1e-4        # m: the two open edges of one of Tripo's slits lie this close (see crack_pairs)
+
+
+def crack_pairs(X, faces, tol=CRACK_TOL):
+    """The cracks of a surface welded by position (X: a position per welded id, faces: lists of those ids): the pairs of
+    open-edge vertices within `tol` that share no face. Tripo cuts its surface along garment and piece borders into slits
+    whose two open edges lie within 0.1 mm (biker_female's slot key, 2026-12-08: 285 pairs, none from 0.1 to 1 mm apart,
+    the shortest real edge 2 mm). A tool that moves the two sides of a slit apart opens a hole the eye sees through (a
+    shirt's hem lifted off the strip under it that joins the trousers), so a tool moves a pair as one point."""
+    count = defaultdict(int)
+    share = defaultdict(set)
+    for f in faces:
+        for k in range(len(f)):
+            count[tuple(sorted((f[k], f[(k + 1) % len(f)])))] += 1
+        for v in f:
+            share[v].update(f)
+    ov = sorted({v for e, c in count.items() if c == 1 for v in e})
+    kd = KDTree(len(ov))
+    for i, v in enumerate(ov):
+        kd.insert(X[v], i)
+    kd.balance()
+    pairs = set()
+    for v in ov:
+        for _, i, _ in kd.find_range(X[v], tol):
+            u = ov[i]
+            if u != v and u not in share[v]:
+                pairs.add((min(u, v), max(u, v)))
+    return sorted(pairs)
 
 
 def segd(V, a, b):

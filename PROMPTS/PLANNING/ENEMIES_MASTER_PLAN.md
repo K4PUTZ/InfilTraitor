@@ -1123,3 +1123,41 @@ probe and the finder give the five buttons again (the fourth 0.1 mm higher in th
 keeps the value that made the map). Open: the head map imports with Godot's default (2048, lossless, no mipmaps, ~16 MiB),
 the guard's at 1024 VRAM-compressed with mipmaps; one convention is owed before more heads (record:
 `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).
+
+**The other three keys, and biker_female's mesh (2026-12-08/09).** The Director corrected the keys of biker_male (309 faces
+relabelled), soldier_male and biker_female, and had Tripo's loose shirt button taken off every mesh (*"Esse botão que vem do
+tripo pode arrancar de todos os mesh"*): `enemy_shell_faces.py` lists its faces from the key into `work/remove_shells.json`,
+and the sheet painter removes them first (`ENEMY_PAINT_REMOVE`), since the light build's weld would fuse it into the shirt.
+On biker_female he pointed at the skull showing through the top of the hair, the hair to make even, and a box pocket on one
+hip only. Her drawing has no belt, only the waistband with its loops, which the painter projects onto the trousers: nothing
+for the mesh. Two new tools move vertices only and write a new `.blend`. `enemy_hair_slick.py` (`work/hair_slick.json`) lays a
+slicked cap on an offset of the skull. It makes the ponytail a symmetric tube down the middle of the back, carries the tie with
+it, closes the shell's holes (the leak at the crown was a 14-vertex hole) and sinks the skull under the hair.
+`enemy_mirror_region.py` (`work/mirror_regions.json`) gives the pocket's region the other side's mirror image. Both move Tripo's
+slits, two open edges within 0.1 mm (`tripo_common.crack_pairs`, 285 pairs on her), as one point: moved apart, they opened a
+12 mm hole in the shirt's hem. He approved the candidate (*"Sim, pode trocar"*; his key is kept in
+`temp/slot_key/`), and the versioned tools and JSON files rebuild it to the same positions and colours. Left as Tripo made them,
+for him to weigh: a collared shirt where the drawing has a Henley, the ponytail higher than the drawing's, low shoes where the
+front view shows a boot.
+
+Fixed on the way, each checked on what was already installed:
+- **The key reader** moved every skin vertex by the nearest MOVED key vertices, so an unmoved skull or nape under a moved lock
+  of hair went along (her nape 27 mm). A skin vertex now takes its key twin's move exactly. corp_male's installed figure has
+  252 such vertices, at most 9.2 mm, at the button's place on the chest; it is not rebuilt.
+- **Step 12** (`enemy_head_faceuv.py`, run with the key open) reads the hair from the key, and the hair never joins the neck. On
+  her nape the collar's open loop runs into the hair's open edge up to the crown, and 112 hair triangles had joined it. The
+  hair that hangs below the jaw line, where FaceUV would lay it on the neck's band (her ponytail: 88 triangles up to 0.881 m),
+  reads the map's top row, the hair's colour, as the crown above the Agent's height does. The skin apart from the main skin
+  (her lone triangles under the ponytail's root, corp's mouth) keeps FaceUV.
+- **`neck_layout.py`** gained three things. A seam that ENDS on FaceUV's back seam is unwrapped. A face island joins the neck
+  only when the neck surrounds it (her hair shell, which has an open edge, had joined it whole). A pinch, where neck and face
+  alternate around one vertex, is resolved first.
+- **Byte for byte with the new tools:** corp_male's step 12 gives its installed GLB and guide. The FID guard's
+  `enemy_texture.py` gives the same GLB and maps with the old and the new `neck_layout.py`.
+
+Steps 6-12 ran for her into `temp/enemies/thugs1` (no named colours, no buttons: none asked): 306 faces relabelled, 1 826 key
+vertices moved, the button's 52 faces removed, the head 1 651 triangles. Installing her GLB, body map and guides waits for his
+OK, then his face (step 13). Three body maps that a step-10 run had copied alone on 2026-12-08 (biker_female, biker_male,
+soldier_male: maps made for the new chain's GLBs, not the installed ones) were put back to the committed ones, the copies kept in
+`temp/enemies/thugs1/overwritten_2026-12-08/`. The recipe (`docs/pipelines/enemy_thug_pipeline.md`) has the new step 5, the
+reader's rule, the button list, step 12's key and top row, and where each thug stands.

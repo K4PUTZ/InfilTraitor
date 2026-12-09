@@ -1,0 +1,6 @@
+{
+ "regions": [
+  {"name": "trousers_waist_under_the_pocket", "classes": ["trousers"], "box": [0.02, 0.1, -0.08, 0.025, 0.55, 0.6], "margin": 0.012, "keep_x_sign": -1, "relax": 10},
+  {"name": "shirt_pocket", "classes": ["shirt"], "box": [0.02, 0.1, -0.08, 0.025, 0.575, 0.665], "margin": 0.012, "keep_x_sign": -1, "relax": 20}
+ ]
+}

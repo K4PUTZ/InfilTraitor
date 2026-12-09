@@ -11,8 +11,12 @@ the key (red skin, green shirt, blue hair, yellow trousers, magenta shoes, cyan 
    right survive); otherwise the key's class picks the slot of the nearest face already of that class (hand_l vs hand_r,
    shoe_l vs shoe_r), or its default (skin -> head, shirt -> torso, hair -> hair, trousers, shoes -> by the side of x);
    cyan -> `detail` (the painter skips it: it lies on its garment);
-3. writes `<out_dir>/<name>_skin.glb`: the skinned figure with each vertex moved by the displacement of the nearest moved
-   key vertices (inverse-distance over the K nearest within RADIUS), so the moved geometry reaches the light build.
+3. writes `<out_dir>/<name>_skin.glb`: the skinned figure with his moves, so the moved geometry reaches the light build. The
+   skinned figure and the key come from one mesh: a skin vertex within TWIN_TOL of a key vertex IS that vertex and takes its
+   displacement exactly, nothing when it did not move (a displacement under NOISE is a script's float write-back). Only a
+   vertex with no twin takes the displacement of the nearest moved key vertices (inverse-distance over the K nearest within
+   RADIUS). Before 2026-12-09 every vertex did, so an unmoved skull or nape under a moved lock of hair was dragged with it
+   (biker_female's slicked hair: 259 unmoved vertices, 181 of them more than 0.5 mm, the nape 27 mm).
 
     Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_slot_key_read.py -- <segments.glb> <skin.glb> <out_dir> <name>
 """
@@ -31,7 +35,9 @@ CLASS_OF = {"head": "skin", "hand_l": "skin", "hand_r": "skin", "torso": "shirt"
             "sleeve_r": "shirt", "hair": "hair", "trousers": "trousers", "shoe_l": "shoes", "shoe_r": "shoes",
             "detail": "other"}
 DEFAULT = {"skin": "head", "shirt": "torso", "hair": "hair", "trousers": "trousers", "other": "detail"}
-MOVED_MIN = 1e-4        # m: a key vertex moved less than this is at rest
+MOVED_MIN = 1e-4        # m: a key vertex moved less than this is at rest (for a skin vertex with no twin)
+TWIN_TOL = 5e-5         # m: the skin's vertex and the key's sit this close (biker_female: all within 5e-5, most 1e-6 apart)
+NOISE = 1e-6            # m: a key vertex moved less than this was only written back (float noise), not moved
 K_NEAR = 4
 RADIUS = 0.01           # m: a skin vertex farther than this from every moved key vertex does not move
 
@@ -151,7 +157,12 @@ print(f"[{TAG}] wrote {seg_out}")
 
 # ---- 3. the skinned figure moved with the key ----
 disp = new_co - old_co
+disp[np.linalg.norm(disp, axis=1) < NOISE] = 0.0
 moved = np.where(np.linalg.norm(disp, axis=1) > MOVED_MIN)[0]
+twins = KDTree(len(old_co))
+for i, c in enumerate(old_co):
+    twins.insert(c, i)
+twins.balance()
 before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(skin_path))
 skin_objs = [o for o in bpy.data.objects if o not in before]
@@ -159,9 +170,11 @@ skin_meshes = [o for o in skin_objs if o.type == "MESH"]
 if not skin_meshes:
     fail(f"{skin_path}: no mesh")
 n_moved_skin = 0
+n_twin = 0
+n_free = 0
 max_mm = 0.0
-if len(moved):
-    t = KDTree(len(moved))
+if disp.any():
+    t = KDTree(max(len(moved), 1))
     for j, i in enumerate(moved):
         t.insert(old_co[i], j)
     t.balance()
@@ -169,17 +182,26 @@ if len(moved):
         inv = o.matrix_world.inverted()
         for v in o.data.vertices:
             w_co = o.matrix_world @ v.co
-            near = [(co, j, d) for co, j, d in t.find_n(w_co, K_NEAR) if d < RADIUS]
-            if not near:
-                continue
-            ws = np.array([1.0 / max(d, 1e-5) for _, _, d in near])
-            dv = (np.array([disp[moved[j]] for _, j, _ in near]) * ws[:, None]).sum(0) / ws.sum()
-            # fade to nothing at RADIUS from the nearest moved key vertex
-            dv *= max(0.0, 1.0 - near[0][2] / RADIUS) if near[0][2] > 1e-4 else 1.0
+            _, i, d = twins.find(w_co)
+            if d <= TWIN_TOL:
+                n_twin += 1
+                dv = disp[i]
+                if not dv.any():
+                    continue
+            else:
+                n_free += 1
+                near = [(co, j, d) for co, j, d in t.find_n(w_co, K_NEAR) if d < RADIUS] if len(moved) else []
+                if not near:
+                    continue
+                ws = np.array([1.0 / max(d, 1e-5) for _, _, d in near])
+                dv = (np.array([disp[moved[j]] for _, j, _ in near]) * ws[:, None]).sum(0) / ws.sum()
+                # fade to nothing at RADIUS from the nearest moved key vertex
+                dv *= max(0.0, 1.0 - near[0][2] / RADIUS) if near[0][2] > 1e-4 else 1.0
             v.co = inv @ (w_co + __import__("mathutils").Vector(dv))
             n_moved_skin += 1
             max_mm = max(max_mm, float(np.linalg.norm(dv)) * 1000.0)
-print(f"[{TAG}] {len(moved)} key vertices moved; {n_moved_skin} skin vertices moved (max {max_mm:.1f} mm)")
+print(f"[{TAG}] {int(np.count_nonzero(disp.any(axis=1)))} key vertices moved; {n_moved_skin} skin vertices moved "
+      f"(max {max_mm:.1f} mm); {n_twin} skin vertices on a key twin, {n_free} with none")
 bpy.ops.object.select_all(action="DESELECT")
 for o in skin_objs:
     o.select_set(True)

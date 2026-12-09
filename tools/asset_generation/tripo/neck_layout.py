@@ -50,11 +50,13 @@ def winding(U: np.ndarray) -> float:
 
 
 def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axis, tag: str, n: int = 1024,
-           place: str = "hang"):
+           place: str = "hang", skip=frozenset()):
     """tris: {face index: its three corners, world metres} for every head triangle, in a fixed order (the welding numbers the
     vertices in it); neck_faces: the faces that leave FaceUV; face_uv: FaceUV of triangles (T, 3, 3) -> (T, 3, 2) as a face's
     loops get it; k_v: FaceUV's v per metre of height; vb: the head square's foot; neck_axis: (x, y) of the neck's axis; n:
-    the head map's size for the overlap check; place: "hang" (the guard) or "band" (the thugs), the module's notes.
+    the head map's size for the overlap check; place: "hang" (the guard) or "band" (the thugs), the module's notes; skip:
+    faces left out of the overlap check unless they end in the neck, the caller's to check or lay (the thugs' hair, and the
+    skin apart from the main skin).
     Returns {face index: (3, 2) uv in head-square units} for every face of the final neck (its keys ARE the neck: the faces
     given, plus the face triangles that joined it, minus the neck triangles it gave back) and the face triangles that joined."""
     if place not in ("hang", "band"):
@@ -105,11 +107,25 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
                 path.append(nxt[0])
             if len(path) != len(adj):
                 raise SystemExit(f"{tag} the neck's seam with the face is more than one path")
-            if max(np.ptp(np.array(cu[w])[:, 0]) for w in path) >= 0.5:
-                raise SystemExit(f"{tag} the neck's seam crosses FaceUV's back seam: lay it as a loop")
-            puv = np.array([cu[w][0] for w in path], np.float64)
+            # u unwrapped along the path from its middle: a path that runs round the neck may END on FaceUV's back seam,
+            # where a vertex's face corners sit at u 0 and 1 (biker_female: the ponytail's root on the shirt's collar breaks
+            # the ring at the nape, 2026-12-09). Each vertex takes, of its corners' u and u -+ 1, the one nearest its
+            # neighbour's toward the middle; past an end of the map, the path crosses the back seam
+            cand = [np.array(cu[w], np.float64) for w in path]
+            mid = len(path) // 2
+            us = [None] * len(path)
+            us[mid] = cand[mid][0]
+            for order in (range(mid + 1, len(path)), range(mid - 1, -1, -1)):
+                near = us[mid]
+                for i in order:
+                    opts = np.concatenate([cand[i], cand[i] + (1.0, 0.0), cand[i] - (1.0, 0.0)])
+                    us[i] = near = opts[int(np.argmin(np.abs(opts[:, 0] - near[0])))]
+            puv = np.array(us, np.float64)
             if puv[0, 0] > puv[-1, 0]:
                 path, puv = path[::-1], puv[::-1]
+            if puv[0, 0] < -0.01 or puv[-1, 0] > 1.01:
+                raise SystemExit(f"{tag} the neck's seam crosses FaceUV's back seam: lay it as a loop")
+            puv[:, 0] = np.clip(puv[:, 0], 0.0, 0.999)
             return path, puv, False
         loop, prev = [S[0][0]], None
         while True:
@@ -133,6 +149,62 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
         return loop, suv, True
 
     absorbed, released = [], []
+    # pinches first: a seam vertex where neck and face alternate around it (four seam edges: the chin line cut a fan in
+    # a checkerboard; biker_male, soldier_male, biker_female 2026-12-08). The face triangles of its ring that lie below it
+    # join the neck (all of them if none does). A mesh with no pinch (the guard, corp_male) is untouched.
+    def parts(fs: set) -> list:
+        """the edge-connected pieces of a face set, largest first"""
+        seen, out = set(), []
+        for s in sorted(fs):
+            if s in seen:
+                continue
+            st, comp = [s], []
+            seen.add(s)
+            while st:
+                g = st.pop()
+                comp.append(g)
+                t = tri[g]
+                for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                    for h in e2f[(min(a, b), max(a, b))]:
+                        if h in fs and h not in seen:
+                            seen.add(h)
+                            st.append(h)
+            out.append(comp)
+        return sorted(out, key=len, reverse=True)
+
+    def islands() -> None:
+        """a neck island apart from the main neck goes back to the face; a face island the neck surrounds joins it
+        (the chin line leaves specks on a decimated jaw: biker_male, 2026-12-08). Surrounded: the island has no open edge, so
+        each edge on its border is a neck triangle's. A piece of the face with an open edge is a shell of its own, not a speck
+        (biker_female's hair, a shell over the skull, joined the neck whole until 2026-12-09). Nothing to do on the guard or
+        corp_male."""
+        for comp in parts(neck)[1:]:
+            neck.difference_update(comp)
+            released.extend(comp)
+        for comp in parts(set(tri) - neck)[1:]:
+            cs = set(comp)
+            fs_ = [e2f[(min(a, b), max(a, b))] for g in comp
+                   for a, b in ((tri[g][0], tri[g][1]), (tri[g][1], tri[g][2]), (tri[g][2], tri[g][0]))]
+            if all(len(fs) == 2 for fs in fs_) and any(not cs.issuperset(fs) for fs in fs_):
+                neck.update(comp)
+                absorbed.extend(comp)
+
+    islands()
+    for _ in range(64):
+        seam = [e for e, fs in e2f.items() if len(fs) == 2 and ((fs[0] in neck) != (fs[1] in neck))]
+        deg = defaultdict(int)
+        for a, b in seam:
+            deg[a] += 1
+            deg[b] += 1
+        pinch = sorted(w for w, d in deg.items() if d > 2)
+        if not pinch:
+            break
+        w = pinch[0]
+        ring = [fi for fi, t in tri.items() if w in t and fi not in neck]
+        low = [fi for fi in ring if X[np.array(tri[fi])][:, 2].mean() < X[w][2]] or ring
+        neck.update(low)
+        absorbed.extend(low)
+        islands()
     for _ in range(64):
         loop, suv, closed = seam_of(neck)
         seq = loop + [loop[0]] if closed else loop
@@ -395,6 +467,8 @@ def layout(tris: dict, neck_faces: set, face_uv, k_v: float, vb: float, neck_axi
     N = n
     cover = {0: np.zeros((N, N), np.int16), 1: np.zeros((N, N), np.int16)}
     for fi in tri:
+        if fi in skip and fi not in neck:
+            continue
         Pq = (out[fi] if fi in neck else fuv[fi]) * N
         x_0, y_0 = np.floor(Pq.min(0)).astype(int)
         x_1, y_1 = np.ceil(Pq.max(0)).astype(int)

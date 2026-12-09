@@ -62,7 +62,7 @@ const RIG_BY_FAMILY := {
 ## a map gives a guard one of them by name (`actors.bodies`, `GuardEnemy.body`): the family is "_" + that name.
 const TRIPO_BY_FAMILY := {
 	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}},
-	"_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_female_body.png"}},
+	"_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_body": "enemy_biker_female_body.png"}},
 	"_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_biker_male_body.png"}},
 	"_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_body": "enemy_soldier_male_body.png"}},
 	"_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png", "Enemy_body": "enemy_corp_male_body.png"}},

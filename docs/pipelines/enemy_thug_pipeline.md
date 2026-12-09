@@ -168,9 +168,9 @@ rerunning two steps from `$T/paint_key`.
 ## Where each thug stands (2026-12-09)
 
 - **corp_male**: done through step 15, the reference (his face painted, the buttons on the painted ones).
-- **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket) and approved;
-  steps 6-12 run into `$T` (no named colours, no buttons: none asked). Waiting for his OK to install (step 12's GLB, step 10's
-  map and both guides), then his face (step 13).
+- **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
+  installed on 2026-12-09 (no named colours, no buttons: none asked). Her head map is the rough bake (step 12's
+  `ENEMY_HEAD_BAKE=1`), a placeholder the game needs until his face (step 13).
 - **biker_male, soldier_male**: keys saved by the Director (2026-12-08); next, from step 6. Their first runs on 2026-12-08
   stopped at step 12 ("the neck overlaps the head map on 1 texels"; soldier_male "not one simple loop or path"), before the
   hair was read from the key.

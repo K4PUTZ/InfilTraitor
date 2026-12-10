@@ -1173,3 +1173,13 @@ vertices), lets a face island beside an open edge join the neck, and steps seam 
 keys are opened in Object Mode (soldier_male's, saved in Edit Mode, read with no colours: commit `31cb009f`). corp_male's GLB,
 the guard's GLB and body, and biker_female's GLB rebuild byte for byte. POLISH owes: the neck layout without `drop_faces` /
 `neck_tolerate` (a bowtie vertex split, a triangle across the back seam taking one side's copy).
+
+**soldier_male's face installed (2026-12-10).** The Director painted it in the head PSD (an older man, grey hair, a grey beard)
+and exported `textures/enemy_soldier_male_head.png` (2048, the guide and his `MARKS` group hidden). The game reads it by its
+`maps` entry: Godot's reimport only, no GLB rebuilt. Measured before installing (the face workflow's step 2, owed since
+2026-12-09): the guide's mirror axis is 1023.5 px, the template's u = 0.5, and his painted face's 1022.0-1022.5 px (luminance /
+edges), 1-1.5 px off like corp_male's (guide 1023.5, face 1025.0). His PNG differs from the composite saved in the PSD only along
+edges (mean 0.07 levels: the top layer is a 2049 px smart object at offset -1, so the two renders resample it half a pixel apart):
+used as is. Seen in Blender (`enemy_view_blend.py`, front and 35 degrees) and on PLAYGROUND's guard 7 (`capture.py --still
+guard_7 --mode detail`, N and E). The 1024 JPG he exported beside it is read by nothing and is not committed (his to keep or
+delete). The PSD is now 79.5 MB, the largest file in the repo: GitHub warns above 50 MB and refuses a file above 100 MB.

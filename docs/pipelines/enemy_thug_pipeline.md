@@ -165,7 +165,7 @@ rerunning two steps from `$T/paint_key`.
   fourth button came out 0.1 mm higher (z 0.6787 against the tool's 0.6786): one texel at a dot's edge. `face_colours.json`
   keeps 0.6787, the value that made the installed map.
 
-## Where each thug stands (2026-12-09)
+## Where each thug stands (2026-12-10)
 
 - **corp_male**: done through step 15, the reference (his face painted, the buttons on the painted ones).
 - **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
@@ -179,4 +179,6 @@ rerunning two steps from `$T/paint_key`.
   guard and biker_female rebuilt byte for byte): a small hole low in the head is closed by a fan (soldier_male's throat), an
   island next to an open edge may join the neck, a seam or foot tied at u 0 on the back seam is stepped by `U_TIE`.
   The keys are opened in Object Mode first (soldier_male's was saved in Edit Mode and read with no colours).
+- **soldier_male's face** (step 13): the Director's, installed on 2026-12-10 (his PNG and Godot's reimport; nothing rebuilt).
+  The guide's mirror axis measured 1023.5 px (the template's), his painted face's 1022.0-1022.5 px.
 - **Next stacks**: four views (rulings above).

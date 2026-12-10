@@ -21,7 +21,10 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    triangles joined the neck (2026-12-09). The hair that hangs below the jaw line, where FaceUV would lay it on the neck, goes
    on the top row, the hair's own, with all the hair lower than it: biker_female's ponytail would have shared the nape's texels
    (2026-12-09). The skin apart from the main skin (her lone triangles under the ponytail's root, corp_male's mouth) keeps
-   FaceUV and is left out of the neck's overlap check: a piece of it at the nape shares the band's texels, skin on skin;
+   FaceUV and is left out of the neck's overlap check: a piece of it at the nape shares the band's texels, skin on skin.
+   A small hole low in the head is closed by a fan and joins the neck; a hole named in `head_reform.json`'s `fill_holes`
+   (`{"name", "near": [x, y, z]}`, the point at the hole's centre) is closed anywhere and stays on FaceUV (biker_male's
+   temples, 2026-12-10);
 3. writes `<out_head>_uv_guide.png` at GUIDE_N (the head's triangles on a transparent ground, a PSD layer, the positions to
    paint by) and, when an image is given, the head map at HEAD_N: the image itself (FaceUV is a function of the position, so
    the image IS the map), or with ENEMY_HEAD_BAKE=1 the BODY map the head was painted on, baked into the new UVs (each texel
@@ -59,8 +62,9 @@ TAG = "enemy_head_faceuv"
 HEAD_N = 1024           # the head map the game reads
 GUIDE_N = 2048          # the guide, the size of the Director's PSD
 NEAR_DROP = 0.0005       # m: a drop_faces point lies this close to its triangle's centre
-HOLE_FILL = 8          # vertices: the largest hole low in the head that is closed
+HOLE_FILL = 8          # vertices: the largest hole that is closed (low in the head, or named in `fill_holes`)
 HOLE_OVER_CHIN = 0.012  # m: how far over the chin line such a hole may reach (the mouths' shells start 2.5 cm over it)
+NEAR_HOLE = 0.001       # m: a fill_holes point lies this close to its hole's centre (the mean of the hole's vertices)
 CHIN_DROP = 0.055       # m below the nose tip: the chin line, the neck below it (the guard's)
 NEAR_AXIS = 0.042       # m from the axis: the jaw's underside (the guard's)
 UNDER_JAW_NZ = -0.7     # a face looking down at least this much, near the axis, is the jaw's underside (the guard's)
@@ -246,17 +250,24 @@ for p in me.polygons:
         neck.add(p.index)
 # a small hole low in the head (no higher than HOLE_OVER_CHIN over the chin line) is closed by a fan over its own vertices: the neck is laid as
 # an annulus or a disc, and a hole's edge would be taken for its foot (soldier_male's throat, a 5-vertex hole just over the
-# chin line, 2026-12-09). No vertex moves; the new triangles are the neck's
+# chin line, 2026-12-09). No vertex moves; the new triangles are the neck's.
+# head_reform.json's `fill_holes` names a hole anywhere else by a point at its centre: a hole Tripo left in the head's surface
+# (biker_male's temple, one missing triangle that the mirror made two, 2026-12-10). It is closed the same way, its triangles
+# stay on FaceUV and take the normals their vertices already have, so they shade as the skin around them; a name that finds
+# no hole fails loudly
+named_holes = [(h["name"], np.array(h["near"], float)) for h in cfg.get("fill_holes", [])]
 e2p = defaultdict(list)
 for p in me.polygons:
     vs = list(p.vertices)
     for a, b in zip(vs, vs[1:] + vs[:1]):
         e2p[tuple(sorted((hkey[a], hkey[b])))].append((p.index, a, b))
-fills = []
+fills, found = [], defaultdict(int)
 for comp in open_loops:
     if comp is collar or len(comp) > HOLE_FILL:
         continue
-    if max(k[2] for k in comp) > chin_z + HOLE_OVER_CHIN:
+    centre = np.array(comp, float).mean(0)
+    names = [n_ for n_, q in named_holes if np.linalg.norm(centre - q) <= NEAR_HOLE]
+    if not names and max(k[2] for k in comp) > chin_z + HOLE_OVER_CHIN:
         continue
     cs = set(comp)
     bnd = [e2p[e][0] for e in e2p if len(e2p[e]) == 1 and e[0] in cs]
@@ -268,20 +279,45 @@ for comp in open_loops:
         if k == hkey[bnd[0][2]]:
             break
     if len(cyc) == len(bnd) >= 3:
-        fills.append(cyc)
+        fills.append((cyc, bool(names)))
+        for n_ in names:
+            found[n_] += 1
+lost = [n_ for n_, _ in named_holes if found[n_] != 1]
+if lost:
+    fail(f"fill_holes {lost}: not one hole of {HOLE_FILL} vertices or fewer centred within {NEAR_HOLE} m of its point")
 if fills:
+    named_fill = any(named for _, named in fills)
+    if named_fill:   # read before the fill: the normals each vertex's corners have now
+        old_cn = [c.vector.copy() for c in me.corner_normals]
+        v_n = defaultdict(Vector)
+        for p in me.polygons:
+            for li, vi in zip(p.loop_indices, p.vertices):
+                v_n[vi] += old_cn[li]
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
-    n0 = len(me.polygons)
-    for cyc in fills:
+    n0, nl0 = len(me.polygons), len(me.loops)
+    into_neck, on_face = [], []
+    for cyc, named in fills:
         for i in range(1, len(cyc) - 1):
-            bm.faces.new([bm.verts[cyc[0]], bm.verts[cyc[i]], bm.verts[cyc[i + 1]]])
+            (on_face if named else into_neck).append(len(bm.faces))
+            f_ = bm.faces.new([bm.verts[cyc[0]], bm.verts[cyc[i]], bm.verts[cyc[i + 1]]])
+            if named:
+                f_.smooth = True   # a flat face would ignore the normals it is given below
     bm.to_mesh(me)
     bm.free()
     me.update()
-    neck |= set(range(n0, len(me.polygons)))
-    print(f"[{TAG}] {len(fills)} small holes in the neck closed ({len(me.polygons) - n0} triangles)")
+    neck |= set(into_neck)
+    if named_fill:
+        cn = old_cn + [None] * (len(me.loops) - nl0)
+        for fi in on_face:
+            p = me.polygons[fi]
+            for li, vi in zip(p.loop_indices, p.vertices):
+                cn[li] = v_n[vi].normalized()
+        me.normals_split_custom_set(cn)
+        me.update()
+    print(f"[{TAG}] {sum(not named for _, named in fills)} small holes in the neck closed ({len(into_neck)} triangles)"
+          + (f"; {len(named_holes)} named in fill_holes closed ({len(on_face)} triangles, on FaceUV)" if named_fill else ""))
 print(f"[{TAG}] the collar: {len(collar)} vertices ({max(on_body)} on the body), {min(k[2] for k in collar):.4f} to "
       f"{max(k[2] for k in collar):.4f} high; the chin line {chin_z:.4f}; {len(neck)} triangles in the neck")
 tris = {p.index: [tuple(mw @ me.vertices[v].co) for v in p.vertices] for p in me.polygons}

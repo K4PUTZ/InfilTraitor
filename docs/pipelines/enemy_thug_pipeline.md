@@ -119,7 +119,9 @@ rerunning two steps from `$T/paint_key`.
     the jaw line, where FaceUV would lay it on the neck's band (biker_female's ponytail), reads the map's TOP ROW instead, with
     all the hair lower than it: paint the top row in the hair's colour, as the crown above it. The skin apart from the main skin
     (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the nape's band, skin
-    on skin.
+    on skin. A hole Tripo left in the head's surface is closed here too, named in `head_reform.json`'s `fill_holes`
+    (`{"name", "near": [x, y, z]}` at the hole's centre, one entry per side on a mirrored head): its triangles stay on FaceUV
+    and take their vertices' normals (biker_male's temples, 2026-12-10).
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
@@ -160,6 +162,9 @@ rerunning two steps from `$T/paint_key`.
   the game reads.
 - The key's face indices are the KEY mesh's (`face_colours.json`), never the light build's: the light build is decimated.
 - Tripo leaves loose shells (corp's shirt button at the collar, 17 faces): `head_reform.json`'s `remove_shells` takes them out.
+- Tripo can leave a triangle out of the head's surface, and step 11's mirror copies the kept side's hole onto the other side
+  (biker_male's temples, 12.6 x 6.3 mm, which the Director saw in his view file on 2026-12-10). The guide shows a hole as an
+  empty (black) patch inside the head: look for one before the PSD goes to him, and close it with step 12's `fill_holes`.
 - Rerunning steps 7-10 rewrites the body map, so a body retouch in the PSD would be lost (carrying it is owed, §12.16). The face
   is safe: it lives in the head map since 2026-12-06.
 - `enemy_front_probe.py` renders with the Standard view transform. The session's first probe ran inside the key `.blend`, and its
@@ -182,4 +187,7 @@ rerunning two steps from `$T/paint_key`.
   The keys are opened in Object Mode first (soldier_male's was saved in Edit Mode and read with no colours).
 - **soldier_male's face** (step 13): the Director's, installed on 2026-12-10 (his PNG and Godot's reimport; nothing rebuilt).
   The guide's mirror axis measured 1023.5 px (the template's), his painted face's 1022.0-1022.5 px.
+- **biker_male's face** (step 13): the Director's, installed on 2026-12-10 with the head rebuilt by step 12 to close the two
+  temple holes (`fill_holes`; corp_male, soldier_male and biker_female rebuild byte for byte with the new step 12). His PNG is
+  the PSD's composite exactly; the guide's and the face's mirror axes are both 1023.5 px.
 - **Next stacks**: four views (rulings above).

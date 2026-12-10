@@ -4,5 +4,9 @@
   "keep_x_sign": 1,
   "hair": true
  },
- "neck_tolerate": 1
+ "neck_tolerate": 1,
+ "fill_holes": [
+  {"name": "temple_left", "near": [0.0351, -0.0301, 0.9492]},
+  {"name": "temple_right", "near": [-0.0351, -0.0301, 0.9492]}
+ ]
 }

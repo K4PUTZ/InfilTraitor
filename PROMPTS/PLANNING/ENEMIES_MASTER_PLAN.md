@@ -1191,3 +1191,19 @@ only on his disk. The PNGs the game reads stay versioned, and what was committed
 versioned, not faces: `enemy_corp_male_body.psd` and the FID guard's old atlas master `enemy_fid_male_master.psd`. ⚠️ An ignored
 file is expendable to git: a checkout of an older commit that tracked one overwrites it, and coming back deletes it
 ([`enemy_face_workflow.md`](../../docs/pipelines/enemy_face_workflow.md) step 4).
+
+**biker_male's face installed, its temples closed (2026-12-10).** The Director painted the face in layers (eyes, cheeks, mouth,
+nose, beard, ears) and exported `textures/enemy_biker_male_head.png`, equal pixel for pixel to the composite saved in the PSD,
+the guide hidden. He saw a defect in the mesh: a triangle missing at each temple (12.6 x 6.3 mm), black on the guide. It is
+Tripo's. The cut stack (step 1) already lacks one triangle at the left temple (x +0.035, z 0.949) and another at the right
+(z 0.959); step 11 kept the left half and mirrored it, so both temples lost the left one's. Step 12 (`enemy_head_faceuv.py`)
+gained `fill_holes` in `head_reform.json`: a hole named by a point at its centre (within 1 mm) is closed by a fan over its own
+vertices, stays on FaceUV and takes the normals its vertices already have (the custom normals are set again, which moves the
+others by at most 5e-4, quantisation, and splits 13 more vertices on export); a name that finds no hole fails loud. With
+biker_male's two entries both temples closed. The 1844 old triangles keep their positions and UVs exactly, the body is
+identical, and the guide changed only at the two triangles (12 887 px at u 0.20 and 0.80). corp_male, soldier_male and
+biker_female rebuild byte for byte with the new step 12. Measured: the guide's mirror axis and his face's are both 1023.5 px.
+Seen in close renders of both temples before and after, and on PLAYGROUND's guard 6 (N, E, W; S is behind a table). His view
+file `work/HEAD_BODY_BIKER_MALE.blend` still holds the old mesh; one with the fixed mesh is
+`temp/enemies/biker_male_holes/view_new/HEAD_BODY_BIKER_MALE_new.blend`. The same check on the FID guard finds one open
+loop at the left temple (4 edges); renders show no hole there (the hair lies over the skull).

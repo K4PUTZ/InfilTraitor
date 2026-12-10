@@ -220,6 +220,13 @@ ASSETS/MODELS/actors/**/source/*.jpg
 !ASSETS/**/*.jpg
 !ASSETS/**/*.psd
 !ASSETS/**/*.svg
+# FACE PSDs stay local (Director, 2026-12-10): the layered head / face paintings (an enemy's `<char>_head.psd`, an Agent's
+# `<fig>_face_master.psd`) reached 79.5 MB, and GitHub refuses a file over 100 MB. The game and every tool read the PNG beside
+# each one, which stays versioned; the PSD lives only on the Director's disk (what was committed before stays in history).
+# ⚠️ git treats an ignored file as expendable: checking out an older commit that tracked one OVERWRITES it, coming back
+# DELETES it, and `git clean -x` deletes it. Open an old commit in a separate worktree (`git worktree add`), never here.
+ASSETS/MODELS/actors/**/textures/*_head.psd
+ASSETS/MODELS/actors/**/textures/*_face_master.psd
 # Heavy media and regenerable leftovers stay local, anywhere under ASSETS/
 ASSETS/**/*.blend1
 ASSETS/**/*.blend2

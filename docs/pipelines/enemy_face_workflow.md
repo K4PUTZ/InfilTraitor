@@ -67,6 +67,11 @@ low resolution. It is a reference at most.
    - when the mesh changes under a PSD already painted, the PSD is rebuilt with the new guide and the bake, the Director's
      layers carried pixel for pixel, and the old guide kept hidden (`uv guide OLD, ...`) to compare.
    Open it in the Photopea app (`open -a "$HOME/Applications/Chrome Apps.localized/Photopea.app" <psd>`).
+   **Not in git (Director, 2026-12-10):** the head PSD, like the Agents' `<fig>_face_master.psd`, is ignored (`.gitignore`) and
+   lives only on the Director's disk; the PNG of step 5 is what the repo keeps. What was committed before that day stays in
+   history (`git show <commit>:<path>`); a later edit has no copy but his. ⚠️ git treats an ignored file as expendable: checking
+   out an older commit that tracked the PSD overwrites it with that commit's version, and coming back deletes it (tried on git
+   2.54, 2026-12-10). Open an old commit in a separate worktree, never in the Director's checkout, and never `git clean -x` there.
 5. **The map the game reads.** Export the PNG (guide hidden) to `textures/enemy_<char>_head.png`; the game reads it by the
    `maps` entry of `ActorMesh3D.TRIPO_BY_FAMILY` (`"Enemy_head": ...`). Or pass the image to step 1 as the face: it is written
    as the map (FaceUV is the position, so the image IS the map). A 2048 image is stored at the map's size (1024).

@@ -18,7 +18,8 @@ commits of 2026-12-09.
 - **A head keeps its own mesh and its own map, symmetric like the Agents'** (2026-12-07): heads go on other bodies (the FID
   guard's Black head on corp's body, with dark hands, to make other members of the corporation).
 - **His files are never overwritten** (PNG, PSD, `.blend`): a tool writes a new file and he decides. "Pode sobrescrever o psd"
-  (2026-12-07) was given once, for one PSD.
+  (2026-12-07) was given once, for one PSD. His face PSDs are not in git since 2026-12-10 (only on his disk, so nothing restores
+  a later edit): [`enemy_face_workflow.md`](enemy_face_workflow.md) step 4.
 - **Small pieces get the colour he names** (an undershirt in a V, a belt, a buckle), and buttons are small dots repeated on the
   placket, ON the buttons the drawing painted (2026-12-06/07).
 

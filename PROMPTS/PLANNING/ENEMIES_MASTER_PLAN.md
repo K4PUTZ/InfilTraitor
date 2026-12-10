@@ -1183,3 +1183,11 @@ edges (mean 0.07 levels: the top layer is a 2049 px smart object at offset -1, s
 used as is. Seen in Blender (`enemy_view_blend.py`, front and 35 degrees) and on PLAYGROUND's guard 7 (`capture.py --still
 guard_7 --mode detail`, N and E). The 1024 JPG he exported beside it is read by nothing and is not committed (his to keep or
 delete). The PSD is now 79.5 MB, the largest file in the repo: GitHub warns above 50 MB and refuses a file above 100 MB.
+
+**The face PSDs leave git (Director, 2026-12-10: *"vamos excluir os psds dos rostos do repositorio"*).** The five enemy head PSDs
+(`enemy_<char>_head.psd`: biker_female, biker_male, soldier_male, corp_male, the FID guard) and the Agents' two
+`<fig>_face_master.psd` are untracked and ignored by `.gitignore` (the files on disk untouched, checksums compared); they live
+only on his disk. The PNGs the game reads stay versioned, and what was committed before stays in history (not rewritten). Still
+versioned, not faces: `enemy_corp_male_body.psd` and the FID guard's old atlas master `enemy_fid_male_master.psd`. ⚠️ An ignored
+file is expendable to git: a checkout of an older commit that tracked one overwrites it, and coming back deletes it
+([`enemy_face_workflow.md`](../../docs/pipelines/enemy_face_workflow.md) step 4).

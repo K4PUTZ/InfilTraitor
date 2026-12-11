@@ -185,6 +185,9 @@ rerunning two steps from `$T/paint_key`.
 - **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
   installed on 2026-12-09 (no named colours, no buttons: none asked). Her head map is the rough bake (step 12's
   `ENEMY_HEAD_BAKE=1`), a placeholder the game needs until his face (step 13).
+  For his paint, her head's triangles in the key's colours (`work/enemy_biker_female_head_uv_slots.png`,
+  `enemy_head_slot_layer.py`, 2026-12-10): the ponytail's knot is the blue at the map's left and right edges, and the
+  part hanging below the jaw line reads only the top row's first and last tenth.
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

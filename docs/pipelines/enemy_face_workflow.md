@@ -63,6 +63,10 @@ low resolution. It is a reference at most.
    - `paint here`;
    - `uv guide (hide before saving)`: the head's real triangles on FaceUV (`<head>_uv_guide.png`, scaled up). Cyan where the mesh is,
      magenta where a beard piece reads (step 12's `beard`: it shows the paint at its own place, as the skin under it would).
+   - optional, `uv slots`: the head's triangles in the slot key's colours (`<head>_uv_slots.png`, blue hair, red skin), to
+     tell the hair from the skin: `Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_slot_layer.py -- <game GLB> <out.png>`.
+     Hair hanging below the jaw line reads only the map's top row, where it hangs in u: biker_female's ponytail reads the
+     top row's first and last tenth (2026-12-10).
      Dense knots are folds (the mouth's slit, the eyelids, the ears): paint across them, they are small on the model.
      Above the guide's top the crown is clamped to the top row: paint it hair.
    - when the mesh changes under a PSD already painted, the PSD is rebuilt with the new guide and the bake, the Director's

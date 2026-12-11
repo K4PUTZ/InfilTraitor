@@ -201,5 +201,6 @@ rerunning two steps from `$T/paint_key`.
 - **biker_male's beard** (step 12's `beard`): the Director shaped it in `work/BEARD_BIKER_MALE.blend` from a starting shape
   of Claude's, installed on 2026-12-10 (the head 2054 triangles; corp_male, soldier_male and biker_female rebuild byte for
   byte, and so does biker_male without the entry). His head PNG is unchanged; his PSD's guide layer is still the guide
-  without the beard (the new one is `work/enemy_biker_male_head_uv_guide.png`).
+  without the beard (the new one is `work/enemy_biker_male_head_uv_guide.png`). His view file was made again by step 15
+  on the bearded head (Director: *"Pode refazer"*).
 - **Next stacks**: four views (rulings above).

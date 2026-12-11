@@ -1223,4 +1223,5 @@ the others. The other rule tried, the open edge holding the UV of the skin it me
 a strip under the lower lip once his edge went under the skin: rays from inside the chin meet the mouth first. The weights
 are the nearest point of the main skin, smoothed eight passes with the open edge held (the Head bone 0.73 to 0.92); the
 normals its own, smooth. corp_male, soldier_male and biker_female rebuild byte for byte with the new step 12, and so does
-biker_male without the entry. Seen on PLAYGROUND's guard 6 in four views, engine and showcase. His head PNG is unchanged.
+biker_male without the entry. Seen on PLAYGROUND's guard 6 in four views, engine and showcase. His head PNG is unchanged;
+his view file `work/HEAD_BODY_BIKER_MALE.blend` was made again by step 15 on the bearded head (Director: *"Pode refazer"*).

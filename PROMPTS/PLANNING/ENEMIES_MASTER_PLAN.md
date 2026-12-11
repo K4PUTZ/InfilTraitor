@@ -1204,6 +1204,7 @@ biker_male's two entries both temples closed. The 1844 old triangles keep their 
 identical, and the guide changed only at the two triangles (12 887 px at u 0.20 and 0.80). corp_male, soldier_male and
 biker_female rebuild byte for byte with the new step 12. Measured: the guide's mirror axis and his face's are both 1023.5 px.
 Seen in close renders of both temples before and after, and on PLAYGROUND's guard 6 (N, E, W; S is behind a table). His view
-file `work/HEAD_BODY_BIKER_MALE.blend` still holds the old mesh; one with the fixed mesh is
-`temp/enemies/biker_male_holes/view_new/HEAD_BODY_BIKER_MALE_new.blend`. The same check on the FID guard finds one open
-loop at the left temple (4 edges); renders show no hole there (the hair lies over the skull).
+file `work/HEAD_BODY_BIKER_MALE.blend` was then made again by step 15 on the fixed GLB (Director: *"Pode substituir"*); the old
+one held the old mesh and, of its own, only Blender's 'Paint Hard' brush (no packed image). The same check on the FID guard
+finds one open loop at the left temple (4 edges), not a hole that shows: renders from that side show no opening, and rays cast
+through it meet the head's own surface at the loop's depth, facing out.

@@ -130,6 +130,8 @@ rerunning two steps from `$T/paint_key`.
     `capture.py --map PLAYGROUND --still guard_<n> --mode detail --view all [--profile showcase]`, cropped on the figure.
 15. **His view file**: `$B -b -P $X/enemy_view_blend.py -- $D/game/<GLB> $D/textures/enemy_${N}_head.png $D/textures/enemy_${N}_body.png <new.blend> <check.png>`.
     The game GLB at rest, wearing both PNGs by path (Image > Reload, Alt+R); it refuses to write over an existing file.
+    A head rebuilt by step 12 leaves his view file on the old mesh: with his yes, move it aside (git keeps it) and run this
+    step again (biker_male, 2026-12-10).
 
 ## In Blender, for the slot key (the Director's commands)
 

@@ -1225,3 +1225,21 @@ are the nearest point of the main skin, smoothed eight passes with the open edge
 normals its own, smooth. corp_male, soldier_male and biker_female rebuild byte for byte with the new step 12, and so does
 biker_male without the entry. Seen on PLAYGROUND's guard 6 in four views, engine and showcase. His head PNG is unchanged;
 his view file `work/HEAD_BODY_BIKER_MALE.blend` was made again by step 15 on the bearded head (Director: *"Pode refazer"*).
+
+**biker_female's ponytail on a map of its own (2026-12-10).** Her slot layer showed the ponytail's hanging part reading only
+the head map's top row, one colour per column: no room to paint strands. The head map had 2.2 % of its texels free (the
+largest empty rectangle 1024 x 4 at its foot), so the ponytail's area could not be on it; the Director chose a map of its own
+(*"Sim, mapa próprio"*) over the body map's free corner (steps 7-9 would paint over it) and a narrower neck band (his neck
+paint would move). Step 12 gained `hair_map` in `head_reform.json`: the largest piece of the hanging hair joined by its edges
+(her 72 triangles; the 16 bits of scalp under the knot stay on the top row) goes on material `Enemy_hair`. A cylinder around
+the ponytail's spine (the centres of eight cross-sections) cuts it on the side toward the head (7 edges) and turns it as seen
+from behind; Blender's minimum-stretch unwrap lays the cut (no triangle turned over or on another, the area per triangle
+within 0.90-1.13 of the mean for eight in ten) and is turned onto the cylinder. The cylinder alone folded where the mesh is
+not round (4 triangles turned over, 1.2 % of the map covered twice); her ponytail has an open hole on the side toward the
+neck, which the unwrap fills virtually. The first map, `textures/enemy_biker_female_hair.png` (512), is the body map's bake
+at the old UVs: her head PNG, being painted, had black and cyan on the top row. The game reads it through `maps`
+(`"Enemy_hair"`; the import as the body map's, VRAM compressed with mipmaps); step 15 and the slot-layer tool know the new
+material. His PSD `textures/enemy_biker_female_hair.psd` (1024: the bake, `paint here`, the guide) was written by a scratch
+writer (the psd-tools of the session could not make layers) and read back layer for layer. corp_male, soldier_male,
+biker_male and biker_female without the entry rebuild byte for byte; her build with it twice gives the same bytes. Seen on
+PLAYGROUND's guard 4 in four views, engine and showcase.

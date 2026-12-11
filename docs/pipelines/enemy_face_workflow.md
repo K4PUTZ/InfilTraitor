@@ -67,6 +67,12 @@ low resolution. It is a reference at most.
      tell the hair from the skin: `Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_slot_layer.py -- <game GLB> <out.png>`.
      Hair hanging below the jaw line reads only the map's top row, where it hangs in u: biker_female's ponytail reads the
      top row's first and last tenth (2026-12-10).
+   - a ponytail on a map of its own (step 12's `hair_map`, biker_female 2026-12-10) is painted in a PSD of its own,
+     `textures/enemy_<char>_hair.psd`, 1024 (the map's 512 x 2): `first map` (the body's bake, the ponytail's own colours),
+     `paint here`, `uv guide (hide before saving)` (`work/enemy_<char>_hair_uv_guide.png`); seen from behind, the knot at
+     the top, the tip at the bottom, the side toward the head split at the left and right edges. Its PNG is
+     `textures/enemy_<char>_hair.png`; the head's guide and slot layer leave its triangles out. It is not a face PSD: it stays
+     in git, as corp_male's body PSD.
      Dense knots are folds (the mouth's slit, the eyelids, the ears): paint across them, they are small on the model.
      Above the guide's top the crown is clamped to the top row: paint it hair.
    - when the mesh changes under a PSD already painted, the PSD is rebuilt with the new guide and the bake, the Director's

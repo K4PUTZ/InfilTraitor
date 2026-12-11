@@ -117,10 +117,17 @@ rerunning two steps from `$T/paint_key`.
     bake of the body's face, as a colour reference only: `ENEMY_HEAD_BAKE=1`, the body map instead of `-`, outputs to `$T`.
     The key is open (`-b $K`) because the hair is read from it (2026-12-09): the hair never joins the neck. Hair that hangs below
     the jaw line, where FaceUV would lay it on the neck's band (biker_female's ponytail), reads the map's TOP ROW instead, with
-    all the hair lower than it: paint the top row in the hair's colour, as the crown above it. The skin apart from the main skin
-    (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the nape's band, skin
-    on skin. A hole Tripo left in the head's surface is closed here too, named in `head_reform.json`'s `fill_holes`
-    (`{"name", "near": [x, y, z]}` at the hole's centre, one entry per side on a mirrored head): its triangles stay on FaceUV
+    all the hair lower than it: paint the top row in the hair's colour, as the crown above it. A ponytail to be painted strand
+    by strand gets a MAP OF ITS OWN instead: `head_reform.json`'s `hair_map` (`{"png": "../textures/enemy_<name>_hair.png",
+    "bake_from": "../textures/enemy_<name>_body.png"}`) puts the largest piece of that hanging hair on material `Enemy_hair`
+    (the bits of scalp under the knot stay on the top row), cut by a cylinder around its spine on the side toward the head and
+    laid by Blender's minimum-stretch unwrap, the knot at the top as seen from behind; a triangle turned over or on another
+    fails. Its guide is `work/enemy_<name>_hair_uv_guide.png` (1024); the map is written once, 512, baked from the body map at
+    the old UVs, and never over an existing PNG. The game needs the `Enemy_hair` map in step 14's `maps` (biker_female,
+    2026-12-10: the head map had 2.2 % of its texels free, so the ponytail could not have room on it). The skin apart from
+    the main skin (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the
+    nape's band, skin on skin. A hole Tripo left in the head's surface is closed here too, named in `head_reform.json`'s
+    `fill_holes` (`{"name", "near": [x, y, z]}` at the hole's centre, one entry per side on a mirrored head): its triangles stay on FaceUV
     and take their vertices' normals (biker_male's temples, 2026-12-10). A beard where Tripo made a plain chin is a piece of
     its own: `head_reform.json`'s `beard` (`{"blend": "BEARD_<NAME>.blend", "object": "Beard"}`, a file in `work/`) is
     joined into the head. The file is step 15's view file with a mesh object added, shaped by the Director (Edit Mode with X
@@ -131,7 +138,8 @@ rerunning two steps from `$T/paint_key`.
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
-    `"maps": {"Enemy_head": ..., "Enemy_body": ...}`, and the thug in a map's `actors.bodies` (PLAYGROUND: guard 8 is corp_male).
+    `"maps": {"Enemy_head": ..., "Enemy_body": ...}` (and `"Enemy_hair"` with a `hair_map`: a material with no map fails the
+    figure's load), and the thug in a map's `actors.bodies` (PLAYGROUND: guard 8 is corp_male).
     Then `Godot --headless --path . --import` (a changed PNG or GLB reaches a capture only after it) and
     `capture.py --map PLAYGROUND --still guard_<n> --mode detail --view all [--profile showcase]`, cropped on the figure.
 15. **His view file**: `$B -b -P $X/enemy_view_blend.py -- $D/game/<GLB> $D/textures/enemy_${N}_head.png $D/textures/enemy_${N}_body.png <new.blend> <check.png>`.
@@ -188,6 +196,13 @@ rerunning two steps from `$T/paint_key`.
   For his paint, her head's triangles in the key's colours (`work/enemy_biker_female_head_uv_slots.png`,
   `enemy_head_slot_layer.py`, 2026-12-10): the ponytail's knot is the blue at the map's left and right edges, and the
   part hanging below the jaw line reads only the top row's first and last tenth.
+  **Her ponytail has a map of its own** (Director: *"Sim, mapa próprio"*, 2026-12-10): step 12's `hair_map` put its 72
+  hanging triangles (8.7 cm, 1.48 cm mean radius, cut along 7 edges) on `textures/enemy_biker_female_hair.png`, 512, the
+  body map's bake (the ponytail's own red-brown strands; olive at its lower right, where the jacket's paint reached it), with
+  its PSD `textures/enemy_biker_female_hair.psd` (1024: the bake, `paint here`, the guide) for his strands; the 16 bits of
+  scalp under the knot stay on the head map's top row. The other thugs and her build without the entry rebuild byte for
+  byte. Her view file with the hair map is `temp/enemies/biker_female_hair/HEAD_BODY_BIKER_FEMALE_NEW.blend` (his
+  `work/HEAD_BODY_BIKER_FEMALE.blend` holds his changes: not written over).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

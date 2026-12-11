@@ -12,8 +12,10 @@ mesh change (a head reform) the view goes to a NEW file (corp_male 2026-12-07:
 
     Blender -b -P enemy_view_blend.py -- <game.glb> <head.png | -> <body.png> <out.blend> [<check.png>]
 
-`-` for the head: a figure with one map (the body's). With <check.png>, two Workbench renders of the saved file (front, and
-from 35 degrees) are written side by side to <check.png>, to look at before handing the file over.
+`-` for the head: a figure with one map (the body's). A GLB with a ponytail on a map of its own (material `Enemy_hair`, step
+12's `hair_map`) wears `<char>_hair.png`, beside the body map and named as it (biker_female, 2026-12-10). With <check.png>,
+two Workbench renders of the saved file (front, and from 35 degrees) are written side by side to <check.png>, to look at
+before handing the file over.
 """
 import math
 import os
@@ -58,6 +60,13 @@ for a in list(bpy.data.actions):
     bpy.data.actions.remove(a)
 
 maps = [("Enemy_body", body_png)] + ([("Enemy_head", head_png)] if head_png != "-" else [])
+if bpy.data.materials.get("Enemy_hair") is not None:   # a ponytail on a map of its own
+    if not body_png.endswith("_body.png"):
+        fail(f"{glb} has Enemy_hair: its map is named from the body map's, which must end in _body.png ({body_png})")
+    hair_png = body_png[:-len("_body.png")] + "_hair.png"
+    if not os.path.isfile(hair_png):
+        fail(f"{glb} has Enemy_hair: no {hair_png}")
+    maps.append(("Enemy_hair", hair_png))
 for mat_name, png in maps:
     m = bpy.data.materials.get(mat_name)
     if m is None or not m.use_nodes:

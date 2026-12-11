@@ -1,3 +1,4 @@
 {
- "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": false}
+ "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": false},
+ "hair_map": {"png": "../textures/enemy_biker_female_hair.png", "bake_from": "../textures/enemy_biker_female_body.png"}
 }

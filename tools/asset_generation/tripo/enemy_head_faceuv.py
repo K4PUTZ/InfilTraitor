@@ -20,8 +20,15 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    and at her nape the collar's open loop runs into her hair's open edge at single vertices, up to the crown: 112 hair
    triangles joined the neck (2026-12-09). The hair that hangs below the jaw line, where FaceUV would lay it on the neck, goes
    on the top row, the hair's own, with all the hair lower than it: biker_female's ponytail would have shared the nape's texels
-   (2026-12-09). The skin apart from the main skin (her lone triangles under the ponytail's root, corp_male's mouth) keeps
-   FaceUV and is left out of the neck's overlap check: a piece of it at the nape shares the band's texels, skin on skin.
+   (2026-12-09). With `head_reform.json`'s `hair_map` (`{"png", "bake_from"}`, paths from the json's folder) the ponytail, the
+   largest piece of that hanging hair, goes instead on a map of its OWN, material `Enemy_hair`, so its strands can be painted
+   (biker_female, 2026-12-10): cut on the side toward the head by a cylinder around its spine, laid by Blender's
+   minimum-stretch unwrap and turned as seen from behind (the knot at the top, the tip at the bottom); a triangle turned over
+   or on another fails. Its guide is written beside the head's, and the map itself only when the png does not exist yet,
+   baked from `bake_from` at the old UVs (the body map the head was painted on: the ponytail's own colours, not a head map
+   being painted); a map that exists is never written over. The skin apart from the main skin (her lone triangles under the
+   ponytail's root, corp_male's mouth) keeps FaceUV and is left out of the neck's overlap check: a piece of it at the nape
+   shares the band's texels, skin on skin.
    A small hole low in the head is closed by a fan and joins the neck; a hole named in `head_reform.json`'s `fill_holes`
    (`{"name", "near": [x, y, z]}`, the point at the hole's centre) is closed anywhere and stays on FaceUV (biker_male's
    temples, 2026-12-10). A BEARD of the Director's own (`head_reform.json`'s `beard`: `{"blend", "object"}`, a .blend in the
@@ -81,6 +88,11 @@ THROAT_R = 0.018        # m: the throat's front under the chin runs this close t
 VB = 0.004              # the head square's foot (FaceUV's own clamp)
 BEARD_SMOOTH = 8        # passes of the beard's weight smoothing (half its own, half its neighbours'; the open edge held)
 OUT_OF_SKIN = 0.0005    # m: a vertex of the beard's open edge farther out of the skin than this is reported (a slit shows)
+HAIR_N = 512            # the hair map of its own (`hair_map`), as the game reads it when first written
+HAIR_GUIDE_N = 1024     # its guide, the size to paint it at
+HAIR_MARGIN = 0.03      # the hair map's border left empty around the unrolled hair
+SPINE_N = 8             # the ponytail's spine: the centres of this many cross-sections
+SPINE_NEAR = 0.15       # x the mean radius: a corner this near the spine (the tip) takes its face's turn
 AGENT_NOSE = (-0.0040, -0.0684, 0.8965)   # the male Agent's nose tip at rest (enemy_texture.py)
 
 
@@ -395,10 +407,133 @@ if on_band:
         fail(f"{len(still)} hair triangles stay on the neck below the jaw line")
     print(f"[{TAG}] {len(on_band)} hair triangles fell on the neck: the {len(hang)} hanging up to {z_cut:.4f} high go on "
           f"the top row, the hair's own")
+# head_reform.json's `hair_map`: the ponytail (the largest piece of that hanging hair joined by its edges; the rest, bits of the
+# scalp under the knot, stays on the top row) goes on a map of its own instead. A cylinder around its spine (the centres of its
+# cross-sections, the knot down to the tip) cuts it on the side toward the head and turns it as seen from behind (the knot at
+# the top, its right on the map's right); Blender's minimum-stretch unwrap of that cut lays it, and is turned onto the
+# cylinder: the cylinder alone folds where the mesh is not round (4 triangles turned over, 1.2 % of the map twice, hers)
+own_hair, own_uv = set(), {}
+if "hair_map" in cfg:
+    if not on_band:
+        fail("hair_map: no hair hangs below the jaw line, nothing for a map of its own")
+    ckey = {fi: [tuple(round(c, 6) for c in v) for v in tris[fi]] for fi in hang}
+    e2h = defaultdict(list)
+    for fi in hang:
+        for i in range(3):
+            e2h[tuple(sorted((ckey[fi][i], ckey[fi][(i + 1) % 3])))].append(fi)
+    parts, seen = [], set()
+    for fi in hang:
+        if fi in seen:
+            continue
+        st, comp = [fi], []
+        seen.add(fi)
+        while st:
+            g = st.pop()
+            comp.append(g)
+            for i in range(3):
+                for h in e2h[tuple(sorted((ckey[g][i], ckey[g][(i + 1) % 3])))]:
+                    if h not in seen:
+                        seen.add(h)
+                        st.append(h)
+        parts.append(sorted(comp))
+    tail = max(parts, key=lambda c: (len(c), -c[0]))
+    own_hair = set(tail)
+    # the cylinder: around and up, in metres at the mean radius
+    Pc = np.array([tris[fi] for fi in tail], np.float64)            # (T, 3, 3), each face's corners in its loop order
+    pts = np.unique(np.round(Pc.reshape(-1, 3), 6), axis=0)
+    c0 = pts.mean(0)
+    ax = np.linalg.svd(pts - c0)[2][0]
+    ax = -ax if ax[2] > 0 else ax                                    # down: the knot to the tip
+    s_p = (pts - c0) @ ax
+    cuts = np.linspace(s_p.min(), s_p.max(), SPINE_N + 1)
+    sc_, cc_ = [], []
+    for i in range(SPINE_N):
+        m_ = (s_p >= cuts[i]) & (s_p <= cuts[i + 1])
+        if m_.sum() >= 3:
+            sc_.append(float(s_p[m_].mean()))
+            cc_.append(pts[m_].mean(0))
+    sc_, cc_ = np.array(sc_), np.array(cc_)
+    s_c = (Pc - c0) @ ax                                             # (T, 3)
+    rv = Pc - np.stack([np.interp(s_c, sc_, cc_[:, j]) for j in range(3)], -1)
+    rv -= (rv @ ax)[..., None] * ax
+    e1 = np.array([0.0, 1.0, 0.0]) - ax * ax[1]                      # away from the head
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(e1, ax)                                            # seen from behind, to the right
+    turn = np.arctan2(rv @ e2, rv @ e1)
+    rad = np.linalg.norm(rv, axis=-1)
+    r_mean = float(rad.mean())
+    across = turn.max(1) - turn.min(1) > math.pi                     # across the seam: its corners kept together
+    turn[across] = np.where(turn[across] < 0.0, turn[across] + 2.0 * math.pi, turn[across])
+    for t, i in zip(*np.nonzero(rad < SPINE_NEAR * r_mean)):         # a corner on the spine (the tip) takes its face's turn
+        turn[t, i] = float(np.mean(turn[t, [j for j in range(3) if j != i]]))
+    cyl = np.stack([turn * r_mean, -s_c], -1)                        # (T, 3, 2)
+    # the cut: an edge whose two faces put its ends at different places of the cylinder
+    eu = defaultdict(list)
+    for t, fi in enumerate(tail):
+        for i in range(3):
+            ka, kb = ckey[fi][i], ckey[fi][(i + 1) % 3]
+            ua, ub = cyl[t, i], cyl[t, (i + 1) % 3]
+            eu[tuple(sorted((ka, kb)))].append(np.concatenate([ua, ub]) if ka <= kb else np.concatenate([ub, ua]))
+    seam = {e for e, us in eu.items() if len(us) == 2 and float(np.abs(us[0] - us[1]).max()) > 1e-9}
+    keys = sorted({k for fi in tail for k in ckey[fi]})
+    kid = {k: i for i, k in enumerate(keys)}
+    tm = bpy.data.meshes.new("hair_unwrap")
+    tm.from_pydata(keys, [], [[kid[k] for k in ckey[fi]] for fi in tail])
+    tm.uv_layers.new(name="UV")
+    bm_ = bmesh.new()
+    bm_.from_mesh(tm)
+    for e in bm_.edges:
+        e.seam = tuple(sorted((keys[e.verts[0].index], keys[e.verts[1].index]))) in seam
+    bm_.to_mesh(tm)
+    bm_.free()
+    to = bpy.data.objects.new("hair_unwrap", tm)
+    bpy.context.scene.collection.objects.link(to)
+    bpy.ops.object.select_all(action="DESELECT")
+    to.select_set(True)
+    bpy.context.view_layer.objects.active = to
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.unwrap(method="MINIMUM_STRETCH", fill_holes=True, margin=0.0)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    lu = tm.uv_layers.active.data
+    X = np.zeros((len(tail), 3, 2))
+    for t, pp in enumerate(tm.polygons):
+        at = {tm.loops[li].vertex_index: lu[li].uv[:] for li in pp.loop_indices}
+        X[t] = [at[kid[k]] for k in ckey[tail[t]]]
+    bpy.data.objects.remove(to)
+    bpy.data.meshes.remove(tm)
+    # turned onto the cylinder (a rotation, never a mirror), then into the map's margin
+    Xf, Yf = X.reshape(-1, 2), cyl.reshape(-1, 2)
+    xm, ym = Xf.mean(0), Yf.mean(0)
+    Uu, _, Vt = np.linalg.svd((Yf - ym).T @ (Xf - xm))
+    R = Uu @ np.diag([1.0, float(np.sign(np.linalg.det(Uu @ Vt)))]) @ Vt
+    Z = (Xf - xm) @ R.T
+    lo, hi = Z.min(0), Z.max(0)
+    Z = 0.5 + (Z - (lo + hi) / 2.0) * ((1.0 - 2.0 * HAIR_MARGIN) / float((hi - lo).max()))
+    Z = Z.reshape(-1, 3, 2)
+    for t, fi in enumerate(tail):
+        own_uv[fi] = Z[t]
+    area = ((Z[:, 1, 0] - Z[:, 0, 0]) * (Z[:, 2, 1] - Z[:, 0, 1]) - (Z[:, 2, 0] - Z[:, 0, 0]) * (Z[:, 1, 1] - Z[:, 0, 1])) / 2.0
+    a3 = np.linalg.norm(np.cross(Pc[:, 1] - Pc[:, 0], Pc[:, 2] - Pc[:, 0]), axis=1) / 2.0
+    hits = np.zeros((HAIR_GUIDE_N, HAIR_GUIDE_N), np.int32)
+    for fi in tail:
+        hits[cover(own_uv[fi], HAIR_GUIDE_N)] += 1
+    ratio = (area / area.sum()) / (a3 / a3.sum())
+    print(f"[{TAG}] hair_map: the ponytail, {len(tail)} of the {len(hang)} hanging triangles ({len(hang) - len(tail)} stay on "
+          f"the top row), {float(s_p.max() - s_p.min()) * 100:.1f} cm long, {r_mean * 100:.2f} cm mean radius, cut along "
+          f"{len(seam)} edges, on a map of its own: u {Z[..., 0].min():.3f}-{Z[..., 0].max():.3f}, v {Z[..., 1].min():.3f}-"
+          f"{Z[..., 1].max():.3f}, stretch p10 {np.percentile(ratio, 10):.2f} p90 {np.percentile(ratio, 90):.2f}")
+    if (area <= 0).any() or (hits > 1).any():
+        fail(f"hair_map: {int((area <= 0).sum())} triangles turned over, {int((hits > 1).sum())} texels of "
+             f"{HAIR_GUIDE_N} covered twice")
 
 uvl = me.uv_layers.active.data
 old_uv = np.array([d.uv[:] for d in uvl])
 for p in me.polygons:
+    if p.index in own_hair:
+        for li, (u, v) in zip(p.loop_indices, own_uv[p.index]):
+            uvl[li].uv = (float(u), float(v))
+        continue
     if p.index in neck:
         U = neck_uv[p.index]
     elif p.index in hair:
@@ -521,6 +656,14 @@ if beard_f:
           f"{U[:, 1].max():.3f}, {len(free)} vertices near the axis laid between the others; the Head bone's weight "
           f"{min(head_w):.2f}-{max(head_w):.2f}; its open edge {len(rim)} vertices"
           + (f", {len(out_)} out of the skin by up to {out_[-1] * 1000:.1f} mm" if out_ else ", all under the skin"))
+if own_hair:   # the hanging hair's material, read by the game by its name (ActorMesh3D `maps`)
+    hair_mat = me.materials[0].copy()
+    hair_mat.name = "Enemy_hair"
+    me.materials.append(hair_mat)
+    mi = np.zeros(len(me.polygons), np.int32)
+    mi[sorted(own_hair)] = 1
+    me.polygons.foreach_set("material_index", mi)
+    me.update()
 
 # ---- 3. the guide, and the head map when an image is given ----
 new_uv = np.array([d.uv[:] for d in uvl])
@@ -533,6 +676,8 @@ def raster(N: int, src=None):
     depth = np.full((N, N), -1.0)
     guide = np.zeros((N, N, 4), np.uint8)
     for lt in me.loop_triangles:
+        if lt.polygon_index in own_hair:   # on its own map
+            continue
         nu = new_uv[list(lt.loops)] * N
         x0, y0 = np.floor(nu.min(0)).astype(int)
         x1, y1 = np.ceil(nu.max(0)).astype(int)
@@ -563,6 +708,8 @@ def raster(N: int, src=None):
             out[yy[win], xx[win]] = src[sy, sx]
             depth[yy[win], xx[win]] = r[win]
     for lt in sorted(me.loop_triangles, key=lambda t: t.polygon_index >= beard_from):   # the edges, the beard's on top
+        if lt.polygon_index in own_hair:
+            continue
         nu = new_uv[list(lt.loops)] * N
         ink = (255, 0, 255, 255) if lt.polygon_index >= beard_from else (0, 255, 255, 255)
         for i in range(3):
@@ -607,6 +754,68 @@ else:
         out = src
     write_png(out_head, (np.clip(out[::-1], 0, 1) * 255 + 0.5).astype(np.uint8))
     print(f"[{TAG}] wrote {out_head} and the guide {guide_path} ({GUIDE_N})")
+
+if own_hair:
+    cfg_dir = os.path.dirname(os.path.abspath(cfg_path))
+    hair_png = os.path.normpath(os.path.join(cfg_dir, cfg["hair_map"]["png"]))
+    hair_guide = os.path.join(os.path.dirname(os.path.abspath(out_head)),
+                              os.path.splitext(os.path.basename(hair_png))[0] + "_uv_guide.png")
+    hguide = np.zeros((HAIR_GUIDE_N, HAIR_GUIDE_N, 4), np.uint8)
+    for fi in sorted(own_hair):
+        hguide[cover(own_uv[fi], HAIR_GUIDE_N)] = (0, 220, 255, 70)
+    for fi in sorted(own_hair):
+        nu = own_uv[fi] * HAIR_GUIDE_N
+        for i in range(3):
+            a_, b_ = nu[i], nu[(i + 1) % 3]
+            for t in np.linspace(0, 1, int(max(abs(b_ - a_).max(), 1)) + 1):
+                x, y = (a_ + (b_ - a_) * t).astype(int)
+                if 0 <= x < HAIR_GUIDE_N and 0 <= y < HAIR_GUIDE_N:
+                    hguide[y, x] = (0, 255, 255, 255)
+    write_png(hair_guide, hguide[::-1])
+    if os.path.exists(hair_png):
+        print(f"[{TAG}] hair_map: wrote the guide {hair_guide} ({HAIR_GUIDE_N}); {hair_png} exists, left as it is")
+    else:   # the first map: each texel reads `bake_from` (the body map) at the old UV of the same surface point, the gaps from
+        # their neighbours
+        bake_from = os.path.normpath(os.path.join(cfg_dir, cfg["hair_map"]["bake_from"]))
+        if not os.path.isfile(bake_from):
+            fail(f"hair_map: no {bake_from} to bake the first hair map from")
+        bimg = bpy.data.images.load(bake_from)
+        BWd, BHd = bimg.size
+        bsrc = np.array(bimg.pixels[:], np.float32).reshape(BHd, BWd, bimg.channels)[..., :3]   # row 0 = v 0
+        hout = np.zeros((HAIR_N, HAIR_N, 3), np.float32)
+        owned = np.zeros((HAIR_N, HAIR_N), bool)
+        for fi in sorted(own_hair):
+            nu = own_uv[fi] * HAIR_N
+            x0, y0 = np.floor(nu.min(0)).astype(int)
+            x1, y1 = np.ceil(nu.max(0)).astype(int)
+            xs, ys = np.meshgrid(np.arange(max(x0, 0), min(x1 + 1, HAIR_N)), np.arange(max(y0, 0), min(y1 + 1, HAIR_N)))
+            q = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
+            A, Bv, Cv = nu
+            d = (Bv[1] - Cv[1]) * (A[0] - Cv[0]) + (Cv[0] - Bv[0]) * (A[1] - Cv[1])
+            if abs(d) < 1e-12:
+                continue
+            l1 = ((Bv[1] - Cv[1]) * (q[:, 0] - Cv[0]) + (Cv[0] - Bv[0]) * (q[:, 1] - Cv[1])) / d
+            l2 = ((Cv[1] - A[1]) * (q[:, 0] - Cv[0]) + (A[0] - Cv[0]) * (q[:, 1] - Cv[1])) / d
+            ins = (l1 >= -0.01) & (l2 >= -0.01) & (1 - l1 - l2 >= -0.01)
+            ou = np.stack([l1[ins], l2[ins], 1 - l1[ins] - l2[ins]], 1) @ old_uv[list(me.polygons[fi].loop_indices)]
+            yy, xx = ys.ravel()[ins], xs.ravel()[ins]
+            hout[yy, xx] = bsrc[np.clip((ou[:, 1] * BHd).astype(int), 0, BHd - 1), np.clip((ou[:, 0] * BWd).astype(int), 0, BWd - 1)]
+            owned[yy, xx] = True
+        while not owned.all():
+            acc = np.zeros_like(hout)
+            cnt = np.zeros((HAIR_N, HAIR_N))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                so = np.roll(np.roll(owned, dy, 0), dx, 1)
+                sc = np.roll(np.roll(hout, dy, 0), dx, 1)
+                m_ = (~owned) & so
+                acc[m_] += sc[m_]
+                cnt[m_] += 1
+            m_ = (~owned) & (cnt > 0)
+            hout[m_] = acc[m_] / cnt[m_][:, None]
+            owned |= m_
+        write_png(hair_png, (np.clip(hout[::-1], 0, 1) * 255 + 0.5).astype(np.uint8))
+        print(f"[{TAG}] hair_map: wrote the guide {hair_guide} ({HAIR_GUIDE_N}) and the first map {hair_png} ({HAIR_N}), "
+              f"baked from {bake_from}")
 
 # ---- 4. the GLB: Head and Body on the one skeleton ----
 bpy.ops.object.select_all(action="DESELECT")

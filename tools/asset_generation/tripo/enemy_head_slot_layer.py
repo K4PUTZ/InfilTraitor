@@ -4,7 +4,8 @@ hair, cyan other...), so he sees where the hair lies on the map (biker_female's 
 Each head triangle takes the colour of the key face whose centre is nearest its own, as step 12 (`enemy_head_faceuv.py`)
 reads the hair. The hair is drawn last, on top: where hair and skin share texels (the ponytail over the nape, FaceUV being a
 function of the position) the texel shows the hair, the surface that is seen. A triangle with no area on the map (the hair
-step 12 put on the top row, the part hanging below the jaw line) is drawn as its edges, HAIR_LINE pixels thick.
+step 12 put on the top row, the part hanging below the jaw line) is drawn as its edges, HAIR_LINE pixels thick. Only the
+`Enemy_head` faces are drawn: a ponytail on a map of its own (step 12's `hair_map`, material `Enemy_hair`) is on that map.
 
     Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_slot_layer.py -- <game.glb> <out.png>
 """
@@ -51,10 +52,12 @@ bpy.ops.import_scene.gltf(filepath=os.path.abspath(glb))
 arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
 if arm is not None:
     arm.data.pose_position = "REST"
-hob = next((o for o in bpy.data.objects if o.type == "MESH" and [m.name for m in o.data.materials] == ["Enemy_head"]), None)
+hob = next((o for o in bpy.data.objects if o.type == "MESH" and "Enemy_head" in [m.name for m in o.data.materials if m]), None)
 if hob is None:
     fail(f"no head mesh (Enemy_head) in {glb}")
 me, mw = hob.data, hob.matrix_world
+on_head = [m is not None and m.name == "Enemy_head" for m in me.materials]
+own_map = Counter(me.materials[p.material_index].name for p in me.polygons if not on_head[p.material_index])
 ktree = KDTree(len(key_centres))
 for i, c in enumerate(key_centres):
     ktree.insert(c, i)
@@ -73,6 +76,8 @@ def line(a_, b_, col) -> None:
 
 
 for lt in sorted(me.loop_triangles, key=lambda t: face_rgb[t.polygon_index] == HAIR):   # the hair last, on top
+    if not on_head[me.polygons[lt.polygon_index].material_index]:
+        continue
     rgb = face_rgb[lt.polygon_index]
     col = (rgb[0] * 255, rgb[1] * 255, rgb[2] * 255, 255)
     A, Bv, Cv = uv[list(lt.loops)]
@@ -91,7 +96,7 @@ for lt in sorted(me.loop_triangles, key=lambda t: face_rgb[t.polygon_index] == H
     ins = (l1 >= -0.01) & (l2 >= -0.01) & (1.0 - l1 - l2 >= -0.01)
     img[ys.ravel()[ins], xs.ravel()[ins]] = col
 write_png(out_png, img[::-1])
-counts = Counter(NAMES.get(c, str(c)) for c in face_rgb)
-print(f"[{TAG}] {len(me.polygons)} head triangles by the key: {dict(counts)}; drawn as edges (no area on the map): "
-      f"{dict(flat) or 'none'}")
+counts = Counter(NAMES.get(face_rgb[p.index], str(face_rgb[p.index])) for p in me.polygons if on_head[p.material_index])
+print(f"[{TAG}] {sum(counts.values())} head triangles by the key: {dict(counts)}; drawn as edges (no area on the map): "
+      f"{dict(flat) or 'none'}; on a map of their own: {dict(own_map) or 'none'}")
 print(f"[{TAG}] wrote {out_png} ({N})")

@@ -1242,4 +1242,5 @@ at the old UVs: her head PNG, being painted, had black and cyan on the top row. 
 material. His PSD `textures/enemy_biker_female_hair.psd` (1024: the bake, `paint here`, the guide) was written by a scratch
 writer (the psd-tools of the session could not make layers) and read back layer for layer. corp_male, soldier_male,
 biker_male and biker_female without the entry rebuild byte for byte; her build with it twice gives the same bytes. Seen on
-PLAYGROUND's guard 4 in four views, engine and showcase.
+PLAYGROUND's guard 4 in four views, engine and showcase. Her view file `work/HEAD_BODY_BIKER_FEMALE.blend` was made again by
+step 15 with the hair map (Director: *"Pode trocar"*, 2026-12-11).

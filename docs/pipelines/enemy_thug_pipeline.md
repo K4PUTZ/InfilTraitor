@@ -143,9 +143,11 @@ rerunning two steps from `$T/paint_key`.
     Then `Godot --headless --path . --import` (a changed PNG or GLB reaches a capture only after it) and
     `capture.py --map PLAYGROUND --still guard_<n> --mode detail --view all [--profile showcase]`, cropped on the figure.
 15. **His view file**: `$B -b -P $X/enemy_view_blend.py -- $D/game/<GLB> $D/textures/enemy_${N}_head.png $D/textures/enemy_${N}_body.png <new.blend> <check.png>`.
-    The game GLB at rest, wearing both PNGs by path (Image > Reload, Alt+R); it refuses to write over an existing file.
+    The game GLB at rest, wearing both PNGs by path (Image > Reload, Alt+R), and `enemy_${N}_hair.png` beside the body
+    map when the head has `Enemy_hair`; it refuses to write over an existing file.
     A head rebuilt by step 12 leaves his view file on the old mesh: with his yes, move it aside (git keeps it) and run this
-    step again (biker_male, 2026-12-10).
+    step again (biker_male, 2026-12-10; biker_female, 2026-12-11). Copying a view file made elsewhere does not work: it
+    finds its PNGs by a path relative to where it was saved.
 
 ## In Blender, for the slot key (the Director's commands)
 
@@ -201,8 +203,8 @@ rerunning two steps from `$T/paint_key`.
   body map's bake (the ponytail's own red-brown strands; olive at its lower right, where the jacket's paint reached it), with
   its PSD `textures/enemy_biker_female_hair.psd` (1024: the bake, `paint here`, the guide) for his strands; the 16 bits of
   scalp under the knot stay on the head map's top row. The other thugs and her build without the entry rebuild byte for
-  byte. Her view file with the hair map is `temp/enemies/biker_female_hair/HEAD_BODY_BIKER_FEMALE_NEW.blend` (his
-  `work/HEAD_BODY_BIKER_FEMALE.blend` holds his changes: not written over).
+  byte. Her view file `work/HEAD_BODY_BIKER_FEMALE.blend` was made again by step 15 with the hair map (Director:
+  *"Pode trocar"*, 2026-12-11).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

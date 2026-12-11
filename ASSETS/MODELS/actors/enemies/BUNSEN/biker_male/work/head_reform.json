@@ -8,5 +8,6 @@
  "fill_holes": [
   {"name": "temple_left", "near": [0.0351, -0.0301, 0.9492]},
   {"name": "temple_right", "near": [-0.0351, -0.0301, 0.9492]}
- ]
+ ],
+ "beard": {"blend": "BEARD_BIKER_MALE.blend", "object": "Beard"}
 }

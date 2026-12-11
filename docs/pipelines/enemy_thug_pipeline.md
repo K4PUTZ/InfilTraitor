@@ -121,7 +121,13 @@ rerunning two steps from `$T/paint_key`.
     (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the nape's band, skin
     on skin. A hole Tripo left in the head's surface is closed here too, named in `head_reform.json`'s `fill_holes`
     (`{"name", "near": [x, y, z]}` at the hole's centre, one entry per side on a mirrored head): its triangles stay on FaceUV
-    and take their vertices' normals (biker_male's temples, 2026-12-10).
+    and take their vertices' normals (biker_male's temples, 2026-12-10). A beard where Tripo made a plain chin is a piece of
+    its own: `head_reform.json`'s `beard` (`{"blend": "BEARD_<NAME>.blend", "object": "Beard"}`, a file in `work/`) is
+    joined into the head. The file is step 15's view file with a mesh object added, shaped by the Director (Edit Mode with X
+    mirror; he may add or delete vertices), its top edge pushed into the skin: the log counts the edge's vertices left out of
+    the skin, where a slit would show. It reads FaceUV at its own position (the paint the skin under it would show; magenta
+    on the guide), the nearest skin's weights, its own smooth normals; a parent, a modifier left unapplied or faces turned
+    inward fail loudly (biker_male, 2026-12-10).
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
@@ -192,4 +198,8 @@ rerunning two steps from `$T/paint_key`.
 - **biker_male's face** (step 13): the Director's, installed on 2026-12-10 with the head rebuilt by step 12 to close the two
   temple holes (`fill_holes`; corp_male, soldier_male and biker_female rebuild byte for byte with the new step 12). His PNG is
   the PSD's composite exactly; the guide's and the face's mirror axes are both 1023.5 px.
+- **biker_male's beard** (step 12's `beard`): the Director shaped it in `work/BEARD_BIKER_MALE.blend` from a starting shape
+  of Claude's, installed on 2026-12-10 (the head 2054 triangles; corp_male, soldier_male and biker_female rebuild byte for
+  byte, and so does biker_male without the entry). His head PNG is unchanged; his PSD's guide layer is still the guide
+  without the beard (the new one is `work/enemy_biker_male_head_uv_guide.png`).
 - **Next stacks**: four views (rulings above).

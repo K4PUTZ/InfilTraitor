@@ -61,7 +61,8 @@ low resolution. It is a reference at most.
    - `agent template (male_face_master)`: where the features go;
    - the enemy's own baked face (hidden): a rough reference of its colours only;
    - `paint here`;
-   - `uv guide (hide before saving)`: the head's real triangles on FaceUV (`<head>_uv_guide.png`, scaled up). Cyan where the mesh is.
+   - `uv guide (hide before saving)`: the head's real triangles on FaceUV (`<head>_uv_guide.png`, scaled up). Cyan where the mesh is,
+     magenta where a beard piece reads (step 12's `beard`: it shows the paint at its own place, as the skin under it would).
      Dense knots are folds (the mouth's slit, the eyelids, the ears): paint across them, they are small on the model.
      Above the guide's top the crown is clamped to the top row: paint it hair.
    - when the mesh changes under a PSD already painted, the PSD is rebuilt with the new guide and the bake, the Director's

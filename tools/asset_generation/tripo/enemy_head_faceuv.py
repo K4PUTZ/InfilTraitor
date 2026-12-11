@@ -24,7 +24,12 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    FaceUV and is left out of the neck's overlap check: a piece of it at the nape shares the band's texels, skin on skin.
    A small hole low in the head is closed by a fan and joins the neck; a hole named in `head_reform.json`'s `fill_holes`
    (`{"name", "near": [x, y, z]}`, the point at the hole's centre) is closed anywhere and stays on FaceUV (biker_male's
-   temples, 2026-12-10);
+   temples, 2026-12-10). A BEARD of the Director's own (`head_reform.json`'s `beard`: `{"blend", "object"}`, a .blend in the
+   json's folder and the mesh object in it, its top edge pushed into the skin) joins the head where Tripo made a plain chin
+   (biker_male's, 2026-12-10): its vertices read FaceUV at their own position, so it shows the paint as the skin under it
+   would, save those within THROAT_R of FaceUV's axis (a sliver on the cylinder, the beard's back against the throat), laid
+   as the harmonic map between the others; its weights are the nearest skin's (the hair and the skin apart left out),
+   smoothed over the beard with its open edge held; its normals its own, smooth. The guide draws it in magenta;
 3. writes `<out_head>_uv_guide.png` at GUIDE_N (the head's triangles on a transparent ground, a PSD layer, the positions to
    paint by) and, when an image is given, the head map at HEAD_N: the image itself (FaceUV is a function of the position, so
    the image IS the map), or with ENEMY_HEAD_BAKE=1 the BODY map the head was painted on, baked into the new UVs (each texel
@@ -45,6 +50,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 # a .blend saved in Edit Mode opens with its mesh in the edit buffer: the colours read empty (soldier_male's key, 2026-12-09)
@@ -73,6 +79,8 @@ THROAT_R = 0.018        # m: the throat's front under the chin runs this close t
                         # cut apart); a sliver on the cylinder, it joins the neck. The jaw's sides, which must stay on
                         # FaceUV, are 20 to 40 mm out and look sideways (2026-12-07)
 VB = 0.004              # the head square's foot (FaceUV's own clamp)
+BEARD_SMOOTH = 8        # passes of the beard's weight smoothing (half its own, half its neighbours'; the open edge held)
+OUT_OF_SKIN = 0.0005    # m: a vertex of the beard's open edge farther out of the skin than this is reported (a slit shows)
 AGENT_NOSE = (-0.0040, -0.0684, 0.8965)   # the male Agent's nose tip at rest (enemy_texture.py)
 
 
@@ -99,6 +107,31 @@ key_attr = keys[0].data.color_attributes["slot_key"]
 key_centres = [keys[0].matrix_world @ p.center for p in keys[0].data.polygons]
 key_hair = [tuple(int(round(c)) for c in key_attr.data[p.loop_indices[0]].color[:3]) == (0, 0, 1)
             for p in keys[0].data.polygons]
+# the beard, read before the scene is emptied (what the load brings in goes with it): its positions in the world and its
+# triangles; the object's own transform is applied, a parent or a modifier left unapplied refused
+beard_w, beard_f = [], []
+if "beard" in cfg:
+    bpath = os.path.join(os.path.dirname(os.path.abspath(cfg_path)), cfg["beard"]["blend"])
+    bname = cfg["beard"].get("object", "Beard")
+    if not os.path.exists(bpath):
+        fail(f"beard: no {bpath}")
+    with bpy.data.libraries.load(bpath, link=False) as (src_lib, dst_lib):
+        have = bname in src_lib.objects
+        dst_lib.objects = [bname] if have else []
+    if not have:
+        fail(f"beard: no object {bname} in {bpath}")
+    bo = dst_lib.objects[0]
+    if bo.type != "MESH" or bo.parent is not None or len(bo.modifiers):
+        fail(f"beard: {bname} in {bpath} must be a mesh with no parent and no modifier left unapplied")
+    bm = bmesh.new()
+    bm.from_mesh(bo.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.verts.ensure_lookup_table()
+    beard_w = [bo.matrix_basis @ v.co for v in bm.verts]
+    beard_f = [tuple(v.index for v in f.verts) for f in bm.faces]
+    bm.free()
+    if not beard_f:
+        fail(f"beard: {bname} in {bpath} has no faces")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(glb))
 arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
@@ -376,6 +409,119 @@ for p in me.polygons:
         uvl[li].uv = (min(float(u), 0.999), min(max(float(v), VB), 0.996))
 print(f"[{TAG}] head on FaceUV: {len(me.polygons) - len(neck)} triangles; {len(neck)} below the jaw line")
 
+# ---- 2b. the beard (head_reform.json's `beard`), joined into the head ----
+beard_from = len(me.polygons)   # the head's own triangles come first, the beard's after them
+if beard_f:
+    BW = np.array([tuple(c) for c in beard_w], np.float64)
+    BF = np.array(beard_f, int)
+    nbr = defaultdict(set)
+    ecount_b = defaultdict(int)
+    for f in beard_f:
+        for a, b in zip(f, f[1:] + f[:1]):
+            nbr[a].add(b)
+            nbr[b].add(a)
+            ecount_b[tuple(sorted((a, b)))] += 1
+    rim = sorted({v for e, n_ in ecount_b.items() if n_ == 1 for v in e})
+    fn = np.cross(BW[BF[:, 1]] - BW[BF[:, 0]], BW[BF[:, 2]] - BW[BF[:, 0]])
+    outward = float(np.mean(np.einsum("ij,ij->i", fn, BW[BF].mean(1) - BW.mean(0)) > 0))
+    if outward < 0.5:
+        fail(f"beard: {outward:.0%} of its faces look outward: flip its normals (Mesh > Normals > Flip)")
+    # UVs: FaceUV at each vertex's own position; near the axis the harmonic map between the others
+    U = fm.uv(BW, prm)
+    if (U[BF, 0].max(1) - U[BF, 0].min(1)).max() > 0.5:
+        fail("beard: a triangle crosses FaceUV's back seam")
+    free = np.flatnonzero(np.hypot(BW[:, 0] - prm["xc"], BW[:, 1] - prm["yc"]) < THROAT_R)
+    if len(free):
+        at = {v: k for k, v in enumerate(free)}
+        Lf = np.zeros((len(free), len(free)))
+        rhs = np.zeros((len(free), 2))
+        for k, v in enumerate(free):
+            Lf[k, k] = len(nbr[v])
+            for w_ in nbr[v]:
+                if w_ in at:
+                    Lf[k, at[w_]] -= 1.0
+                else:
+                    rhs[k] += U[w_]
+        try:
+            U[free] = np.linalg.solve(Lf, rhs)
+        except np.linalg.LinAlgError:
+            fail(f"beard: a part of it lies wholly within {THROAT_R} m of FaceUV's axis (no vertex to lay it from)")
+    U[:, 0] = np.clip(U[:, 0], 0.0, 0.999)
+    U[:, 1] = np.clip(U[:, 1], VB, 0.996)
+    # weights: the nearest point of the main skin (no hair, no skin apart), smoothed over the beard, its open edge held
+    hw = [mw @ v.co for v in me.vertices]
+    main = [p.index for p in me.polygons if p.index not in hair and p.index not in apart]
+    mtree = BVHTree.FromPolygons(hw, [tuple(me.polygons[fi].vertices) for fi in main])
+    gname = {g.index: g.name for g in hob.vertex_groups}
+    wts, depth_out = [], {}
+    for vi, c in enumerate(beard_w):
+        loc, nor, k, _ = mtree.find_nearest(c)
+        poly = me.polygons[main[k]]
+        A, Bv, Cv = (hw[i] for i in poly.vertices)
+        e0, e1, e2 = Bv - A, Cv - A, loc - A
+        d00, d01, d11, d20, d21 = e0.dot(e0), e0.dot(e1), e1.dot(e1), e2.dot(e0), e2.dot(e1)
+        den = d00 * d11 - d01 * d01
+        l1 = (d11 * d20 - d01 * d21) / den if den > 1e-18 else 0.0
+        l2 = (d00 * d21 - d01 * d20) / den if den > 1e-18 else 0.0
+        w = defaultdict(float)
+        for la, hv_ in zip((1.0 - l1 - l2, l1, l2), poly.vertices):
+            for g in me.vertices[hv_].groups:
+                w[gname[g.group]] += la * g.weight
+        wts.append(w)
+        if vi in rim:
+            depth_out[vi] = (c - loc).dot(nor)
+    held = set(rim)
+    for _ in range(BEARD_SMOOTH):
+        nxt_w = []
+        for vi, w in enumerate(wts):
+            if vi in held or not nbr[vi]:
+                nxt_w.append(w)
+                continue
+            m_ = defaultdict(float)
+            for w_ in nbr[vi]:
+                for gn, x in wts[w_].items():
+                    m_[gn] += x / len(nbr[vi])
+            nxt_w.append({gn: 0.5 * w.get(gn, 0.0) + 0.5 * m_.get(gn, 0.0) for gn in set(w) | set(m_)})
+        wts = nxt_w
+    bme = bpy.data.meshes.new("Beard")
+    bme.from_pydata([tuple(c) for c in beard_w], [], beard_f)   # world positions: the object stays at the origin
+    bme.update()
+    bme.polygons.foreach_set("use_smooth", [True] * len(bme.polygons))
+    uvb = bme.uv_layers.new(name=me.uv_layers.active.name)
+    for p in bme.polygons:
+        for li, vi in zip(p.loop_indices, p.vertices):
+            uvb.data[li].uv = (float(U[vi, 0]), float(U[vi, 1]))
+    bme.materials.append(me.materials[0])
+    beard_ob = bpy.data.objects.new("Beard", bme)
+    hob.users_collection[0].objects.link(beard_ob)
+    for vi, w in enumerate(wts):
+        tot = sum(x for x in w.values() if x > 1e-4)
+        for gn, x in w.items():
+            if x > 1e-4:
+                (beard_ob.vertex_groups.get(gn) or beard_ob.vertex_groups.new(name=gn)).add([vi], x / tot, "REPLACE")
+    to_local = rot.transposed()   # a normal from the world into the head's space
+    beard_cn = [(to_local @ c.vector).normalized() for c in bme.corner_normals]
+    old_cn = [c.vector.copy() for c in me.corner_normals]
+    bpy.ops.object.select_all(action="DESELECT")
+    beard_ob.select_set(True)
+    hob.select_set(True)
+    bpy.context.view_layer.objects.active = hob
+    bpy.ops.object.join()
+    me = hob.data
+    if len(me.loops) != len(old_cn) + len(beard_cn) or [m.name for m in me.materials] != ["Enemy_head"]:
+        fail(f"beard: the join left {len(me.loops)} corners (not {len(old_cn)} + {len(beard_cn)}) or materials "
+             f"{[m.name for m in me.materials]}")
+    me.normals_split_custom_set(old_cn + beard_cn)
+    me.update()
+    uvl = me.uv_layers.active.data
+    out_ = sorted(d for d in depth_out.values() if d > OUT_OF_SKIN)
+    head_w = [sum(x for gn, x in w.items() if gn.endswith(":Head")) / max(sum(w.values()), 1e-9) for w in wts]
+    print(f"[{TAG}] the beard ({cfg['beard']['blend']}): {len(beard_w)} vertices, {len(beard_f)} triangles joined into the "
+          f"head ({len(me.polygons)} now); uv u {U[:, 0].min():.3f}-{U[:, 0].max():.3f}, v {U[:, 1].min():.3f}-"
+          f"{U[:, 1].max():.3f}, {len(free)} vertices near the axis laid between the others; the Head bone's weight "
+          f"{min(head_w):.2f}-{max(head_w):.2f}; its open edge {len(rim)} vertices"
+          + (f", {len(out_)} out of the skin by up to {out_[-1] * 1000:.1f} mm" if out_ else ", all under the skin"))
+
 # ---- 3. the guide, and the head map when an image is given ----
 new_uv = np.array([d.uv[:] for d in uvl])
 me.calc_loop_triangles()
@@ -403,8 +549,9 @@ def raster(N: int, src=None):
         if not ins.any():
             continue
         yy, xx = ys.ravel()[ins], xs.ravel()[ins]
-        guide[yy, xx] = (0, 220, 255, 70)
-        if src is not None:
+        beard_t = lt.polygon_index >= beard_from
+        guide[yy, xx] = (255, 0, 255, 70) if beard_t else (0, 220, 255, 70)
+        if src is not None and not beard_t:   # the beard reads the texels of the skin it stands over, which bake them
             V = np.array([(mw @ me.vertices[v].co)[:] for v in lt.vertices])
             L = np.stack([l1[ins], l2[ins], l3[ins]], 1)
             r = fm.radius(L @ V, prm)
@@ -415,14 +562,15 @@ def raster(N: int, src=None):
             sy = np.clip((ou[:, 1] * H).astype(int), 0, H - 1)
             out[yy[win], xx[win]] = src[sy, sx]
             depth[yy[win], xx[win]] = r[win]
-    for lt in me.loop_triangles:   # the triangles' edges
+    for lt in sorted(me.loop_triangles, key=lambda t: t.polygon_index >= beard_from):   # the edges, the beard's on top
         nu = new_uv[list(lt.loops)] * N
+        ink = (255, 0, 255, 255) if lt.polygon_index >= beard_from else (0, 255, 255, 255)
         for i in range(3):
             a_, b_ = nu[i], nu[(i + 1) % 3]
             for t in np.linspace(0, 1, int(max(abs(b_ - a_).max(), 1)) + 1):
                 x, y = (a_ + (b_ - a_) * t).astype(int)
                 if 0 <= x < N and 0 <= y < N:
-                    guide[y, x] = (0, 255, 255, 255)
+                    guide[y, x] = ink
     if src is not None:
         owned = depth >= 0
         while not owned.all():   # fill the gaps from the neighbours

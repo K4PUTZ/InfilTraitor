@@ -1208,3 +1208,19 @@ file `work/HEAD_BODY_BIKER_MALE.blend` was then made again by step 15 on the fix
 one held the old mesh and, of its own, only Blender's 'Paint Hard' brush (no packed image). The same check on the FID guard
 finds one open loop at the left temple (4 edges), not a hole that shows: renders from that side show no opening, and rays cast
 through it meet the head's own surface at the loop's depth, facing out.
+
+**biker_male's beard (2026-12-10).** His sheet gives him a full spade beard below the chin; Tripo made a plain chin, and the
+throat has three or four vertices per centimetre of height there, too few to shape a beard by moving them. The beard is a
+piece of its own joined into the head. Claude made a starting shape (a loft from a loop on the skin around the chin to a point
+at the collar's V) in `work/BEARD_BIKER_MALE.blend`, step 15's view file with an object `Beard` added (X mirror on), and the
+Director shaped it himself: 113 vertices and 208 triangles as before, every vertex moved (at most 15.7 mm), the point 1 cm
+further back and 3.7 mm higher, the sides narrower, the top edge pushed 0.7 to 12 mm into the skin save two vertices at the
+mouth's corners, 1.7 mm out (no slit shows in the game). Step 12 gained `beard` in `head_reform.json`: the object's triangles
+join the head after its own (2054 now, one material, one UV layer). Each vertex reads FaceUV at its own position, so the beard
+shows the paint the skin under it would, and the guide draws it where it reads, in magenta; the 13 vertices within THROAT_R
+of FaceUV's axis (its back against the throat, where the cylinder's angle turns fast) are laid as the harmonic map between
+the others. The other rule tried, the open edge holding the UV of the skin it meets and the harmonic map inside it, read only
+a strip under the lower lip once his edge went under the skin: rays from inside the chin meet the mouth first. The weights
+are the nearest point of the main skin, smoothed eight passes with the open edge held (the Head bone 0.73 to 0.92); the
+normals its own, smooth. corp_male, soldier_male and biker_female rebuild byte for byte with the new step 12, and so does
+biker_male without the entry. Seen on PLAYGROUND's guard 6 in four views, engine and showcase. His head PNG is unchanged.

@@ -208,10 +208,12 @@ rerunning two steps from `$T/paint_key`.
   **Her face, ponytail and body: the Director's paint, installed on 2026-12-11** (nothing rebuilt, Godot's reimport only).
   The head PNG (2048) and the hair PNG (1024, his PSD's size) are his PSDs' merged images exactly, the guides hidden; his
   head PSD's guide layer is the current guide. He retouched the body map in Blender's Texture Paint (the hands, the neck,
-  the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. Open, for him: a spike
-  of skin at px 317-326, 388-399 of the body map (1024, from the top left) is read by two trouser triangles on the left hip,
-  beside the left hand; it shows as a skin-coloured triangle on the jeans from behind (the hand's own texels start below
-  it).
+  the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. Open: a spike of skin
+  at px 317-326, 388-399 of the body map (1024, from the top left) shows as a skin-coloured triangle on the jeans, at the
+  left hip, from behind. Tripo's UVs lay two trouser triangles (centres 0.07, 0.066, 0.50-0.51) over one of the left wrist
+  (0.166, -0.007, 0.53), so paint cannot fix it (blue would stain the wrist): the trouser triangles' UV has to move. It is
+  the only overlap on her body that shows (73 pairs of triangles share 789 texels, the others close in colour on both
+  sides).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

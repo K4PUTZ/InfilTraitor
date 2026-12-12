@@ -491,3 +491,9 @@ overlay is the editor's viewport layer. The editor's own plan decides placement 
 
 None blocking CR-1. The HUD's 3 × 3 design (which panel in which region, per shape, handedness) is `INTERFACE_MASTER_PLAN`'s, to be
 designed with the Director when the interface work starts.
+
+**Seen on 2026-12-12, cause not found:** `capture.py --map PLAYGROUND --still guard_4 --mode detail --view N --profile showcase`
+gave one picture in three boots until 00:43 (mean brightness 74.58) and, from 00:45 on, another in five: a bluish dark over the far
+side of the frame (× 0.68 at the top, × 0.96 at the foot; it looks like the vision fog) and the officer's coat lights on. The E, S
+and W stills did not change, nor did the code or the map, and the two models compared gave 0 px of difference inside the second
+state. Before reading a before / after pair of stills, compare the whole frame's brightness: the pair must come from one state.

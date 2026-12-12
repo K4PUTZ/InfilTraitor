@@ -171,7 +171,9 @@ if any(len(p.vertices) != 3 for p in me.polygons):
     fail("the head is not triangulated")
 # head_reform.json's `drop_faces`: triangles taken out of the head, each the one whose centre is nearest a point (within
 # NEAR_DROP), for a defect hidden under the collar that the neck's layout cannot take (soldier_male's nape: two triangles
-# touching at one vertex; the Director, 2026-12-09: accept the small fault on these, the tool's fix is for POLISH)
+# touching at one vertex; the Director, 2026-12-09: accept the small fault on these, the tool's fix is for POLISH), or a
+# triangle Tripo left twice: its loose edge hangs on the hole beside it, which `fill_holes` then cannot walk as one loop
+# (biker_female's mouth corner, 2026-12-12)
 drops = []
 for d_ in cfg.get("drop_faces", []):
     q = Vector(d_["near"])

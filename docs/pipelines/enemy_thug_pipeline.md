@@ -128,7 +128,9 @@ rerunning two steps from `$T/paint_key`.
     the main skin (her lone triangles under the ponytail's root, corp_male's mouth) keeps FaceUV; one of hers shares the
     nape's band, skin on skin. A hole Tripo left in the head's surface is closed here too, named in `head_reform.json`'s
     `fill_holes` (`{"name", "near": [x, y, z]}` at the hole's centre, one entry per side on a mirrored head): its triangles stay on FaceUV
-    and take their vertices' normals (biker_male's temples, 2026-12-10). A beard where Tripo made a plain chin is a piece of
+    and take their vertices' normals (biker_male's temples, 2026-12-10). Where Tripo also left a triangle twice beside the
+    hole, the extra one's loose edge spoils the hole's loop and the step fails: `drop_faces` (`{"name", "near"}` at its
+    centre) takes it out first (biker_female's mouth corner, 2026-12-12). A beard where Tripo made a plain chin is a piece of
     its own: `head_reform.json`'s `beard` (`{"blend": "BEARD_<NAME>.blend", "object": "Beard"}`, a file in `work/`) is
     joined into the head. The file is step 15's view file with a mesh object added, shaped by the Director (Edit Mode with X
     mirror; he may add or delete vertices), its top edge pushed into the skin: the log counts the edge's vertices left out of
@@ -194,7 +196,7 @@ rerunning two steps from `$T/paint_key`.
   fourth button came out 0.1 mm higher (z 0.6787 against the tool's 0.6786): one texel at a dot's edge. `face_colours.json`
   keeps 0.6787, the value that made the installed map.
 
-## Where each thug stands (2026-12-11)
+## Where each thug stands (2026-12-12)
 
 - **corp_male**: done through step 15, the reference (his face painted, the buttons on the painted ones).
 - **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
@@ -220,6 +222,14 @@ rerunning two steps from `$T/paint_key`.
   2 texels, a speck seen close in Blender) moved 5.5 px. Two UVs of the GLB changed; no fold left on her body differs in
   colour. Her view file was made again on the new UV (Director: *"Pode trocar"*, 2026-12-12). The other three thugs, probed
   the same day: corp_male one (23 dark texels at the back of the belt), soldier_male and biker_male none.
+  **The hole at the left corner of her mouth** (the Director, 2026-12-12: *"Tem um buraco na malha proximo ao canto da
+  boca"*) is in Tripo's own stack: a quad of 3 mm missing, and a triangle beside it there twice. `drop_faces` and
+  `fill_holes` closed it: 1 triangle out, 2 in, every other triangle's UV and weights as they were, his paint untouched.
+  Two more of the same origin are open on her face, seen close up only: the right brow's inner end (-0.0079, -0.0504,
+  0.9126; the same two entries close it, tried in `temp/`) and, smaller, the left eye's outer corner (0.0223, -0.0445,
+  0.9107; its open edges make no loop, so `fill_holes` cannot take it). The men's heads have specks of 1-3 mm on or
+  beside the mouth's line, biker_male under the eyes too. Found by casting rays at the face from 55 directions: a ray that
+  meets a face from its inside first went through a hole.
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

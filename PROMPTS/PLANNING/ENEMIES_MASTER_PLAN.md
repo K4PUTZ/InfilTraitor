@@ -1249,4 +1249,5 @@ Vamos incorporar"*): his PNGs, Godot's reimport, nothing rebuilt; seen on PLAYGR
 is his paint now (steps 7-10 would write over it). Where things stand: `docs/pipelines/enemy_thug_pipeline.md`. A
 skin-coloured triangle on her jeans (the light build's unwrap folding the trousers over her wrist on the body map) was fixed
 on 2026-12-12 by step 12's new `body_uv`, which moves corners of the body's UV (two of hers); his paint untouched, her view
-file made again on the new UV.
+file made again on the new UV. A hole beside the left corner of her mouth, Tripo's, was closed the same day by `drop_faces`
+and `fill_holes`; the smaller ones left on the four heads are listed in the pipeline's status.

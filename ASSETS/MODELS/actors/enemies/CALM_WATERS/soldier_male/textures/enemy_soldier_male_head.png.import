@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgl02sas1qoka"
-path="res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.ctex"
+path.bptc="res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.bptc.ctex"
+path.astc="res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://ASSETS/MODELS/actors/enemies/CALM_WATERS/soldier_male/textures/enemy_soldier_male_head.png"
-dest_files=["res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.ctex"]
+dest_files=["res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.bptc.ctex", "res://.godot/imported/enemy_soldier_male_head.png-3535de22cb6a8bb216c5f4a8455a8d3d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -37,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

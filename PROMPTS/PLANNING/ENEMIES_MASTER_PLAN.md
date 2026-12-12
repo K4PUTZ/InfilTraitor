@@ -1121,8 +1121,8 @@ from the session's scratchpad: `enemy_view_blend.py` (his view file, never over 
 detail modelled or painted, and where) and `enemy_find_dots.py` (painted spots to `front_points`). Run once each on corp: the
 probe and the finder give the five buttons again (the fourth 0.1 mm higher in the session's probe, one edge texel; the JSON
 keeps the value that made the map). Open: the head map imports with Godot's default (2048, lossless, no mipmaps, ~16 MiB),
-the guard's at 1024 VRAM-compressed with mipmaps; one convention is owed before more heads (record:
-`PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).
+the guard's at 1024 VRAM-compressed with mipmaps; one convention is owed before more heads (settled on 2026-12-12, this
+section's last list; record: `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).
 
 **The other three keys, and biker_female's mesh (2026-12-08/09).** The Director corrected the keys of biker_male (309 faces
 relabelled), soldier_male and biker_female, and had Tripo's loose shirt button taken off every mesh (*"Esse botão que vem do
@@ -1264,26 +1264,31 @@ they are.
 - **His:** biker_female's freckles, the flush under them and the forehead are in (2026-12-12, *"pode commitar as sardas"*).
   Three files of his wait in the working tree, read by nothing in the game: `HEAD_BODY_CORP_MALE.blend`,
   `HEAD_BODY_BIKER_FEMALE.blend` and the soldier's head JPG.
-- **The head maps' import, owed since 2026-12-07: compared in the game on 2026-12-12, waiting for the Director's look.** The
-  four heads are 2048, lossless, with no mipmaps: 16 MiB of video memory each (Godot turns RGB8 into RGBA8). Sixteen shots of
-  the heads, the four views, at the player's closest zoom (1.2) and the densest phone's pixels (1440 wide); two runs of the
-  same import give the same picture to the pixel. Each compressed row is the phone's own file, drawn on the Mac, and PLAYGROUND's
-  textures are read from the engine there.
+- **The head maps' import: settled on 2026-12-12 for the five heads (Director, on the blind sheet: *"Sim, nos cinco"*).** High
+  quality compression (ASTC on the phone, BC7 on the Mac), no mipmaps: `compress/mode=2`, `compress/high_quality=true`,
+  `mipmaps/generate=false`, `detect_3d/compress_to=0` (the editor's 3D detection would turn the mipmaps on). Godot's default for a
+  new PNG is lossless: 16 MiB of video memory for a 2048 head. Compared first in the game, sixteen shots at the player's closest
+  zoom (1.2) and the densest phone's pixels (1440 wide); each compressed row is the phone's own file, drawn on the Mac:
 
-  | Import | Each head | All textures | Against today's look |
-  |---|---|---|---|
-  | today: lossless | 16 MiB | 106.4 MiB | |
-  | **proposed: high quality** (ASTC on the phone, BC7 on the Mac), no mipmaps | 4 MiB | 58.4 MiB | no mean shift; largest dE 5.8, 995 px over 2.3 in the sixteen shots |
-  | plain (ETC2), no mipmaps | 2 MiB | 50.4 MiB | biker_male's head 2.3 to 4.1 of 255 redder; 32 913 px over 2.3 |
-  | plain, with mipmaps (the body maps' import) | 2.7 MiB | 53.1 MiB | a skin-coloured star on top of the head |
+  | Import | Each head | Against the lossless look |
+  |---|---|---|
+  | lossless (until 2026-12-12) | 16 MiB | |
+  | **high quality, no mipmaps (the game's now)** | 4 MiB | no mean shift; largest dE 5.8, 995 px over 2.3 in the sixteen shots |
+  | plain (ETC2), no mipmaps | 2 MiB | biker_male's head 2.3 to 4.1 of 255 redder; 32 913 px over 2.3 |
+  | plain, with mipmaps (the body maps' import) | 2.7 MiB | a skin-coloured star on top of the head |
 
   - ⚠️ **Never mipmaps on a FaceUV head.** At the crown each triangle spans up to half of the map's width, so the GPU picks a
-    level whose texel covers 64 px or more, and the forehead's skin shows in the hair. Lossless with mipmaps does the same.
-  - **The FID guard has it in the game today**, small (brown streaks on the crown; his head has had mipmaps since 2026-11-20).
-    Without them the streaks are gone and his face is sharper.
-  - If he agrees, for the five heads: `compress/mode=2`, `compress/high_quality=true`, `mipmaps/generate=false` and
-    `detect_3d/compress_to=0` (the editor's 3D detection would turn the mipmaps on). Not seen on the Moto: the game has no ASTC
-    texture yet.
+    level whose texel covers 64 px or more, and the forehead's skin shows in the hair. Lossless with mipmaps does the same. The
+    FID guard had it in the game from 2026-11-20 (brown streaks on the crown); gone now, and his face is sharper.
+  - **On the Moto** (release APKs, two alternated rounds, zoom 1.2): a thug's head moves by at most 7 of 255; the FID guard's
+    is the intended change. The load is 0.6 to 1.1 s shorter (11.4-11.6 to 10.5-10.8 s); the APK is 12 MB larger (151.4 to
+    163.5 MB: the lossless file was a WebP).
+  - **The Moto's total memory did not fall** (TOTAL PSS 1 011 MiB at its peak before, 1 013 after), though the engine uses 49 MiB
+    less: the four thugs together still make the phone open a 256 MiB block. What closes it was tested the same day (the four
+    heads at 1024 and the Agent's textures compressed: 738-764 MiB) and waits for the Director:
+    `PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-12 block.
+  - The light gate saw it as it should: 44 px over 8 of 255, all on one FID guard's head (SEG_TYPICAL turned to E); the baseline
+    taken again, `verify.py look` green.
 - **Next, planned:** the club test on a thug (the end of this section's first part); the FID guard's Black head on corp_male's
   body, with dark hands.
 - **The enemies' engine half** (§12.15): faction, rank and the clothes' palette by map data (the four are `&"agency"` still), and a

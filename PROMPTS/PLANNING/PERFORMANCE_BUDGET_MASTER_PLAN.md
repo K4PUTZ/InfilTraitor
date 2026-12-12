@@ -3,6 +3,28 @@
 
 > ⏭️ **2026-11-10 — WHAT GETS MEASURED (Director).** A cost is measured only when one change could move processing or memory by more than 5 % on its own (about 1.7 ms of the frame or 51 MiB on the Moto). Smaller details are not measured and not listed as owed; the whole engine is reviewed at the end of M7.0's optimization, before the beta and the playtests (`docs/production/milestones.md`).
 
+> ⏭️ **2026-12-12 — PLAYGROUND ON THE MOTO IS AT THE CEILING: THE FOUR THUGS OPEN THE 256 MiB BLOCK.** Found while the enemies' head
+> maps were compressed (`ENEMIES_MASTER_PLAN` §12.16). Before the thugs (the aim dome's logs, 2026-11-29/30) PLAYGROUND peaked at GL
+> mtrack 211-221 MiB and TOTAL PSS 762-863. Moto g04s, release APKs, portrait, zoom 0.5, Godot 4.7.2; the first boot after each install is not read:
+>
+> | Build | Engine video, peak / steady | GL mtrack | TOTAL PSS | Boots |
+> |---|---|---|---|---|
+> | the thugs' heads lossless (until 2026-12-12) | not traced / 224.7 | 451-468 | 998-1 011 | 2 |
+> | **the thugs' heads compressed (the game now)** | 181.2 / 176.0 | 454-468 | 996-1 013 | 3 |
+> | the same, the four heads at 1024 | 164.6 / 156.0 | 455-468 | 995-1 009 | 1 |
+> | the same, and the Agent's 12 textures compressed | 153.9 / 145.3 | 198-212 | **738-764** | 2 |
+> | no thugs | 155.9 / 147.3 | 198-212 | 725-737 | 1 |
+>
+> - On this map the block opens somewhere between 156 and 165 MiB of the engine's PEAK use, reached at the second drawn frame
+>   (`MEM_STAGES=1`, `[MEM-TRACE]`), not at the ~215-219 §0c item 1 read on OCCLUSION_ROOM. While the block is open a saving does not
+>   show in PSS; crossing the point, either way, is worth ~260 MiB.
+> - **Tested, not in the game, the Director's call:** the four heads at 1024 (`process/size_limit=1024`; his PNGs stay 2048) and the
+>   male light Agent's 12 textures with the heads' import (lossless today; the female's would go with them, untested). On the Moto at zoom 1.2 the Agent moves by at most
+>   7 of 255, the thugs' heads by 2 to 22 px over 8. The margin is thin (2 to 11 MiB): the next distinct character may open the
+>   block again, so a distinct character is counted here before it goes on a map.
+> - The same day SEG_HEAVY (no thugs) read GL 258-276 and PSS 857-871, against 757 on 2026-10-09 (§0f): inside the ceiling, one boot,
+>   the cause of the +110 not looked for.
+
 > ⏭️ **2026-10-19 — GODOT 4.7.2: EVALUATED, THEN THE PROJECT SWITCHED (Director: "ainda é bom ter a última versão"; "pode trocar").**
 > `/Applications/Godot.app` is 4.7.2 (templates `4.7.2.stable`, SHA-512 checked); 4.6.1 is kept as `/Applications/Godot_4.6.1.app`, and
 > `project.godot` says `4.7`. Every device baseline in this plan was taken on 4.6.1; the A/B below says they still hold. The project was evaluated on a

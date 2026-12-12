@@ -168,6 +168,9 @@ rerunning two steps from `$T/paint_key`.
     figure's load), and the thug in a map's `actors.bodies` (PLAYGROUND: guard 8 is corp_male).
     Then `Godot --headless --path . --import` (a changed PNG or GLB reaches a capture only after it) and
     `capture.py --map PLAYGROUND --still guard_<n> --mode detail --view all [--profile showcase]`, cropped on the figure.
+    **The head map's import** (2026-12-12, the five heads): Godot imports a new PNG lossless, 16 MiB of video memory. In
+    `enemy_${N}_head.png.import` set `compress/mode=2`, `compress/high_quality=true`, `mipmaps/generate=false` and
+    `detect_3d/compress_to=0`, then `--import` again. A repaint of the PNG keeps them.
 15. **His view file**: `$B -b -P $X/enemy_view_blend.py -- $D/game/<GLB> $D/textures/enemy_${N}_head.png $D/textures/enemy_${N}_body.png <new.blend> <check.png>`.
     The game GLB at rest, wearing both PNGs by path (Image > Reload, Alt+R), and `enemy_${N}_hair.png` beside the body
     map when the head has `Enemy_hair`; it refuses to write over an existing file.

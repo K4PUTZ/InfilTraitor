@@ -1266,14 +1266,16 @@ they are.
   `HEAD_BODY_BIKER_FEMALE.blend` and the soldier's head JPG.
 - **The head maps' import: settled on 2026-12-12 for the five heads (Director, on the blind sheet: *"Sim, nos cinco"*).** High
   quality compression (ASTC on the phone, BC7 on the Mac), no mipmaps: `compress/mode=2`, `compress/high_quality=true`,
-  `mipmaps/generate=false`, `detect_3d/compress_to=0` (the editor's 3D detection would turn the mipmaps on). Godot's default for a
+  `mipmaps/generate=false`, `detect_3d/compress_to=0` (the editor's 3D detection would turn the mipmaps on). **Later the same day the
+  lighter version became the default (*"usar a versão mais leve como default"*): `process/size_limit=1024` too, so the game reads the
+  four thugs' heads at 1024, 1 MiB each; the PNGs he paints stay 2048** (the FID guard's is 1024 already). Godot's default for a
   new PNG is lossless: 16 MiB of video memory for a 2048 head. Compared first in the game, sixteen shots at the player's closest
   zoom (1.2) and the densest phone's pixels (1440 wide); each compressed row is the phone's own file, drawn on the Mac:
 
   | Import | Each head | Against the lossless look |
   |---|---|---|
   | lossless (until 2026-12-12) | 16 MiB | |
-  | **high quality, no mipmaps (the game's now)** | 4 MiB | no mean shift; largest dE 5.8, 995 px over 2.3 in the sixteen shots |
+  | **high quality, no mipmaps (the game's, at 2048)** | 4 MiB | no mean shift; largest dE 5.8, 995 px over 2.3 in the sixteen shots |
   | plain (ETC2), no mipmaps | 2 MiB | biker_male's head 2.3 to 4.1 of 255 redder; 32 913 px over 2.3 |
   | plain, with mipmaps (the body maps' import) | 2.7 MiB | a skin-coloured star on top of the head |
 
@@ -1283,10 +1285,10 @@ they are.
   - **On the Moto** (release APKs, two alternated rounds, zoom 1.2): a thug's head moves by at most 7 of 255; the FID guard's
     is the intended change. The load is 0.6 to 1.1 s shorter (11.4-11.6 to 10.5-10.8 s); the APK is 12 MB larger (151.4 to
     163.5 MB: the lossless file was a WebP).
-  - **The Moto's total memory did not fall** (TOTAL PSS 1 011 MiB at its peak before, 1 013 after), though the engine uses 49 MiB
-    less: the four thugs together still make the phone open a 256 MiB block. What closes it was tested the same day (the four
-    heads at 1024 and the Agent's textures compressed: 738-764 MiB) and waits for the Director:
-    `PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-12 block.
+  - **The Moto's total memory** did not fall with the 2048 heads (TOTAL PSS 1 011 MiB at its peak before, 1 013 after): the four
+    thugs together still made the phone open a 256 MiB block. The four heads at 1024 and both light Agents' textures compressed close
+    it: **738-767 MiB, in the game since 2026-12-12**. Numbers, the thin margin and the "high" tier he asked to evaluate (uncompressed
+    enemies on strong phones: possible, no visible gain): `PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-12 block and §1a.
   - The light gate saw it as it should: 44 px over 8 of 255, all on one FID guard's head (SEG_TYPICAL turned to E); the baseline
     taken again, `verify.py look` green.
 - **Next, planned:** the club test on a thug (the end of this section's first part); the FID guard's Black head on corp_male's

@@ -1321,7 +1321,9 @@ themselves; what sound does in play is M6.0, the music is SOUNDTRACK. Visual and
   tier, cosmetic density, particle caps, render scale, ...), built when the
   features exist. `PERFORMANCE_BUDGET_MASTER_PLAN` PB-8 (the mechanism's first
   members are `CosmeticDensity` and `FrameRate`); PB-5 measured that the segment
-  fits both handsets WITHOUT a profile, so this is quality headroom, not a fit.
+  fits both handsets WITHOUT a profile, so this is quality headroom, not a fit. A "high"
+  with the enemies' heads uncompressed was evaluated on 2026-12-12 (§1a there): it works,
+  costs 16 MiB a head against 1, and shows no gain; anti-aliasing is the candidate that does.
 - **Offline cook of FIXED maps / segments — to consider** *(Director-assigned
   2026-10-09)*. Write a fixed segment's `VoxelStore` and light-plane bytes at
   export and load them instead of rebuilding: measured worth up to ~1.9 s of a

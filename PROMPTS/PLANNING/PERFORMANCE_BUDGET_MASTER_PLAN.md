@@ -3,25 +3,30 @@
 
 > ⏭️ **2026-11-10 — WHAT GETS MEASURED (Director).** A cost is measured only when one change could move processing or memory by more than 5 % on its own (about 1.7 ms of the frame or 51 MiB on the Moto). Smaller details are not measured and not listed as owed; the whole engine is reviewed at the end of M7.0's optimization, before the beta and the playtests (`docs/production/milestones.md`).
 
-> ⏭️ **2026-12-12 — PLAYGROUND ON THE MOTO IS AT THE CEILING: THE FOUR THUGS OPEN THE 256 MiB BLOCK.** Found while the enemies' head
+> ⏭️ **2026-12-12 — PLAYGROUND ON THE MOTO: THE FOUR THUGS OPENED THE 256 MiB BLOCK, THE LIGHT TEXTURES CLOSED IT.** Found while the enemies' head
 > maps were compressed (`ENEMIES_MASTER_PLAN` §12.16). Before the thugs (the aim dome's logs, 2026-11-29/30) PLAYGROUND peaked at GL
 > mtrack 211-221 MiB and TOTAL PSS 762-863. Moto g04s, release APKs, portrait, zoom 0.5, Godot 4.7.2; the first boot after each install is not read:
 >
 > | Build | Engine video, peak / steady | GL mtrack | TOTAL PSS | Boots |
 > |---|---|---|---|---|
 > | the thugs' heads lossless (until 2026-12-12) | not traced / 224.7 | 451-468 | 998-1 011 | 2 |
-> | **the thugs' heads compressed (the game now)** | 181.2 / 176.0 | 454-468 | 996-1 013 | 3 |
+> | the thugs' heads compressed at 2048 | 181.2 / 176.0 | 454-468 | 996-1 013 | 3 |
 > | the same, the four heads at 1024 | 164.6 / 156.0 | 455-468 | 995-1 009 | 1 |
-> | the same, and the Agent's 12 textures compressed | 153.9 / 145.3 | 198-212 | **738-764** | 2 |
-> | no thugs | 155.9 / 147.3 | 198-212 | 725-737 | 1 |
+> | **the four heads at 1024 and the light Agents' textures compressed (the game now): the male** | 153.9 / 145.3 | 198-212 | **738-767** | 4 |
+> | **the same, the female** | 153.9 / 145.3 | 198-212 | **748-760** | 2 |
+> | no thugs, the Agent's textures lossless | 155.9 / 147.3 | 198-212 | 725-737 | 1 |
 >
 > - On this map the block opens somewhere between 156 and 165 MiB of the engine's PEAK use, reached at the second drawn frame
 >   (`MEM_STAGES=1`, `[MEM-TRACE]`), not at the ~215-219 §0c item 1 read on OCCLUSION_ROOM. While the block is open a saving does not
 >   show in PSS; crossing the point, either way, is worth ~260 MiB.
-> - **Tested, not in the game, the Director's call:** the four heads at 1024 (`process/size_limit=1024`; his PNGs stay 2048) and the
->   male light Agent's 12 textures with the heads' import (lossless today; the female's would go with them, untested). On the Moto at zoom 1.2 the Agent moves by at most
->   7 of 255, the thugs' heads by 2 to 22 px over 8. The margin is thin (2 to 11 MiB): the next distinct character may open the
->   block again, so a distinct character is counted here before it goes on a map.
+> - **The light version is the game's default (Director, 2026-12-12: *"usar a versão mais leve como default"*):** the four heads at 1024
+>   (`process/size_limit=1024`; his PNGs stay 2048) and the 11 maps each light Agent draws with the heads' import (they were lossless).
+>   On the Moto at zoom 1.2 the Agent moves by at most 13 of 255, one pixel over 8; a thug's head by 2 to 22 px over 8. The APK went
+>   from 163.5 to 155.0 MB. The "high" he asked about is evaluated in §1a.
+> - **The margin is thin: 2 to 11 MiB.** A new distinct thug costs about 2.2 MiB (head 1.0, body map 0.7, mesh 0.5), so one to five
+>   more on this map open the block again: a distinct character is counted here before it goes on a map. A margin that is cheap to
+>   take back when it is needed: the FID guard's GLB still loads its own two maps (2.7 MiB) although the game replaces both at load
+>   (`TRIPO_BY_FAMILY`'s `maps`).
 > - The same day SEG_HEAVY (no thugs) read GL 258-276 and PSS 857-871, against 757 on 2026-10-09 (§0f): inside the ceiling, one boot,
 >   the cause of the +110 not looked for.
 
@@ -394,6 +399,41 @@ Every multi-device game ships quality tiers; the cost is acceptable when a tier 
 
 **Cheap to change later (do not pre-optimise):** texture resolution and mipmaps per tier, cosmetic density, instance sharing, prop LOD. **Expensive to change later (decide now):** the unit of load (settled: a segment), the per-actor budget (A1b: the agent model, the guards share a rig?), the voxel conventions that decide how many claims a prop and a wall cost, the cell-plane size, what is built at load versus on demand.
 
+### 1a. A "high" texture tier for the enemies: evaluated 2026-12-12, NOT built
+
+Director: *"deixar aberta a possibilidade de colocar no 'high' para dispositivos mais potentes, de maneira que os inimigos poderiam
+entrar sem compressão. Mas avalie se isso vai ser muito custoso em termos de gerenciamento de mídia e memoria."*
+
+**How it would work, tried on the Moto:** a second PCK holding the same `res://` paths (the `.import` and `.ctex` files of a heavier
+export of the SAME PNGs), mounted at boot with `ProjectSettings.load_resource_pack()`. No loader changes, no second art: a script
+writes the pack from two exports, so it is a derivation (§1). It must be mounted before the main scene loads, or what is already
+preloaded keeps the light version. It mounts in 13 to 27 ms and works from inside the APK and from the app's folder on the phone, 0 errors.
+
+| The four thugs' heads, PLAYGROUND, Moto | Video memory per head | Engine video, peak / steady | TOTAL PSS | Package, per head | Boot to map |
+|---|---|---|---|---|---|
+| **light (the default): 1024 compressed** | 1 MiB | 153.9 / 145.3 | 739-753 | 1.05 MB | 9.6 s |
+| 2048 compressed | 4 MiB | 173.9 / 165.3 | 996-1 009 | 4.2 MB | 9.7 s |
+| 2048 uncompressed | 16 MiB | 222.9 / 214.3 | 996-1 010 | 1.3 MB (WebP inside) | 10.4-10.6 s |
+
+One boot per row (two for the uncompressed). The census prints 12 MiB for an uncompressed head: it counts the file's three channels,
+the GPU holds four.
+
+- **Media:** no new work for the artist. One more file to generate, test and keep in step with each repaint. For the campaign's ~45
+  distinct heads (~35 named characters and the ~10 shared humans, `MODEL_INVENTORY` §5, §7.1) the estimate is ~57 MB uncompressed or
+  ~189 MB compressed at 2048, on an APK of 155 MB.
+- **Who downloads it:** Google Play can send the heavier variant only to devices above a RAM floor and the default one to the others
+  ([device targeting](https://developer.android.com/guide/playcore/asset-delivery/device-targeting), marked beta when read on
+  2026-12-12). Not looked at: how Godot's export builds such a pack, and the App Store's side.
+- **What it buys:** nothing the eye finds. At the player's closest zoom on a 1440-wide phone, uncompressed against light moves 4 to 32 px
+  per view over 8 of 255; a thug's head is ~150 px high there and the 1024 map already has ~5.6 texels per pixel. 2048 starts to count when a
+  head is over ~560 px wide on the screen. With the head filling the screen, 2048 compressed against uncompressed is 0 px over 8.
+- **Recommendation:** keep the light version on every device; the 2048 PNGs stay the masters, so the tier stays open at no cost. If a
+  close-up (a portrait, a cutscene) ever wants more, ship 2048 COMPRESSED for that scene's characters, never uncompressed.
+- **What a "high" could show instead:** the board is drawn with no anti-aliasing. With MSAA 4x (`rendering/anti_aliasing/quality/msaa_3d=2`,
+  tried on the Mac the same day, same framing) 4 250 to 5 050 px per thug move over 8 of 255, against 7 to 29 for the uncompressed heads:
+  the outline of the bodies softens. It is a candidate for PB-8, not a ruling, and it has a defect to solve first: up to nine
+  skin-coloured dots along the hair's edge (the edge samples read the FaceUV map outside their triangle). Its cost on a phone is not measured.
+
 ## 2. The method: a budget is derived, never typed
 
 ```
@@ -417,7 +457,7 @@ A rule of thumb used only to frame the Director's choice, NOT a measurement: a f
 | **PB-5** ✅ (2026-10-09, §0h: fits on both handsets) | **The verdict**: PB-1's specs × PB-3's marginal costs, against PB-0's ceiling and the fixed cost. Fits / fits with a profile / does not fit. | Claude with the Director | one table, one decision |
 | **PB-6** 🟡 (begun 2026-10-08/09: facades L8, dead per-level plane textures, one Shader per source text, screen-free glass, snapshot flash, the aim's edge-set cache — §0c; NOT yet: the plane sized to the map, decal arrays, mesh budgets) | **Levers, one at a time, each measured** (only if PB-5 says so), in order of saving per loss of quality: (1) texture size and mipmaps per device tier (facades, decals); (2) the cell planes (512×512 for an 18×36 segment + ring is 224×368 cells: check a non-square or smaller plane); (3) the load staging (the native peak of ~450 MiB); (4) instance sharing of props and actors; (5) mesh budgets per prop slot. `COSMETIC_DENSITY` is measured NOT to be one. | Claude | each lever: MiB saved, ms, look change (capture) |
 | **PB-7** ✅ (2026-10-09, §0h: `segment_budget.py` in `verify.py quick`) | **Enforcement**: a per-segment memory budget checked the way `apk_audit.py --max-mb` checks the package (and the prop slot budgets of `PropValidator`), so new content cannot silently exceed the ceiling; a tier of `verify.py` or a standalone gate. | Claude | the check + its place in `verify.py` |
-| **PB-8** ⏭️ MOVED TO M7.0 (Director 2026-10-09: ultra / high / medium / low profiles switching features, once everything exists) 🟡 (first members: `FrameRate` — 30 default / 60 / uncapped in Options; candidate value: 3D render scale 0.7-0.8 for weak devices, Director 2026-10-09) | **The device-profile mechanism** (texture tier, density, particle caps from one setting at boot, default by device class). Built only if PB-5 needs it; `CosmeticDensity` is its first member. | Claude | `DeviceProfile` + the per-device defaults |
+| **PB-8** ⏭️ MOVED TO M7.0 (Director 2026-10-09: ultra / high / medium / low profiles switching features, once everything exists) 🟡 (first members: `FrameRate` — 30 default / 60 / uncapped in Options; candidate value: 3D render scale 0.7-0.8 for weak devices, Director 2026-10-09) | **The device-profile mechanism** (texture tier, density, particle caps from one setting at boot, default by device class). Built only if PB-5 needs it; `CosmeticDensity` is its first member. The texture tier was evaluated on 2026-12-12 (§1a: possible, cheap to keep open, no visible gain). | Claude | `DeviceProfile` + the per-device defaults |
 
 **Order and parallelism:** PB-0 and PB-1 first (the Director's input; nothing else makes sense without them). PB-2 and PB-3 need no Director input and can start the moment PB-1 names the content kinds. PB-4 is independent and cheap: it can run any time. PB-5 closes the study; PB-6 to PB-8 are conditional.
 

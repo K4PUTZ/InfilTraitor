@@ -233,6 +233,9 @@ ASSETS/**/*.blend2
 ASSETS/**/*.import
 # an enemy's painted atlas is read by the game itself (ActorMesh3D `atlas`): its import carries mipmaps + VRAM compression, so it is versioned
 !ASSETS/MODELS/actors/enemies/**/textures/*.png.import
+# the light Agents' maps, the PNGs Godot reads beside their GLB: their import carries the phone's compression (the Director, 2026-12-12), and a
+# clone without it would import them lossless again
+!ASSETS/MODELS/actors/agent/*/game/AGENT_*_LIGHT_*.png.import
 ASSETS/**/*.mp4
 ASSETS/**/*.mov
 ASSETS/**/*.wav

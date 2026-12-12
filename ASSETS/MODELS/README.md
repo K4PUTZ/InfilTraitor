@@ -23,7 +23,10 @@ actors/agent/<fig>/game/ + textures/ + actors/agent/shared/  the source of truth
   FEMALE_AGENT_BASE, MALE_AGENT_BASE  the clean bases: shirt, trousers, shoes, tie; no belt, hat, coat
   COAT_BASE                           the coat
   AGENT_<FIG>.glb, AGENT_<FIG>_LIGHT.glb  the built Agents (tools/asset_generation/tripo/build_agents.sh)
-  detail/, painted/                   their maps (ACTOR D87). The AGENT_*_<part>.png beside the GLBs are Godot's extractions, not versioned
+  detail/, painted/                   their maps (ACTOR D87)
+  AGENT_*_LIGHT_<fig>_<part>.png      beside the GLBs: what the GAME draws (Godot reads these, not the images inside the GLB, and does
+                                      not rewrite them when the GLB's image changes: replace both). Versioned since 2026-11-08, their
+                                      .import (the phone's compression) since 2026-12-12; `coat_light_ref` is a leftover nothing draws
 actors/agent/<fig>/base/  the two characters' base, OPEN while they are animated (ACTOR D102; frozen 2026-11-04 at D99/D101, last frozen at 2ee3cf25)
   AGENT_<FIG>_A.blend          the A pose with the coat, hand-finished
   AGENT_<FIG>_T.blend          the T pose with the coat, hand-finished (the former COAT_FIT_<FIG>_T_HAND.blend)

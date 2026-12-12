@@ -1251,3 +1251,24 @@ skin-coloured triangle on her jeans (the light build's unwrap folding the trouse
 on 2026-12-12 by step 12's new `body_uv`, which moves corners of the body's UV (two of hers); his paint untouched, her view
 file made again on the new UV. A hole beside the left corner of her mouth, Tripo's, was closed the same day by `drop_faces`
 and `fill_holes`; the smaller ones left on the four heads are listed in the pipeline's status.
+
+**The fine-tooth check, a step for every new model (Director, 2026-12-12: *"vamos lembrar de fazer esse pente fino no pipeline
+de importação de novos modelos"*).** `tools/asset_generation/tripo/enemy_mesh_check.py`, the pipeline's step 12b, run before he
+paints: it finds the holes seen from outside and the body map's folds, prints the `head_reform.json` entries that fix them, and
+writes a sheet with every hole in magenta. Run on the GLBs from before three fixes that had been found by eye, it lists them all
+(the temples 41 mm² each, the two folds on the jeans, the mouth 5.5 mm²) with the entries that fixed them; on Tripo's cut
+figures (step 1) the temples and the mouth are already there.
+
+**What is left on the four thugs (2026-12-12).** The four are in the game with the Director's faces, and he accepted the meshes as
+they are.
+- **His:** biker_female's head PNG has newer paint (freckles) than the one committed; it is committed on his word. Two files of
+  his wait in the working tree: `HEAD_BODY_CORP_MALE.blend` and the soldier's head JPG, read by nothing.
+- **The head maps' import, owed since 2026-12-07 and now over the 5 % line.** The four heads are 2048, lossless, with no mipmaps:
+  16 MiB of video memory each (Godot turns RGB8 into RGBA8), 64 MiB with the four on one map, against 2.7 MiB each compressed
+  with mipmaps as the FID guard's is. Arithmetic, not measured on the Moto.
+- **Next, planned:** the club test on a thug (the end of this section's first part); the FID guard's Black head on corp_male's
+  body, with dark hands.
+- **The enemies' engine half** (§12.15): faction, rank and the clothes' palette by map data (the four are `&"agency"` still), and a
+  weapon in sight (§5a), which waits for GAMEPLAY-01 and the carry poses (`MOVEMENT` §11.6 step 11).
+- **At POLISH-01:** the neck's layout under the high collars (biker_male, soldier_male); a skin-coloured speck on soldier_male's
+  shirt beside the left armpit (about 3 px in a showcase capture); a batch model made again on its own where it deserves it.

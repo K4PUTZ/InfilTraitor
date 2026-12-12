@@ -22,6 +22,8 @@ commits of 2026-12-09.
   a later edit): [`enemy_face_workflow.md`](enemy_face_workflow.md) step 4.
 - **Small pieces get the colour he names** (an undershirt in a V, a belt, a buckle), and buttons are small dots repeated on the
   placket, ON the buttons the drawing painted (2026-12-06/07).
+- **Every new model gets the fine-tooth check** (2026-12-12: *"vamos lembrar de fazer esse pente fino no pipeline de importação
+  de novos modelos"*): step 12b, before he paints.
 
 ## Paths
 
@@ -43,6 +45,8 @@ rerunning two steps from `$T/paint_key`.
 
 1. **Cut the stack** (§12.15): `$B -b -P $X/enemy_split_stack.py -- <stack.glb> $T/fit <name>:<female|male> ...`. The stack is
    `ASSETS/MODELS/actors/enemies/shared/source/THUGS1.glb`; each figure is scaled to the Agent base's height and centred.
+   Look at each cut figure with step 12b's tool, with no textures folder (`... -- $T/fit/$N.glb $T/mesh_check/fit_$N.png`):
+   Tripo's holes are already there, so a stack too broken to use is known before the Director paints a key.
 2. **The Agent's skeleton** (§12.15): `$B -b -P $X/enemy_skin_from_agent.py -- $T/fit/$N.glb <agent base GLB> $T/skin/$N.glb`.
    The limb check reads bone CAPSULES and only reports.
 3. **Tripo's segments** (§12.16): `$B -b -P $X/enemy_segment_labels.py -- <stack>-Segmented.glb $T/fit $T/segments $N`. The
@@ -142,6 +146,21 @@ rerunning two steps from `$T/paint_key`.
     and then triangles of two places read the same texels, which no paint can serve. Move the one whose colour is wrong onto
     texels the map already has in its colour, so the map (the Director's paint) stays as it is; the step checks that nothing
     is shared after the move and writes the body guide again (biker_female's left hip, 2026-12-12).
+
+    **12b. The fine-tooth check, on every new model, BEFORE the head PSD is made and the Director paints:**
+    ```bash
+    $B -b -P $X/enemy_mesh_check.py -- $D/game/ENEMY_<NAME>_LIGHT.glb $T/mesh_check/$N.png $D/textures     # about 50 s; changes nothing
+    ```
+    It looks at the figure from 180 directions and lists the holes seen from outside, the largest first, each with the
+    `drop_faces` / `fill_holes` entries that close it, and the folds of the body's UV that put a foreign colour on a triangle,
+    with the corners for `body_uv`. The sheet shows every hole in magenta, numbered as in the log.
+    - Put the entries it offers into `head_reform.json`, each named for its place, run step 12 again, then the check again: those
+      holes are off the list. Where a `drop_faces` was needed, look at the sheet too.
+    - What no entry closes goes to the Director as the sheet and one line. The four thugs keep theirs (under "Where each
+      thug stands"). A hole of the BODY has no step that closes it yet.
+
+    Proved on the GLBs from before three fixes that had been found by eye: with nothing told, it lists biker_male's two temples,
+    biker_female's two folds on the jeans and the hole by her mouth, with the entries that fixed them.
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
@@ -190,6 +209,11 @@ rerunning two steps from `$T/paint_key`.
 - Tripo can leave a triangle out of the head's surface, and step 11's mirror copies the kept side's hole onto the other side
   (biker_male's temples, 12.6 x 6.3 mm, which the Director saw in his view file on 2026-12-10). The guide shows a hole as an
   empty (black) patch inside the head: look for one before the PSD goes to him, and close it with step 12's `fill_holes`.
+- Blender answers exit code 0 when a script dies with a traceback: read the end of the log, or put `--python-exit-code 1`
+  before `-P` (2026-12-12: step 12 died on soldier_male when a named hole and his throat's small one were filled in one run,
+  and said 0; fixed, the four thugs rebuild byte for byte).
+- Never turn on `render.use_persistent_data` in a script that renders many looks: Blender 5.2 loses the materials for whole
+  stretches of them, at random, and says nothing (2026-12-12, the check's first version). Step 12b stops if it ever happens.
 - Rerunning steps 7-10 rewrites the body map, so a body retouch in the PSD would be lost (carrying it is owed, §12.16). The face
   is safe: it lives in the head map since 2026-12-06.
 - `enemy_front_probe.py` renders with the Standard view transform. The session's first probe ran inside the key `.blend`, and its
@@ -225,11 +249,7 @@ rerunning two steps from `$T/paint_key`.
   **The hole at the left corner of her mouth** (the Director, 2026-12-12: *"Tem um buraco na malha proximo ao canto da
   boca"*) is in Tripo's own stack: a quad of 3 mm missing, and a triangle beside it there twice. `drop_faces` and
   `fill_holes` closed it: 1 triangle out, 2 in, every other triangle's UV and weights as they were, his paint untouched.
-  Two more of the same origin are open on her face, seen close up only: the right brow's inner end (-0.0079, -0.0504,
-  0.9126; the same two entries close it, tried in `temp/`) and, smaller, the left eye's outer corner (0.0223, -0.0445,
-  0.9107; its open edges make no loop, so `fill_holes` cannot take it). The men's heads have specks of 1-3 mm on or
-  beside the mouth's line, biker_male under the eyes too. Found by casting rays at the face from 55 directions: a ray that
-  meets a face from its inside first went through a hole.
+  Her view file is still the one from before it (the same UV, so his paint sits right; the hole shows in it).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel
@@ -248,4 +268,12 @@ rerunning two steps from `$T/paint_key`.
   byte, and so does biker_male without the entry). His head PNG is unchanged; his PSD's guide layer is still the guide
   without the beard (the new one is `work/enemy_biker_male_head_uv_guide.png`). His view file was made again by step 15
   on the bearded head (Director: *"Pode refazer"*).
-- **Next stacks**: four views (rulings above).
+- **What step 12b still lists on the four stays as it is** (the Director, 2026-12-12: *"Ja ta tudo ok, não precisa desses
+  detalhes"*; none shows in the game's captures): biker_female 4 holes of 1.4 to 5.7 mm² (over the right ear, the crown, the
+  left eye's outer corner, the right brow's inner end); biker_male 6 of 1.4 to 1.7 (the mouth's corners, the eyes);
+  corp_male 2 of 2.4 (the upper lip) and 2 triangles at the belt with 23 and 2 foreign texels; soldier_male 6 of 1.1 to 2.6
+  (the mouth and the eyes), 4 of 9.5 to 25 in the boots' soles, and 15.8 at the nape over the collar, where the five
+  triangles went on 2026-12-09. The entries offered for biker_female (three holes) and for the soldier's moustache were tried
+  in `temp/`: the holes closed, nothing else moved.
+- **What is left to do on the four**: `ENEMIES_MASTER_PLAN` §12.16, its last paragraph.
+- **Next stacks**: four views (rulings above), and step 12b.

@@ -367,6 +367,9 @@ if fills:
     neck |= set(into_neck)
     if named_fill:
         cn = old_cn + [None] * (len(me.loops) - nl0)
+        for fi in into_neck:     # a hole of the neck closed in the same run keeps the normals it has without a named one
+            for li in me.polygons[fi].loop_indices:
+                cn[li] = me.corner_normals[li].vector.copy()
         for fi in on_face:
             p = me.polygons[fi]
             for li, vi in zip(p.loop_indices, p.vertices):

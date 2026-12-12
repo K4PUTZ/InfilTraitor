@@ -189,12 +189,12 @@ rerunning two steps from `$T/paint_key`.
   fourth button came out 0.1 mm higher (z 0.6787 against the tool's 0.6786): one texel at a dot's edge. `face_colours.json`
   keeps 0.6787, the value that made the installed map.
 
-## Where each thug stands (2026-12-10)
+## Where each thug stands (2026-12-11)
 
 - **corp_male**: done through step 15, the reference (his face painted, the buttons on the painted ones).
 - **biker_female**: key corrected by the Director (2026-12-08), its mesh fixed in step 5 (the hair, the pocket); steps 6-12
-  installed on 2026-12-09 (no named colours, no buttons: none asked). Her head map is the rough bake (step 12's
-  `ENEMY_HEAD_BAKE=1`), a placeholder the game needs until his face (step 13).
+  installed on 2026-12-09 (no named colours, no buttons: none asked). Her head map was the rough bake (step 12's
+  `ENEMY_HEAD_BAKE=1`) until his face (step 13, below).
   For his paint, her head's triangles in the key's colours (`work/enemy_biker_female_head_uv_slots.png`,
   `enemy_head_slot_layer.py`, 2026-12-10): the ponytail's knot is the blue at the map's left and right edges, and the
   part hanging below the jaw line reads only the top row's first and last tenth.
@@ -205,6 +205,13 @@ rerunning two steps from `$T/paint_key`.
   scalp under the knot stay on the head map's top row. The other thugs and her build without the entry rebuild byte for
   byte. Her view file `work/HEAD_BODY_BIKER_FEMALE.blend` was made again by step 15 with the hair map (Director:
   *"Pode trocar"*, 2026-12-11).
+  **Her face, ponytail and body: the Director's paint, installed on 2026-12-11** (nothing rebuilt, Godot's reimport only).
+  The head PNG (2048) and the hair PNG (1024, his PSD's size) are his PSDs' merged images exactly, the guides hidden; his
+  head PSD's guide layer is the current guide. He retouched the body map in Blender's Texture Paint (the hands, the neck,
+  the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. Open, for him: a spike
+  of skin at px 317-326, 388-399 of the body map (1024, from the top left) is read by two trouser triangles on the left hip,
+  beside the left hand; it shows as a skin-coloured triangle on the jeans from behind (the hand's own texels start below
+  it).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

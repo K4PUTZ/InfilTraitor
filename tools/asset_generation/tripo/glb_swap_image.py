@@ -2,8 +2,10 @@
 # Why: re-dressing a finished Agent through Blender (tripo_surface.py) rewrites every mesh, and the coat's COLOR_0 (D94's push data) does not
 # survive it (its alpha written as 1.0, or the attribute exported as VEC3). A texture change needs no geometry: this re-packs the GLB's binary
 # chunk with the image's bufferView swapped and every offset shifted, the JSON otherwise unchanged.
+# THE GAME DRAWS THE PNG BESIDE THE GLB (`<glb>_<image name>.png`, extracted by Godot at the first import), not the image inside, and a reimport leaves
+# that PNG as it is: it is written here too when it exists (2026-12-12: the faces painted on 2026-11-08 had never reached the game).
 # Usage: python3 glb_swap_image.py <agent.glb> <image name in the GLB> <new.png>   (edits the GLB in place)
-import json, struct, sys
+import json, os, struct, sys
 
 path, name, png = sys.argv[1], sys.argv[2], sys.argv[3]
 b = open(path, "rb").read()
@@ -30,3 +32,7 @@ js += b" " * ((4 - len(js) % 4) % 4)
 glb = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(out)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(out), 0x004E4942) + out
 open(path, "wb").write(glb)
 print(f"[glb_swap_image] {path}: {name} <- {png} ({len(new)} bytes)")
+beside = f"{os.path.splitext(path)[0]}_{name}.png"
+if os.path.exists(beside):
+    open(beside, "wb").write(new)
+    print(f"[glb_swap_image] {beside}: the same image (what the game draws)")

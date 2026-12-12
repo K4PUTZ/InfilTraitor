@@ -250,6 +250,7 @@ rerunning two steps from `$T/paint_key`.
   boca"*) is in Tripo's own stack: a quad of 3 mm missing, and a triangle beside it there twice. `drop_faces` and
   `fill_holes` closed it: 1 triangle out, 2 in, every other triangle's UV and weights as they were, his paint untouched.
   Her view file is still the one from before it (the same UV, so his paint sits right; the hole shows in it).
+  Her freckles, the flush under them and the forehead came in a later save of his head PNG (2026-12-12).
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

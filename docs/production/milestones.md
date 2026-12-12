@@ -1268,6 +1268,9 @@ themselves; what sound does in play is M6.0, the music is SOUNDTRACK. Visual and
 - **From M6.05 (merged):** the finish of the guard and Agent animations, the particles (noise, detection, alerts), the UI's animation
   and polish.
 - **The coat's slivers** (deferred 2026-11-12) and the other items recorded as "for the final polish" in the plans.
+- **The four thugs' texture, looked at again** (Director, 2026-12-12: *"vamos revisitar a textura deles todos no polish"*):
+  corp_male, soldier_male, biker_male and biker_female, heads and bodies, with the small faults accepted until then
+  (`ENEMIES_MASTER_PLAN` §12.16, "What is left on the four thugs").
 - **The grenade aim dome's effect** (Director, 2026-11-30: *"Vamos refinar o efeito na fase de polish"*): the 3D dome was adopted
   with ONE look (LED crosses on the sphere, the strong glow, the curtain running up, the lat/long grid, a light at the impact on the
   faces inside, the walls' section grid). Refine it here. The variations tried while choosing it on 2026-11-29 were removed at

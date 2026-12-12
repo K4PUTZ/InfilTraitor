@@ -1261,8 +1261,9 @@ figures (step 1) the temples and the mouth are already there.
 
 **What is left on the four thugs (2026-12-12).** The four are in the game with the Director's faces, and he accepted the meshes as
 they are.
-- **His:** biker_female's head PNG has newer paint (freckles) than the one committed; it is committed on his word. Two files of
-  his wait in the working tree: `HEAD_BODY_CORP_MALE.blend` and the soldier's head JPG, read by nothing.
+- **His:** biker_female's freckles, the flush under them and the forehead are in (2026-12-12, *"pode commitar as sardas"*).
+  Three files of his wait in the working tree, read by nothing in the game: `HEAD_BODY_CORP_MALE.blend`,
+  `HEAD_BODY_BIKER_FEMALE.blend` and the soldier's head JPG.
 - **The head maps' import, owed since 2026-12-07 and now over the 5 % line.** The four heads are 2048, lossless, with no mipmaps:
   16 MiB of video memory each (Godot turns RGB8 into RGBA8), 64 MiB with the four on one map, against 2.7 MiB each compressed
   with mipmaps as the FID guard's is. Arithmetic, not measured on the Moto.
@@ -1270,5 +1271,6 @@ they are.
   body, with dark hands.
 - **The enemies' engine half** (§12.15): faction, rank and the clothes' palette by map data (the four are `&"agency"` still), and a
   weapon in sight (§5a), which waits for GAMEPLAY-01 and the carry poses (`MOVEMENT` §11.6 step 11).
-- **At POLISH-01:** the neck's layout under the high collars (biker_male, soldier_male); a skin-coloured speck on soldier_male's
-  shirt beside the left armpit (about 3 px in a showcase capture); a batch model made again on its own where it deserves it.
+- **At POLISH-01:** the texture of all four, looked at again (Director, 2026-12-12: *"vamos revisitar a textura deles todos no
+  polish"*); the neck's layout under the high collars (biker_male, soldier_male); a skin-coloured speck on soldier_male's shirt
+  beside the left armpit (about 3 px in a showcase capture); a batch model made again on its own where it deserves it.

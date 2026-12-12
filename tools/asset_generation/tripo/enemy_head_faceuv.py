@@ -888,7 +888,7 @@ if "body_uv" in cfg:
         left = foreign(fis)
         if left or any(turn(body_tri(fi)) * turned[fi] <= 0 for fi in fis):
             fail(f"body_uv {m_['name']}: after the move {left} texels still shared, or a triangle turned over")
-        print(f"[{TAG}] body_uv {m_['name']}: a corner of {len(fis)} triangles moved {np.abs((to - here) * BODY_N).max():.1f} px "
+        print(f"[{TAG}] body_uv {m_['name']}: a corner of {len(fis)} triangle{'s' if len(fis) > 1 else ''} moved {np.abs((to - here) * BODY_N).max():.1f} px "
               f"on the {BODY_N} body map; they shared {was} texels with triangles of another place, now none")
     bme.update()
     # the body's guide again: its triangles as enemy_face_island.py draws them (the head's islands are gone, the body has no head)

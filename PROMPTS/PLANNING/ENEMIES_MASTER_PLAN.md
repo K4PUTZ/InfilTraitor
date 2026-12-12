@@ -1248,4 +1248,5 @@ hands, the neck, the trousers' hem and the shoes) was installed on 2026-12-11 (*
 Vamos incorporar"*): his PNGs, Godot's reimport, nothing rebuilt; seen on PLAYGROUND's guard 4 in four views. Her body map
 is his paint now (steps 7-10 would write over it). Where things stand: `docs/pipelines/enemy_thug_pipeline.md`. A
 skin-coloured triangle on her jeans (the light build's unwrap folding the trousers over her wrist on the body map) was fixed
-on 2026-12-12 by step 12's new `body_uv`, which moves a corner of the body's UV; his paint untouched.
+on 2026-12-12 by step 12's new `body_uv`, which moves corners of the body's UV (two of hers); his paint untouched, her view
+file made again on the new UV.

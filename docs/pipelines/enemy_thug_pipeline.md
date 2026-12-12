@@ -216,9 +216,10 @@ rerunning two steps from `$T/paint_key`.
   the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. A skin-coloured
   triangle on her jeans at the left hip, seen from behind, was the light build's unwrap folding two trouser triangles over
   one of the left wrist (one island of 356 triangles): step 12's `body_uv` moved their corner 14 px onto the jeans' blue
-  (2026-12-12, Director: *"Sim, conserte"*), his PNG untouched; one UV of the GLB changed. The only fold left on her body
-  that differs in colour is 2 texels, not seen at play size. The other three thugs, probed the same day: corp_male one (23
-  dark texels at the back of the belt), soldier_male and biker_male none.
+  (2026-12-12, Director: *"Sim, conserte"*), his PNG untouched; a second corner (a trouser triangle under the sleeve's cuff,
+  2 texels, a speck seen close in Blender) moved 5.5 px. Two UVs of the GLB changed; no fold left on her body differs in
+  colour. Her view file was made again on the new UV (Director: *"Pode trocar"*, 2026-12-12). The other three thugs, probed
+  the same day: corp_male one (23 dark texels at the back of the belt), soldier_male and biker_male none.
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

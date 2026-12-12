@@ -214,6 +214,8 @@ rerunning two steps from `$T/paint_key`.
   and said 0; fixed, the four thugs rebuild byte for byte).
 - Never turn on `render.use_persistent_data` in a script that renders many looks: Blender 5.2 loses the materials for whole
   stretches of them, at random, and says nothing (2026-12-12, the check's first version). Step 12b stops if it ever happens.
+- A head map on FaceUV never has mipmaps: at the crown its triangles are stretched, the GPU picks a small level there, and the
+  forehead's skin shows as a star in the hair (2026-12-12, `ENEMIES_MASTER_PLAN` §12.16). The body map keeps its own.
 - Rerunning steps 7-10 rewrites the body map, so a body retouch in the PSD would be lost (carrying it is owed, §12.16). The face
   is safe: it lives in the head map since 2026-12-06.
 - `enemy_front_probe.py` renders with the Standard view transform. The session's first probe ran inside the key `.blend`, and its

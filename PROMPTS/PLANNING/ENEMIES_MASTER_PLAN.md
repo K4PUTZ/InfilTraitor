@@ -1264,9 +1264,26 @@ they are.
 - **His:** biker_female's freckles, the flush under them and the forehead are in (2026-12-12, *"pode commitar as sardas"*).
   Three files of his wait in the working tree, read by nothing in the game: `HEAD_BODY_CORP_MALE.blend`,
   `HEAD_BODY_BIKER_FEMALE.blend` and the soldier's head JPG.
-- **The head maps' import, owed since 2026-12-07 and now over the 5 % line.** The four heads are 2048, lossless, with no mipmaps:
-  16 MiB of video memory each (Godot turns RGB8 into RGBA8), 64 MiB with the four on one map, against 2.7 MiB each compressed
-  with mipmaps as the FID guard's is. Arithmetic, not measured on the Moto.
+- **The head maps' import, owed since 2026-12-07: compared in the game on 2026-12-12, waiting for the Director's look.** The
+  four heads are 2048, lossless, with no mipmaps: 16 MiB of video memory each (Godot turns RGB8 into RGBA8). Sixteen shots of
+  the heads, the four views, at the player's closest zoom (1.2) and the densest phone's pixels (1440 wide); two runs of the
+  same import give the same picture to the pixel. Each compressed row is the phone's own file, drawn on the Mac, and PLAYGROUND's
+  textures are read from the engine there.
+
+  | Import | Each head | All textures | Against today's look |
+  |---|---|---|---|
+  | today: lossless | 16 MiB | 106.4 MiB | |
+  | **proposed: high quality** (ASTC on the phone, BC7 on the Mac), no mipmaps | 4 MiB | 58.4 MiB | no mean shift; largest dE 5.8, 995 px over 2.3 in the sixteen shots |
+  | plain (ETC2), no mipmaps | 2 MiB | 50.4 MiB | biker_male's head 2.3 to 4.1 of 255 redder; 32 913 px over 2.3 |
+  | plain, with mipmaps (the body maps' import) | 2.7 MiB | 53.1 MiB | a skin-coloured star on top of the head |
+
+  - ⚠️ **Never mipmaps on a FaceUV head.** At the crown each triangle spans up to half of the map's width, so the GPU picks a
+    level whose texel covers 64 px or more, and the forehead's skin shows in the hair. Lossless with mipmaps does the same.
+  - **The FID guard has it in the game today**, small (brown streaks on the crown; his head has had mipmaps since 2026-11-20).
+    Without them the streaks are gone and his face is sharper.
+  - If he agrees, for the five heads: `compress/mode=2`, `compress/high_quality=true`, `mipmaps/generate=false` and
+    `detect_3d/compress_to=0` (the editor's 3D detection would turn the mipmaps on). Not seen on the Moto: the game has no ASTC
+    texture yet.
 - **Next, planned:** the club test on a thug (the end of this section's first part); the FID guard's Black head on corp_male's
   body, with dark hands.
 - **The enemies' engine half** (§12.15): faction, rank and the clothes' palette by map data (the four are `&"agency"` still), and a

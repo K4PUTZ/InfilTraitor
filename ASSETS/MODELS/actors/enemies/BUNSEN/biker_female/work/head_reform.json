@@ -1,4 +1,5 @@
 {
  "mirror": {"plane_x": 0.0, "keep_x_sign": 1, "hair": false},
- "hair_map": {"png": "../textures/enemy_biker_female_hair.png", "bake_from": "../textures/enemy_biker_female_body.png"}
+ "hair_map": {"png": "../textures/enemy_biker_female_hair.png", "bake_from": "../textures/enemy_biker_female_body.png"},
+ "body_uv": [{"name": "trousers_left_hip", "near": [0.066999, 0.07305, 0.497688], "from": [0.309483, 0.61213], "to": [0.313379, 0.625781]}]
 }

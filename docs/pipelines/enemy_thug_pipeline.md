@@ -135,6 +135,11 @@ rerunning two steps from `$T/paint_key`.
     the skin, where a slit would show. It reads FaceUV at its own position (the paint the skin under it would show; magenta
     on the guide), the nearest skin's weights, its own smooth normals; a parent, a modifier left unapplied or faces turned
     inward fail loudly (biker_male, 2026-12-10).
+    A corner of the BODY's UV moves with `head_reform.json`'s `body_uv` (`[{"name", "near", "from", "to"}]`, the body
+    vertex's rest position, its UV now and its new one): the light build's unwrap (step 7) may fold an island over itself,
+    and then triangles of two places read the same texels, which no paint can serve. Move the one whose colour is wrong onto
+    texels the map already has in its colour, so the map (the Director's paint) stays as it is; the step checks that nothing
+    is shared after the move and writes the body guide again (biker_female's left hip, 2026-12-12).
 13. **The face**: [`enemy_face_workflow.md`](enemy_face_workflow.md) steps 2-5 (test-fit the Agent's template, measure the
     guide's mirror axis, the face image, the head PSD, his paint, the PNG the game reads).
 14. **In the game**: a row `_<name>` in `ActorMesh3D.TRIPO_BY_FAMILY` (`godot/scripts/geometry/actor_mesh3d.gd`) with
@@ -208,12 +213,12 @@ rerunning two steps from `$T/paint_key`.
   **Her face, ponytail and body: the Director's paint, installed on 2026-12-11** (nothing rebuilt, Godot's reimport only).
   The head PNG (2048) and the hair PNG (1024, his PSD's size) are his PSDs' merged images exactly, the guides hidden; his
   head PSD's guide layer is the current guide. He retouched the body map in Blender's Texture Paint (the hands, the neck,
-  the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. Open: a spike of skin
-  at px 317-326, 388-399 of the body map (1024, from the top left) shows as a skin-coloured triangle on the jeans, at the
-  left hip, from behind. Tripo's UVs lay two trouser triangles (centres 0.07, 0.066, 0.50-0.51) over one of the left wrist
-  (0.166, -0.007, 0.53), so paint cannot fix it (blue would stain the wrist): the trouser triangles' UV has to move. It is
-  the only overlap on her body that shows (73 pairs of triangles share 789 texels, the others close in colour on both
-  sides).
+  the trousers' hem and the shoes). ⚠️ The body map is his paint now: steps 7-10 would write over it. A skin-coloured
+  triangle on her jeans at the left hip, seen from behind, was the light build's unwrap folding two trouser triangles over
+  one of the left wrist (one island of 356 triangles): step 12's `body_uv` moved their corner 14 px onto the jeans' blue
+  (2026-12-12, Director: *"Sim, conserte"*), his PNG untouched; one UV of the GLB changed. The only fold left on her body
+  that differs in colour is 2 texels, not seen at play size. The other three thugs, probed the same day: corp_male one (23
+  dark texels at the back of the belt), soldier_male and biker_male none.
 - **biker_male, soldier_male**: steps 6-12 installed on 2026-12-09, their head maps the rough bake like hers. Both have
   defects under the high collar that the neck's layout could not take; the Director ruled (2026-12-09) to accept a small
   fault there now and fix the tool at POLISH. Their `work/head_reform.json` says how: biker_male `neck_tolerate: 1` (1 texel

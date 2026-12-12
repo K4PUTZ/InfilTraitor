@@ -43,6 +43,13 @@ layout of `agent/male/textures/male_face_master.png`). This script runs LAST in 
    reads the old map at the old UV of the same surface point; where FaceUV folds, an ear over the cheek, the surface farther
    from the axis owns the texel; the gaps filled from their neighbours). With `-` for the image no map is written: the
    Director's PNG stays as it is (2026-12-07: "sem refazer o png");
+   with `head_reform.json`'s `body_uv` (`[{"name", "near": [x, y, z], "from": [u, v], "to": [u, v]}]`) moves a corner of the
+   BODY's UV. The light build's unwrap (`enemy_sheet_paint.py`) may fold an island over itself, so that triangles of two
+   places read the same texels of the body map and no paint serves both (biker_female's trousers over her left wrist: a
+   skin-coloured triangle on her jeans, 2026-12-12). `to` goes where the map already holds the right colour, so the map is
+   not touched. It fails when no single corner lies at `near` with the UV `from`, when a triangle turns over, or when one
+   still shares a texel with a triangle of another place. The body's guide is written again, beside the head's, without the
+   head's islands (the body has no head);
 4. writes the GLB: `Head` and `Body` on the one skeleton; the game reads the maps by material name (ActorMesh3D `maps`).
 
     Blender -b <SLOT_KEY_<FIG>.blend> -P enemy_head_faceuv.py -- <reformed.glb> <head_reform.json> <face.png | -> <out.glb> <out_head.png>
@@ -75,6 +82,9 @@ TAG = "enemy_head_faceuv"
 HEAD_N = 1024           # the head map the game reads
 GUIDE_N = 2048          # the guide, the size of the Director's PSD
 NEAR_DROP = 0.0005       # m: a drop_faces point lies this close to its triangle's centre
+BODY_N = 1024           # the body map and its guide
+NEAR_BODY = 1e-4        # m: a `body_uv` point lies this close to the body's vertex
+BODY_UV_TOL = 0.5 / BODY_N   # a `body_uv` corner's `from` lies this close to its real place (half a texel)
 HOLE_FILL = 8          # vertices: the largest hole that is closed (low in the head, or named in `fill_holes`)
 HOLE_OVER_CHIN = 0.012  # m: how far over the chin line such a hole may reach (the mouths' shells start 2.5 cm over it)
 NEAR_HOLE = 0.001       # m: a fill_holes point lies this close to its hole's centre (the mean of the hole's vertices)
@@ -373,8 +383,8 @@ if neck & hair:
     fail(f"{len(neck & hair)} hair triangles joined the neck")
 
 
-def cover(U: np.ndarray, n: int) -> tuple:
-    """the texels (rows, columns) of an n map inside a uv triangle by more than the overlap check's 2 % margin"""
+def cover(U: np.ndarray, n: int, margin: float = 0.02) -> tuple:
+    """the texels (rows, columns) of an n map inside a uv triangle by more than `margin` (the overlap check's 2 %)"""
     P = U * n
     (x_0, y_0), (x_1, y_1) = np.floor(P.min(0)).astype(int), np.ceil(P.max(0)).astype(int)
     xs, ys = np.meshgrid(np.arange(max(x_0, 0), min(x_1, n - 1) + 1) + 0.5, np.arange(max(y_0, 0), min(y_1, n - 1) + 1) + 0.5)
@@ -384,7 +394,7 @@ def cover(U: np.ndarray, n: int) -> tuple:
         return ys[:0].astype(int), xs[:0].astype(int)
     l0 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / den
     l1 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / den
-    inside = (l0 > 0.02) & (l1 > 0.02) & (1.0 - l0 - l1 > 0.02)
+    inside = (l0 > margin) & (l1 > margin) & (1.0 - l0 - l1 > margin)
     return ys[inside].astype(int), xs[inside].astype(int)
 
 
@@ -816,6 +826,87 @@ if own_hair:
         write_png(hair_png, (np.clip(hout[::-1], 0, 1) * 255 + 0.5).astype(np.uint8))
         print(f"[{TAG}] hair_map: wrote the guide {hair_guide} ({HAIR_GUIDE_N}) and the first map {hair_png} ({HAIR_N}), "
               f"baked from {bake_from}")
+
+# ---- 3b. corners of the body's UV moved by hand (head_reform.json's `body_uv`) ----
+if "body_uv" in cfg:
+    bme = bob.data
+    if any(len(p.vertices) != 3 for p in bme.polygons):
+        fail("body_uv: the body is not triangulated")
+    if not os.path.basename(out_head).endswith("_head.png"):
+        fail(f"body_uv: the body guide is named from the head's, which must end in _head.png ({out_head})")
+    buv = bme.uv_layers.active.data
+    corners = {p.index: list(zip(p.vertices, p.loop_indices)) for p in bme.polygons}
+    bkey = [tuple(round(c, 5) for c in (bob.matrix_world @ v.co)) for v in bme.vertices]
+    at_vertex, edge_f, joined = defaultdict(set), defaultdict(set), defaultdict(set)
+    for fi, cs in corners.items():
+        for i in range(3):
+            at_vertex[cs[i][0]].add(fi)
+            edge_f[frozenset((bkey[cs[i][0]], bkey[cs[(i + 1) % 3][0]]))].add(fi)
+    for fs in edge_f.values():   # two triangles of one edge may touch on the map; any other pair must not
+        for fi in fs:
+            joined[fi] |= fs - {fi}
+
+    def body_tri(fi: int) -> np.ndarray:
+        return np.array([buv[li].uv[:] for _, li in corners[fi]])
+
+    def turn(t: np.ndarray) -> float:
+        return float((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]))
+
+    def body_texels(fi: int) -> set:
+        ys, xs = cover(body_tri(fi), BODY_N)
+        return set(zip(ys.tolist(), xs.tolist()))
+
+    over = defaultdict(set)      # texel -> the body's triangles on it
+    for fi in corners:
+        for tx in body_texels(fi):
+            over[tx].add(fi)
+
+    def foreign(fis: list) -> int:
+        """the texels these triangles share with triangles they have no edge in common with"""
+        return sum(1 for fi in fis for tx in body_texels(fi) if over[tx] - {fi} - joined[fi])
+
+    for m_ in cfg["body_uv"]:
+        here, to = np.array(m_["from"], float), np.array(m_["to"], float)
+        at = [(i, np.array(buv[next(li for v, li in corners[min(at_vertex[i])] if v == i)].uv[:]))
+              for _, i, _ in bkd.find_range(Vector(m_["near"]), NEAR_BODY) if at_vertex[i]]
+        vs = [i for i, uv in at if np.abs(uv - here).max() < BODY_UV_TOL]
+        if len(vs) != 1:
+            fail(f"body_uv {m_['name']}: {len(vs)} corners of the body at {m_['near']} with the UV {m_['from']} "
+                 f"(there: {[tuple(round(float(c), 5) for c in uv) for _, uv in at]})")
+        fis = sorted(at_vertex[vs[0]])
+        was, turned = foreign(fis), {fi: turn(body_tri(fi)) for fi in fis}
+        for fi in fis:
+            for tx in body_texels(fi):
+                over[tx].discard(fi)
+        for fi in fis:
+            for v, li in corners[fi]:
+                if v == vs[0]:
+                    buv[li].uv = to
+        for fi in fis:
+            for tx in body_texels(fi):
+                over[tx].add(fi)
+        left = foreign(fis)
+        if left or any(turn(body_tri(fi)) * turned[fi] <= 0 for fi in fis):
+            fail(f"body_uv {m_['name']}: after the move {left} texels still shared, or a triangle turned over")
+        print(f"[{TAG}] body_uv {m_['name']}: a corner of {len(fis)} triangles moved {np.abs((to - here) * BODY_N).max():.1f} px "
+              f"on the {BODY_N} body map; they shared {was} texels with triangles of another place, now none")
+    bme.update()
+    # the body's guide again: its triangles as enemy_face_island.py draws them (the head's islands are gone, the body has no head)
+    bguide = np.zeros((BODY_N, BODY_N, 4), np.uint8)
+    for fi in corners:
+        ys, xs = cover(body_tri(fi), BODY_N, -0.01)
+        bguide[ys, xs] = (128, 128, 128, 40)
+    for fi in corners:
+        t_ = body_tri(fi) * BODY_N
+        for i in range(3):
+            a_, b_ = t_[i], t_[(i + 1) % 3]
+            for k in np.linspace(0, 1, int(max(abs(b_ - a_).max(), 1)) + 1):
+                x, y = (a_ + (b_ - a_) * k).astype(int)
+                if 0 <= x < BODY_N and 0 <= y < BODY_N:
+                    bguide[y, x] = (160, 160, 160, 160)
+    body_guide = os.path.join(os.path.dirname(out_head), os.path.basename(out_head)[:-len("_head.png")] + "_body_uv_guide.png")
+    write_png(body_guide, bguide[::-1])
+    print(f"[{TAG}] body_uv: wrote the body's guide {body_guide} ({BODY_N})")
 
 # ---- 4. the GLB: Head and Body on the one skeleton ----
 bpy.ops.object.select_all(action="DESELECT")

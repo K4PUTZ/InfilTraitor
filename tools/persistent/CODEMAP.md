@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**360 scripts · 104670 lines total** (under `godot/scripts/`)
+**360 scripts · 104672 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 332 lines
+`class_name ActorPose` · extends `Node` · 330 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -66,7 +66,6 @@
 - `var one_shot: String = ""`
 - `var one_shot_t: float = 0.0`
 - `var one_shot_held: bool = false`
-- `var lunge: Vector2 = Vector2.ZERO`
 - `var impact_t: float = -1.0`
 - `var dash_start: Dictionary = {}`
 - `var dash_rise: Dictionary = {}`
@@ -636,7 +635,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1613 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1624 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1355,16 +1354,15 @@ extends `Node3D` · 3718 lines
 
 ### `impact_burst3d.gd`
 
-`class_name ImpactBurst3D` · extends `MeshInstance3D` · 59 lines
+`class_name ImpactBurst3D` · extends `MeshInstance3D` · 58 lines
 
 `godot/scripts/geometry/impact_burst3d.gd`
 
-> ImpactBurst3D — the comic-book burst of a blow (Director, 2026-12-13: behind the head, no hole, the white continuous): a flat star facing the camera, a step behind the head so the head covers its middle. It pops, holds and fades; `show_at` says when it is over.
+> ImpactBurst3D — the comic-book burst of a blow (Director, 2026-12-13: behind the head, no hole, the white continuous): a flat star facing the camera, a step behind the head so the head covers its middle. It lasts three frames; `show_at` says when it is over.
 
 **Constants / tuning**
-- `LIFE_S` = `0.42`
-- `POP_S` = `0.08`
-- `FADE_FROM_S` = `0.24`
+- `STEP_S` = `1.0 / 24.0`
+- `STEPS` = `[0.82, 0.95, 1.08]`
 - `RADIUS_GU` = `0.30`
 - `BEHIND_GU` = `0.22`
 - `SPIKES` = `14`
@@ -8141,7 +8139,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1825 lines
+`class_name AgentShotController` · 1819 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8166,7 +8164,6 @@ extends `Node2D` · 63 lines
 - `_TIER_NAME` = `{ Voxel.DamageState.CRACKED: "CRACKED", Voxel.DamageState.DENTED: "DENTED", Voxel.DamageState.DESTROYED: "DESTROYED", }`
 - `SWING_FPS` = `24.0`
 - `SWING_IMPACT_FRAME` = `15.0`
-- `SWING_LUNGE_GU` = `0.36`
 
 **Public vars**
 - `var room = null`

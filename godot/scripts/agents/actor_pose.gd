@@ -76,8 +76,6 @@ signal throw_released
 var one_shot: String = ""
 var one_shot_t: float = 0.0
 var one_shot_held: bool = false
-## A step the body takes toward what it strikes, GU on the BASE grid: the figure only, the actor's cell and position do not move.
-var lunge: Vector2 = Vector2.ZERO
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
 

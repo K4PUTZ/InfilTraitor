@@ -1,11 +1,11 @@
 ## ImpactBurst3D — the comic-book burst of a blow (Director, 2026-12-13: behind the head, no hole, the white continuous): a flat star facing
-## the camera, a step behind the head so the head covers its middle. It pops, holds and fades; `show_at` says when it is over.
+## the camera, a step behind the head so the head covers its middle. It lasts three frames; `show_at` says when it is over.
 class_name ImpactBurst3D
 extends MeshInstance3D
 
-const LIFE_S: float = 0.42
-const POP_S: float = 0.08
-const FADE_FROM_S: float = 0.24
+## Three frames of the animation's 24 fps, each a little bigger than the last, then gone: no fade (Director, 2026-12-13).
+const STEP_S: float = 1.0 / 24.0
+const STEPS: PackedFloat32Array = [0.82, 0.95, 1.08]
 const RADIUS_GU: float = 0.30
 const BEHIND_GU: float = 0.22
 const SPIKES: int = 14
@@ -18,7 +18,6 @@ func _init() -> void:
 	_material = StandardMaterial3D.new()
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_material.vertex_color_use_as_albedo = true
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	top_level = true
@@ -47,13 +46,13 @@ func _star(st: SurfaceTool, outer: float, inner: float, color: Color, lift: floa
 ## `t` seconds since the blow, `head` the struck head in the world. False once the burst is over (it hides itself).
 func show_at(head: Vector3, t: float) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if t >= LIFE_S or camera == null:
+	var step: int = int(t / STEP_S)
+	if step >= STEPS.size() or camera == null:
 		visible = false
 		return false
 	visible = true
-	var grow: float = lerpf(0.55, 1.0, clampf(t / POP_S, 0.0, 1.0)) + 0.12 * clampf(t / LIFE_S, 0.0, 1.0)
+	var grow: float = STEPS[step]
 	var basis: Basis = camera.global_transform.basis
 	global_transform = Transform3D(basis.scaled(Vector3(grow, grow, grow)), head - basis.z * BEHIND_GU)
-	_material.albedo_color.a = 1.0 - clampf((t - FADE_FROM_S) / (LIFE_S - FADE_FROM_S), 0.0, 1.0)
 	material_override = _material
 	return true

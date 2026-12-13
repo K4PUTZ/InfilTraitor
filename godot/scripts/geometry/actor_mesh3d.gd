@@ -1169,7 +1169,6 @@ func _sync() -> void:
 		var dt: float = get_process_delta_time()
 		_stand_y = move_toward(_stand_y, target, dt * (FALL_GU_S if target < _stand_y else CLIMB_GU_S))
 	position.y += _stand_y
-	position += Vector3(_source.lunge.x, 0.0, _source.lunge.y)
 	var state: Dictionary = _source.mesh_state()
 	var step: Vector2i = state["step"]
 	if step != Vector2i.ZERO:
@@ -1285,6 +1284,7 @@ func _show_or_fallback(action: String, u: float, weapon: String) -> void:
 ## on the board, world units), so one pass of the clip takes exactly its `travel_m` of ground; the idle on its own clock otherwise.
 ## The change between the two is a snap (D47's default; the transitions are MOVEMENT's next step).
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
+	_mute_reveal(_source.one_shot != "")
 	if _source.one_shot != "" and _show_one_shot():
 		return
 	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
@@ -1582,6 +1582,17 @@ static func contact_shadow_node() -> MeshInstance3D:
 	return node
 
 
+## A body folding over itself (a blow's reaction, the fall) covers its own parts by more than `depth_bias`, and the reveal would
+## stripe them in the open: it is off while a one-shot plays (seen on the club take, 2026-12-13).
+var _reveal_muted: bool = false
+
+
+func _mute_reveal(muted: bool) -> void:
+	if muted != _reveal_muted:
+		_reveal_muted = muted
+		_apply_reveal()
+
+
 func _apply_reveal() -> void:
 	if reveal_behind_walls and _silhouette == null:
 		_silhouette = ShaderMaterial.new()
@@ -1590,7 +1601,7 @@ func _apply_reveal() -> void:
 		_silhouette.set_shader_parameter("phase", silhouette_phase)
 		_apply_reveal_palette()
 	for m: ShaderMaterial in _materials:
-		m.next_pass = _silhouette if reveal_behind_walls else null
+		m.next_pass = _silhouette if reveal_behind_walls and not _reveal_muted else null
 
 
 func _apply_reveal_palette() -> void:

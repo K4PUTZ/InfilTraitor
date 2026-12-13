@@ -1795,7 +1795,6 @@ func _gu_centre_world(gu: Vector2i, levels_up: int = MUZZLE_LEVELS_ABOVE_GROUND)
 ## stands. The figures only: AP, the guard's senses and what makes a blow strong are not designed yet.
 const SWING_FPS: float = 24.0
 const SWING_IMPACT_FRAME: float = 15.0
-const SWING_LUNGE_GU: float = 0.36   ## the clip was made at 0.65 GU between the two: the figure steps the rest of the adjacent cell in
 
 
 func swing_at(guard_index: int, strong: bool) -> bool:
@@ -1813,13 +1812,8 @@ func swing_at(guard_index: int, strong: bool) -> bool:
 	agent.pose.play_one_shot(String(row.swing), false)
 	guard.pose.play_one_shot("club_ko_back" if strong else "club_hit_back", strong)
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
-	var toward := Vector2(d) * SWING_LUNGE_GU
-	var step_in: Tween = room.create_tween()
-	step_in.tween_property(agent.pose, "lunge", toward, impact_s * 0.75).set_delay(impact_s * 0.25).set_trans(Tween.TRANS_SINE)
-	step_in.tween_callback(func() -> void:
-		guard.pose.impact_t = 0.0
-		guard.knocked_out = strong)
-	step_in.tween_interval(0.45)
-	step_in.tween_property(agent.pose, "lunge", Vector2.ZERO, 0.4).set_trans(Tween.TRANS_SINE)
-	await step_in.finished
+	await room.get_tree().create_timer(impact_s).timeout
+	guard.pose.impact_t = 0.0
+	guard.knocked_out = strong
+	await room.get_tree().create_timer(0.85).timeout
 	return true

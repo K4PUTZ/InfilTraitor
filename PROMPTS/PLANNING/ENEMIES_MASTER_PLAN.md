@@ -974,6 +974,11 @@ Then the club test (MOVEMENT, the right swing): a thug facing the Agent in a COP
 (same Mixamo rig) and started at 15; rendered at the game camera and half speed for the Director to choose the reaction.
 The swing's scratch scripts (`refine.py`, `glue_return3.py`) still wait to be ported into `club_swing.py` when he closes it.
 
+**The club test run 2026-12-12 (`tools/asset_generation/weapons/club_hit.py`, biker_male):** contact at frame 15 with the thug at
+(0.05, -0.57) facing the Agent; rendered with `hit_to_side`, `hit_to_head`, `hit_to_body_01/02`, `hit_to_stomach` and `defeat_02`
+(`temp/m2_clubs/hit/`). Waiting for the Director's choice. Seen: the bank hit clips open in a boxing guard, and on the swing's return
+(about frames 24-30) the club crosses the thug's head again. Nothing in the engine yet.
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put

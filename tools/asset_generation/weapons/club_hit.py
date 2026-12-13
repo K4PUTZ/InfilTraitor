@@ -2,7 +2,7 @@
 # COPY in temp/; the thug faces the Agent at (dx, dy) with the bank idle, and a bank hit / fall clip starts at the impact (frame 15, 2-frame
 # blend). Best placement so far: dx 0.05, dy -0.57. Run from the repo root:
 #   blender -b --python tools/asset_generation/weapons/club_hit.py -- <clip> <enemy glb> <dx> <dy> probe|<views>:<frames>|<views>:all
-# HIT_FLIP=1: the trunk bends forward. HIT_LIFT=<deg>: aim higher. HIT_BACK=1: his back to the Agent. HIT_SKIP=<n>: drop the clip's first n frames.
+# HIT_KO=1: a strong blow, he drops. HIT_WIDE=1: room for the fall. HIT_FLIP=1: the trunk bends forward. HIT_LIFT=<deg>: aim higher. HIT_BACK=1: his back to the Agent. HIT_SKIP=<n>: drop the clip's first n frames.
 # views: game, side, top (joined by +). Frames and the copy go to temp/m2_clubs/hit/.
 import bpy, sys, math
 from mathutils import Matrix, Vector, Quaternion
@@ -14,7 +14,7 @@ clip, glb, dx, dy, mode = a[0], a[1], float(a[2]), float(a[3]), a[4]
 import os
 BACK = os.environ.get("HIT_BACK") == "1"          # the thug with his back to the Agent
 SKIP = int(os.environ.get("HIT_SKIP", "0"))       # clip frames dropped from its start (the guard stance)
-TAG = clip + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "")
+TAG = ("ko_" if os.environ.get("HIT_KO") == "1" else "") + clip + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "")
 LIFT = float(os.environ.get("HIT_LIFT", "0"))     # deg: the Agent's chest tipped back round the impact, so the club lands higher
 IMPACT = 15
 import os
@@ -128,6 +128,42 @@ if FLIP:
         keys.append((f, sp.rotation_quaternion.copy()))
     for f, q_ in keys:
         sp.rotation_quaternion = q_; sp.keyframe_insert("rotation_quaternion", frame=f)
+# A strong blow (HIT_KO=1): he sways as above, then drops unconscious on the bank's defeat_03, from its stumble forward to its rest.
+KO = os.environ.get("HIT_KO") == "1"
+KO_AT, KO_FROM, KO_TO, KO_BLEND, KO_REST = 30, 44, 92, 8, 14
+if KO:
+    b4 = set(bpy.data.actions); o4 = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath="ASSETS/ANIMATIONS/bank/male/defeat_03.glb")
+    down = next(x for x in bpy.data.actions if x not in b4)
+    for o in [o for o in bpy.data.objects if o not in o4]: bpy.data.objects.remove(o)
+    for l in down.layers:
+        for s_ in l.strips:
+            for cb in s_.channelbags:
+                for fc in cb.fcurves:
+                    if fc.data_path.endswith(".location") and "Hips" in fc.data_path:
+                        for kp in fc.keyframe_points:
+                            kp.co.y *= hip_h; kp.handle_left.y *= hip_h; kp.handle_right.y *= hip_h
+    end = KO_AT + KO_TO - KO_FROM + KO_REST
+    held = []
+    for f in range(KO_AT, end + 1):
+        k = min(KO_TO, KO_FROM + f - KO_AT)
+        held.append(sample(down, k))
+    ad.action = baked
+    if len(baked.slots): ad.action_slot = baked.slots[0]
+    sc.frame_set(KO_AT)
+    at = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in arm.pose.bones}
+    n = "mixamorig:Hips"
+    rest = arm.data.bones[n].matrix_local.to_3x3()
+    slide = rest @ (at[n][1] - held[0][n][1]); slide.z = 0.0      # where he stands stays where he falls from
+    for i, pose in enumerate(held):
+        f = KO_AT + i
+        w = min(1.0, i / KO_BLEND); w = w * w * (3 - 2 * w)
+        for b in arm.pose.bones:
+            q, l = pose[b.name]
+            if b.name == n: l = l + rest.inverted() @ slide
+            b.rotation_quaternion = at[b.name][0].slerp(q, w); b.location = at[b.name][1].lerp(l, w)
+            b.keyframe_insert("rotation_quaternion", frame=f); b.keyframe_insert("location", frame=f)
+    sc.frame_end = end
 def world_verts(o):
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
     v = [ev.matrix_world @ p.co for p in me.vertices]; polys = [list(p.vertices) for p in me.polygons]; ev.to_mesh_clear(); return v, polys
@@ -156,6 +192,11 @@ else:
     views = {"game": (45.0, 30.0), "side": (90.0, 5.0), "top": (0.0, 89.0)}
     which, frames = mode.split(":")
     fr = range(1, sc.frame_end+1) if frames == "all" else [int(x) for x in frames.split(",")]
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+    if os.environ.get("HIT_WIDE") == "1":
+        cam.data.ortho_scale = 2.1; tgt = Vector((0.0, -0.55, 0.45))
+    heads = {}
     for name in which.split("+"):
         az, el = views[name]
         tpl._aim_camera(cam, tgt, az, el, 4.0)
@@ -163,4 +204,9 @@ else:
             sc.frame_set(f)
             sc.render.filepath = f"temp/m2_clubs/hit/frames/{TAG}_{name}_{f:03d}.png"
             bpy.ops.render.render(write_still=True)
+            # the head's centre on the picture (pixels), for effects drawn over it
+            hb = arm.pose.bones["mixamorig:Head"]
+            c = world_to_camera_view(sc, cam, arm.matrix_world @ hb.head.lerp(hb.tail, 0.5))
+            heads[f"{name}_{f}"] = (c.x * sc.render.resolution_x, (1 - c.y) * sc.render.resolution_y)
+    with open(f"temp/m2_clubs/hit/frames/{TAG}_heads.json", "w") as fh: json.dump(heads, fh)
     bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath(f"{__import__('os').getcwd()}/temp/m2_clubs/hit/HIT_{TAG}.blend"), copy=True)

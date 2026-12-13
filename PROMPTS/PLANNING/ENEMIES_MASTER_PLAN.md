@@ -984,6 +984,10 @@ at (0.02, -0.53): the Agent's chest tipped 16 deg round the impact so the club m
 dropped. Two versions shown: the clip as it is (head thrown back, into the club) and `HIT_FLIP=1` (trunk mirrored to bend forward,
 clear of the return). Waiting for his choice.
 
+**He approved the forward-bending version** and asked for a comic-book halo round the head at the contact, and two outcomes: a weak
+blow leaves him standing, a strong one drops him unconscious after the sway (`HIT_KO=1`: the bank's `defeat_03` from frame 30, face
+down). Preview: `club_hit_video.py`. What makes a blow strong or weak is not designed yet; nothing in the engine.
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put

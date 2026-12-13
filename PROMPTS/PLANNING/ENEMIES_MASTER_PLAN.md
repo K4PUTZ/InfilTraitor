@@ -979,6 +979,11 @@ The swing's scratch scripts (`refine.py`, `glue_return3.py`) still wait to be po
 (`temp/m2_clubs/hit/`). Waiting for the Director's choice. Seen: the bank hit clips open in a boxing guard, and on the swing's return
 (about frames 24-30) the club crosses the thug's head again. Nothing in the engine yet.
 
+**The Director chose `hit_to_head` and a test from behind** (the commonest blow). Run with `HIT_BACK=1 HIT_LIFT=16 HIT_SKIP=5`, thug
+at (0.02, -0.53): the Agent's chest tipped 16 deg round the impact so the club meets the head (contact at 15), the clip's guard frames
+dropped. Two versions shown: the clip as it is (head thrown back, into the club) and `HIT_FLIP=1` (trunk mirrored to bend forward,
+clear of the return). Waiting for his choice.
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put

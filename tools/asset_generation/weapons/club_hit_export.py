@@ -15,8 +15,12 @@ TAKES = (("swing_right_club_25", "HIT_ko_hit_to_head_back_flip.blend", False),
 # THE LEGS OF THE STRIKE (Director, 2026-12-13: one foot stays, the other steps with the trunk and steps back). The game keeps the
 # figure where he stands; the whole advance to the thug is in the clip. Right foot planted (the heel lifts), left foot steps.
 ADVANCE = 0.27                      # figure units: the Hips travel toward the thug (-Y)
-IN, OUT_ = (7, 15), (24, 34)        # frames the Hips go and come back
-STEP_IN, STEP_OUT = (6, 13), (25, 33)   # frames the left foot is in the air
+IN, OUT_ = (8, 15), (23, 31)        # frames the Hips go and come back
+STEP_IN, STEP_OUT = (8, 14), (23, 30)   # frames the left foot is in the air
+# The right foot sets itself FIRST (the Director, 2026-12-13): a short step forward and the toe turned out, the weight's base for
+# the left one's step; it goes back after the left has landed.
+SET_IN, SET_OUT = (2, 7), (30, 35)
+SET_STEP, SET_TURN = Vector((-0.012, -0.06, 0.0)), -32.0   # figure units, degrees about Z
 P_ = "mixamorig:"
 
 
@@ -37,7 +41,7 @@ def legs_of_the_strike(sc, arm):
         was[f] = {n: (M @ bone(n).matrix).copy() for s in ("Left", "Right") for n in (s + "UpLeg", s + "Leg", s + "Foot", s + "ToeBase")}
     a0, a1 = was[1]["LeftFoot"], was[15]["LeftFoot"]
     r0 = was[1]["RightFoot"]
-    ball = was[1]["RightToeBase"].translation
+    ball0 = was[1]["RightToeBase"].translation.copy()
     arm.animation_data_clear()
 
     def turn(n, child, to):
@@ -87,14 +91,21 @@ def legs_of_the_strike(sc, arm):
         hips.matrix = M.inverted() @ m
         bpy.context.view_layer.update()
         # right: the ball stays put, the heel rises with the advance
+        si = (f - SET_IN[0]) / (SET_IN[1] - SET_IN[0])
+        so = (f - SET_OUT[0]) / (SET_OUT[1] - SET_OUT[0])
+        base = smooth(si) * (1.0 - smooth(so))
+        hop = 0.022 * (math.sin(math.pi * max(0.0, min(1.0, si))) + math.sin(math.pi * max(0.0, min(1.0, so))))
+        ball = ball0 + SET_STEP * base + Vector((0, 0, hop))
+        Y = Matrix.Rotation(math.radians(SET_TURN * base), 4, "Z")
+        moved = Matrix.Translation(ball) @ Y @ Matrix.Translation(-ball0)
         R = Matrix.Rotation(math.radians(40.0 * go), 4, "X")
         if (R @ Vector((0, 0.05, 0.06))).y > 0.05:
             R = R.inverted()                     # the heel goes up and forward, never back
         roll = Matrix.Translation(ball) @ R @ Matrix.Translation(-ball)
-        foot = roll @ r0
+        foot = roll @ moved @ r0
         solve("Right", foot.translation, f)
         set_rotation("RightFoot", foot)
-        set_rotation("RightToeBase", was[1]["RightToeBase"])
+        set_rotation("RightToeBase", Y @ was[1]["RightToeBase"])
         # left: in the air both ways, still on the floor in between
         stepped = a1.translation + Vector((0, -ADVANCE, 0))
         at = a0.translation.lerp(stepped, w) + Vector((0, 0, lift))

@@ -1789,3 +1789,37 @@ func _gu_centre_world(gu: Vector2i, levels_up: int = MUZZLE_LEVELS_ABOVE_GROUND)
 	var renderer: VoxelBoard = room._voxel_board
 	return renderer.voxel_world_position(centre, renderer.ground_plane_level() + levels_up)
 
+
+## THE CLUB BLOW (2026-12-13, `ENEMIES` §12.16): from the grip, the right swing at the guard one cell ahead, whose back is to the Agent. The
+## blow lands on the swing's frame 15: the burst behind his head, and he either sways and stays up, or (`strong`) kneels and goes down where he
+## stands. The figures only: AP, the guard's senses and what makes a blow strong are not designed yet.
+const SWING_FPS: float = 24.0
+const SWING_IMPACT_FRAME: float = 15.0
+const SWING_LUNGE_GU: float = 0.36   ## the clip was made at 0.65 GU between the two: the figure steps the rest of the adjacent cell in
+
+
+func swing_at(guard_index: int, strong: bool) -> bool:
+	var agent = room.agent
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if row == null or not row.is_melee() or String(row.swing) == "" or not _is_drawn() or not _valid_guard(guard_index):
+		push_error("[AgentShotController] swing_at: needs a club with a swing held at its grip and a guard (weapon '%s', guard %d)" % [_weapon_id, guard_index])
+		return false
+	var guard = room._guards[guard_index]
+	var d: Vector2i = guard.cell - agent.cell
+	if absi(d.x) + absi(d.y) != 1:
+		push_error("[AgentShotController] swing_at: guard %d is not beside the agent (%s from %s)" % [guard_index, guard.cell, agent.cell])
+		return false
+	_turn_to(guard)
+	agent.pose.play_one_shot(String(row.swing), false)
+	guard.pose.play_one_shot("club_ko_back" if strong else "club_hit_back", strong)
+	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
+	var toward := Vector2(d) * SWING_LUNGE_GU
+	var step_in: Tween = room.create_tween()
+	step_in.tween_property(agent.pose, "lunge", toward, impact_s * 0.75).set_delay(impact_s * 0.25).set_trans(Tween.TRANS_SINE)
+	step_in.tween_callback(func() -> void:
+		guard.pose.impact_t = 0.0
+		guard.knocked_out = strong)
+	step_in.tween_interval(0.45)
+	step_in.tween_property(agent.pose, "lunge", Vector2.ZERO, 0.4).set_trans(Tween.TRANS_SINE)
+	await step_in.finished
+	return true

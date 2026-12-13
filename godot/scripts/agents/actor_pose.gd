@@ -71,6 +71,15 @@ var stow_weapon: bool = false
 var room: Node = null
 
 signal throw_released
+## A ONE-SHOT clip that takes the whole body over (the club blow, 2026-12-13): its name in the game set, its clock, and whether its last frame
+## stays (the man knocked out) or the body goes back to what it was doing. "" = none. `ActorMesh3D` plays and ends it.
+var one_shot: String = ""
+var one_shot_t: float = 0.0
+var one_shot_held: bool = false
+## A step the body takes toward what it strikes, GU on the BASE grid: the figure only, the actor's cell and position do not move.
+var lunge: Vector2 = Vector2.ZERO
+## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
+var impact_t: float = -1.0
 
 var _posture: String = "standing"
 var _facing_step: Vector2i = START_STEP
@@ -130,6 +139,12 @@ func face_direction(dir: Vector2i) -> void:
 		face_step(Vector2i(signi(dir.x), 0))
 	else:
 		face_step(Vector2i(0, signi(dir.y)))
+
+
+func play_one_shot(id: String, held: bool) -> void:
+	one_shot = id
+	one_shot_t = 0.0
+	one_shot_held = held
 
 
 func is_crouched() -> bool:

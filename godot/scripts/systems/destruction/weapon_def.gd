@@ -116,6 +116,8 @@ var draw: String = ""
 ## A melee row's IDLE (MOVEMENT 2026-12-04, the clubs): `model.idle` names a looping clip (`ASSETS/ANIMATIONS/sequences/<figure>/<idle>.json`,
 ## `TripoFigure.loop_clip`) whose first frame is the draw's last stop: held at its grip the body plays it instead of standing still. "" = none.
 var idle: String = ""
+## A melee row's SWING (2026-12-13): `model.swing`, a one-shot clip of the game set (`ActorPose.play_one_shot`); "" = the row strikes nothing yet.
+var swing: String = ""
 var held_rel_figures: Dictionary = {}   ## figure -> Transform3D
 
 ## MOVEMENT §11.6 step 5 (Director, 2026-11-17): how the shot LOOKS, per row (`fx`): what flashes at the muzzle (`powder` the
@@ -225,6 +227,7 @@ static func from_json(data: Dictionary) -> WeaponDef:
 		def.size_certified = String(m.get("size_certified", ""))
 		def.draw = String(m.get("draw", ""))
 		def.idle = String(m.get("idle", ""))
+		def.swing = String(m.get("swing", ""))
 		if m.has("muzzle"):
 			def.muzzle = JsonFileRef.vector3(m.get("muzzle"), Vector3.INF, "weapon '%s' muzzle" % def.id, [])
 		var hand: Variant = m.get("hand", {})

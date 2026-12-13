@@ -93,6 +93,8 @@ var officer: bool = false
 ## leading "_" (biker_female, biker_male, soldier_male, corp_male); "" = the rank-and-file's (or the officer's). Only the look:
 ## faction and rank have no rules yet. Set by `Room._spawn_guards` from the map's `actors.bodies`, before `attach_pose`.
 var body: String = ""
+## Knocked out (the club blow, 2026-12-13): lies where he fell, sees nothing, draws no cone. Waking, carrying and being found are undesigned.
+var knocked_out: bool = false
 var cell: Vector2i = Vector2i.ZERO
 var patrol_route: Array[Vector2i] = []
 var patrol_index: int = 0
@@ -379,6 +381,8 @@ func evaluate_detection(
 		_close_warning_range: int = 2,
 		agent_ref: Agent = null
 ) -> Dictionary:
+	if knocked_out:
+		return {"visible": false, "severity": 0}
 	var delta := player_cell - cell
 	if delta == Vector2i.ZERO:
 		return {"visible": true, "severity": 2, "distance": 0, "angle_ratio": 1.0}
@@ -1067,6 +1071,10 @@ func _step_toward(
 
 ## Draws the per-tile cone (dev vision) when something asked for it and the guard is visible; clears it with dev vision off.
 func _flush_tiles() -> void:
+	if knocked_out:
+		if _tiles_ground != null:
+			_tiles_ground.clear()
+		return
 	if not _tiles_dirty or not is_visible_in_tree() or _tiles_ground == null:
 		return
 	_tiles_dirty = false

@@ -93,6 +93,7 @@ const CLIP_FILE := "res://ASSETS/ANIMATIONS/sequences/%s/%s.json"
 ## THE STOPS (2026-11-14): run -> idle, one per foot (`pose_lab.py`'s `run_stop_new`). A footed clip names the clip it LEAVES too ("prev", at its frame
 ## "prev_frame" of 24 fps) when it starts from one: its Hips are matched to that clip at the first frame as to the next at the last, the difference spread
 ## across. "next_frame" overrides the JSON's `run_frame` (a stop hands over to the idle's frame 90, the frame every idle passage is authored on).
+const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
 	"run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90},
@@ -692,6 +693,13 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 			if loop == null:
 				return null
 			lib.add_animation(idle, loop)
+	for id: String in ONE_SHOT_CLIPS:   ## the club blow (2026-12-13): the swing and what it does to the struck man; a figure without a file has none
+		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
+			var shot: Animation = loop_clip(figure, id)
+			if shot == null:
+				return null
+			shot.loop_mode = Animation.LOOP_NONE
+			lib.add_animation(id, shot)
 	for id: String in timeline_ids:
 		var pose: Animation = bank_pose(figure, id)
 		if pose == null:

@@ -952,3 +952,28 @@ func scenario_alert_reset() -> bool:
 	print("[ALERT-RESET] after the HUD's Reset the live meter reads %d of %d" % [after, int(tc.get("_alert_max"))])
 	return after == 0
 
+
+## Scenario step `guard_back <i>`: guard <i> turns to face away from the agent (the club blow from behind).
+func scenario_guard_back(index: String) -> bool:
+	var i: int = int(index)
+	if i < 0 or i >= room._guards.size() or not is_instance_valid(room._guards[i]) or room.agent == null:
+		push_error("[Room] scenario_guard_back: no guard #%s or no agent" % index)
+		return false
+	var guard = room._guards[i]
+	var d: Vector2i = guard.cell - room.agent.cell
+	guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
+	guard.pose.face_direction(d)
+	return true
+
+
+## Scenario step `swing <weak|strong>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).
+func scenario_swing(mode: String) -> bool:
+	for i in range(room._guards.size()):
+		var guard = room._guards[i]
+		if is_instance_valid(guard):
+			var d: Vector2i = guard.cell - room.agent.cell
+			if absi(d.x) + absi(d.y) == 1:
+				return await room._agent_shot_controller.swing_at(i, mode == "strong")
+	push_error("[Room] scenario_swing: no guard beside the agent at %s; guards %s" % [room.agent.cell, room._guards.map(func(g) -> Vector2i: return g.cell)])
+	return false
+

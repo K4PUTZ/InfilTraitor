@@ -1019,6 +1019,17 @@
           ]
         },
         {
+          "id": "club_hit_rail",
+          "keys": [
+            {
+              "frame": "fit",
+              "target": "@club_hit_spot",
+              "view": "S",
+              "hold": 1000
+            }
+          ]
+        },
+        {
           "id": "agent_long_slow_rail",
           "keys": [
             {
@@ -2927,6 +2938,26 @@
           "note": "MOVEMENT §11.6 step 5 (2026-12-03, the Director: \"3 tiros, 0,08 s\", \"Um buraco por tiro\"): the BURST of an automatic, a submachine gun (22, its own timeline) and an assault rifle (05, the family's), each drawn, the hip burst, the aim, the aimed burst, put away. Run with INFILTRAITOR_TRIPO_FIGURE=male|female."
         },
         {
+          "id": "club_hit",
+          "profile": "engine",
+          "rail": "club_hit_rail",
+          "steps": [
+            "place_guard 6 31,14",
+            "guard_back 6",
+            "draw baseball_bat_i2jcd3w8gh",
+            "wait 2.6",
+            "swing weak",
+            "wait 2.8",
+            "swing strong",
+            "wait 4.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1000,
+          "seed": 1,
+          "note": "ENEMIES §12.16 (2026-12-13): the club blow from behind, the weak one (he sways and stays up) and the strong one (knees, then down). Run with INFILTRAITOR_TRIPO_FIGURE=male."
+        },
+        {
           "id": "club_draw",
           "profile": "engine",
           "rail": "agent_long_shot_rail",
@@ -2999,6 +3030,14 @@
             0.5,
             0.75
           ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "club_hit_spot",
+          "at": [26.75, 9.5, 0.625],
+          "extent": [1.625, 1.5, 1.25],
           "tags": [
             "detail"
           ]

@@ -84,6 +84,7 @@ const CROUCH_CLIP := "crouch"
 ## THE AIM LAYER (MOVEMENT, 2026-11-08): while the actor holds the pistol AIMED the arms are pulled from whatever clip plays toward the pose
 ## `pose_aim_pistol` (`TripoFigure.POSES`, `ActorAimPose3D`); the pistol is in the right hand only then, and comes out as the fist rises
 ## (Director: no holster, it leaves the coat). `AIM_RAISE_S` / `AIM_LOWER_S` are the weight's travel; the gun shows from `PISTOL_SHOWN_FROM` of it.
+const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd")
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
@@ -243,6 +244,7 @@ var _idle_t: float = 0.0             ## the idle clip's own clock
 ## `_crouch_t`: clip seconds, -1 = neither crouched nor rising.
 var _crouch: Dictionary = {}
 var _crouch_t: float = -1.0
+var _burst: ImpactBurst3DRef = null
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
@@ -1167,6 +1169,7 @@ func _sync() -> void:
 		var dt: float = get_process_delta_time()
 		_stand_y = move_toward(_stand_y, target, dt * (FALL_GU_S if target < _stand_y else CLIMB_GU_S))
 	position.y += _stand_y
+	position += Vector3(_source.lunge.x, 0.0, _source.lunge.y)
 	var state: Dictionary = _source.mesh_state()
 	var step: Vector2i = state["step"]
 	if step != Vector2i.ZERO:
@@ -1201,6 +1204,7 @@ func _sync() -> void:
 		_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 		_update_aim(state)
 		_update_throw(state)
+		_update_impact()
 	else:
 		var weapon: String = String(state["weapon"])   ## the grip the rig holds (`ActorPose.set_weapon`, the row's `held_as`)
 		for held: String in _weapons:
@@ -1281,6 +1285,8 @@ func _show_or_fallback(action: String, u: float, weapon: String) -> void:
 ## on the board, world units), so one pass of the clip takes exactly its `travel_m` of ground; the idle on its own clock otherwise.
 ## The change between the two is a snap (D47's default; the transitions are MOVEMENT's next step).
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
+	if _source.one_shot != "" and _show_one_shot():
+		return
 	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
 	if walking and not is_nan(_last_ground.x):
 		_walked += ground.distance_to(_last_ground) * (_phase_k if _start_t < 0.0 else 1.0)
@@ -1379,6 +1385,45 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 				_idle_t = fposmod(_idle_t + get_process_delta_time(), length)
 		t = _idle_t
 	_player.seek(t, true)
+
+
+## `ActorPose.one_shot`, the whole body's: true while it has the body this frame. At its end a held one stays on its last frame; another hands
+## the body back.
+func _show_one_shot() -> bool:
+	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _source.one_shot]
+	if not _player.has_animation(clip):
+		push_error("[ActorMesh3D] the game set has no one-shot '%s' (run godot/scripts/tools/tripo_game_clips.gd)" % _source.one_shot)
+		_source.one_shot = ""
+		return false
+	if clip != _action:
+		_action = clip
+		_player.play(clip)
+	var length: float = _player.current_animation_length
+	_source.one_shot_t += get_process_delta_time()
+	if _source.one_shot_t >= length and not _source.one_shot_held:
+		_source.one_shot = ""
+		_action = ""
+		_idle_t = IDLE_REFERENCE_FRAME / 24.0
+		return false
+	if _aim != null:
+		_aim.released = true   ## the clip holds the arms: the aim layer stands aside
+	_player.seek(minf(_source.one_shot_t, length), true)
+	return true
+
+
+## The comic burst behind a struck head (`ImpactBurst3D`): it follows the head, on the far side of it from the camera.
+func _update_impact() -> void:
+	if _source.impact_t < 0.0 or _head_bone < 0:
+		if _burst != null:
+			_burst.visible = false
+		return
+	if _burst == null:
+		_burst = ImpactBurst3DRef.new()
+		add_child(_burst)
+	_source.impact_t += get_process_delta_time()
+	var head: Vector3 = (_skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone)).origin
+	if not _burst.show_at(head, _source.impact_t):
+		_source.impact_t = -1.0
 
 
 ## Which stop this move ends on, and how much its gait's stride is evened for it (see `GAIT_PASSAGES`). `length`: the move, GU; `started`: it opens on

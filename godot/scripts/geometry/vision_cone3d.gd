@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(_guard) or not is_instance_valid(_board):
 		queue_free()
 		return
-	visible = _guard.is_visible_in_tree()
+	visible = _guard.is_visible_in_tree() and not _guard.get("knocked_out")
 
 
 func _on_polygon(points: PackedVector2Array, colors: PackedColorArray) -> void:

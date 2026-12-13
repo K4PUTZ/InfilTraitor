@@ -128,41 +128,103 @@ if FLIP:
         keys.append((f, sp.rotation_quaternion.copy()))
     for f, q_ in keys:
         sp.rotation_quaternion = q_; sp.keyframe_insert("rotation_quaternion", frame=f)
-# A strong blow (HIT_KO=1): he sways as above, then drops unconscious on the bank's defeat_03, from its stumble forward to its rest.
+# A strong blow (HIT_KO=1): he sways as above, sinks to his knees where he stands, hangs there, and the trunk goes down. Built here
+# (no bank clip kneels in place): each stage is a set of bone directions, the passages eased between them.
 KO = os.environ.get("HIT_KO") == "1"
-KO_AT, KO_FROM, KO_TO, KO_BLEND, KO_REST = 30, 44, 92, 8, 14
+KO_AT, KNEEL_AT, FALL_AT, FLAT_AT, KO_END = 30, 44, 52, 66, 86
+bpy.context.view_layer.update()
+def pose_now():
+    return {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in arm.pose.bones}
+def put(pose):
+    for b in arm.pose.bones: b.rotation_quaternion, b.location = pose[b.name]
+def mix(a_, b_, w):
+    return {n: (a_[n][0].slerp(b_[n][0], w), a_[n][1].lerp(b_[n][1], w)) for n in a_}
+def key(pose, f):
+    put(pose)
+    for b in arm.pose.bones:
+        b.keyframe_insert("rotation_quaternion", frame=f); b.keyframe_insert("location", frame=f)
+def smooth(u):
+    u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
+P_ = "mixamorig:"
+def head_w(n): return arm.matrix_world @ arm.pose.bones[P_ + n].head
+def aim(bone, child, d):
+    cur = head_w(child) - head_w(bone)
+    R = cur.rotation_difference(d.normalized()).to_matrix().to_4x4()
+    M = arm.matrix_world; T = Matrix.Translation(head_w(bone))
+    pb = arm.pose.bones[P_ + bone]
+    pb.matrix = M.inverted() @ T @ R @ T.inverted() @ M @ pb.matrix
+    bpy.context.view_layer.update()
 if KO:
-    b4 = set(bpy.data.actions); o4 = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath="ASSETS/ANIMATIONS/bank/male/defeat_03.glb")
-    down = next(x for x in bpy.data.actions if x not in b4)
-    for o in [o for o in bpy.data.objects if o not in o4]: bpy.data.objects.remove(o)
-    for l in down.layers:
-        for s_ in l.strips:
-            for cb in s_.channelbags:
-                for fc in cb.fcurves:
-                    if fc.data_path.endswith(".location") and "Hips" in fc.data_path:
-                        for kp in fc.keyframe_points:
-                            kp.co.y *= hip_h; kp.handle_left.y *= hip_h; kp.handle_right.y *= hip_h
-    end = KO_AT + KO_TO - KO_FROM + KO_REST
-    held = []
-    for f in range(KO_AT, end + 1):
-        k = min(KO_TO, KO_FROM + f - KO_AT)
-        held.append(sample(down, k))
+    U = Vector((0, 0, 1))
+    Fw = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); Fw.z = 0; Fw.normalize()
+    after = []
+    for f in range(KO_AT, KO_AT + 9):
+        sc.frame_set(min(f, end)); after.append(pose_now())
+    sc.frame_set(KO_AT); A = pose_now()
+    hips0 = head_w("Hips")
+    thigh = ((head_w("LeftLeg") - head_w("LeftUpLeg")).length + (head_w("RightLeg") - head_w("RightUpLeg")).length) / 2.0
+    drop = head_w("Hips").z - (head_w("LeftUpLeg").z + head_w("RightUpLeg").z) / 2.0
+    knee = Vector((hips0.x, hips0.y, 0.065)) + Fw * 0.05
+    side = {s_: (head_w(s_ + "Shoulder") - head_w("Spine2")) for s_ in ("Left", "Right")}
+    for v in side.values(): v.z = 0; v -= Fw * v.dot(Fw); v.normalize()
+    ad.action = None
+    def stage(trunk, neck, hd, thigh_d, shin_d, arm_d, fore_d):
+        put(A); bpy.context.view_layer.update()
+        pb = arm.pose.bones[P_ + "Hips"]
+        hips = knee - thigh_d.normalized() * thigh + U * drop * max(0.0, -thigh_d.normalized().z)
+        hips.z = max(hips.z, 0.095)
+        M = arm.matrix_world
+        m = pb.matrix.copy(); m.translation = M.inverted() @ hips; pb.matrix = m
+        bpy.context.view_layer.update()
+        aim("Hips", "Spine", trunk)
+        for s_ in ("Left", "Right"):
+            aim(s_ + "UpLeg", s_ + "Leg", thigh_d + side[s_] * 0.12)
+            aim(s_ + "Leg", s_ + "Foot", shin_d)
+            aim(s_ + "Foot", s_ + "ToeBase", -Fw - U * 0.15)
+        aim("Spine", "Spine1", trunk); aim("Spine1", "Spine2", trunk); aim("Spine2", "Neck", trunk)
+        aim("Neck", "Head", neck); aim("Head", "HeadTop_End", hd)
+        for s_ in ("Left", "Right"):
+            aim(s_ + "Arm", s_ + "ForeArm", arm_d(side[s_])); aim(s_ + "ForeArm", s_ + "Hand", fore_d(side[s_]))
+        return pose_now()
+    K = stage(U + Fw * 0.12, U + Fw * 0.45, U + Fw * 0.75, Fw * 0.22 - U, -Fw - U * 0.02,
+              lambda o: -U + o * 0.22 + Fw * 0.08, lambda o: -U + o * 0.08 + Fw * 0.3)
+    flat = stage(Fw - U * 0.02, Fw, Fw - U * 0.1, -Fw - U * 0.16, -Fw + U * 0.01,
+                 lambda o: o * 0.9 + Fw * 0.35 - U * 0.12, lambda o: Fw + o * 0.1 - U * 0.02)
     ad.action = baked
     if len(baked.slots): ad.action_slot = baked.slots[0]
-    sc.frame_set(KO_AT)
-    at = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in arm.pose.bones}
-    n = "mixamorig:Hips"
-    rest = arm.data.bones[n].matrix_local.to_3x3()
-    slide = rest @ (at[n][1] - held[0][n][1]); slide.z = 0.0      # where he stands stays where he falls from
-    for i, pose in enumerate(held):
-        f = KO_AT + i
-        w = min(1.0, i / KO_BLEND); w = w * w * (3 - 2 * w)
-        for b in arm.pose.bones:
-            q, l = pose[b.name]
-            if b.name == n: l = l + rest.inverted() @ slide
-            b.rotation_quaternion = at[b.name][0].slerp(q, w); b.location = at[b.name][1].lerp(l, w)
-            b.keyframe_insert("rotation_quaternion", frame=f); b.keyframe_insert("location", frame=f)
+    for f in range(KO_AT, KO_END + 1):
+        if f <= KNEEL_AT:
+            u = (f - KO_AT) / (KNEEL_AT - KO_AT)
+            t = mix(A, K, u * u * (2.2 - 1.2 * u))             # falls faster than it starts, lands on the knees
+        elif f <= FALL_AT:
+            u = (f - KNEEL_AT) / (FALL_AT - KNEEL_AT)
+            t = mix(K, flat, 0.07 * smooth(u))                  # hangs on his knees, the trunk tipping
+        else:
+            u = min(1.0, (f - FALL_AT) / (FLAT_AT - FALL_AT))
+            w = 0.07 + 0.93 * u ** 2.2
+            if FLAT_AT < f < FLAT_AT + 5: w = 1.0 - 0.035 * math.sin((f - FLAT_AT) / 5.0 * math.pi)   # a small bounce
+            t = mix(K, flat, w)
+        if f < KO_AT + 8:
+            t = mix(after[f - KO_AT], t, smooth((f - KO_AT) / 8.0))
+        put(t); bpy.context.view_layer.update()
+        low = min(head_w(a_ + b_).z for a_ in ("Left", "Right") for b_ in ("Leg", "Foot", "ToeBase"))
+        hp = arm.pose.bones[P_ + "Hips"]; m = hp.matrix.copy()
+        M = arm.matrix_world; world = M @ m
+        world.translation.z += (0.062 - low) * smooth((f - KO_AT) / 6.0)      # something of the legs always on the floor
+        hp.matrix = M.inverted() @ world
+        bpy.context.view_layer.update()
+        key(pose_now(), f)
+    end = KO_END
+    sc.frame_end = end
+else:
+    # the weak blow: he comes back to his guard's stand
+    sc.frame_set(end); last = pose_now()
+    stand = sample(idle, i0)
+    ad.action = baked
+    if len(baked.slots): ad.action_slot = baked.slots[0]
+    for i_ in range(1, 15):
+        key(mix(last, stand, smooth(i_ / 14.0)), end + i_)
+    end += 14
     sc.frame_end = end
 def world_verts(o):
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()

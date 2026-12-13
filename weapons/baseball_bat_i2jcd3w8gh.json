@@ -26,6 +26,7 @@
     },
     "size_certified": "2026-12-03",
     "draw": "draw_club_25",
-    "idle": "idle_club_25"
+    "idle": "idle_club_25",
+    "swing": "swing_right_club_25"
   }
 }

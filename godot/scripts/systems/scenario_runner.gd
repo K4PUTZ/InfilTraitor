@@ -365,8 +365,9 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 				return "guard_back takes a guard index >= 0"
 			step["mode"] = arg
 		"swing":
-			if not ["weak", "strong"].has(arg):
-				return "swing takes weak or strong"
+			var fall: String = arg.trim_prefix("strong:")
+			if not ["weak", "strong"].has(arg) and not (arg.begins_with("strong:") and fall.is_valid_int()):
+				return "swing takes weak, strong or strong:<fall 1-6>"
 			step["mode"] = arg
 		"weapon", "draw":
 			if not arg.is_valid_identifier():

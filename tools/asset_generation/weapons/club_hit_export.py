@@ -10,7 +10,12 @@ H = os.path.abspath("temp/m2_clubs/hit")
 OUT = os.path.abspath("ASSETS/ANIMATIONS/sequences/male")
 TAKES = (("swing_right_club_25", "HIT_ko_hit_to_head_back_flip.blend", False),
          ("club_hit_back", "HIT_hit_to_head_back_flip.blend", True),
-         ("club_ko_back", "HIT_ko_hit_to_head_back_flip.blend", True))
+         ("club_ko_back", "HIT_ko_hit_to_head_back_flip.blend", True),
+         ("club_ko_back_2", "HIT_ko_hit_to_head_back_flip_v2.blend", True),
+         ("club_ko_back_3", "HIT_ko_hit_to_head_back_flip_v3.blend", True),
+         ("club_ko_back_4", "HIT_ko_hit_to_head_back_flip_v4.blend", True),
+         ("club_ko_back_5", "HIT_ko_hit_to_head_back_flip_v5.blend", True),
+         ("club_ko_back_6", "HIT_ko_hit_to_head_back_flip_v6.blend", True))
 
 # THE LEGS OF THE STRIKE (Director, 2026-12-13: one foot stays, the other steps with the trunk and steps back). The game keeps the
 # figure where he stands; the whole advance to the thug is in the clip. Right foot planted (the heel lifts), left foot steps.

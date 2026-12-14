@@ -14,7 +14,8 @@ clip, glb, dx, dy, mode = a[0], a[1], float(a[2]), float(a[3]), a[4]
 import os
 BACK = os.environ.get("HIT_BACK") == "1"          # the thug with his back to the Agent
 SKIP = int(os.environ.get("HIT_SKIP", "0"))       # clip frames dropped from its start (the guard stance)
-TAG = ("ko_" if os.environ.get("HIT_KO") == "1" else "") + clip + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "")
+VAR = int(os.environ.get("HIT_VAR", "1"))     # the fall of a strong blow: 1-3 face down, 4 / 5 onto a side, 6 backwards
+TAG = ("ko_" if os.environ.get("HIT_KO") == "1" else "") + clip + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "") + (f"_v{VAR}" if VAR > 1 else "")
 LIFT = float(os.environ.get("HIT_LIFT", "0"))     # deg: the Agent's chest tipped back round the impact, so the club lands higher
 IMPACT = 15
 import os
@@ -172,10 +173,10 @@ if KO:
     side = {s_: (head_w(s_ + "Shoulder") - head_w("Spine2")) for s_ in ("Left", "Right")}
     for v in side.values(): v.z = 0; v -= Fw * v.dot(Fw); v.normalize()
     ad.action = None
-    def stage(trunk, neck, hd, thigh_d, shin_d, arm_d, fore_d, foot_d):
+    def stage(trunk, neck, hd, thigh_d, shin_d, arm_d, fore_d, foot_d, knee_at=None):
         put(A); bpy.context.view_layer.update()
         pb = arm.pose.bones[P_ + "Hips"]
-        hips = knee - thigh_d.normalized() * thigh + U * drop * max(0.0, -thigh_d.normalized().z)
+        hips = (knee if knee_at is None else knee_at) - thigh_d.normalized() * thigh + U * drop * max(0.0, -thigh_d.normalized().z)
         hips.z = max(hips.z, 0.095)
         M = arm.matrix_world
         m = pb.matrix.copy(); m.translation = M.inverted() @ hips; pb.matrix = m
@@ -188,12 +189,67 @@ if KO:
         aim("Spine", "Spine1", trunk); aim("Spine1", "Spine2", trunk); aim("Spine2", "Neck", trunk)
         aim("Neck", "Head", neck); aim("Head", "HeadTop_End", hd)
         for s_ in ("Left", "Right"):
-            aim(s_ + "Arm", s_ + "ForeArm", arm_d(side[s_])); aim(s_ + "ForeArm", s_ + "Hand", fore_d(side[s_]))
+            aim(s_ + "Arm", s_ + "ForeArm", arm_d(s_, side[s_])); aim(s_ + "ForeArm", s_ + "Hand", fore_d(s_, side[s_]))
         return pose_now()
     K = stage(U + Fw * 0.12, U + Fw * 0.45, U + Fw * 0.75, Fw * 0.22 - U, -Fw - U * 0.02,
-              lambda o: -U + o * 0.22 + Fw * 0.08, lambda o: -U + o * 0.08 + Fw * 0.3, Fw * 0.45 - U)
-    flat = stage(Fw - U * 0.02, Fw, Fw - U * 0.1, -Fw - U * 0.16, -Fw + U * 0.01,
-                 lambda o: o * 0.9 + Fw * 0.35 - U * 0.12, lambda o: Fw + o * 0.1 - U * 0.02, -Fw - U * 0.15)
+              lambda s_, o: -U + o * 0.22 + Fw * 0.08, lambda s_, o: -U + o * 0.08 + Fw * 0.3, Fw * 0.45 - U)
+    # THE FALLS (Director, 2026-12-13: not every body in the same position). Each turns the trunk on its own line and places the arms;
+    # the knees and feet are the same, where he knelt.
+    def roll(pose, bone, deg):                     # a turn about the trunk's own line, from the bone up
+        put(pose); bpy.context.view_layer.update()
+        pb = arm.pose.bones[P_ + bone]
+        axis = (head_w("Neck") - head_w("Spine")).normalized()
+        M = arm.matrix_world; at = Matrix.Translation(head_w(bone))
+        pb.matrix = M.inverted() @ at @ Matrix.Rotation(math.radians(deg), 4, axis) @ at.inverted() @ M @ pb.matrix
+        bpy.context.view_layer.update()
+        return pose_now()
+    def turned(deg):
+        return Matrix.Rotation(math.radians(deg), 3, "Z") @ Fw
+    if VAR == 1:                                   # straight ahead, both arms out in front
+        flat = stage(Fw - U * 0.02, Fw, Fw - U * 0.1, -Fw - U * 0.16, -Fw + U * 0.01,
+                     lambda s_, o: o * 0.9 + Fw * 0.35 - U * 0.12, lambda s_, o: Fw + o * 0.1 - U * 0.02, -Fw - U * 0.15)
+    elif VAR in (4, 5):                            # onto a side: the trunk goes down across his line, the legs fold
+        o_ = side["Left" if VAR == 4 else "Right"]
+        T = (o_ + Fw * 0.25).normalized()
+        low_, high_ = ("Left", "Right") if VAR == 4 else ("Right", "Left")
+        under = (Fw * 0.9 + T * 0.45 - U * 0.1, T + Fw * 0.3 - U * 0.05)     # the arm beneath him, stretched by the head
+        over = (Fw * 0.7 - T * 0.5 - U * 0.45, Fw * 0.6 + T * 0.4 - U * 0.3)  # the arm on top, fallen forward
+        arms = {low_: under, high_: over}
+        th, sh = -T * 0.75 + Fw * 0.45 - U * 0.05, -T * 0.5 - Fw * 0.8 - U * 0.02       # hips over to the side, knees a little bent
+        flat = stage(T - U * 0.02, T + Fw * 0.1, T + Fw * 0.15 - U * 0.1, th, sh,
+                     lambda s_, o: arms[s_][0], lambda s_, o: arms[s_][1], -Fw - U * 0.15)
+        flat = roll(flat, "Hips", -75.0 if VAR == 4 else 75.0)
+        put(flat); bpy.context.view_layer.update()       # the roll turned the legs too: lay them down again, one over the other
+        for s_ in ("Left", "Right"):
+            bend_ = Fw * (0.25 if s_ == high_ else 0.0)
+            aim(s_ + "UpLeg", s_ + "Leg", th + bend_); aim(s_ + "Leg", s_ + "Foot", sh - bend_ * 0.5)
+            aim(s_ + "Foot", s_ + "ToeBase", -Fw - T * 0.2 - U * 0.1)
+        flat = pose_now()
+    elif VAR == 6:                                 # backwards: the legs give, he sits and goes over onto his back
+        B_ = Matrix.Rotation(math.radians(55.0), 3, "Z") @ -Fw
+        seat = Vector((hips0.x, ball_r.y, shin * 0.8))
+        K = stage(U - Fw * 0.15, U - Fw * 0.1, U + Fw * 0.1, Fw * 0.75 + U * 0.55, -U + Fw * 0.3,
+                  lambda s_, o: -U + o * 0.35 - Fw * 0.3, lambda s_, o: -U * 0.6 + o * 0.2 + Fw * 0.3, Fw - U * 0.4, seat)
+        lie = {"Left": lambda o: (o + B_ * 0.3 - U * 0.1, o * 0.4 + B_ - U * 0.02),       # flung past the head
+               "Right": lambda o: (o * 0.8 - B_ * 0.4 - U * 0.1, o * 0.3 - B_ - U * 0.02)}  # along the body
+        flat = stage(B_ - U * 0.02, B_ + U * 0.05, B_ + U * 0.2, Fw * 0.6 + U * 0.75, -U + Fw * 0.55,
+                     lambda s_, o: lie[s_](o)[0], lambda s_, o: lie[s_](o)[1], Fw - U * 0.4, seat)
+    else:
+        T = turned(38.0 if VAR == 2 else -40.0)
+        # per arm: (upper arm, forearm), by the figure's own side
+        ahead = lambda o: (T * 0.9 + o * 0.35 - U * 0.05, T + o * 0.05 - U * 0.02)        # stretched past the head
+        behind = lambda o: (-T + o * 0.45 - U * 0.1, -T + o * 0.15 - U * 0.05)            # lying back along the body
+        wide = lambda o: (o - T * 0.15 - U * 0.08, o * 0.35 + T - U * 0.02)               # out to the side, elbow bent
+        arms = {"Left": ahead, "Right": behind} if VAR == 2 else {"Left": behind, "Right": wide}
+        flat = stage(T - U * 0.02, T, T - U * 0.1, -Fw - U * 0.16, -Fw + U * 0.01,
+                     lambda s_, o: arms[s_](o)[0], lambda s_, o: arms[s_](o)[1], -Fw - U * 0.15)
+        put(flat); bpy.context.view_layer.update()
+        sp = arm.pose.bones[P_ + "Spine"]                       # rolled a little onto one shoulder
+        axis = (head_w("Neck") - head_w("Spine")).normalized()
+        M = arm.matrix_world; at = Matrix.Translation(head_w("Spine"))
+        sp.matrix = M.inverted() @ at @ Matrix.Rotation(math.radians(24.0 if VAR == 2 else -22.0), 4, axis) @ at.inverted() @ M @ sp.matrix
+        bpy.context.view_layer.update()
+        flat = pose_now()
     ad.action = baked
     if len(baked.slots): ad.action_slot = baked.slots[0]
     for f in range(KO_AT, KO_END + 1):
@@ -265,7 +321,7 @@ def plant_feet():
             if KO and f > KO_AT:
                 w, up = hop(f, KO_AT, KO_AT + 9)
                 at["Left"] = stepped.lerp(beside, w) + up
-                k = smooth((f - KO_AT) / (KNEEL_AT - KO_AT))
+                k = 0.0 if VAR == 6 else smooth((f - KO_AT) / (KNEEL_AT - KO_AT))
             elif not KO and f > sc.frame_end - 14:
                 w, up = hop(f, sc.frame_end - 13, sc.frame_end - 2)
                 at["Left"] = stepped.lerp(was["Left"].translation, w) + up
@@ -277,7 +333,8 @@ def plant_feet():
                 hip = head_w(side + "UpLeg")
                 a_ = (head_w(side + "Leg") - hip).length; b_ = (head_w(side + "Foot") - head_w(side + "Leg")).length
                 u_ = (ankle - hip).normalized(); d = min((ankle - hip).length, (a_ + b_) * 0.999)
-                bend = F - u_ * F.dot(u_); bend.normalize()             # knees go forward
+                ahead_ = F + Vector((0, 0, 1.0 if VAR == 6 and f > KO_AT else 0.0))
+                bend = ahead_ - u_ * ahead_.dot(u_); bend.normalize()    # knees go forward (up, when he sits)
                 x = (a_ * a_ - b_ * b_ + d * d) / (2 * d)
                 knee_at = hip + u_ * x + bend * math.sqrt(max(0.0, a_ * a_ - x * x))
                 aim(side + "UpLeg", side + "Leg", knee_at - hip)

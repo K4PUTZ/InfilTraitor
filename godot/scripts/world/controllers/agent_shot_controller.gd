@@ -1797,7 +1797,11 @@ const SWING_FPS: float = 24.0
 const SWING_IMPACT_FRAME: float = 15.0
 
 
-func swing_at(guard_index: int, strong: bool) -> bool:
+const SWING_FALLS: int = 6
+
+
+## `fall` 1-6 picks how a knocked-out body lands; 0 lets the guard and where he stands pick (the same blow lands the same way).
+func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
 	if row == null or not row.is_melee() or String(row.swing) == "" or not _is_drawn() or not _valid_guard(guard_index):
@@ -1810,7 +1814,10 @@ func swing_at(guard_index: int, strong: bool) -> bool:
 		return false
 	_turn_to(guard)
 	agent.pose.play_one_shot(String(row.swing), false)
-	guard.pose.play_one_shot("club_ko_back" if strong else "club_hit_back", strong)
+	if fall < 1 or fall > SWING_FALLS:
+		fall = 1 + posmod(guard_index + guard.cell.x * 7 + guard.cell.y * 13, SWING_FALLS)
+	var knockout: String = "club_ko_back" if fall == 1 else "club_ko_back_%d" % fall
+	guard.pose.play_one_shot(knockout if strong else "club_hit_back", strong)
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
 	await room.get_tree().create_timer(impact_s).timeout
 	guard.pose.impact_t = 0.0

@@ -994,7 +994,7 @@ func scenario_swing(mode: String) -> bool:
 		if is_instance_valid(guard):
 			var d: Vector2i = guard.cell - room.agent.cell
 			if absi(d.x) + absi(d.y) == 1:
-				return await room._agent_shot_controller.swing_at(i, mode == "strong")
+				return await room._agent_shot_controller.swing_at(i, mode != "weak", int(mode.get_slice(":", 1)) if ":" in mode else 0)
 	push_error("[Room] scenario_swing: no guard beside the agent at %s; guards %s" % [room.agent.cell, room._guards.map(func(g) -> Vector2i: return g.cell)])
 	return false
 

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**360 scripts · 104805 lines total** (under `godot/scripts/`)
+**360 scripts · 104808 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2167,7 +2167,7 @@ extends `Node3D` · 3718 lines
 
 ### `vision_cone3d.gd`
 
-`class_name VisionCone3D` · extends `MeshInstance3D` · 147 lines
+`class_name VisionCone3D` · extends `MeshInstance3D` · 150 lines
 
 `godot/scripts/geometry/vision_cone3d.gd`
 

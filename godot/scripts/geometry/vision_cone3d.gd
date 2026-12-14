@@ -23,6 +23,8 @@ const TOP_SHOW := 0.8
 const BOTTOM_SHOW := 1.0
 const END_SHOW := 0.55
 const SIDE_SHOW := 0.7
+## Which plane a triangle belongs to (the shader's shade for it).
+enum Face { TOP, BOTTOM, END, SIDE_A, SIDE_B }
 
 var _board: Node3D = null
 var _guard: Node2D = null
@@ -112,29 +114,30 @@ func _build(eye: Vector3) -> void:
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var shows := PackedVector2Array()
-	var add := func(v: Vector3, along: float, across: float, show: float) -> void:
+	var add := func(v: Vector3, along: float, across: float, show: float, plane: int) -> void:
 		vertices.append(v)
 		uvs.append(Vector2(along, across))
-		shows.append(Vector2(show, 0.0))
+		shows.append(Vector2(show, float(plane)))
 	for i: int in range(count - 1):
 		var a: float = float(i) / float(count - 1)
 		var b: float = float(i + 1) / float(count - 1)
 		var mid: float = (a + b) * 0.5
 		## top (eye height) and bottom (down to the floor), both from the eyes
-		add.call(eye, 0.0, mid, TOP_SHOW)
-		add.call(level[i], 1.0, a, TOP_SHOW)
-		add.call(level[i + 1], 1.0, b, TOP_SHOW)
-		add.call(eye, 0.0, mid, BOTTOM_SHOW)
-		add.call(foot[i], 1.0, a, BOTTOM_SHOW)
-		add.call(foot[i + 1], 1.0, b, BOTTOM_SHOW)
+		add.call(eye, 0.0, mid, TOP_SHOW, Face.TOP)
+		add.call(level[i], 1.0, a, TOP_SHOW, Face.TOP)
+		add.call(level[i + 1], 1.0, b, TOP_SHOW, Face.TOP)
+		add.call(eye, 0.0, mid, BOTTOM_SHOW, Face.BOTTOM)
+		add.call(foot[i], 1.0, a, BOTTOM_SHOW, Face.BOTTOM)
+		add.call(foot[i + 1], 1.0, b, BOTTOM_SHOW, Face.BOTTOM)
 		## the far end: its lower edge is the reach on the floor
 		for corner: Array in [[foot[i], 1.0, a], [foot[i + 1], 1.0, b], [level[i + 1], 0.9, b],
 				[foot[i], 1.0, a], [level[i + 1], 0.9, b], [level[i], 0.9, a]]:
-			add.call(corner[0], corner[1], corner[2], END_SHOW)
+			add.call(corner[0], corner[1], corner[2], END_SHOW, Face.END)
 	for side: int in [0, count - 1]:
-		add.call(eye, 0.0, 0.5, SIDE_SHOW)
-		add.call(level[side], 1.0, 0.0, SIDE_SHOW)
-		add.call(foot[side], 1.0, 0.0, SIDE_SHOW)
+		var plane: int = Face.SIDE_A if side == 0 else Face.SIDE_B
+		add.call(eye, 0.0, 0.5, SIDE_SHOW, plane)
+		add.call(level[side], 1.0, 0.0, SIDE_SHOW, plane)
+		add.call(foot[side], 1.0, 0.0, SIDE_SHOW, plane)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

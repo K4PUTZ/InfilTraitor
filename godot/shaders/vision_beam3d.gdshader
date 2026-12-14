@@ -1,37 +1,56 @@
 // A guard's vision beam (Director, 2026-12-13): it leaves the EYES and runs forward, translucent, in the grenade aim dome's
-// language: the little LED crosses ("+" and "x", alternating) with a curtain of brightness, here running from the eyes out to
-// the reach. No `discard` (a whole-screen transparent `discard` costs ~8-10 ms on the Mali floor device).
+// language: a panel of little LED symbols with a curtain of brightness running from the eyes out to the reach.
+// 2026-12-14 (Director): no contour lines, each plane has its own shade (yellow / orange / reddish) so the volume reads;
+// the symbols are small (3 x 3 px), sparse and soft, and each cell changes symbol every cycle of the curtain, so no shape sits
+// still on the screen while the beam turns. No `discard` (a whole-screen transparent `discard` costs ~8-10 ms on the Mali).
 //
-// UV.x = 0 at the eyes, 1 at the reach; UV.y = 0..1 across the field of view. UV2.x = how much this surface shows (0..1).
+// UV.x = 0 at the eyes, 1 at the reach. UV2.x = how much this surface shows (0..1), UV2.y = which plane it is
+// (0 top, 1 the floor side, 2 the far end, 3 one side, 4 the other).
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 
-uniform vec3 beam_color = vec3(1.0, 0.86, 0.16);
-uniform float fill_alpha = 0.07;    // the light itself, at the eyes
-uniform float led_alpha = 0.55;     // a fully lit LED
-uniform float led_pitch_px = 9.0;   // the LEDs' pitch on screen
-uniform float edge_alpha = 0.45;    // the two sides of the field of view and the reach's rim
+uniform vec3 top_color = vec3(1.0, 0.92, 0.12);
+uniform vec3 bottom_color = vec3(1.0, 0.66, 0.06);
+uniform vec3 end_color = vec3(1.0, 0.18, 0.04);
+uniform vec3 side_a_color = vec3(1.0, 0.44, 0.04);
+uniform vec3 side_b_color = vec3(0.96, 0.32, 0.04);
+uniform float fill_alpha = 0.16;    // the plane itself
+uniform float led_alpha = 0.28;     // a fully lit symbol
+uniform float led_pitch_px = 13.0;  // the symbols' pitch on screen
 uniform float curtain_bands = 3.0;  // bands between the eyes and the reach
 uniform float curtain_speed = 0.9;  // 0 freezes it (FREEZE_IDLE)
 
-float line_at(float v, float at) {
-	float w = max(fwidth(v), 1e-5) * 1.2;
-	return 1.0 - smoothstep(0.0, w, abs(v - at));
+// 1 on the pixels of symbol `kind` inside its 3 x 3 square; `o` is the pixel's offset from the centre, in whole pixels.
+float glyph(int kind, vec2 o) {
+	vec2 a = abs(o);
+	if (max(a.x, a.y) > 1.0) {
+		return 0.0;
+	}
+	float ring = a.x + a.y;
+	if (kind == 0) { return float(ring <= 1.0); }                 // plus
+	if (kind == 1) { return float(a.x == a.y); }                  // x
+	if (kind == 2) { return float(ring == 1.0); }                 // diamond
+	if (kind == 3) { return float(max(a.x, a.y) == 1.0); }        // square
+	return float(ring == 0.0 || (a.y == 0.0));                    // dash
 }
 
 void fragment() {
 	float along = clamp(UV.x, 0.0, 1.0);
-	float fade = 1.0 - smoothstep(0.55, 1.0, along) * 0.75;
-	float wave = 0.5 + 0.5 * sin((along * curtain_bands - curtain_speed * TIME) * TAU);
+	float fade = 1.0 - smoothstep(0.55, 1.0, along) * 0.6;
+	float phase = along * curtain_bands - curtain_speed * TIME;
+	float wave = 0.5 + 0.5 * sin(phase * TAU);
 	wave *= wave;
-	// One cross per screen cell, "+" and "x" alternating.
 	vec2 cell = floor(FRAGCOORD.xy / led_pitch_px);
-	vec2 o = abs(floor(FRAGCOORD.xy - (cell + 0.5) * led_pitch_px) + 0.5);
-	float plus = float((o.x < 2.0 && o.y < 1.0) || (o.x < 1.0 && o.y < 2.0));
-	float ex = float(abs(o.x - o.y) < 0.5 && o.x < 2.0);
-	float led = mix(plus, ex, mod(cell.x + cell.y, 2.0));
-	float edge = max(max(line_at(UV.y, 0.0), line_at(UV.y, 1.0)), line_at(UV.x, 1.0) * 0.7);
-	float a = fill_alpha * (0.6 + wave) + led * led_alpha * mix(0.12, 1.0, wave) + edge * edge_alpha;
-	ALBEDO = beam_color * mix(0.9, 1.35, max(led * wave, edge));
+	vec2 o = floor(FRAGCOORD.xy) - floor((cell + 0.5) * led_pitch_px);
+	// A new symbol each cycle of the curtain, swapped while the cell is at its darkest (phase .75).
+	float cycle = floor(phase - 0.75);
+	float pick = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) * 5.0;
+	int kind = int(mod(floor(pick) - cycle * 2.0, 5.0));
+	float led = glyph(kind, o);
+	int plane = int(UV2.y + 0.5);
+	vec3 color = plane == 0 ? top_color : plane == 1 ? bottom_color : plane == 2 ? end_color
+			: plane == 3 ? side_a_color : side_b_color;
+	float a = fill_alpha * (0.8 + 0.5 * wave) + led * led_alpha * mix(0.1, 1.0, wave);
+	ALBEDO = color * (1.0 + 0.3 * led * wave);
 	ALPHA = clamp(a * fade * UV2.x, 0.0, 1.0);
 }

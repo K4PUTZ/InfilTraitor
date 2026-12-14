@@ -1008,6 +1008,22 @@ worst was an arm 0.2 units under in fall 4); the backward fall lies off to the s
 poses seen in the game. Owed: knocked-out bodies in the checkpoint save (guard, cell, facing, fall;
 the pose is the clip's last frame), on the Director's word.
 
+**The blow from the front (2026-12-14, male game set).** `club_hit.py` `HIT_FRONT=1`: he sees it coming, turns the left shoulder
+in and puts that arm up like a boxer's guard (fist by the face, head tucked), the other hand out ahead. **Weak** (`club_hit_front`,
+the Agent swings lower, `swing_right_club_25_low`): it lands on the arm / shoulder, the burst there, he stays up. **Strong**
+(`club_ko_front`, `_2`, `_3`): the club goes over the arm into the head and he drops, backwards or onto a side, away from the Agent.
+`swing_at` picks front or back by the guard's facing. Take `club_hit_front`; the scenario turns a guard with `guard_front <i>`.
+Not built: the health a weak blow takes and the guard's turn after it (GAMEPLAY).
+**The mirrored swing (from his right) is not built** (the Director: one side is enough if it is much work): inverting the bones
+would swap the hands of the two-hand grip, so it pops against the hold / lapel draw at both ends; it needs a backhand timeline of its
+own with its coat keys, and a mirrored guard (right arm) on the enemy.
+
+**Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**
+- An enemy may carry something in either hand, the extended front hand included: each enemy type needs its own guard and falls.
+- The more alert patrol with the weapon drawn (a soldier with a rifle, a police officer with a pistol): the blow's animations must
+  START from that hold. Holstered, at the lapel or slung on the back, the present ones serve as they are.
+- A held item must DROP when a blow to the head knocks him out (at the impact).
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put

@@ -2969,6 +2969,26 @@
           "note": "ENEMIES §12.16 (2026-12-13): the club blow from behind, the weak one (he sways and stays up) and the strong one (knees, then down). Run with INFILTRAITOR_TRIPO_FIGURE=male."
         },
         {
+          "id": "club_hit_front",
+          "profile": "engine",
+          "rail": "club_hit_rail",
+          "steps": [
+            "place_guard 6 31,14",
+            "guard_front 6",
+            "draw baseball_bat_i2jcd3w8gh",
+            "wait 2.6",
+            "swing weak",
+            "wait 2.8",
+            "swing strong",
+            "wait 4.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1000,
+          "seed": 1,
+          "note": "ENEMIES §12.16 (2026-12-14): the club blow from the front, the weak one (he sways and stays up) and the strong one (knees, then down). Run with INFILTRAITOR_TRIPO_FIGURE=male."
+        },
+        {
           "id": "vision_beam",
           "profile": "engine",
           "rail": "vision_beam_rail",

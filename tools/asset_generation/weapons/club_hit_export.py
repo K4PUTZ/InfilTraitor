@@ -15,7 +15,13 @@ TAKES = (("swing_right_club_25", "HIT_ko_hit_to_head_back_flip.blend", False),
          ("club_ko_back_3", "HIT_ko_hit_to_head_back_flip_v3.blend", True),
          ("club_ko_back_4", "HIT_ko_hit_to_head_back_flip_v4.blend", True),
          ("club_ko_back_5", "HIT_ko_hit_to_head_back_flip_v5.blend", True),
-         ("club_ko_back_6", "HIT_ko_hit_to_head_back_flip_v6.blend", True))
+         ("club_ko_back_6", "HIT_ko_hit_to_head_back_flip_v6.blend", True),
+         # from the front (2026-12-14): the weak one lands on the guard's arm (a lower swing of the Agent's), the strong one goes over it
+         ("swing_right_club_25_low", "HIT_front.blend", False),
+         ("club_hit_front", "HIT_front.blend", True),
+         ("club_ko_front", "HIT_ko_front_v6.blend", True),
+         ("club_ko_front_2", "HIT_ko_front_v4.blend", True),
+         ("club_ko_front_3", "HIT_ko_front_v5.blend", True))
 
 # THE LEGS OF THE STRIKE (Director, 2026-12-13: one foot stays, the other steps with the trunk and steps back). The game keeps the
 # figure where he stands; the whole advance to the thug is in the clip. Right foot planted (the heel lifts), left foot steps.

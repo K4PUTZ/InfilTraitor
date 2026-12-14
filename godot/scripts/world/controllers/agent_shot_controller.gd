@@ -1790,17 +1790,18 @@ func _gu_centre_world(gu: Vector2i, levels_up: int = MUZZLE_LEVELS_ABOVE_GROUND)
 	return renderer.voxel_world_position(centre, renderer.ground_plane_level() + levels_up)
 
 
-## THE CLUB BLOW (2026-12-13, `ENEMIES` §12.16): from the grip, the right swing at the guard one cell ahead, whose back is to the Agent. The
-## blow lands on the swing's frame 15: the burst behind his head, and he either sways and stays up, or (`strong`) kneels and goes down where he
+## THE CLUB BLOW (2026-12-13, `ENEMIES` §12.16): from the grip, the right swing at the guard one cell ahead, from behind or from the front. The
+## blow lands on the swing's frame 15: the burst where it lands, and he either sways and stays up, or (`strong`) kneels and goes down where he
 ## stands. The figures only: AP, the guard's senses and what makes a blow strong are not designed yet.
 const SWING_FPS: float = 24.0
 const SWING_IMPACT_FRAME: float = 15.0
 
 
 const SWING_FALLS: int = 6
+const SWING_FRONT_FALLS: int = 3
 
 
-## `fall` 1-6 picks how a knocked-out body lands; 0 lets the guard and where he stands pick (the same blow lands the same way).
+## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick (the same blow lands the same way).
 func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
@@ -1813,11 +1814,19 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 		push_error("[AgentShotController] swing_at: guard %d is not beside the agent (%s from %s)" % [guard_index, guard.cell, agent.cell])
 		return false
 	_turn_to(guard)
-	agent.pose.play_one_shot(String(row.swing), false)
-	if fall < 1 or fall > SWING_FALLS:
-		fall = 1 + posmod(guard_index + guard.cell.x * 7 + guard.cell.y * 13, SWING_FALLS)
-	var knockout: String = "club_ko_back" if fall == 1 else "club_ko_back_%d" % fall
-	guard.pose.play_one_shot(knockout if strong else "club_hit_back", strong)
+	## Does he face the blow? Then his arm goes up: a weak one lands on it (the Agent swings lower), a strong one goes over it.
+	var facing := Vector2(sin(deg_to_rad(guard.facing_angle_deg)), -cos(deg_to_rad(guard.facing_angle_deg)))
+	var front: bool = facing.dot(Vector2(-d)) > 0.5
+	var falls: int = SWING_FRONT_FALLS if front else SWING_FALLS
+	if fall < 1 or fall > falls:
+		fall = 1 + posmod(guard_index + guard.cell.x * 7 + guard.cell.y * 13, falls)
+	var base: String = "club_ko_front" if front else "club_ko_back"
+	var clip: String = base if fall == 1 else "%s_%d" % [base, fall]
+	if not strong:
+		clip = "club_hit_front" if front else "club_hit_back"
+	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
+	guard.pose.play_one_shot(clip, strong)
+	guard.pose.impact_bone = "LeftArm" if front and not strong else "Head"
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
 	await room.get_tree().create_timer(impact_s).timeout
 	guard.pose.impact_t = 0.0

@@ -1435,8 +1435,9 @@ func _update_impact() -> void:
 		_burst = ImpactBurst3DRef.new()
 		add_child(_burst)
 	_source.impact_t += get_process_delta_time()
-	var head: Vector3 = (_skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone)).origin
-	if not _burst.show_at(head, _source.impact_t):
+	var struck: int = TripoFigureRef.find_bone(_skeleton, _source.impact_bone)
+	var at: Vector3 = (_skeleton.global_transform * _skeleton.get_bone_global_pose(struck if struck >= 0 else _head_bone)).origin
+	if not _burst.show_at(at, _source.impact_t):
 		_source.impact_t = -1.0
 
 

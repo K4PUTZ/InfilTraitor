@@ -966,6 +966,17 @@ func scenario_guard_back(index: String) -> bool:
 	return true
 
 
+## Scenario step `guard_front <i>`: guard <i> turns to face the agent (the blow from the front).
+func scenario_guard_front(index: String) -> bool:
+	if not scenario_guard_back(index):
+		return false
+	var guard = room._guards[int(index)]
+	var d: Vector2i = room.agent.cell - guard.cell
+	guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
+	guard.pose.face_direction(d)
+	return true
+
+
 ## Scenario step `guard_face <i> <degrees>`: guard <i> turns to a grid angle (0 = North), for the vision beam's takes.
 func scenario_guard_face(index: int, degrees: float) -> bool:
 	if index < 0 or index >= room._guards.size() or not is_instance_valid(room._guards[index]):

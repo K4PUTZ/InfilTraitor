@@ -78,6 +78,8 @@ var one_shot_t: float = 0.0
 var one_shot_held: bool = false
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
+## Where that burst is: the bone the blow landed on.
+var impact_bone: String = "Head"
 
 var _posture: String = "standing"
 var _facing_step: Vector2i = START_STEP

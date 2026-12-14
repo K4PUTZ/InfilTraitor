@@ -13,9 +13,10 @@ a = sys.argv[sys.argv.index("--")+1:]
 clip, glb, dx, dy, mode = a[0], a[1], float(a[2]), float(a[3]), a[4]
 import os
 BACK = os.environ.get("HIT_BACK") == "1"          # the thug with his back to the Agent
+FRONT = os.environ.get("HIT_FRONT") == "1"      # he faces the Agent: the guard goes up and takes it (the pose is built here)
 SKIP = int(os.environ.get("HIT_SKIP", "0"))       # clip frames dropped from its start (the guard stance)
 VAR = int(os.environ.get("HIT_VAR", "1"))     # the fall of a strong blow: 1-3 face down, 4 / 5 onto a side, 6 backwards
-TAG = ("ko_" if os.environ.get("HIT_KO") == "1" else "") + clip + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "") + (f"_v{VAR}" if VAR > 1 else "")
+TAG = ("ko_" if os.environ.get("HIT_KO") == "1" else "") + ("front" if FRONT else clip) + ("_back" if BACK else "") + ("_flip" if os.environ.get("HIT_FLIP") == "1" else "") + (f"_v{VAR}" if VAR > 1 else "")
 LIFT = float(os.environ.get("HIT_LIFT", "0"))     # deg: the Agent's chest tipped back round the impact, so the club lands higher
 IMPACT = 15
 import os
@@ -79,7 +80,7 @@ for b in arm.pose.bones: b.rotation_mode = "QUATERNION"
 poses = []
 for f in range(1, end + 1):
     base = sample(idle, i0 + (min(f, IMPACT) - 1) % max(1, i1 - i0))
-    if f > IMPACT:
+    if f > IMPACT and not FRONT:
         hit = sample(act, min(c1, c0 + SKIP + f - IMPACT))
         w = min(1.0, (f - IMPACT) / 3.0)
         for n, (q, l) in base.items():
@@ -132,7 +133,7 @@ if FLIP:
 # A strong blow (HIT_KO=1): he sways as above, sinks to his knees where he stands, hangs there, and the trunk goes down. Built here
 # (no bank clip kneels in place): each stage is a set of bone directions, the passages eased between them.
 KO = os.environ.get("HIT_KO") == "1"
-KO_AT, KNEEL_AT, FALL_AT, FLAT_AT, KO_END = 30, 44, 52, 66, 86
+KO_AT, KNEEL_AT, FALL_AT, FLAT_AT, KO_END = (21, 35, 43, 57, 77) if FRONT else (30, 44, 52, 66, 86)
 bpy.context.view_layer.update()
 def pose_now():
     return {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in arm.pose.bones}
@@ -155,6 +156,60 @@ def aim(bone, child, d):
     pb = arm.pose.bones[P_ + bone]
     pb.matrix = M.inverted() @ T @ R @ T.inverted() @ M @ pb.matrix
     bpy.context.view_layer.update()
+# FROM THE FRONT (Director, 2026-12-14): he sees it coming from his left, puts that arm up like a boxer's guard (fist by the eyes,
+# head in, shoulders up), the other hand out ahead. A weak blow lands on the arm and shoulder; a strong one goes over it into the head.
+if FRONT:
+    U = Vector((0, 0, 1))
+    Fw = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); Fw.z = 0; Fw.normalize()
+    sc.frame_set(IMPACT); base = pose_now()
+    o = {s_: (head_w(s_ + "Shoulder") - head_w("Spine2")) for s_ in ("Left", "Right")}
+    for v in o.values(): v.z = 0; v -= Fw * v.dot(Fw); v.normalize()
+    stands = {}
+    for f in range(1, end + 1):
+        sc.frame_set(f); stands[f] = pose_now()
+    FINGERS = [b.name for b in agent.pose.bones if "LeftHand" in b.name and b.name != P_ + "LeftHand"]
+    sc.frame_set(1); fist = {n: agent.pose.bones[n].matrix_basis.to_quaternion() for n in FINGERS}   # his grip is a closed fist
+    ad.action = None
+    def guard_pose(shove, snap, drop):
+        put(base); bpy.context.view_layer.update()
+        R_, L_ = o["Right"], o["Left"]
+        trunk = U + Fw * 0.06 + R_ * (0.10 + 0.30 * shove)
+        aim("Spine", "Spine1", trunk); aim("Spine1", "Spine2", trunk); aim("Spine2", "Neck", trunk + Fw * 0.10)
+        for s_ in ("Left", "Right"):
+            aim(s_ + "Shoulder", s_ + "Arm", o[s_] + U * (0.55 if s_ == "Left" else 0.20))
+        aim("Neck", "Head", U + Fw * 0.70 + R_ * (0.10 + 0.9 * snap))
+        aim("Head", "HeadTop_End", U + Fw * 0.20 + L_ * 0.22 * (1.0 - snap) + R_ * 1.3 * snap)
+        up = L_ * 0.50 + Fw * 0.70 - U * 0.50          # elbow low and ahead of the ribs
+        fore = U * 0.95 - L_ * 0.30 + Fw * 0.05          # forearm up the side of the face
+        aim("LeftArm", "LeftForeArm", up.lerp(L_ * 0.3 - U, drop) - L_ * 0.25 * shove)
+        aim("LeftForeArm", "LeftHand", fore.lerp(Fw * 0.4 - U, drop))
+        aim("RightArm", "RightForeArm", (Fw * 0.85 + R_ * 0.35 - U * 0.25).lerp(R_ * 0.3 - U, drop))
+        aim("RightForeArm", "RightHand", (Fw - R_ * 0.15 + U * 0.25).lerp(Fw * 0.3 - U, drop))
+        def yaw(bone, deg):                       # about the vertical through the bone's head
+            M = arm.matrix_world; T = Matrix.Translation(head_w(bone)); pb = arm.pose.bones[P_ + bone]
+            pb.matrix = M.inverted() @ T @ Matrix.Rotation(math.radians(deg), 4, "Z") @ T.inverted() @ M @ pb.matrix
+            bpy.context.view_layer.update()
+        turn_in = float(os.environ.get("HIT_YAW", "-40")) * (1.0 - 0.5 * drop)
+        yaw("Spine1", turn_in)                    # the left shoulder is turned into the blow
+        yaw("Neck", -turn_in * 0.8)               # the eyes stay on the Agent
+        for n in FINGERS:
+            arm.pose.bones[n].rotation_quaternion = fist[n]
+        bpy.context.view_layer.update()
+        return pose_now()
+    G_ = guard_pose(0.0, 0.0, 0.0)
+    R_weak = guard_pose(1.0, 0.25, 0.0)
+    S_ = guard_pose(0.8, 1.0, 0.65)
+    ad.action = baked
+    if len(baked.slots): ad.action_slot = baked.slots[0]
+    for f in range(1, end + 1):
+        t = mix(stands[f], G_, smooth((f - 5) / 8.0))
+        if f > IMPACT:
+            if KO:
+                t = mix(G_, S_, smooth((f - IMPACT) / 4.0))
+            else:
+                t = mix(G_, R_weak, smooth((f - IMPACT) / 3.0) * (1.0 - smooth((f - 19) / 8.0)))
+                t = mix(t, stands[f], smooth((f - 26) / 10.0))
+        key(t, f)
 if KO:
     U = Vector((0, 0, 1))
     Fw = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); Fw.z = 0; Fw.normalize()
@@ -226,7 +281,7 @@ if KO:
             aim(s_ + "Foot", s_ + "ToeBase", -Fw - T * 0.2 - U * 0.1)
         flat = pose_now()
     elif VAR == 6:                                 # backwards: the legs give, he sits and goes over onto his back
-        B_ = Matrix.Rotation(math.radians(68.0), 3, "Z") @ -Fw
+        B_ = Matrix.Rotation(math.radians(12.0 if FRONT else 68.0), 3, "Z") @ -Fw
         seat = Vector((hips0.x, ball_r.y, shin * 0.8)) + Fw * 0.18
         K = stage(U - Fw * 0.15, U - Fw * 0.1, U + Fw * 0.1, Fw * 0.75 + U * 0.55, -U + Fw * 0.3,
                   lambda s_, o: -U + o * 0.35 - Fw * 0.3, lambda s_, o: -U * 0.6 + o * 0.2 + Fw * 0.3, Fw - U * 0.4, seat)
@@ -276,7 +331,7 @@ if KO:
         key(pose_now(), f)
     end = KO_END
     sc.frame_end = end
-else:
+elif not FRONT:
     # the weak blow: he comes back to his guard's stand
     sc.frame_set(end); last = pose_now()
     stand = sample(idle, i0)
@@ -296,7 +351,7 @@ def plant_feet():
     shots = {}
     for f in range(IMPACT + 1, sc.frame_end + 1):
         sc.frame_set(f); shots[f] = pose_now()
-    stepped = was["Left"].translation + F * 0.17
+    stepped = was["Left"].translation + F * (-0.13 if FRONT else 0.17)
     beside = was["Left"].translation.copy()
     beside += F * (was["Right"].translation - was["Left"].translation).dot(F)    # level with the planted foot, for the kneel
     def hop(f, a_, b_):
@@ -357,7 +412,7 @@ def plant_feet():
     if len(baked.slots): ad.action_slot = baked.slots[0]
     for f, pose in solved.items():
         key(pose, f)
-if BACK:
+if BACK or FRONT:
     plant_feet()
 # THE BODY ON THE FLOOR (2026-12-14: one fall had an arm 0.2 under it). Measured on the SKIN, not the bones: a limb that goes under is
 # turned up at its joint, a head left in the air is let down.
@@ -440,7 +495,7 @@ else:
     cam = tpl._render_scene(sc, 640)
     cam.data.type = "ORTHO"; cam.data.ortho_scale = 1.55
     tgt = Vector((dx*0.5, dy*0.5, 0.52))
-    views = {"game": (45.0, 30.0), "side": (90.0, 5.0), "top": (0.0, 89.0)}
+    views = {"game": (45.0, 30.0), "face": (135.0, 10.0), "side": (90.0, 5.0), "top": (0.0, 89.0)}
     which, frames = mode.split(":")
     fr = range(1, sc.frame_end+1) if frames == "all" else [int(x) for x in frames.split(",")]
     import json

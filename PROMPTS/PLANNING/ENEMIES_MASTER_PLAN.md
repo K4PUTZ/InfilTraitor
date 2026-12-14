@@ -996,6 +996,10 @@ blow strong, waking / carrying. Director, same day: the strike's legs are baked
 into the clip (`club_hit_export.py`: right foot planted, left foot steps in and back, no whole-figure slide), the burst is three frames
 growing with no fade, and the reveal-behind-walls silhouette is off during a one-shot (a folded body striped itself blue).
 
+**Director (2026-12-13): a club blow from behind ALWAYS knocks out** (not wired: no player input for the blow yet). Feet stay on
+the floor in every animation: the bank's Tripo clip is already ground-true (feet move under 0.03 figure units while the Hips
+travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py plant_feet` solves the legs again.
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put

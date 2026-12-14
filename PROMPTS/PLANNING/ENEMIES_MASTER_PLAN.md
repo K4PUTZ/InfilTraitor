@@ -1002,7 +1002,10 @@ travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py 
 
 **Six falls (2026-12-13, male game set; played by the thugs).** `club_hit.py` `HIT_VAR=1..6`: face down straight / diagonal one way /
 the other, onto each side, backwards with the knees up; clips `club_ko_back`, `_2` .. `_6`. `swing_at` picks by guard index and
-cell (the scenario can force one: `swing strong:4`). Owed: knocked-out bodies in the checkpoint save (guard, cell, facing, fall;
+cell (the scenario can force one: `swing strong:4`). **Bodies checked on the floor
+(2026-12-14):** `rest_on_floor()` measures the skin from the fall on and turns a limb up out of the floor / lets a hung head down (the
+worst was an arm 0.2 units under in fall 4); the backward fall lies off to the side, clear of the Agent's cell. Stills of the six final
+poses seen in the game. Owed: knocked-out bodies in the checkpoint save (guard, cell, facing, fall;
 the pose is the clip's last frame), on the Director's word.
 
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting

@@ -226,8 +226,8 @@ if KO:
             aim(s_ + "Foot", s_ + "ToeBase", -Fw - T * 0.2 - U * 0.1)
         flat = pose_now()
     elif VAR == 6:                                 # backwards: the legs give, he sits and goes over onto his back
-        B_ = Matrix.Rotation(math.radians(55.0), 3, "Z") @ -Fw
-        seat = Vector((hips0.x, ball_r.y, shin * 0.8))
+        B_ = Matrix.Rotation(math.radians(68.0), 3, "Z") @ -Fw
+        seat = Vector((hips0.x, ball_r.y, shin * 0.8)) + Fw * 0.18
         K = stage(U - Fw * 0.15, U - Fw * 0.1, U + Fw * 0.1, Fw * 0.75 + U * 0.55, -U + Fw * 0.3,
                   lambda s_, o: -U + o * 0.35 - Fw * 0.3, lambda s_, o: -U * 0.6 + o * 0.2 + Fw * 0.3, Fw - U * 0.4, seat)
         lie = {"Left": lambda o: (o + B_ * 0.3 - U * 0.1, o * 0.4 + B_ - U * 0.02),       # flung past the head
@@ -359,6 +359,62 @@ def plant_feet():
         key(pose, f)
 if BACK:
     plant_feet()
+# THE BODY ON THE FLOOR (2026-12-14: one fall had an arm 0.2 under it). Measured on the SKIN, not the bones: a limb that goes under is
+# turned up at its joint, a head left in the air is let down.
+def rest_on_floor():
+    def lowest():
+        dg = bpy.context.evaluated_depsgraph_get(); found = {}
+        for m in meshes:
+            ev = m.evaluated_get(dg); me = ev.to_mesh()
+            names = {g.index: g.name.replace(P_, "") for g in m.vertex_groups}
+            for p in me.vertices:
+                gs = m.data.vertices[p.index].groups
+                if not gs: continue
+                n = names[max(gs, key=lambda g: g.weight).group]
+                at = ev.matrix_world @ p.co
+                if n not in found or at.z < found[n].z: found[n] = at.copy()
+            ev.to_mesh_clear()
+        return found
+    def turn_to(bone, point, deg):                  # about the bone's head, `point` going up (deg > 0) or down
+        pivot = head_w(bone)
+        axis = (point - pivot).cross(Vector((0, 0, 1)))
+        if axis.length < 1e-6: return
+        M = arm.matrix_world; T = Matrix.Translation(pivot); pb = arm.pose.bones[P_ + bone]
+        pb.matrix = M.inverted() @ T @ Matrix.Rotation(math.radians(deg), 4, axis.normalized()) @ T.inverted() @ M @ pb.matrix
+        bpy.context.view_layer.update()
+    def joint_of(group):
+        for side in ("Left", "Right"):
+            if group.startswith(side):
+                k = group[len(side):]
+                if k.startswith("Hand"): return side + "ForeArm"
+                if k in ("ForeArm", "Arm"): return side + "Arm"
+                if k.startswith(("Foot", "Toe")): return side + "Foot"
+        return None
+    shots = {}
+    for f in range(FALL_AT, KO_END + 1):
+        sc.frame_set(f); shots[f] = pose_now()
+    ad.action = None
+    solved = {}
+    for f, pose in shots.items():
+        put(pose); bpy.context.view_layer.update()
+        for _ in range(60):
+            under = [(at.z, g, at) for g, at in lowest().items() if at.z < -0.008 and joint_of(g)]
+            if not under: break
+            _z, g, at = min(under, key=lambda u: u[0])
+            turn_to(joint_of(g), at, 3.0)
+        for _ in range(12):
+            found = lowest()
+            head = [at for g, at in found.items() if g.startswith(("Head", "Neck"))]
+            low = min(head, key=lambda v: v.z)
+            if low.z <= 0.035: break
+            turn_to("Neck", head_w("HeadTop_End"), -3.0)
+        solved[f] = pose_now()
+    ad.action = baked
+    if len(baked.slots): ad.action_slot = baked.slots[0]
+    for f, pose in solved.items():
+        key(pose, f)
+if KO:
+    rest_on_floor()
 def world_verts(o):
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
     v = [ev.matrix_world @ p.co for p in me.vertices]; polys = [list(p.vertices) for p in me.polygons]; ev.to_mesh_clear(); return v, polys

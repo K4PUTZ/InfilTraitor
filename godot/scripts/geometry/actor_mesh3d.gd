@@ -45,6 +45,9 @@ const CONTACT_SHADOW_OPACITY: float = 1.0
 const CONTACT_SHADOW_RADIUS: float = 0.27
 const CONTACT_SHADOW_RINGS: Array = [[0.35, 0.6], [1.0, 0.0]]
 const CONTACT_SHADOW_SEGMENTS: int = 32
+## The eyes from the head bone, in world units (1 unit = 1 GU).
+const EYE_ABOVE_HEAD_BONE: float = 0.07
+const EYE_AHEAD_OF_HEAD_BONE: float = 0.06
 const HeadTurnRef = preload("res://godot/scripts/geometry/actor_head_turn3d.gd")
 const RIG_DIR := "res://ASSETS/ISOMETRIC/source_assets/imported_models/agent/"
 ## `ActorPose.frame_family` -> the rig exported from that model. A family with no rig of its own falls back to the
@@ -1248,6 +1251,17 @@ func head_offset_px() -> Vector2:
 	var lattice: Basis = _board.call("lattice_basis")
 	var ppu: float = _board.call("px_per_unit")
 	return Vector2(d.dot(lattice.x), -d.dot(lattice.y)) * ppu
+
+## Where this figure's EYES are, in world space, or `Vector3.INF` when the rig has no head bone (the vision beam starts
+## here). Read from the posed head, so a crouch, a fall and every body's own height move it. `forward` is the direction
+## the head looks, flat on the ground.
+func eye_position(forward: Vector3) -> Vector3:
+	if _skeleton == null or _head_bone < 0:
+		return Vector3.INF
+	var to_world: Transform3D = _skeleton.global_transform
+	var head: Vector3 = to_world * _skeleton.get_bone_global_pose(_head_bone).origin
+	## The head bone sits at the base of the skull: the eyes are a little above it and at the front of the face.
+	return head + Vector3.UP * EYE_ABOVE_HEAD_BONE + forward * EYE_AHEAD_OF_HEAD_BONE
 
 
 ## The yaw that turns the rig's front (its local -Z: the toes and the knee pole) toward a BASE grid direction. Grid x is

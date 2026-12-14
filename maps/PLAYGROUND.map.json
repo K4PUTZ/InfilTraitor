@@ -1019,6 +1019,17 @@
           ]
         },
         {
+          "id": "vision_beam_rail",
+          "keys": [
+            {
+              "frame": "fit",
+              "target": "@vision_beam_spot",
+              "view": "N",
+              "hold": 900
+            }
+          ]
+        },
+        {
           "id": "club_hit_rail",
           "keys": [
             {
@@ -2958,6 +2969,35 @@
           "note": "ENEMIES §12.16 (2026-12-13): the club blow from behind, the weak one (he sways and stays up) and the strong one (knees, then down). Run with INFILTRAITOR_TRIPO_FIGURE=male."
         },
         {
+          "id": "vision_beam",
+          "profile": "engine",
+          "rail": "vision_beam_rail",
+          "steps": [
+            "place_guard 6 28,12",
+            "guard_face 6 90",
+            "wait 2.0",
+            "guard_face 6 180",
+            "wait 1.5",
+            "guard_face 6 270",
+            "wait 1.5",
+            "guard_face 6 0",
+            "wait 1.5",
+            "guard_state 6 suspicious",
+            "wait 2.0",
+            "guard_state 6 alert",
+            "wait 2.0",
+            "guard_face 6 270",
+            "wait 2.0",
+            "guard_state 6 patrol",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 900,
+          "seed": 1,
+          "note": "VISION BEAM (2026-12-13): a guard's vision from his eyes, turning the four ways, opening on suspicious and alert, closing again."
+        },
+        {
           "id": "club_draw",
           "profile": "engine",
           "rail": "agent_long_shot_rail",
@@ -3030,6 +3070,14 @@
             0.5,
             0.75
           ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "vision_beam_spot",
+          "at": [28.0, 11.0, 0.625],
+          "extent": [9.0, 9.0, 1.25],
           "tags": [
             "detail"
           ]

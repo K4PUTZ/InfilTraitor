@@ -966,6 +966,27 @@ func scenario_guard_back(index: String) -> bool:
 	return true
 
 
+## Scenario step `guard_face <i> <degrees>`: guard <i> turns to a grid angle (0 = North), for the vision beam's takes.
+func scenario_guard_face(index: int, degrees: float) -> bool:
+	if index < 0 or index >= room._guards.size() or not is_instance_valid(room._guards[index]):
+		push_error("[Room] scenario_guard_face: no guard #%d" % index)
+		return false
+	var guard = room._guards[index]
+	guard.facing_angle_deg = wrapf(degrees, 0.0, 360.0)
+	var rad: float = deg_to_rad(degrees)
+	guard.pose.face_direction(Vector2i(roundi(sin(rad)), roundi(-cos(rad))))
+	return true
+
+
+## Scenario step `guard_state <i> <patrol|suspicious|alert|chase|search>`: the state through `_enter_state` (rule 4).
+func scenario_guard_state(index: int, state_name: String) -> bool:
+	if index < 0 or index >= room._guards.size() or not is_instance_valid(room._guards[index]):
+		push_error("[Room] scenario_guard_state: no guard #%d" % index)
+		return false
+	room._guards[index]._enter_state(state_name)
+	return true
+
+
 ## Scenario step `swing <weak|strong>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).
 func scenario_swing(mode: String) -> bool:
 	for i in range(room._guards.size()):

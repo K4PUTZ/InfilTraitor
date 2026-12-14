@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**360 scripts · 104672 lines total** (under `godot/scripts/`)
+**360 scripts · 104805 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -635,7 +635,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1624 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1638 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -651,6 +651,8 @@ extends `ConfirmationDialog` · 64 lines
 - `CONTACT_SHADOW_RADIUS` = `0.27`
 - `CONTACT_SHADOW_RINGS` = `[[0.35, 0.6], [1.0, 0.0]]`
 - `CONTACT_SHADOW_SEGMENTS` = `32`
+- `EYE_ABOVE_HEAD_BONE` = `0.07`
+- `EYE_AHEAD_OF_HEAD_BONE` = `0.06`
 - `HeadTurnRef` = `preload("res://godot/scripts/geometry/actor_head_turn3d.gd")`
 - `RIG_DIR` = `"res://ASSETS/ISOMETRIC/source_assets/imported_models/agent/"`
 - `RIG_BY_FAMILY` = `{ "": "agent_live.glb", ## The field officer (2026-11-08): the old agent's model, promoted when the Tripo figure became the agent. "_officer": "agent_live.glb", }`
@@ -716,6 +718,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func muzzle_global() -> Vector3:`
 - `func hand_grenade_world() -> Vector3:`
 - `func head_offset_px() -> Vector2:`
+- `func eye_position(forward: Vector3) -> Vector3:`
 - `func set_status_tint(color: Color, pulse: float) -> void:`
 
 ---
@@ -2142,7 +2145,7 @@ extends `Node3D` · 3718 lines
 - `HIPS` = `"Hips"`
 - `TRAVEL_META` = `&"travel_m"`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
-- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back"]`
+- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6"]`
 - `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, }`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
 
@@ -2164,14 +2167,21 @@ extends `Node3D` · 3718 lines
 
 ### `vision_cone3d.gd`
 
-`class_name VisionCone3D` · extends `MeshInstance3D` · 73 lines
+`class_name VisionCone3D` · extends `MeshInstance3D` · 147 lines
 
 `godot/scripts/geometry/vision_cone3d.gd`
 
-> VisionCone3D — a guard's smooth vision cone, drawn on the 3D board's ground plane. RENDER3D R3D-4c. The 2D cone was painted at z −4 under everything the 2D board drew above it, so a wall covered it. The 2D canvas draws over the 3D board, so left in 2D the cone would paint across walls and over the actors. Here it is a triangle fan on the ground, a hair above it, depth-tested: geometry covers it, actors stand over it. ONE AUTHORITY. The polygon is the guard's own (`_draw_vision_smooth_body` — LOS cuts, fov, range, the fade to alpha 0 at the rim). The guard publishes it through `vision_smooth_ready` while it is computed (on request, once per change, while the guard is visible); this only re-expresses each 2D point on the ground.
+> VisionCone3D — a guard's vision, drawn as a translucent beam that leaves his EYES and runs forward to the reach of the cone (Director, 2026-12-13: "o cone de visão na realidade não sai do chão, e sim dos olhos"; the x-ray / laser look, in the grenade aim dome's LEDs). Until then it was a fan painted on the floor (RENDER3D R3D-4c). THE SHAPE: a flat top at eye height running forward, a lower face sloping from the eyes to the floor at the reach, and the far end between them. It is depth-tested: walls cover it. ONE AUTHORITY, appearance only. The reach, the field of view and the line-of-sight cuts are the guard's own polygon (`GuardEnemy._compute_vision_smooth`, published through `vision_smooth_ready`), so the states that already widen and lengthen it (suspicious, alert, chase) widen and lengthen the beam, eased here. Detection does not read this node.
 
 **Constants / tuning**
+- `SHADER_PATH` = `"res://godot/shaders/vision_beam3d.gdshader"`
 - `GROUND_LIFT` = `0.02`
+- `FALLBACK_EYE_HEIGHT` = `0.9`
+- `EASE_RATE` = `9.0`
+- `TOP_SHOW` = `0.8`
+- `BOTTOM_SHOW` = `1.0`
+- `END_SHOW` = `0.55`
+- `SIDE_SHOW` = `0.7`
 
 **Public API**
 - `func setup(board: Node3D, guard: Node2D) -> void:`
@@ -5431,14 +5441,14 @@ extends `Node` · 144 lines
 
 ### `scenario_runner.gd`
 
-extends `Node` · 832 lines
+extends `Node` · 849 lines
 
 `godot/scripts/systems/scenario_runner.gd`
 
 > ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
 
 **Constants / tuning**
-- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
+- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_face": 2, "guard_state": 2, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
 - `CELL_TOKENS` = `{"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "decal_wall": [2], "occ_bench": [1, 2]}`
 - `FRAME_MODES` = `["wide", "detail", "close", "fit"]`
 - `VIEWS` = `["N", "E", "S", "W"]`
@@ -8139,7 +8149,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1819 lines
+`class_name AgentShotController` · 1826 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8164,6 +8174,7 @@ extends `Node2D` · 63 lines
 - `_TIER_NAME` = `{ Voxel.DamageState.CRACKED: "CRACKED", Voxel.DamageState.DENTED: "DENTED", Voxel.DamageState.DESTROYED: "DESTROYED", }`
 - `SWING_FPS` = `24.0`
 - `SWING_IMPACT_FRAME` = `15.0`
+- `SWING_FALLS` = `6`
 
 **Public vars**
 - `var room = null`
@@ -8185,7 +8196,7 @@ extends `Node2D` · 63 lines
 - `func open_menu_for(index: int) -> void:`
 - `func cancel_active() -> void:`
 - `func fire_at_active(stance: String = "") -> void:`
-- `func swing_at(guard_index: int, strong: bool) -> bool:`
+- `func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:`
 
 ---
 
@@ -8389,7 +8400,7 @@ extends `RefCounted` · 404 lines
 
 ### `scenario_steps.gd`
 
-extends `Node` · 979 lines
+extends `Node` · 1000 lines
 
 `godot/scripts/world/controllers/scenario_steps.gd`
 
@@ -8451,6 +8462,8 @@ extends `Node` · 979 lines
 - `func scenario_aim_cancel() -> bool:`
 - `func scenario_alert_reset() -> bool:`
 - `func scenario_guard_back(index: String) -> bool:`
+- `func scenario_guard_face(index: int, degrees: float) -> bool:`
+- `func scenario_guard_state(index: int, state_name: String) -> bool:`
 - `func scenario_swing(mode: String) -> bool:`
 
 ---

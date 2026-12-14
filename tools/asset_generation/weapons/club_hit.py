@@ -164,11 +164,15 @@ if KO:
     hips0 = head_w("Hips")
     thigh = ((head_w("LeftLeg") - head_w("LeftUpLeg")).length + (head_w("RightLeg") - head_w("RightUpLeg")).length) / 2.0
     drop = head_w("Hips").z - (head_w("LeftUpLeg").z + head_w("RightUpLeg").z) / 2.0
-    knee = Vector((hips0.x, hips0.y, 0.065)) + Fw * 0.05
+    # the knees go down AHEAD of the planted right foot, which stays where it stood (feet never slide, Director 2026-12-13)
+    sc.frame_set(IMPACT); ball_r = head_w("RightToeBase"); sc.frame_set(KO_AT)
+    shin = (head_w("RightFoot") - head_w("RightLeg")).length
+    knee = Vector((hips0.x, ball_r.y, 0.065)) + Vector((0, 0, 0)) + (arm.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized() * shin * 0.95
+    knee.z = 0.065
     side = {s_: (head_w(s_ + "Shoulder") - head_w("Spine2")) for s_ in ("Left", "Right")}
     for v in side.values(): v.z = 0; v -= Fw * v.dot(Fw); v.normalize()
     ad.action = None
-    def stage(trunk, neck, hd, thigh_d, shin_d, arm_d, fore_d):
+    def stage(trunk, neck, hd, thigh_d, shin_d, arm_d, fore_d, foot_d):
         put(A); bpy.context.view_layer.update()
         pb = arm.pose.bones[P_ + "Hips"]
         hips = knee - thigh_d.normalized() * thigh + U * drop * max(0.0, -thigh_d.normalized().z)
@@ -180,16 +184,16 @@ if KO:
         for s_ in ("Left", "Right"):
             aim(s_ + "UpLeg", s_ + "Leg", thigh_d + side[s_] * 0.12)
             aim(s_ + "Leg", s_ + "Foot", shin_d)
-            aim(s_ + "Foot", s_ + "ToeBase", -Fw - U * 0.15)
+            aim(s_ + "Foot", s_ + "ToeBase", foot_d)
         aim("Spine", "Spine1", trunk); aim("Spine1", "Spine2", trunk); aim("Spine2", "Neck", trunk)
         aim("Neck", "Head", neck); aim("Head", "HeadTop_End", hd)
         for s_ in ("Left", "Right"):
             aim(s_ + "Arm", s_ + "ForeArm", arm_d(side[s_])); aim(s_ + "ForeArm", s_ + "Hand", fore_d(side[s_]))
         return pose_now()
     K = stage(U + Fw * 0.12, U + Fw * 0.45, U + Fw * 0.75, Fw * 0.22 - U, -Fw - U * 0.02,
-              lambda o: -U + o * 0.22 + Fw * 0.08, lambda o: -U + o * 0.08 + Fw * 0.3)
+              lambda o: -U + o * 0.22 + Fw * 0.08, lambda o: -U + o * 0.08 + Fw * 0.3, Fw * 0.45 - U)
     flat = stage(Fw - U * 0.02, Fw, Fw - U * 0.1, -Fw - U * 0.16, -Fw + U * 0.01,
-                 lambda o: o * 0.9 + Fw * 0.35 - U * 0.12, lambda o: Fw + o * 0.1 - U * 0.02)
+                 lambda o: o * 0.9 + Fw * 0.35 - U * 0.12, lambda o: Fw + o * 0.1 - U * 0.02, -Fw - U * 0.15)
     ad.action = baked
     if len(baked.slots): ad.action_slot = baked.slots[0]
     for f in range(KO_AT, KO_END + 1):
@@ -226,6 +230,78 @@ else:
         key(mix(last, stand, smooth(i_ / 14.0)), end + i_)
     end += 14
     sc.frame_end = end
+# THE FEET (Director, 2026-12-13: "fixar pelo menos um dos pés conforme ele for se movimentando"). Tripo's clip is already ground-true
+# (the Hips travel over planted feet); mirroring the Hips' travel for a blow from behind (FLIP) broke that, so the legs are solved again
+# here: the right foot never leaves its spot, the left one steps (in the air) to catch him and steps again after.
+def plant_feet():
+    F = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); F.z = 0; F.normalize()
+    sc.frame_set(IMPACT); bpy.context.view_layer.update()
+    was = {s_: (arm.matrix_world @ arm.pose.bones[P_ + s_ + "Foot"].matrix).copy() for s_ in ("Left", "Right")}
+    shots = {}
+    for f in range(IMPACT + 1, sc.frame_end + 1):
+        sc.frame_set(f); shots[f] = pose_now()
+    stepped = was["Left"].translation + F * 0.17
+    beside = was["Left"].translation.copy()
+    beside += F * (was["Right"].translation - was["Left"].translation).dot(F)    # level with the planted foot, for the kneel
+    def hop(f, a_, b_):
+        u = max(0.0, min(1.0, (f - a_) / (b_ - a_)))
+        return smooth(u), Vector((0, 0, 0.045 * math.sin(math.pi * u)))
+    last = FALL_AT if KO else sc.frame_end
+    LEGS = [P_ + s_ + b_ for s_ in ("Left", "Right") for b_ in ("UpLeg", "Leg", "Foot", "ToeBase")]
+    sc.frame_set(IMPACT); stood = pose_now()
+    balls = {s_: head_w(s_ + "ToeBase").copy() for s_ in ("Left", "Right")}
+    ad.action = None
+    solved = {}
+    pitch_axis = Vector((0, 0, 1)).cross(F).normalized()
+    for f, pose in shots.items():
+        put(pose); bpy.context.view_layer.update()
+        if f <= last:
+            for n in LEGS:                       # the stance's own twist, so the ankle and knee never wring the mesh
+                arm.pose.bones[n].rotation_quaternion = stood[n][0]
+            bpy.context.view_layer.update()
+            w, up = hop(f, 16, 24)
+            at = {"Left": was["Left"].translation.lerp(stepped, w) + up, "Right": was["Right"].translation.copy()}
+            k = 0.0
+            if KO and f > KO_AT:
+                w, up = hop(f, KO_AT, KO_AT + 9)
+                at["Left"] = stepped.lerp(beside, w) + up
+                k = smooth((f - KO_AT) / (KNEEL_AT - KO_AT))
+            elif not KO and f > sc.frame_end - 14:
+                w, up = hop(f, sc.frame_end - 13, sc.frame_end - 2)
+                at["Left"] = stepped.lerp(was["Left"].translation, w) + up
+            for side, ankle in at.items():
+                # kneeling: the foot pitches onto its ball, which stays where it is
+                R = Matrix.Rotation(math.radians(55.0 * k), 3, pitch_axis)
+                off = balls[side] - was[side].translation
+                ankle = ankle + off - R @ off
+                hip = head_w(side + "UpLeg")
+                a_ = (head_w(side + "Leg") - hip).length; b_ = (head_w(side + "Foot") - head_w(side + "Leg")).length
+                u_ = (ankle - hip).normalized(); d = min((ankle - hip).length, (a_ + b_) * 0.999)
+                bend = F - u_ * F.dot(u_); bend.normalize()             # knees go forward
+                x = (a_ * a_ - b_ * b_ + d * d) / (2 * d)
+                knee_at = hip + u_ * x + bend * math.sqrt(max(0.0, a_ * a_ - x * x))
+                aim(side + "UpLeg", side + "Leg", knee_at - hip)
+                aim(side + "Leg", side + "Foot", ankle - head_w(side + "Leg"))
+                pb = arm.pose.bones[P_ + side + "Foot"]
+                M = arm.matrix_world
+                rot = (R @ was[side].to_3x3()).to_4x4()
+                rot.translation = head_w(side + "Foot")
+                pb.matrix = M.inverted() @ rot
+                bpy.context.view_layer.update()
+            if f % 3 == 0:
+                print("FEET", f, "L", tuple(round(v, 3) for v in head_w("LeftToeBase")), "R", tuple(round(v, 3) for v in head_w("RightToeBase")))
+        elif f <= last + 8:                      # hand the legs over to the collapse
+            u = smooth((f - last) / 8.0)
+            for n in LEGS:
+                arm.pose.bones[n].rotation_quaternion = solved[last][n][0].slerp(pose[n][0], u)
+            bpy.context.view_layer.update()
+        solved[f] = pose_now()
+    ad.action = baked
+    if len(baked.slots): ad.action_slot = baked.slots[0]
+    for f, pose in solved.items():
+        key(pose, f)
+if BACK:
+    plant_feet()
 def world_verts(o):
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
     v = [ev.matrix_world @ p.co for p in me.vertices]; polys = [list(p.vertices) for p in me.polygons]; ev.to_mesh_clear(); return v, polys

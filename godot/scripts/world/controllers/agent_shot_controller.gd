@@ -1826,7 +1826,7 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 		clip = "club_hit_front" if front else "club_hit_back"
 	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
 	guard.pose.play_one_shot(clip, strong)
-	guard.pose.impact_bone = "LeftArm" if front and not strong else "Head"
+	guard.pose.impact_bone = "LeftForeArm" if front and not strong else "Head"
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
 	await room.get_tree().create_timer(impact_s).timeout
 	guard.pose.impact_t = 0.0

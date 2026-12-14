@@ -6,8 +6,9 @@ extends MeshInstance3D
 ## Three frames of the animation's 24 fps, each a little bigger than the last, then gone: no fade (Director, 2026-12-13).
 const STEP_S: float = 1.0 / 24.0
 const STEPS: PackedFloat32Array = [0.82, 0.95, 1.08]
-const RADIUS_GU: float = 0.30
-const BEHIND_GU: float = 0.22
+## Smaller and close to the struck point (Director, 2026-12-14: "mais localizado onde acertou").
+const RADIUS_GU: float = 0.19
+const BEHIND_GU: float = 0.13
 const SPIKES: int = 14
 const SPIKE_LENGTHS: PackedFloat32Array = [1.0, 0.80, 0.92, 0.76]
 

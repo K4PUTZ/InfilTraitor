@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**360 scripts · 104831 lines total** (under `godot/scripts/`)
+**360 scripts · 104832 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -1358,7 +1358,7 @@ extends `Node3D` · 3718 lines
 
 ### `impact_burst3d.gd`
 
-`class_name ImpactBurst3D` · extends `MeshInstance3D` · 58 lines
+`class_name ImpactBurst3D` · extends `MeshInstance3D` · 59 lines
 
 `godot/scripts/geometry/impact_burst3d.gd`
 
@@ -1367,8 +1367,8 @@ extends `Node3D` · 3718 lines
 **Constants / tuning**
 - `STEP_S` = `1.0 / 24.0`
 - `STEPS` = `[0.82, 0.95, 1.08]`
-- `RADIUS_GU` = `0.30`
-- `BEHIND_GU` = `0.22`
+- `RADIUS_GU` = `0.19`
+- `BEHIND_GU` = `0.13`
 - `SPIKES` = `14`
 - `SPIKE_LENGTHS` = `[1.0, 0.80, 0.92, 0.76]`
 

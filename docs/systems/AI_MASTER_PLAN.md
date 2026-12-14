@@ -194,6 +194,14 @@ simulation moves on.** Explicit redraw requests (dev vision, state entry, search
 queue) still call `queue_redraw()` directly. `INFILTRAITOR_CONE_REDRAW_ALWAYS=1`
 restores the per-frame path for comparison.
 
+**What the player sees (2026-12-14, the Director): a beam from the eyes.** `VisionCone3D` draws a translucent volume that leaves
+the guard's eyes (`ActorMesh3D.eye_position`): a flat top at eye height, a lower face down to the floor at the end of the reach,
+the sides and the far end. No contour lines; each plane has its own shade (yellow top, amber lower face, two oranges at the
+sides, reddish end); a panel of 3 x 3 px LED symbols that change every cycle of its curtain (`vision_beam3d.gdshader`). The
+shape, reach, FOV and line-of-sight cuts are still the guard's own polygon (`vision_smooth_ready`), so the state's range and
+FOV widen it (eased). **Appearance only: detection is unchanged.** Approved for now ("por enquanto é isso"). Take:
+`capture.py --map PLAYGROUND --take vision_beam`. Owed: its frame cost on the Moto (a large transparent overdraw, unmeasured).
+
 ---
 
 ## Auditory Detection (NoiseSystem + TicSystem.evaluate_audio)

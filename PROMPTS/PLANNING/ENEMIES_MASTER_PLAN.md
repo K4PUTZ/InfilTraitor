@@ -1348,3 +1348,15 @@ they are.
 - **At POLISH-01:** the texture of all four, looked at again (Director, 2026-12-12: *"vamos revisitar a textura deles todos no
   polish"*); the neck's layout under the high collars (biker_male, soldier_male); a skin-coloured speck on soldier_male's shirt
   beside the left armpit (about 3 px in a showcase capture); a batch model made again on its own where it deserves it.
+
+## One body per figure for the nameless (ruled 2026-12-15)
+
+The Director: *"Nós vamos criar modelos personalizados para todos os personagens que tenham um nome. Porém os demais precisam usar
+as mesmas animações, então vamos tentar uniformizar os corpos de maneira que os esqueletos sirvam para todos os thugs, especialmente
+a questão das mão e dos dedos [...] se precisar eu posso adaptar o mesh dos bustos para encaixar no corpo dos agentes."*
+
+- A character with a name gets a model of its own. The rest share the Agent's body (male / female) without the coat: hands, shirt,
+  trousers, belt, buckle, shoes, unchanged, plus a head of its own.
+- **Tested** with the biker heads: `ASSETS/MODELS/actors/enemies/shared/work/THUG_BODY_TEST_<FIG>.blend` (flat placeholder colours).
+  Hands and fingers follow the guard animation cleanly. Owed: the head's lower edge (an opening at the male's nape, a ragged front
+  edge under the beard), which the Director adapts; then the clothes' textures and the game GLB (not built).

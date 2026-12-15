@@ -49,6 +49,11 @@ rerunning two steps from `$T/paint_key`.
    Tripo's holes are already there, so a stack too broken to use is known before the Director paints a key.
 2. **The Agent's skeleton** (§12.15): `$B -b -P $X/enemy_skin_from_agent.py -- $T/fit/$N.glb <agent base GLB> $T/skin/$N.glb`.
    The limb check reads bone CAPSULES and only reports.
+2b. **The hands** (2026-12-15, after the game GLB is built; run it again after any rebuild): Tripo draws some hands smaller than the
+   Agent's skeleton expects, so the finger bones stick out of the skin and a fist does not close. `python3 $X/glb_fit_hands.py
+   <game glb> <agent light glb> <out glb>` grows and turns each hand onto the Agent's and reads its weights again (a byte edit;
+   under x1.08 it leaves a hand alone). Done 2026-12-15: biker_male x1.34, soldier_male x1.27, corp_male x1.10; biker_female and
+   the FID guard already fitted.
 3. **Tripo's segments** (§12.16): `$B -b -P $X/enemy_segment_labels.py -- <stack>-Segmented.glb $T/fit $T/segments $N`. The
    segmented stack (63 parts for THUGS1) is the Director's export from Tripo.
 4. **The slot key `.blend`**: `$B -b -P $X/enemy_slot_key_blend.py -- $T/segments $K $N` (it never writes over a key). Open it

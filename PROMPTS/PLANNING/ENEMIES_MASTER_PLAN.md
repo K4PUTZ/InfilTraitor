@@ -1360,3 +1360,9 @@ a questão das mão e dos dedos [...] se precisar eu posso adaptar o mesh dos bu
 - **Tested** with the biker heads: `ASSETS/MODELS/actors/enemies/shared/work/THUG_BODY_TEST_<FIG>.blend` (flat placeholder colours).
   Hands and fingers follow the guard animation cleanly. Owed: the head's lower edge (an opening at the male's nape, a ragged front
   edge under the beard), which the Director adapts; then the clothes' textures and the game GLB (not built).
+
+**Neck base (2026-12-15, later).** `tools/asset_generation/tripo/enemy_shared_body.py` writes `shared/work/THUG_BASE_<FIG>.blend` (supersedes
+the `THUG_BODY_TEST` files): the coatless Agent body, a `Neck` cut from the Agent's own head (closed on top, held inside a narrow column above the
+collar), and each pool head in a collection of its own, trimmed below the shared seam in this copy only. Show one `head ...` collection to swap.
+Grips: the hand mesh is the Agent's to the vertex; 8 weapons viewed on both figures from the draw timelines. Owed: ragged under-jaw edges,
+a small side gap on the FID head, clothes textures, the game GLB and a look in the game.

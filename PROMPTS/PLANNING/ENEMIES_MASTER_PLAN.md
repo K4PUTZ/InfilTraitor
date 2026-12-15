@@ -1366,3 +1366,9 @@ the `THUG_BODY_TEST` files): the coatless Agent body, a `Neck` cut from the Agen
 collar), and each pool head in a collection of its own, trimmed below the shared seam in this copy only. Show one `head ...` collection to swap.
 Grips: the hand mesh is the Agent's to the vertex; 8 weapons viewed on both figures from the draw timelines. Owed: ragged under-jaw edges,
 a small side gap on the FID head, clothes textures, the game GLB and a look in the game.
+
+**Head bench and the plan beyond it (Director, 2026-12-15).** The neck seams were still poor, so the Director edits them by hand: `THUG_HEAD_BENCH.blend`
+(`enemy_head_bench.py`) holds the two headless bodies and one station per head (a bust of linked copies of the body's shirt and neck, so one
+neck edit shows on every station). The edited heads are then saved as a head bank. From here **the nameless are one male and one female body
+(every animation and grip reused); every new head is generated without a body, with more definition; the unique characters keep models of
+their own; class adaptations come in the ENEMIES milestone.**

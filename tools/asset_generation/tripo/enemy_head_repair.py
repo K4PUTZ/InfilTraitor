@@ -12,6 +12,7 @@ import bmesh
 import bpy
 
 args = sys.argv[sys.argv.index("--") + 1:]
+original_path = os.path.abspath(args[2]) if len(args) > 2 else ""
 name, out = args[0], os.path.abspath(args[1])
 if os.path.exists(out):
     raise SystemExit(f"[enemy_head_repair] {out} exists: not overwriting")
@@ -32,45 +33,62 @@ bmesh.ops.delete(bm, geom=loose, context="EDGES")
 loose_verts = [v for v in bm.verts if not v.link_edges]
 bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
 
-## 2. UVs for the faces that have none: each corner reads the painted texture where the nearest untouched vertices lie (weighted by
-## distance; if those disagree by more than a tenth of the sheet they sit on different islands, and the nearest one alone is used)
+## 2. UV audit against the head as it was before the hand edit (<original.blend>). A corner whose vertex still sits where it was must show the
+## UV it had (any of them: a seam holds two). A corner on a moved or new vertex must show what the untouched vertices around it show,
+## weighted by distance; if those disagree by more than 0.08 of the sheet they sit on different islands, and only those on the nearest one
+## count. Whatever is off by more than 0.05, or sits on a face with no UV area, takes the predicted UV.
 from mathutils import kdtree
 
-bm.verts.ensure_lookup_table()
-original = os.path.abspath(args[2]) if len(args) > 2 else ""
-new_faces = None
-if original:
-    with bpy.data.libraries.load(original) as (src, dst):
-        dst.objects = [name]
-    old = dst.objects[0]
-    known = {tuple(round(c, 5) for c in v.co) for v in old.data.vertices}
-    fresh = {v.index for v in bm.verts if tuple(round(c, 5) for c in v.co) not in known}
-    new_faces = {f for f in bm.faces if any(v.index in fresh for v in f.verts)}
-missing = {f for f in bm.faces if uv_area(f) < 1e-7 and f.calc_area() > 1e-8 and (new_faces is None or f in new_faces)}
-
-known_uv = {}
+if not original_path:
+    raise SystemExit("[enemy_head_repair] the UV audit needs <original.blend>")
+with bpy.data.libraries.load(original_path) as (src, dst):
+    dst.objects = [name]
+old = dst.objects[0]
+old_uv = old.data.uv_layers.active.data
+NECK_Z = 0.87  ## below this a corner reads only the neck's own untouched vertices (the ear and the lips hold colours it must not borrow)
+old_of_vertex = {}
+old_material = {}
+for poly in old.data.polygons:
+    for li, vi in zip(poly.loop_indices, poly.vertices):
+        old_of_vertex.setdefault(vi, []).append(old_uv[li].uv.copy())
+        old_material[vi] = poly.material_index
+trees = {}
+for key in ("all", "neck"):
+    trees[key] = kdtree.KDTree(len(old.data.vertices))
+    for v in old.data.vertices:
+        if key == "all" or v.co.z < NECK_Z:
+            trees[key].insert(v.co, v.index)
+    trees[key].balance()
+tree = trees["all"]
+fixed_loops = 0
+fixed_faces = set()
 for f in bm.faces:
-    if f in missing or (new_faces is not None and f in new_faces) or uv_area(f) < 1e-7:
-        continue
+    collapsed = uv_area(f) < 1e-7 and f.calc_area() > 1e-8
     for l in f.loops:
-        known_uv.setdefault(l.vert.index, l[uv].uv.copy())
-tree = kdtree.KDTree(len(known_uv))
-order = list(known_uv)
-bm.verts.ensure_lookup_table()
-for i, vi in enumerate(order):
-    tree.insert(bm.verts[vi].co, i)
-tree.balance()
-for f in missing:
-    for l in f.loops:
-        near = tree.find_n(l.vert.co, 4)
-        uvs = [(known_uv[order[i]], max(d, 1e-5)) for _co, i, d in near]
-        spread = max((u - uvs[0][0]).length for u, _d in uvs)
-        if spread > 0.1:
-            l[uv].uv = uvs[0][0].copy()
+        here = tree.find_n(l.vert.co, 6)
+        exact = [old_of_vertex[i] for _co, i, d in here if d < 1e-4 and i in old_of_vertex]
+        if exact and not collapsed:
+            if any((l[uv].uv - u).length < 0.01 for group in exact for u in group):
+                continue
+            wanted = exact[0][0]
         else:
-            total = sum(1.0 / d for _u, d in uvs)
-            l[uv].uv = sum((u * (1.0 / d) for u, d in uvs), uvs[0][0] * 0.0) / total
-still = [f for f in missing if uv_area(f) < 1e-7]
+            pool = trees["neck"] if l.vert.co.z < NECK_Z else tree
+            ring = [(old_of_vertex[i][0], max(d, 1e-5)) for _co, i, d in pool.find_n(l.vert.co, 6)
+                    if i in old_of_vertex and old_material[i] == f.material_index]
+            if not ring:
+                continue
+            base = ring[0][0]
+            ring = [(u, d) for u, d in ring if (u - base).length < 0.08]
+            total = sum(1.0 / d for _u, d in ring)
+            wanted = sum((u * (1.0 / d) for u, d in ring), base * 0.0) / total
+            if not collapsed and (l[uv].uv - wanted).length < 0.05:
+                continue
+        l[uv].uv = wanted
+        fixed_loops += 1
+        fixed_faces.add(f)
+missing = fixed_faces
+still = [f for f in bm.faces if uv_area(f) < 1e-7 and f.calc_area() > 1e-8]
+new_faces = None
 
 ## 3. normals: a face against all its neighbours turns round; the new faces take the neighbours' smoothing
 bm.normal_update()
@@ -83,7 +101,7 @@ for _ in range(4):
             turned += 1
     bm.normal_update()
 smoothed = 0
-for f in (new_faces if new_faces is not None else missing):
+for f in missing:
     if not f.smooth:
         f.smooth = True
         smoothed += 1
@@ -91,5 +109,5 @@ bm.to_mesh(obj.data)
 bm.free()
 obj.data.update()
 bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
-print(f"[enemy_head_repair] {name}: {len(loose)} loose edges removed, {len(missing)} faces given UVs ({len(still)} still empty), "
+print(f"[enemy_head_repair] {name}: {len(loose)} loose edges removed, {fixed_loops} corners on {len(missing)} faces re-read ({len(still)} faces still without UV area), "
       f"{turned} faces turned, {smoothed} made smooth -> {out}")

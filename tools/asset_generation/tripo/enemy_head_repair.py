@@ -50,20 +50,41 @@ old_of_vertex = {}
 old_material = {}
 for poly in old.data.polygons:
     for li, vi in zip(poly.loop_indices, poly.vertices):
+        if old_uv[li].uv.y >= 0.995 and poly.material_index == 0:
+            continue  ## the sheet's top edge: where the original parked a corner it never drew
         old_of_vertex.setdefault(vi, []).append(old_uv[li].uv.copy())
         old_material[vi] = poly.material_index
 trees = {}
 for key in ("all", "neck"):
     trees[key] = kdtree.KDTree(len(old.data.vertices))
     for v in old.data.vertices:
-        if key == "all" or v.co.z < NECK_Z:
+        if v.index not in old_of_vertex:
+            continue
+        ## the nape above z 0.84 was hidden under the hair in the original and its UVs there are junk (a corner of the sheet): not borrowed
+        if key == "all" or (v.co.z < NECK_Z and not (v.co.y > 0.02 and v.co.z > 0.84)):
             trees[key].insert(v.co, v.index)
     trees[key].balance()
 tree = trees["all"]
+## A face the original never had (its centre is not within 3 mm of one of the original's, same material) is read afresh in every corner:
+## welded corners sit on vertices that several untouched layers share, and one of those layers' UVs always "matches".
+centres = {}
+for poly in old.data.polygons:
+    centres.setdefault(poly.material_index, []).append(poly.center)
+centre_trees = {}
+for material, points in centres.items():
+    centre_trees[material] = kdtree.KDTree(len(points))
+    for i, point in enumerate(points):
+        centre_trees[material].insert(point, i)
+    centre_trees[material].balance()
 fixed_loops = 0
 fixed_faces = set()
 for f in bm.faces:
-    collapsed = uv_area(f) < 1e-7 and f.calc_area() > 1e-8
+    unknown = f.material_index not in centre_trees or centre_trees[f.material_index].find(f.calc_center_median())[2] > 0.003
+    corners = [l[uv].uv for l in f.loops]
+    ## a face whose corners jump across the sheet (the wrap at the centre line counted as near) or sit on its top edge is junk the hair hid
+    wrapped = max(((min(abs(a.x - b.x), 1.0 - abs(a.x - b.x)) ** 2 + (a.y - b.y) ** 2) ** 0.5) for a in corners for b in corners)
+    junk = f.material_index == 0 and (wrapped > 0.25 or any(c.y >= 0.995 for c in corners))
+    collapsed = (uv_area(f) < 1e-7 and f.calc_area() > 1e-8) or unknown or junk
     for l in f.loops:
         here = tree.find_n(l.vert.co, 6)
         exact = [old_of_vertex[i] for _co, i, d in here if d < 1e-4 and i in old_of_vertex]

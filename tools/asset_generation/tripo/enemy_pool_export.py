@@ -11,6 +11,7 @@ import os
 import sys
 
 import bpy
+import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import model_paths as mp  # noqa: E402
@@ -40,6 +41,22 @@ for head, (faction, character, f) in HEADS.items():
             m.name = "_" + m.name
     for slot in h.material_slots:
         slot.material.name = "Enemy_hair" if "hair" in slot.material.name else "Enemy_head"
+    # the hands take the skin of the head: the mean colour the map paints on the lowest tenth of the neck
+    me, img = h.data, next(n.image for sl in h.material_slots if "hair" not in sl.material.name for n in sl.material.node_tree.nodes if n.type == "TEX_IMAGE" and n.image)
+    w, ht = img.size
+    px = np.array(img.pixels[:]).reshape(ht, w, 4)
+    zs = sorted(v.co.z for v in me.vertices)
+    uv = me.uv_layers.active.data
+    cs, share = [], 0.1
+    while len(cs) < 12:
+        low, share = zs[0] + share * (zs[-1] - zs[0]), share + 0.05
+        cs = [px[min(int(uv[i].uv.y * ht), ht - 1), min(int(uv[i].uv.x * w), w - 1), :3] for p in me.polygons
+              if p.center.z < low and "hair" not in h.material_slots[p.material_index].material.name for i in p.loop_indices]
+    skin = np.median(np.array(cs), axis=0)
+    lin = np.where(skin <= 0.04045, skin / 12.92, ((skin + 0.055) / 1.055) ** 2.4)    # the map's sRGB -> Base Color's linear
+    hands = bpy.data.objects["Body_Hands" + f].material_slots[0].material
+    hands.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(float(c) for c in lin), 1.0)
+    print(f"[{TAG}] {character}: hands {np.round(skin, 3).tolist()} from {len(cs)} corners of the neck")
     for n in BODY:      # TripoFigure.hide_pieces hides the Agent's own coatless pieces by their names
         bpy.data.objects[n + f].name = "Pool_" + n
     loc = arm.location.copy()

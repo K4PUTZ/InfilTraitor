@@ -70,9 +70,18 @@ const TRIPO_BY_FAMILY := {
 	"_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png", "Enemy_body": "enemy_biker_male_body.png"}},
 	"_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png", "Enemy_body": "enemy_soldier_male_body.png"}},
 	"_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png", "Enemy_body": "enemy_corp_male_body.png"}},
+	## The HEAD POOL (ENEMIES_MASTER_PLAN §12.16, 2026-12-17): the bench's heads on the Agent's shared coatless body (enemy_pool_export.py),
+	## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it.
+	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1},
+	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png"}},
+	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1},
+	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png"}},
+	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6
+## The family's `scale` (TRIPO_BY_FAMILY), 1 for every other actor.
+var _family_scale: float = 1.0
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")
 ## Dev flags of the Tripo slice: which Agent every actor wears ("" = the r3d_live rig), and the clip it moves with.
 const TRIPO_FIGURE_FLAG := "TRIPO_FIGURE"
@@ -300,6 +309,7 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 		tripo = String(TRIPO_BY_FAMILY[source.frame_family]["figure"])
 		var where: Array = TRIPO_BY_FAMILY[source.frame_family]["enemy"]
 		tripo_rig = ModelPaths.enemy(String(where[0]), String(where[1]), "game", String(where[2]))
+		_family_scale = float(TRIPO_BY_FAMILY[source.frame_family].get("scale", 1.0))
 	if not tripo.is_empty():
 		if not TripoFigureRef.FIGURES.has(tripo):
 			push_error("[ActorMesh3D] %s=%s: expected one of %s" % [TRIPO_FIGURE_FLAG, tripo, TripoFigureRef.FIGURES])
@@ -412,7 +422,7 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	_tripo = figure
 	_tripo_move = move_clip
 	_front_yaw = TripoFigureRef.FRONT_YAW
-	_tripo_units = TripoFigureRef.WORLD_SCALE
+	_tripo_units = TripoFigureRef.WORLD_SCALE * _family_scale
 	_move_pass = TripoFigureRef.travel_m(lib.get_animation(move_clip)) * _tripo_units
 	if _move_pass <= 0.0:
 		push_warning("[ActorMesh3D] the %s clip '%s' covers no ground: it will play frozen while the actor walks" % [figure, move_clip])

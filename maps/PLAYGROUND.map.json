@@ -18,10 +18,11 @@
     },
     "actors": {
       "bodies": {
-        "4": "biker_female",
-        "6": "biker_male",
-        "7": "soldier_male",
-        "8": "corp_male"
+        "3": "pool_guard_male",
+        "4": "pool_biker_female",
+        "6": "pool_biker_male",
+        "7": "pool_soldier_male",
+        "8": "pool_corp_male"
       },
       "officers": [
         5
@@ -3093,6 +3094,12 @@
           "tags": [
             "detail"
           ]
+        },
+        {
+          "id": "pool_heads_row",
+          "at": [28.0, 5.0, 0.625],
+          "extent": [11.5, 1.0, 0.75],
+          "tags": ["wide"]
         },
         {
           "id": "vision_beam_spot",

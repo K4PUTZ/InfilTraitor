@@ -4,6 +4,7 @@
   "keep_x_sign": 1,
   "hair": true
  },
+ "neck_foot_u": [0.1, 0.912],
  "drop_faces": [
   {
    "name": "nape_bowtie_a",

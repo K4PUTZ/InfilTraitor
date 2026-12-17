@@ -1381,3 +1381,15 @@ jaw line (`neck_unroll.py`), the hair at the nape follows the painted hairline, 
 the original already read the wrong paint (six, on her ponytail). Vertices, weights and placement stay his. It writes nothing when a face of
 the neck is turned over or a new face shows the paint of another place. **The bench is `THUG_HEAD_BENCH_v5.blend`; run the tool on each head he
 edits** (not on the FID guard's: 124 of his 493 skin faces are on FaceUV, the tool refuses him). Owed: a look in the game, with the head bank.
+
+**The other four heads (bench v6, 2026-12-17).** The Director finished the shapes of `Head_biker_male`, `Head_corp_male`,
+`Head_soldier_male` and `Head_guard_male` in v5; `THUG_HEAD_BENCH_v6.blend` is that file with their necks repaired by the tool, rewritten
+for them. A face he only pulled keeps its paint; the new neck is unrolled in one piece on the map's skin; the slips that do not show are
+cleaned (loose edges; the biker's doubled ring and a slit; a second wall inside the corporate's and the guard's necks). The normals are
+the original's where he changed nothing and the shape's own where he did, with a 20 mm fade. Measured against v5: the biker's and the
+soldier's surfaces are his, the guard's lost only the inner wall and its lid, the corporate's nape moves 0.6 mm where a 1.5 mm fold
+closed; the other 20 objects are identical. `neck_under` (the biker's beard hangs over the neck) and `neck_foot_u` (the soldier's nape
+hair ends in a hairline at the original's height) are new in their `head_reform.json`. The FID guard's head has the same kind of map as
+the others, its axis 3 mm to the side. Open: the rewritten tool refuses the female biker's v4 ("no place on the map", five faces at
+the front of the foot) and writes nothing; her map in v5 and v6 is the one the earlier version of the tool made. None of this is in the
+game yet.

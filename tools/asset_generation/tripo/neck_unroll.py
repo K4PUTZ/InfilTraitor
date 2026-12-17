@@ -3,14 +3,18 @@
 neck_layout.py lays the generated necks, whose small triangles it can follow ring by ring round the neck's axis. A neck the
 Director pulled longer is a few long faces from the jaw to the collar, the chin's underside folded in over them: followed ring by
 ring, 10 of the female biker's 124 triangles turned over. This one follows no rings:
-- the tube is cut down the nape along the edges of its own faces, and the cut lies on the map's two edges, FaceUV's back seam;
+- the tube is cut down the nape along the edges of its own faces, from where the faces round it pass from the map's one edge to the
+  other, FaceUV's back seam;
 - it is laid first as a net inside an arch, each vertex the mean of its neighbours (Tutte's embedding: inside a convex outline
   every face comes out convex, so no triangle of it is turned over, however the faces are cut into triangles);
-- the outline is then carried step by step to its place, the seam onto the texels it shares with the face and the foot onto a
-  level line, while the net relaxes (the symmetric Dirichlet energy, infinite for a triangle about to turn over): toward the shape
-  FaceUV itself gives a face where it gives a sound one, so that under the seam the neck goes on as the map above it does, and
-  toward the face's shape on the figure where it does not (the throat and the chin's underside, slivers on FaceUV's cylinder).
-  A step that would turn a triangle over is cut short, so none ever does. The triangles are the caller's, Blender's own.
+- the outline is then carried step by step to its place, the seam onto the texels the caller gives it (those of the faces round it,
+  or a line under the beard) and the foot onto a level line, while the net relaxes (the symmetric Dirichlet energy, infinite for a
+  triangle about to turn over): toward the shape FaceUV itself gives a face where it gives a sound one, so that under the seam the
+  neck goes on as the map above it does, and toward the face's shape on the figure where it does not (the throat and the chin's
+  underside, slivers on FaceUV's cylinder). A step that would turn a triangle over is cut short, so none ever does. The triangles
+  are the caller's, Blender's own.
+Where two faces round the seam disagree on a corner, or a triangle hangs from the seam by all its corners, the neck's corner gives
+way downward, clear of the faces above it; the caller is told which and by how much.
 Plain numpy (Blender's Python has no scipy). Fails loudly when the faces are not a tube or the seam leaves the net no room.
 """
 import heapq
@@ -22,9 +26,11 @@ import numpy as np
 U_LAST = 0.999      # u: the map's right edge, where FaceUV clamps it
 SLIVER = 0.12       # a triangle flatter than this share of its longest side counts as one this tall: its shape is no guide
 SOUND = (0.2, 1.5)  # FaceUV lays a face soundly when it stretches it between these shares of the map's scale
-BACK_PULL = 20.0    # the cut starts near the map's back line: metres of cut a metre away from it is worth
-SIDE_PULL = 2.0     # and runs down the middle of the nape
+ROOM = 0.3          # a triangle with all three corners on the seam gets at least this share of its height
+SIDE_PULL = 2.0     # the cut runs down the middle of the nape: metres of cut a metre away from it is worth
+JOIN = 0.002        # u, v: the faces round the seam agree on a corner's texel when they are this close
 ARCH_GAP = 0.002    # u between two neighbours of the outline in the arch
+EDGE_GAP = 0.001    # u between the corners of the seam that the face's own clamp puts on the map's edge, above one another
 STEP, STEP_MAX, STEPS = 0.1, 0.15, 400      # the outline's way to its place
 
 
@@ -81,19 +87,15 @@ def _loops(faces: dict):
     return loops, half
 
 
-def _cut(V, faces, seam, foot, seam_uv, scale) -> list:
-    """the shortest way down the nape from the seam to the foot, along edges"""
+def _cut(V, faces, seam, foot, start) -> list:
+    """the shortest way down the nape from the seam's start to the foot, along edges"""
     near = defaultdict(set)
     for q in faces.values():
         for a, b in edges(q):
             near[a].add(b)
             near[b].add(a)
     on_seam, on_foot, mid_x = set(seam), set(foot), V[foot][:, 0].mean()
-    way, came, heap = {}, {}, []
-    for x in seam:
-        u = seam_uv(x)[0]
-        way[x] = BACK_PULL * min(u, 1.0 - u) / scale
-        heapq.heappush(heap, (way[x], x))
+    way, came, heap = {start: 0.0}, {}, [(0.0, start)]
     while heap:
         d, x = heapq.heappop(heap)
         if d > way[x]:
@@ -196,6 +198,8 @@ class _Net:
         pull = lambda g: np.array([sum(g[i, c] for i, c in f) for f in free])
         eye, H = np.eye(len(free)), None
         E, g = self.energy(X)
+        if g is None:
+            _fail("a triangle has no area left to relax: its corners lie in line on the outline")
         g = pull(g)
         for _ in range(rounds):
             p = -g * (0.01 / max(np.abs(g).max(), 1e-12)) if H is None else -H @ g
@@ -226,17 +230,27 @@ class _Net:
         return X
 
 
-def unroll(V: np.ndarray, faces: dict, tris: dict, map_uv, scale: float, foot_v: float) -> dict:
+def unroll(V: np.ndarray, faces: dict, tris: dict, seam_uv: dict, map_uv, scale: float, foot_at) -> tuple:
     """V: the vertices (n, 3), metres, the figure facing -y; faces: {key: its vertices}, the neck's, all wound outward, a tube open
-    at the jaw (the seam) and at the foot; tris: {key: the triangles it is drawn in, as corners of the face}; map_uv(points) ->
-    their (u, v) on FaceUV as corners of one face, off the map where they are (its foot, its back seam); scale: the map's v per
-    metre; foot_v: the level the foot lies on. -> {key: the (u, v) of each of its corners}"""
-    seam_uv = lambda x: map_uv([V[x]])[0]
+    at the jaw (the seam) and at the foot; tris: {key: the triangles it is drawn in, as corners of the face}; seam_uv: {(a, b):
+    (the texel of a, of b)} for each edge of the seam, as the neck's face there runs along it; map_uv(points) -> their (u, v) on
+    FaceUV as corners of one face, off the map where they are; scale: the map's v per metre; foot_at: (u, u, v), where the foot's
+    line starts, where it ends and its level. -> {key: the (u, v) of each of its corners}, and {vertex of the seam: how far it is
+    from the texel of a face round it}"""
     mid = _midway(faces)
     net = {k: [x for x in q if x not in mid] for k, q in faces.items()}
     loops, half = _loops(net)
-    seam, foot = sorted(loops, key=lambda c: -V[c][:, 2].mean())
-    cut = _cut(V, net, seam, foot, seam_uv, scale)
+    given = [all(e in seam_uv for e in edges(c)) for c in loops]
+    if given.count(True) != 1:
+        _fail("one of the tube's two ends has the face's texels round it, the other none of them")
+    seam, foot = loops[given.index(True)], loops[given.index(False)]
+    come = {b: np.array(seam_uv[(a, b)][1], float) for a, b in edges(seam)}
+    go = {a: np.array(seam_uv[(a, b)][0], float) for a, b in edges(seam)}
+    jump = [x for x in seam if abs(come[x][0] - go[x][0]) > 0.5]
+    if len(jump) != 1:
+        _fail(f"the faces round the seam cross the map's back seam {len(jump)} times, at vertices {jump}")
+    start = jump[0]
+    cut = _cut(V, net, seam, foot, start)
     side, on_cut = _banks(V, net, half, cut), set(cut)
     node = lambda k, x: (x, side[k] if x in on_cut else 0)
     nodes = sorted({node(k, x) for k, q in net.items() for x in q})
@@ -265,23 +279,46 @@ def unroll(V: np.ndarray, faces: dict, tris: dict, map_uv, scale: float, foot_v:
     shape = _Net(V[points], T, W, scale, map_uv)
 
     # the outline: the seam from the map's left edge to its right, and the foot the same way (the two ends run against each other)
-    start, end = cut[0], cut[-1]
+    end = cut[-1]
     i, j = seam.index(start), foot.index(end)
     seam, foot = seam[i:] + seam[:i], foot[j:] + foot[:j]
-    if seam_uv(seam[1])[0] > seam_uv(seam[-1])[0]:
+    left, right = (come, go) if come[start][0] < go[start][0] else (go, come)
+    if go[start][0] > 0.5:
         seam = seam[:1] + seam[:0:-1]
     else:
         foot = foot[:1] + foot[:0:-1]
     top = [at[(start, 0)]] + [at[(x, 0)] for x in seam[1:]] + [at[(start, 1)]]
     bottom = [at[(end, 0)]] + [at[(x, 0)] for x in foot[1:]] + [at[(end, 1)]]
-    goal = {n: np.array(seam_uv(x), float) for n, x in zip(top, seam + [start])}
-    goal[top[0]][0], goal[top[-1]][0] = 0.0, U_LAST
+    goal = {n: min(come[x], go[x], key=lambda q: q[1]) for n, x in zip(top[1:-1], seam[1:])}    # the lower: clear of both
+    goal[top[0]], goal[top[-1]] = left[start], right[start]
+    for line, inward in ((top, 1.0), (top[::-1], -1.0)):
+        for n, m in zip(line, line[1:-1]):
+            if (goal[m][0] - goal[n][0]) * inward >= EDGE_GAP:
+                break
+            goal[m] = np.array([goal[n][0] + EDGE_GAP * inward, goal[m][1]])
+    # a triangle with all its corners on the seam hangs from the middle one: the other two give way, down into the neck
+    order = {n: i for i, n in enumerate(top)}
+    hung = [sorted(t, key=order.get) for t in T.tolist() if all(c in order for c in t)]
+    for _ in hung:
+        for a, b, c in hung:
+            (ua, va), (ub, vb), (uc, vc) = goal[a], goal[b], goal[c]
+            e, w = (V[points[x]] - V[points[a]] for x in (c, b))
+            tall = ROOM * scale * np.linalg.norm(np.cross(e, w)) / np.linalg.norm(e)
+            over = va + (vc - va) * (ub - ua) / (uc - ua) - (vb - tall)
+            if over > 1e-9:
+                goal[a], goal[c] = np.array([ua, va - over]), np.array([uc, vc - over])
+    off = [(x, goal[n], q) for n, x in zip(top[1:-1], seam[1:]) for q in (come[x], go[x])]
+    off += [(start, goal[top[0]], left[start]), (start, goal[top[-1]], right[start])]
+    apart = defaultdict(float)
+    for x, p, q in off:
+        apart[x] = max(apart[x], float(np.abs(p - q).max()))
+    u0, u1, foot_v = foot_at
     for n, a in zip(bottom, _along(V, foot + [end])):
-        goal[n] = np.array([U_LAST * a, foot_v])
+        goal[n] = np.array([u0 + (u1 - u0) * a, foot_v])
     down = _along(V, cut)
     for x, a in list(zip(cut, down))[1:-1]:
-        for s, u in ((0, 0.0), (1, U_LAST)):
-            goal[at[(x, s)]] = np.array([u, goal[top[0]][1] * (1.0 - a) + foot_v * a])
+        for s, n, m in ((0, top[0], bottom[0]), (1, top[-1], bottom[-1])):
+            goal[at[(x, s)]] = goal[n] * (1.0 - a) + goal[m] * a
 
     # the arch it starts in: the same outline with the seam bent up, the foot bent down and the cut's two sides bent out
     arch = {}
@@ -351,4 +388,4 @@ def unroll(V: np.ndarray, faces: dict, tris: dict, map_uv, scale: float, foot_v:
         _fail(f"{shape.turned(X)} triangles turned over")
 
     C = W @ X
-    return {k: C[[corner[(k, c)] for c in range(len(q))]] for k, q in faces.items()}
+    return {k: C[[corner[(k, c)] for c in range(len(q))]] for k, q in faces.items()}, {x: d for x, d in apart.items() if d > JOIN}

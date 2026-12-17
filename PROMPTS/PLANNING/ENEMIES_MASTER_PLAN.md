@@ -1372,3 +1372,12 @@ a small side gap on the FID head, clothes textures, the game GLB and a look in t
 neck edit shows on every station). The edited heads are then saved as a head bank. From here **the nameless are one male and one female body
 (every animation and grip reused); every new head is generated without a body, with more definition; the unique characters keep models of
 their own; class adaptations come in the ENEMIES milestone.**
+
+**A head he edited: the map put back in step with the mesh (2026-12-16).** Blender gives a new face the UVs of the corners it was made from,
+so the neck he pulled longer drew whatever lies between them on the sheet: the female biker's nape showed her lips and the tip of her nose
+(his find; the first repair read only the colour at each corner and had called those faces clean). `enemy_head_repair.py`, rewritten, reads no
+colours: the faces he did not touch get the original's UVs, side and normals back, the new neck is unrolled on a strip of its own below the
+jaw line (`neck_unroll.py`), the hair at the nape follows the painted hairline, and `head_reform.json`'s `head_uv` moves the corners where
+the original already read the wrong paint (six, on her ponytail). Vertices, weights and placement stay his. It writes nothing when a face of
+the neck is turned over or a new face shows the paint of another place. **The bench is `THUG_HEAD_BENCH_v5.blend`; run the tool on each head he
+edits** (not on the FID guard's: 124 of his 493 skin faces are on FaceUV, the tool refuses him). Owed: a look in the game, with the head bank.

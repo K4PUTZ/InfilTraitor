@@ -1393,3 +1393,8 @@ hair ends in a hairline at the original's height) are new in their `head_reform.
 the others, its axis 3 mm to the side. Open: the rewritten tool refuses the female biker's v4 ("no place on the map", five faces at
 the front of the foot) and writes nothing; her map in v5 and v6 is the one the earlier version of the tool made. None of this is in the
 game yet.
+
+**The pool in the game (2026-12-17).** `enemy_pool_export.py` puts each bench-v6 head on the Agent's coatless body, one GLB per
+character (`ENEMY_<CHARACTER>_POOL.glb`), the hands coloured from the head's neck; `ActorMesh3D` families `_pool_<character>`, with an
+optional `scale` for the whole figure (biker_male and soldier_male at 1.1, the Director's call; the weapon in the hand scales with it).
+PLAYGROUND's guards 3, 4, 6, 7, 8 wear them. Guards hold no weapon yet: weapons and patrol poses are next.

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**362 scripts · 105543 lines total** (under `godot/scripts/`)
+**362 scripts · 105567 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -6058,7 +6058,7 @@ extends `SceneTree` · 62 lines
 
 ### `carry_pose.gd`
 
-extends `SceneTree` · 322 lines
+extends `SceneTree` · 346 lines
 
 `godot/scripts/tools/carry_pose.gd`
 
@@ -6070,8 +6070,9 @@ extends `SceneTree` · 322 lines
 - `Seq` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `Carry` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
-- `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(0.8, -1.0, -0.2), "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, "shoulder": {"only": true, "barrel": Vector3(0.10, 0.50, -0.86), "sights": Vector3(0.0, 1.0, 1.0), "wrist": Vector3(0.02, -0.12, 0.20), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) "shoulder_lift": {"only": true, "barrel": Vector3(-0.15, 1.0, 0.0), "sights": Vector3(-0.50, 0.0, 0.85), "wrist": Vector3(-0.05, -0.13, 0.16), "pole": Vector3(-0.6, -1.0, -0.1)},   ## the way to the shoulder and back, beside the head }`
-- `CARRIES` = `[ ["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}], ]`
+- `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0, "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, "shoulder": {"only": true, "barrel": Vector3(0.10, 0.50, -0.86), "sights": Vector3(0.0, 1.0, 1.0), "wrist": Vector3(0.02, -0.12, 0.20), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) "shoulder_lift": {"only": true, "barrel": Vector3(-0.15, 1.0, 0.0), "sights": Vector3(-0.50, 0.0, 0.85), "wrist": Vector3(-0.05, -0.13, 0.16), "pole": Vector3(-0.6, -1.0, -0.1)},   ## the way to the shoulder and back, beside the head }`
+- `CARRIES` = `[ ["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}], ]`
+- `FOREND_FROM_PALM` = `0.02`
 - `IDLE_T` = `90.0 / 24.0`
 
 ---

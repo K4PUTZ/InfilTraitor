@@ -21,7 +21,7 @@ const Mesh3D = preload("res://godot/scripts/geometry/actor_mesh3d.gd")
 ## the elbows point; `left`: the left hand stays where the aim puts it on the gun (else that arm is the clip's, and swings with the walk).
 ## The holds are the Director's drawing of 2026-12-18 (`TripoFigure.CARRY_HOLDS`).
 const HOLDS: Dictionary = {
-	"two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(0.8, -1.0, -0.2), "left": true},
+	"two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0, "left": true},
 	"two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true},
 	"one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)},
 	"one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)},
@@ -34,8 +34,9 @@ const CARRIES: Array = [
 	["male", "assault_rifle", {}],
 	["male", "shotgun_sawed_off", {}],
 	["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}],
-	["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}],
+	["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}],
 ]
+const FOREND_FROM_PALM: float = 0.02   ## the 1 m figure's units
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
 
 
@@ -93,6 +94,13 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 	gun_aim = gun_aim.orthonormalized()
 	var right_on_gun: Transform3D = gun_aim.affine_inverse() * Kit.bone_global(sk, Kit.find_bone(sk, "RightHand"), aim_rots, cache)
 	var left_on_gun: Transform3D = gun_aim.affine_inverse() * Kit.bone_global(sk, Kit.find_bone(sk, "LeftHand"), aim_rots, cache)
+	## the left hand slid round the forend, whose axis runs along the barrel just off the palm
+	var left_bones: Array = ["LeftHand", "LeftHandMiddle1", "LeftHandIndex1", "LeftHandPinky1"].map(func(b: String) -> Vector3:
+		return gun_aim.affine_inverse() * Kit.bone_global(sk, Kit.find_bone(sk, b), aim_rots, cache).origin)
+	var palm: Vector3 = ((left_bones[1] - left_bones[0]) as Vector3).cross(left_bones[2] - left_bones[3]).normalized()
+	var forend: Vector3 = (left_bones[0] + left_bones[1]) * 0.5 + palm * FOREND_FROM_PALM
+	var slide := Basis(Vector3.RIGHT, deg_to_rad(float(spec.get("slide_left", 0.0))))
+	left_on_gun = Transform3D(slide, forend - slide * forend) * left_on_gun
 	## the gun where the carry wants it
 	var x: Vector3 = (spec["barrel"] as Vector3).normalized()
 	var y: Vector3 = spec["sights"]
@@ -105,7 +113,10 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 		var hand: Transform3D = gun * (right_on_gun if side == "Right" else left_on_gun)
 		var arm: Dictionary = Kit.solve_arm(sk, side, idle_rots, hand.origin, hand.basis, spec["pole" if side == "Right" else "pole_left"])
 		var bent: float = rad_to_deg((arm["Hand"] as Quaternion * Vector3.UP).angle_to(Vector3.UP))
-		print("[carry_pose] %-28s %-5s reach %.3f of %.3f wanted, the wrist bent %.0f deg" % [id, side, arm["reach"], arm["wanted"], bent])
+		var posed: Dictionary = idle_rots.duplicate()
+		for bone: String in ["Arm", "ForeArm", "Hand"]:
+			posed[Kit.find_bone(sk, side + bone)] = arm[bone]
+		print("[carry_pose] %-28s %-5s reach %.3f of %.3f wanted, the wrist bent %.0f deg, turned %.0f from thumb up" % [id, side, arm["reach"], arm["wanted"], bent, _wrist_turn(sk, side, posed)])
 		for bone: String in ["Arm", "ForeArm", "Hand"]:
 			out[side + bone] = arm[bone]
 		out[side + "Shoulder"] = idle_rots[Kit.find_bone(sk, side + "Shoulder")]
@@ -122,6 +133,19 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 	pose.set_meta("props", {weapon.id: {"bone": "RightHand", "pos": right_on_gun.affine_inverse().origin, "quat": right_on_gun.affine_inverse().basis.get_rotation_quaternion(), "scale": size}})
 	body.free()
 	return pose
+
+
+## How far `side`'s hand is turned about its forearm from the thumb-up of a bent elbow, in degrees: + = palm up (supination). A wrist of flesh has
+## about 90 each way; past that the hand visibly spins on the way in and out of the hold (the Director, 2026-12-18).
+static func _wrist_turn(sk: Skeleton3D, side: String, rots: Dictionary) -> float:
+	var cache: Dictionary = {}
+	var at: Array = ["Arm", "ForeArm", "Hand", "HandIndex1", "HandPinky1"].map(func(b: String) -> Vector3:
+		return Kit.bone_global(sk, Kit.find_bone(sk, side + b), rots, cache).origin)
+	var fore: Vector3 = ((at[2] - at[1]) as Vector3).normalized()
+	var up: Vector3 = ((at[1] - at[0]) as Vector3).cross(fore).normalized().cross(fore)
+	var thumb: Vector3 = at[3] - at[4]
+	var turn: float = rad_to_deg(up.signed_angle_to(thumb - fore * thumb.dot(fore), fore))
+	return -turn if side == "Left" else turn
 
 
 func _write(figure: String, id: String, pose: Animation) -> void:

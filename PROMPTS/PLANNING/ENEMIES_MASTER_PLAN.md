@@ -1477,7 +1477,9 @@ one) they go one at a time, as before. PLAYGROUND's nine guards: 1.3 s together,
 the gun against the body (`HOLDS`, `CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<weapon>_<hold>.json`, a file like any posed
 by hand (`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` takes it into the game set. `--sheet <png>` draws them all;
 `--film <folder>` films the passages with the game's own layer and prints how near the barrel comes to the head (straight to the shoulder it
-went through it, 0.013 of a 1 m figure from the middle of the head; by `shoulder_lift` 0.108). The reveal silhouette's tolerance is 0.7 for a
+went through it, 0.013 of a 1 m figure from the middle of the head; by `shoulder_lift` 0.108). It also prints how far each hand
+is turned about its forearm: `two_low` had the left one at 159-169 degrees from thumb up (the elbow out), so every passage to it spun the hand the
+wrong way round; with the elbow by the ribs and the hand slid 15 degrees round the forend it is 87-107 (flesh has about 90). The reveal silhouette's tolerance is 0.7 for a
 figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
 
 **Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). The

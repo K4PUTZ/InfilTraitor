@@ -48,7 +48,7 @@ def bone(name):
     return np.array(arm.matrix_world @ arm.data.bones["mixamorig:" + name].head_local)
 
 
-J = {n: bone(n) for n in ("LeftToe_End", "RightFoot", "RightToe_End", "Hips", "Spine2", "Neck", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm",
+J = {n: bone(n) for n in ("RightFoot", "Hips", "Spine2", "Neck", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm",
                           "RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot")}
 
 
@@ -504,15 +504,28 @@ def shoes(s):
     base, sole = np.array(s["colour"], float), np.array(s["sole"], float)
     kind = s["kind"]
     paint(m, base)
-    # each shoe in its own frame: the feet splay outward, so everything runs ankle -> toe, not front to back
+    # each shoe in its own frame: the shoes splay outward, more than the foot bones do, so the axis is the sole's own
+    # long axis (area weighted), and the lacing and the toe cap are square to it
     along, across = np.zeros_like(X), np.zeros_like(X)
+    obj = garments["shoes"]
+    obj.data.calc_loop_triangles()
     for side, sign in (("Left", 1), ("Right", -1)):
-        ankle = J[side + "Foot"][:2]
-        axis = J[side + "Toe_End"][:2] - ankle
-        axis /= np.linalg.norm(axis)
+        points, areas = [], []
+        for t in obj.data.loop_triangles:
+            corners = np.array([obj.matrix_world @ obj.data.vertices[i].co for i in t.vertices])
+            if corners[:, 0].mean() * sign > 0 and (obj.matrix_world.to_3x3() @ t.normal).normalized().z < -0.7:
+                points.append(corners.mean(axis=0)[:2])
+                areas.append(t.area)
+        points, areas = np.array(points), np.array(areas)
+        centre = (points * areas[:, None]).sum(axis=0) / areas.sum()
+        spread = ((points - centre) * areas[:, None]).T @ (points - centre)
+        axis = np.linalg.eigh(spread)[1][:, -1]
+        if axis[1] > 0:          # toward the toe (the figure faces -Y)
+            axis = -axis
         here = X * sign > 0
-        dx, dy = X - ankle[0], Y - ankle[1]
-        along[here] = (dx * axis[0] + dy * axis[1])[here]
+        dx, dy = X - centre[0], Y - centre[1]
+        from_ankle = (centre - J[side + "Foot"][:2]) @ axis
+        along[here] = (dx * axis[0] + dy * axis[1] + from_ankle)[here]
         across[here] = (dx * -axis[1] + dy * axis[0])[here]
     top, toe, heel = Z[m].max(), along[m].max(), along[m].min()
     length = toe - heel

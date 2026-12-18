@@ -4,12 +4,16 @@ The body's garments are a few hundred triangles each, so every trimming (pockets
 painted in BODY SPACE: the garments are unwrapped into one atlas, every texel is given its point and normal on the rest figure,
 and the rules below decide its colour from those. Nothing is drawn on the sheet by hand, so the same spec dresses both figures.
 
-    Blender -b -P enemy_outfit.py -- <pool GLB> <outfit> <out dir>        (run from the repo root; the GLB is only read)
+    Blender -b -P enemy_outfit.py -- <pool GLB> <outfit> <out dir> [--install]     (run from the repo root)
+
+Without --install the GLB is only read. With it, the GLB is rewritten with the atlas UVs and one Enemy_body material, and the atlas
+goes to the character's textures/enemy_<character>_pool_body.png. Run it again after every enemy_pool_export.py.
 
 Writes <out>/<stem>_<outfit>.png (the atlas), and four views <out>/<stem>_<outfit>_{front,side,back,three}.png.
 """
 import math
 import os
+import shutil
 import sys
 
 import bmesh
@@ -27,7 +31,8 @@ GARMENTS = {"Pool_Outfit_Shirt": "shirt", "Pool_Outfit_Trousers": "trousers", "P
 # texel density of a garment against the shirt's (the shoes are small and seen from above)
 DENSITY = {"shirt": 1.0, "trousers": 0.9, "belt": 1.0, "buckle": 1.0, "shoes": 1.0}
 
-glb, outfit_name, out_dir = sys.argv[sys.argv.index("--") + 1:]
+glb, outfit_name, out_dir, *flags = sys.argv[sys.argv.index("--") + 1:]
+INSTALL = "--install" in flags
 spec = OUTFITS[outfit_name]
 os.makedirs(out_dir, exist_ok=True)
 stem = os.path.basename(glb).split(".")[0].removeprefix("ENEMY_").removesuffix("_POOL").lower()
@@ -76,7 +81,9 @@ def face_part(obj, poly):
     return front
 
 
+originals = {}
 for obj in garments.values():
+    originals[obj] = obj.data.copy()      # the game's mesh keeps its own vertices and normals; it only takes the new UVs
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
@@ -597,7 +604,7 @@ ao.generated_color = (1, 1, 1, 1)
 for o in list(bpy.data.objects):
     if o.type == "MESH" and o not in garments.values():
         o.hide_render = True
-mat = bpy.data.materials.new("Enemy_body")
+mat = bpy.data.materials.new("atlas_bake")
 mat.use_nodes = True
 node = mat.node_tree.nodes.new("ShaderNodeTexImage")
 node.image = ao
@@ -634,6 +641,38 @@ img.pixels.foreach_set(rgba.ravel())
 img.filepath_raw, img.file_format = atlas_path, "PNG"
 img.save()
 node.image = bpy.data.images.load(atlas_path)
+
+# ---------------------------------------------------------------- into the game: the UVs into the GLB, the atlas beside the head's maps
+if INSTALL:
+    worn = bpy.data.materials.new("Enemy_body")       # ActorMesh3D gives it textures/<maps.Enemy_body>; the GLB carries no image
+    worn.use_nodes = True
+    for obj, mesh in originals.items():
+        if len(mesh.loops) != len(obj.data.loops):
+            raise SystemExit(f"{TAG} {obj.name}: the unwrap changed the face corners, not installing")
+        uvs = [d.uv.copy() for d in obj.data.uv_layers.active.data]
+        while mesh.uv_layers:
+            mesh.uv_layers.remove(mesh.uv_layers[0])
+        for d, uv in zip(mesh.uv_layers.new(name="UVMap").data, uvs):
+            d.uv = uv
+        mesh.materials.clear()
+        mesh.materials.append(worn)
+        for poly in mesh.polygons:
+            poly.material_index = 0
+        obj.data = mesh
+    for o in list(bpy.data.objects):
+        if o.name.startswith("Icosphere"):
+            bpy.data.objects.remove(o)
+    for m in bpy.data.materials:        # the head's names must survive the round trip untouched
+        if m.name == "Enemy_body.001":
+            raise SystemExit(f"{TAG} two Enemy_body materials")
+    arm.animation_data_create()
+    arm.animation_data.action = bpy.data.actions.new("rest")
+    arm.pose.bones[0].keyframe_insert("location", frame=1)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(glb), export_format="GLB", export_animations=True, export_apply=False)
+    target = os.path.abspath(os.path.join(os.path.dirname(glb), "..", "textures", f"enemy_{stem}_pool_body.png"))
+    shutil.copyfile(atlas_path, target)
+    print(f"{TAG} installed {glb} and {target}")
+    sys.exit(0)
 
 # ---------------------------------------------------------------- four views, unlit (what the map holds)
 for o in bpy.data.objects:

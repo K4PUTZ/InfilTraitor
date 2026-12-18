@@ -390,7 +390,8 @@ def trousers(s, belt_low, belt_high):
     shade(m & (ax < 0.0016) & (Z > crotch) & (Z < belt_low), 0.66)
     fly = m & front & (Z > crotch + 0.008) & (Z < belt_low)
     hook = np.where(Z > crotch + 0.028, 0.013, 0.013 * np.sqrt(np.clip((Z - crotch - 0.008) / 0.020, 0, 1)))
-    stitch(fly & (X > 0), X - hook, thread, Z)
+    if kind != "jeans":
+        stitch(fly & (X > 0), X - hook, thread, Z)
     band = m & (Z >= belt_low - 0.004)
     shade(band, 1.06)
     seam(m, belt_low - 0.004 - Z, thread, X)
@@ -401,12 +402,21 @@ def trousers(s, belt_low, belt_high):
 
     waist = belt_low - 0.006
     if kind == "jeans":
-        # the scoop pocket and the coin pocket
-        u, v = (ax - 0.018) / 0.040, (waist - Z) / 0.042
-        curve = (np.hypot(np.clip(1 - u, 0, 2), np.clip(1 - v, 0, 2)) - 1) * 0.040
-        pm = m & front & (ax > 0.016) & (Z < waist) & (Z > waist - 0.05)
-        seam(pm & (u < 1.05), curve, thread, X - Z)
-        rect(m & front & (X < 0), ax, Z, 0.034, waist - 0.014, 0.018, 0.018, base, thread, round_bottom=0.003)
+        # the fly: one J of topstitch from the waistband, turning into the centre seam below the zip
+        foot = crotch + 0.018
+        bend = np.clip((Z - foot) / 0.022, 0, 1)
+        stitch(m & front & (X > 0) & (Z > foot - 0.001) & (Z < belt_low - 0.004), X - 0.013 * np.sqrt(bend * (2 - bend)),
+               thread, X - Z)
+        # the two scoop pockets: one curve each, from the waistband out to the side seam, stitched twice
+        x0, a, d = 0.026, 0.046, 0.036
+        u = np.clip((x0 + a - ax) / a, 0, 1)
+        r = np.hypot(u, np.clip((waist - Z) / d, 0, 2))
+        curve = (r - 1) * d                    # > 0 below and inward of the opening
+        pm = m & front & (ax > x0 - 0.008) & (Z < waist + 0.002) & (Z > waist - d - 0.012)
+        shade(pm & (np.abs(curve) < 0.0016), 0.62)
+        shade(pm & (curve < -0.0016) & (curve > -0.005), 1.10)
+        for gap in (0.0042, 0.0085):
+            stitch(pm, curve - gap, thread, X - Z)
         dot(m & front, X, Z - (belt_low - 0.012), 0.0046, (150, 118, 72))
     else:
         # slant side pockets

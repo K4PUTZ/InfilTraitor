@@ -11,6 +11,10 @@
       enemies/<FACTION>/<character>/   the same stages; skins/<skin>/ for a character's variations
       enemies/shared/source/  a Tripo STACK, several characters in one download, any faction (THUGS1.glb, 2026-12-02); cut into the
                             characters' own folders by tools/asset_generation/tripo/enemy_split_stack.py (ignored)
+      enemies/shared/work/  the head bench (ignored)
+      enemies/shared/game/  POOL_BODY_<FIG>.glb, the one clothed body every pool thug of a figure wears; each thug's own
+                            game/ENEMY_<CHARACTER>_POOL.glb is only its head and hands. Both are written by
+                            tools/asset_generation/tripo/enemy_pool_pack.py from the whole models in <character>/work/ (2026-12-18)
     props/                  Tripo's prop and gadget generations, raw, split and zoned (was sources/tripo_props*; ignored)
     history/                earlier steps (ignored)
 

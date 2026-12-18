@@ -107,6 +107,11 @@ func envelope(t: float) -> float:
 	return pow(1.0 - u, 2.0)
 
 
+## Whether a kick still moves the body: `ActorMesh3D` switches the layer off (`active`) when none does.
+func busy() -> bool:
+	return not _kicks.is_empty()
+
+
 ## The body's kick now: every live kick's envelope times its scale, summed (one shot: its envelope).
 func envelope_now() -> float:
 	var e: float = 0.0

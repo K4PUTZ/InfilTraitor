@@ -1409,4 +1409,37 @@ pool body's garments into one 1024 atlas and paints every texel from its point o
 It renders four views per head into `temp/work/outfits/`. Every trimming is paint: the garments have no pocket or pouch geometry, and
 the shirt mesh keeps its pointed collar under every collar style. **Installed (2026-12-18):** `enemy_outfit.py ... --install` writes the atlas UVs and one `Enemy_body` material into each
 `ENEMY_<CHARACTER>_POOL.glb` and the atlas to `textures/enemy_<character>_pool_body.png` (1024, compressed, no mipmaps, as the head
-maps); `ActorMesh3D` maps it. Run it again for each head after any `enemy_pool_export.py`. Owed: the texture memory read on the Moto.
+maps); `ActorMesh3D` maps it. Run it again for each head after any `enemy_pool_export.py`. Since §12.18 those GLBs are the WHOLE
+models, in `work/`, and `enemy_pool_pack.py` writes what the game loads from them.
+
+### 12.18 What a pool thug loads: one shared body, a head of its own, no arms it does not use (2026-12-18)
+
+The Director, on the Moto's numbers of the same day: *"as cabeças e as roupas novas distorcem a eficiência do jogo. Na realidade vamos
+ter menos corpos e menos animações por conta da repetição dos esqueletos e poses. Mesmo assim, faça tudo o que puder para tornar o
+sistema mais eficiente."*
+
+**The models.** `enemy_pool_pack.py` (plain Python, no Blender) reads each whole model, `<character>/work/ENEMY_<CHARACTER>_POOL.glb`,
+and writes `enemies/shared/game/POOL_BODY_<FIG>.glb` (the five garments as one surface, one file per figure: it fails when two thugs'
+bodies differ) and `<character>/game/ENEMY_<CHARACTER>_POOL.glb` (the head and the hands as one surface, the hair map's if it has
+one). No image is inside any of them. The hands read one flat spot of the head's own map, the neck's skin, so a repainted skin reaches
+them when the packer runs again. A thug draws in 2 calls (3 with hair) instead of 7-8, and the thugs of a figure share one body in
+memory. `ActorMesh3D`: a pool row's `body` names that shared file and `_tripo_scene` hangs the head on its skeleton.
+
+**A new pool thug** costs a head (GLB + a 1024 map) and, with an outfit of its own, a 1024 atlas: `enemy_pool_export.py` (from the
+bench) -> `enemy_outfit.py ... --install` -> `enemy_pool_pack.py` -> a row in `TRIPO_BY_FAMILY`. A new atlas on the same UVs needs
+no packing.
+
+**The poses.** A guard used to be built with every weapon's draw (about thirty pose layers, each worked through on every frame). Now
+an actor that is not the Agent gets the arms' layers the first time it takes a weapon or throws (`ActorMesh3D._build_arms`), each
+weapon's draw is built the first time that weapon is asked for (`_aim_set`), the pose paths and the timelines are read once and shared
+by every figure with the same skeleton (`ActorAimPose3D.load_shared`, `AimSequence.shared`), and a layer with nothing to do is switched
+off (`active`). This is what the next step, weapons in the guards' hands, stands on: five guards with the same gun hold one copy of it.
+
+**Found on the way: biker_female had not moved since 2026-12-17.** Her whole model's skeleton was called `Armature_F`, so none of the
+game set's tracks found her bones (16 405 warnings a load, 0.7 s of it) and she stood in the rest pose. The packer always writes
+`Armature`; she now idles, turns and patrols. Her figure still has no club blow nor falls (§12.16: the male game set only).
+
+**Checked.** The four men at the closest zoom from four views: at most 74 px over 8/255, two boots of the old code differ by up to 7.
+The code, old against new, filmed at a fixed frame rate on both figures (walk, run, crouch, the draws and shots of four guns and a
+club, a throw, guards alerted, turned and knocked out): 4 440 frames, every one identical. The cost on the Moto is in
+`PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-18 block.

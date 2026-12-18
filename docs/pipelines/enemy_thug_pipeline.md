@@ -185,6 +185,21 @@ rerunning two steps from `$T/paint_key`.
     step again (biker_male, 2026-12-10; biker_female, 2026-12-11). Copying a view file made elsewhere does not work: it
     finds its PNGs by a path relative to where it was saved.
 
+## A nameless thug: a head on the shared body (2026-12-18)
+
+The recipe above makes a thug with a body of its own. The nameless ones wear the Agent's coatless body, one per figure, dressed by rule
+(`ENEMIES_MASTER_PLAN` §12.16 to §12.18). From the repo root:
+
+```bash
+$B -b -P $X/enemy_pool_export.py -- <THUG_HEAD_BENCH>.blend                    # the bench's heads -> <character>/work/ENEMY_<CHARACTER>_POOL.glb
+$B -b -P $X/enemy_outfit.py -- <that GLB> <outfit> temp/work/outfits --install  # dresses one (enemy_outfit_specs.py); once per character
+python3 $X/enemy_pool_pack.py                                                   # what the game loads: shared/game/POOL_BODY_<FIG>.glb + a head per thug
+```
+
+Then `Godot --headless --path . --import`, and a row in `ActorMesh3D.TRIPO_BY_FAMILY` with `body` and `maps`. No GLB in a `game/`
+folder carries an image: Godot writes every embedded image beside the GLB as a lossless PNG with mipmaps (21 MiB of the phone's memory
+for a 2048 head) and loads it even when the row's `maps` replaces it. `glb_strip_images.py <glb>` takes the images out of one.
+
 ## In Blender, for the slot key (the Director's commands)
 
 | What | How |

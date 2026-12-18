@@ -17,8 +17,10 @@ The layout: one folder per character, the stages inside it.
         agent/shared/          what both figures use: COAT_BASE, AGENT_SURFACE.json; source/ = shared downloads (ignored)
         shared/detail/         the tileable grain maps every actor's surface reads
         enemies/<FACTION>/<character>/   the same stages; skins/<skin>/ for a character's variations
-        enemies/shared/source/           a Tripo STACK: several characters in one download, of any faction (THUGS1), cut
-                                         by tripo/enemy_split_stack.py into each character's stages (ignored)
+        enemies/shared/          what several characters share, any faction: source/ = a Tripo STACK, several characters in one
+                                 download (THUGS1), cut by tripo/enemy_split_stack.py into each character's stages (ignored);
+                                 work/ = the head bench (ignored); game/ = POOL_BODY_<FIG>.glb, the one clothed body of the
+                                 pool's thugs (tripo/enemy_pool_pack.py), whose own game/ models are only heads (imported)
       props/                   Tripo's prop and gadget generations, raw and split (ignored)
       history/                 earlier steps, kept as record (ignored)
 
@@ -63,7 +65,8 @@ def enemy(faction: str, character: str, stage: str, name: str = "") -> str:
 
 
 def enemy_shared(name: str = "") -> str:
-    """what several enemy characters share; source/<file> = a Tripo stack of several characters (enemy_split_stack.py)"""
+    """what several enemy characters share; source/<file> = a Tripo stack of several characters (enemy_split_stack.py), game/<file> =
+    the pool's shared bodies (enemy_pool_pack.py)"""
     return _join(MODELS, "actors/enemies/shared", name)
 
 

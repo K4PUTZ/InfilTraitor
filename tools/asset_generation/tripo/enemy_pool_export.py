@@ -1,9 +1,11 @@
-"""The pool heads of the head bench on the Agent's shared body, one game GLB per head (ENEMIES_MASTER_PLAN §12.16, 2026-12-17).
+"""The pool heads of the head bench on the Agent's shared body, one whole model per head (ENEMIES_MASTER_PLAN §12.16, 2026-12-17).
 
 The bench (THUG_HEAD_BENCH_v6.blend) holds the Agent's skeleton and coatless body per figure and every pool head at a station of its
 own, skinned to that figure's skeleton. A head is moved from its station onto its body (the Director's placement on the bust kept),
 its material named as the game's maps expect (`Enemy_head`, `Enemy_hair`), and written with that body alone to
-<character>/game/ENEMY_<CHARACTER>_POOL.glb. The bench is only read.
+<character>/work/ENEMY_<CHARACTER>_POOL.glb. The bench is only read.
+
+The game does not load these (§12.18): dress each one (enemy_outfit.py ... --install), then enemy_pool_pack.py writes what it loads.
 
     Blender -b -P enemy_pool_export.py -- <bench.blend>       (run from the repo root)
 """
@@ -62,11 +64,12 @@ for head, (faction, character, f) in HEADS.items():
     loc = arm.location.copy()
     arm.location = (0, 0, 0)
     h.location -= loc
-    out = os.path.abspath(mp.enemy(faction, character, "game", f"ENEMY_{character.upper()}_POOL.glb"))
-    # the game wants an AnimationPlayer on the skeleton (its own clips are the figure's game set): one rest key
+    out = os.path.abspath(mp.enemy(faction, character, "work", f"ENEMY_{character.upper()}_POOL.glb"))
+    # one rest key, so the armature is written as a skin and its pose is the rest
     arm.animation_data_create()
     arm.animation_data.action = bpy.data.actions.new("rest")
     bpy.context.view_layer.objects.active = arm
     arm.pose.bones[0].keyframe_insert("location", frame=1)
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animations=True, export_apply=False)
     print(f"[{TAG}] wrote {out}")
+print(f"[{TAG}] next: enemy_outfit.py <each one> ... --install, then enemy_pool_pack.py")

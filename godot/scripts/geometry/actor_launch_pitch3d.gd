@@ -42,6 +42,11 @@ func setup(skeleton: Skeleton3D) -> bool:
 	return true
 
 
+## Whether the layer still has something to do: aiming, easing off, or following its last angle. `ActorMesh3D` switches it off (`active`) otherwise.
+func busy() -> bool:
+	return aiming or _w > 0.0 or is_nan(_shown) or not is_equal_approx(_shown, elevation)
+
+
 func _process_modification_with_delta(delta: float) -> void:
 	_w = move_toward(_w, 1.0 if aiming else 0.0, delta / maxf(blend_s, 1e-3))
 	if is_nan(_shown):

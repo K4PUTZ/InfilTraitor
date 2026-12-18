@@ -24,16 +24,35 @@ var _passing: Array[bool] = []                              ## per stop: the pat
 var _stop_rots: Array = []                                  ## per stop: an Array[Quaternion] aligned with `_bones`
 var _pos_bone: int = -1                                     ## the bone a whole-body pose also places (the Hips), -1 when no stop does
 var _stop_pos: Array[Vector3] = []                          ## per stop, its place
+## Paths already read (2026-12-18): key -> [_bones, _stop_at, _passing, _stop_rots, _pos_bone, _stop_pos]. Actors of one figure have one skeleton and
+## the same poses, so every layer of a path reads the same arrays; a layer that changes its last stop copies the list first (`take_last_from`).
+static var _paths: Dictionary = {}
+
+
+## `load_stops`, or the path `key` as another layer read it: `key` names the poses AND the order of the bones (the arrays hold bone indices).
+func load_shared(skeleton: Skeleton3D, stops: Array, key: String) -> bool:
+	if not _paths.has(key):
+		if not load_stops(skeleton, stops):
+			return false
+		_paths[key] = [_bones, _stop_at, _passing, _stop_rots, _pos_bone, _stop_pos]
+	var path: Array = _paths[key]
+	_bones = path[0]
+	_stop_at = path[1]
+	_passing = path[2]
+	_stop_rots = path[3]
+	_pos_bone = path[4]
+	_stop_pos = path[5]
+	return true
 
 
 ## `stops`: [[weight, Animation, passing?], ...] ascending, the last weight 1.0 and resting. The bones are every stop's together (a hand-made aim keys the last finger joints, which the clip the draw
 ## comes from does not have). A bone a stop lacks keeps the stop before's rotation, or, before its first appearance, takes the next stop's that has it.
 ## A bone the skeleton lacks is skipped (said once). False (loud) when nothing resolved or the stops are not a path.
 func load_stops(skeleton: Skeleton3D, stops: Array) -> bool:
-	_bones.clear()
-	_stop_at.clear()
-	_stop_rots.clear()
-	_passing.clear()
+	_bones = PackedInt32Array()   ## new arrays, never `clear()`: these may be a shared path's (`load_shared`)
+	_stop_at = PackedFloat32Array()
+	_stop_rots = []
+	_passing = []
 	if stops.is_empty() or not is_equal_approx(float((stops[stops.size() - 1] as Array)[0]), 1.0):
 		push_error("[ActorAimPose3D] the stops must end at weight 1")
 		return false
@@ -70,7 +89,7 @@ func load_stops(skeleton: Skeleton3D, stops: Array) -> bool:
 ## The position track some stops carry (a whole-body stance moves the Hips; the idle under it must not show through). A stop without one keeps the nearest stop's, as a rotation does.
 func _load_positions(skeleton: Skeleton3D, stops: Array) -> void:
 	_pos_bone = -1
-	_stop_pos.clear()
+	_stop_pos = []
 	var per_stop: Array = []
 	for stop: Array in stops:
 		var pose := stop[1] as Animation
@@ -134,8 +153,10 @@ func take_last_from(skeleton: Skeleton3D) -> void:
 	var last: int = _stop_rots.size() - 1
 	if _last_rots.is_empty():
 		_last_rots = _stop_rots[last]
+		_stop_rots = _stop_rots.duplicate()   ## this layer's own list from here on: the path is shared (`load_shared`)
 		if _pos_bone >= 0:
 			_last_pos = _stop_pos[last]
+			_stop_pos = _stop_pos.duplicate()
 	var rots: Array[Quaternion] = []
 	for bone: int in _bones:
 		rots.append(skeleton.get_bone_pose_rotation(bone))

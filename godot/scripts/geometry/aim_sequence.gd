@@ -27,6 +27,18 @@ var _samples: Array = []
 var markers: Dictionary = {}
 ## The prop the timeline holds ("pistol" in an older file).
 var prop: String = "pistol"
+## "<figure>/<name>" -> the sequence as `shared` read it, null for one that figure has not.
+static var _read: Dictionary = {}
+
+
+## The sequence `name` of `figure`, read from its file once and shared by every actor of that figure (2026-12-18): nothing writes to one after it
+## is read. Null where `load_file` answers false.
+static func shared(figure: String, name: String) -> RefCounted:
+	var key: String = "%s/%s" % [figure, name]
+	if not _read.has(key):
+		var seq := new()
+		_read[key] = seq if seq.load_file(figure, name) else null
+	return _read[key]
 
 
 ## Reads the sequence `name` of `figure` into this. False when there is no file (the caller falls back to the plain path) or the file is not a sequence (loud).

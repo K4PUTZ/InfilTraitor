@@ -6,8 +6,10 @@ and the rules below decide its colour from those. Nothing is drawn on the sheet 
 
     Blender -b -P enemy_outfit.py -- <pool GLB> <outfit> <out dir> [--install]     (run from the repo root)
 
-Without --install the GLB is only read. With it, the GLB is rewritten with the atlas UVs and one Enemy_body material, and the atlas
-goes to the character's textures/enemy_<character>_pool_body.png. Run it again after every enemy_pool_export.py.
+<pool GLB> is the whole model, <character>/work/ENEMY_<CHARACTER>_POOL.glb. Without --install it is only read. With it, the GLB is
+rewritten with the atlas UVs and one Enemy_body material, and the atlas goes to the character's textures/enemy_<character>_pool_body.png.
+Run it again after every enemy_pool_export.py, and enemy_pool_pack.py after it: that one writes what the game loads (§12.18). A new
+atlas alone, on the same UVs, needs no packing.
 
 Writes <out>/<stem>_<outfit>.png (the atlas), and four views <out>/<stem>_<outfit>_{front,side,back,three}.png.
 """
@@ -671,7 +673,7 @@ if INSTALL:
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(glb), export_format="GLB", export_animations=True, export_apply=False)
     target = os.path.abspath(os.path.join(os.path.dirname(glb), "..", "textures", f"enemy_{stem}_pool_body.png"))
     shutil.copyfile(atlas_path, target)
-    print(f"{TAG} installed {glb} and {target}")
+    print(f"{TAG} installed {glb} and {target}; now run enemy_pool_pack.py {stem}")
     sys.exit(0)
 
 # ---------------------------------------------------------------- four views, unlit (what the map holds)

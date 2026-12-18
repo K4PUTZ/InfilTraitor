@@ -7,6 +7,9 @@ const FOLDER: String = "emblems"
 const DEFAULT_DIR: String = "res://ASSETS/"
 ## The zone's height / width (`tools/asset_generation/tripo/coat_decal_zone.json`, `aspect_h_over_w`; a selftest pins the two together). A logo of another aspect is FITTED inside, never stretched.
 const ZONE_ASPECT: float = 1.5405
+## An emblem is kept at this width or up to twice it, whatever its file: on a coat's back it is never near that many pixels of a screen, and a user's file may be any size.
+## It is HALVED until there, and a halving is the mip level the screen was reading anyway (2026-12-18: the police emblem 2.0 MiB of video memory -> 0.5).
+const KEPT_WIDTH: int = 256
 
 
 ## ONE texture per emblem id for every coat that wears it (measured on the Moto g04s 2026-11-02: nine coats each making their own took ~250 MB of PSS, a new GPU allocator block). `clear_cache()` after the user's file changes.
@@ -28,6 +31,8 @@ static func texture_for(emblem_id: String, resolver: TextureResolver = null) -> 
 		return null
 	print_debug("[CoatEmblem] %s from %s" % [emblem_id, "USER" if resolved.tier == TextureResolver.Tier.USER else "DEFAULT"])
 	var img: Image = fitted(resolved.image)
+	while img.get_width() >= 2 * KEPT_WIDTH:
+		img.shrink_x2()
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	if resolver == null:

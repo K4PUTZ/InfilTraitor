@@ -72,11 +72,13 @@ const TRIPO_BY_FAMILY := {
 	"_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png", "Enemy_body": "enemy_corp_male_body.png"}},
 	## The HEAD POOL (ENEMIES_MASTER_PLAN §12.16, 2026-12-17): the bench's heads on the Agent's shared coatless body (enemy_pool_export.py),
 	## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it.
-	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1},
-	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}},
-	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1},
-	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}},
-	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
+	## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then
+	## only its head and hands, put on that body's skeleton (`_tripo_scene`).
+	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1},
+	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}},
+	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1},
+	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}},
+	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6
@@ -190,13 +192,14 @@ var _throw_grenade: Node3D = null    ## the grenade in the right hand (a BoneAtt
 var _throw_grenade_holder: Node3D = null
 var _throw_grenade_scale: float = 0.0   ## its certified size in the hand bone's frame (`TripoFigure.held_prop_scale`); 0 = the timeline's
 var _throw_last_hand: Vector3 = Vector3.INF   ## where the grenade last was in the hand, global: the flight starts there
-var _throw_coat: MeshInstance3D = null
 var _throw_morphs: Dictionary = {}   ## morph name -> blend shape index on the coat
+var _throw_at_rest: bool = false     ## the grenade is hidden and the throw's coat keys are off, written when the throw ended
 var _shown_yaw: float = NAN          ## the body's yaw on screen, eased toward the grid facing or the throw's aim
 var _throw_turning_back: bool = false   ## a throw just ended and the body is still turning back to its grid facing
 var _facing_aim: bool = true         ## the body faces the shot's target (or is aiming at none): `facing_aim()`
-var _coat: MeshInstance3D = null     ## the Agent's coat, when it owns the draw's morph
-var _coat_draw_shape: int = -1       ## that morph's index
+var _coat: MeshInstance3D = null     ## the figure's coat (null: it wears none); its keys are written by `_set_coat_shape` alone
+var _coat_shapes: PackedFloat64Array = PackedFloat64Array()   ## what each of its blend shapes was last set to
+var _coat_draw_shape: int = -1       ## the draw's morph on it (`DRAW_COAT_SHAPE`), -1 = it has none
 var _pistol_stops: Array = []        ## [[weight, placement {bone, pos, quat, scale}], ...] one per aim stop, from the poses' `props` meta
 var _sequence: AimSequenceRef = null    ## the Director's timeline of the draw (`AimSequence`), when the figure has one: it replaces `AIM_STOPS`, the coat curve and the gun's blend
 var _lower_s: float = AIM_LOWER_S    ## and back: the sequence's own duration too (Director 2026-11-11: a draw is quick by nature, the way back is as quick as the way there)
@@ -216,13 +219,16 @@ const FAMILY_DRAWS := {
 	"shotgun": {"standing": AimSequenceRef.LONG_DRAW},
 }
 const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
-var _aim_sets: Dictionary = {}
+var _aim_sets: Dictionary = {}      ## `_aim_key` -> the set, built when first asked for (`_aim_set`); {} = this figure has no such draw
+var _arms_built: bool = false        ## `_build_arms` has run: at load on the Agent, at its first weapon or throw on anyone else
+var _lib: AnimationLibrary = null    ## the figure's game set
+var _rig_key: String = ""            ## the figure and the order of its bones: what its pose paths are shared under (`ActorAimPose3D.load_shared`)
+var _aim_at_rest: bool = false       ## the gun is away and the coat's draw keys are off, written when it got there
 var _aim_kind: String = "pistol:standing"
 var _aim_family: String = "pistol"   ## the active set's hold FAMILY ("pistol" / "shotgun"; a timeline of its own is its family's): what its shot kicks with
 var _aim_hip_w: float = 1.0          ## the active set's weight for the stance "hip" (its `hip` marker; 1 = the set has one stance)
 var _stance: String = "aimed"        ## the stance the figure is held at this frame (`ActorPose.shot_stance`): the hip shot's or the aimed one's
-var _aim_coat: MeshInstance3D = null ## the active set's own coat keys (the long draw's `LongDrawFix_f*`), with `_aim_morphs` name -> blend shape index
-var _aim_morphs: Dictionary = {}
+var _aim_morphs: Dictionary = {}     ## the active set's own coat keys (the long draw's `LongDrawFix_f*`): name -> blend shape index
 var _armed_id: String = ""           ## the weapon row `_armed` was read for
 var _armed: bool = false             ## that row has a model to draw (a row without one is not drawn: the figure keeps its arms down, as before)
 var _run_pass: float = 0.0           ## the `run` clip's ground per pass (0 = the game set has none: a dash walks)
@@ -305,16 +311,19 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 	if tripo == TRIPO_FIGURE_NONE:
 		tripo = ""
 	var tripo_rig: String = ""
+	var tripo_body: String = ""
 	if TRIPO_BY_FAMILY.has(source.frame_family):
-		tripo = String(TRIPO_BY_FAMILY[source.frame_family]["figure"])
-		var where: Array = TRIPO_BY_FAMILY[source.frame_family]["enemy"]
+		var row: Dictionary = TRIPO_BY_FAMILY[source.frame_family]
+		tripo = String(row["figure"])
+		var where: Array = row["enemy"]
 		tripo_rig = ModelPaths.enemy(String(where[0]), String(where[1]), "game", String(where[2]))
-		_family_scale = float(TRIPO_BY_FAMILY[source.frame_family].get("scale", 1.0))
+		tripo_body = ModelPaths.enemy_shared(String(row["body"])) if row.has("body") else ""
+		_family_scale = float(row.get("scale", 1.0))
 	if not tripo.is_empty():
 		if not TripoFigureRef.FIGURES.has(tripo):
 			push_error("[ActorMesh3D] %s=%s: expected one of %s" % [TRIPO_FIGURE_FLAG, tripo, TripoFigureRef.FIGURES])
 			return false
-		if not _load_tripo(board, tripo, _dev_value(TRIPO_MOVE_FLAG, TRIPO_MOVE_DEFAULT), tripo_rig):
+		if not _load_tripo(board, tripo, _dev_value(TRIPO_MOVE_FLAG, TRIPO_MOVE_DEFAULT), tripo_rig, tripo_body):
 			return false
 		if TRIPO_BY_FAMILY.has(source.frame_family) and TRIPO_BY_FAMILY[source.frame_family].has("maps"):
 			var where_t: Array = TRIPO_BY_FAMILY[source.frame_family]["enemy"]
@@ -376,7 +385,7 @@ func _load_rig(board: Node3D, path: String) -> bool:
 	add_child(_body)
 	_apply_board_light(_body)
 	_player = players[0] as AnimationPlayer
-	_player.speed_scale = 0.0  ## seeked, never played
+	_seek_only(_player)
 	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
 		_skeleton = skeletons[0] as Skeleton3D
@@ -393,15 +402,42 @@ func _load_rig(board: Node3D, path: String) -> bool:
 	return true
 
 
+## `player` is seeked, never played: its own process would work the same pose out a second time every frame (2026-12-18).
+static func _seek_only(player: AnimationPlayer) -> void:
+	player.speed_scale = 0.0
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+
+
+## The model at `path`, or (`shared` named) the body at `shared` wearing the pieces of `path`: they are skinned to the same joints, so they
+## move to that body's skeleton and the rest of their scene goes. Null (loud) when one of the two is missing or has no skeleton.
+static func _tripo_scene(path: String, shared: String) -> Node3D:
+	var found: Array[Node3D] = []
+	for file: String in ([path] if shared.is_empty() else [shared, path]):
+		var scene := load(file) as PackedScene
+		var root: Node3D = scene.instantiate() as Node3D if scene != null else null
+		if root != null:
+			found.append(root)
+		if root == null or root.find_children("*", "Skeleton3D", true, false).is_empty():
+			push_error("[ActorMesh3D] cannot load the Tripo model %s, or it has no skeleton (build_agents.sh, enemy_pool_pack.py)" % file)
+			for other: Node3D in found:
+				other.free()
+			return null
+	if found.size() == 1:
+		return found[0]
+	var skeleton: Node = found[0].find_children("*", "Skeleton3D", true, false)[0]
+	for piece: Node in found[1].find_children("*", "MeshInstance3D", true, false):
+		piece.owner = null
+		piece.get_parent().remove_child(piece)
+		skeleton.add_child(piece)
+		(piece as MeshInstance3D).skeleton = NodePath("..")
+	found[1].free()
+	return found[0]
+
+
 ## The Tripo Agent `figure` (LIGHT), dressed and board-lit, with the game set of its clips on its player (`TripoFigure`). False
 ## (loud) when the figure or its clips are missing, leaving nothing half-built. `rig` replaces the Agent's model with another body on
-## his skeleton (a guard, TRIPO_BY_FAMILY); the clips stay the figure's.
-func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String = "") -> bool:
-	var path: String = rig if not rig.is_empty() else TripoFigureRef.rig_path(figure, true)
-	var scene := load(path) as PackedScene
-	if scene == null:
-		push_error("[ActorMesh3D] cannot load the Tripo Agent %s (run build_agents.sh)" % path)
-		return false
+## his skeleton (a guard, TRIPO_BY_FAMILY), `shared` being the body it wears when that model is only a head; the clips stay the figure's.
+func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String = "", shared: String = "") -> bool:
 	var lib: AnimationLibrary = TripoFigureRef.library(figure)
 	if lib == null:
 		return false
@@ -410,13 +446,11 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 		if not lib.has_animation(clip):
 			push_error("[ActorMesh3D] the %s game clips have no '%s' (have %s)" % [figure, clip, lib.get_animation_list()])
 			return false
-	var body := scene.instantiate() as Node3D
+	var body: Node3D = _tripo_scene(rig if not rig.is_empty() else TripoFigureRef.rig_path(figure, true), shared)
+	if body == null:
+		return false
 	var players := body.find_children("*", "AnimationPlayer", true, false)
 	var skeletons := body.find_children("*", "Skeleton3D", true, false)
-	if players.is_empty() or skeletons.is_empty():
-		push_error("[ActorMesh3D] %s has no AnimationPlayer or no skeleton" % path)
-		body.free()
-		return false
 	_board = board
 	_body = body
 	_tripo = figure
@@ -440,15 +474,19 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	TripoFigureRef.hide_pieces(_body, false)
 	_skeleton = skeletons[0] as Skeleton3D
 	_head_bone = TripoFigureRef.find_bone(_skeleton, "Head")
-	_build_aim_layer(lib, figure)   ## before the head turn: a skeleton's modifiers run in child order
-	_build_throw_layer(lib, figure)
+	_lib = lib
+	_rig_key = "%s/%x" % [figure, hash(_skeleton.get_concatenated_bone_names())]
+	_coat = TripoFigureRef.coat_of(_body)
+	if _coat != null:
+		_coat_shapes.resize(_coat.get_blend_shape_count())
+	if rig.is_empty():   ## before the head turn: a skeleton's modifiers run in child order
+		_build_arms()
 	if _head_bone >= 0:
 		_head = HeadTurnRef.new()
 		_head.set("bone_name", _skeleton.get_bone_name(_head_bone))
 		_skeleton.add_child(_head)
 	TripoFigureRef.dress_coat(_body, _skeleton, true, true)
-	var coat_mesh: MeshInstance3D = TripoFigureRef.coat_of(_body)
-	if coat_mesh != null:
+	if _coat != null:
 		var names: Array = [RUN_COAT_KEY, IDLE_COAT_KEY, WALK_COAT_KEY]
 		if lib.has_animation(CROUCH_CLIP):
 			var crouch_anim: Animation = lib.get_animation(CROUCH_CLIP)
@@ -462,12 +500,15 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 			for side: String in row["stops"]:
 				names.append_array((row["stops"][side]["morphs"] as Dictionary).keys())
 		for name: String in names:
-			var idx: int = coat_mesh.find_blend_shape_by_name(name)
+			var idx: int = _coat.find_blend_shape_by_name(name)
 			if idx >= 0:
 				_coat_keys[name] = idx   ## a passage key the coat lacks (an empty one never shaped) plays without it
+	if players.is_empty():   ## a model with no clip of its own (the pool's bodies) is imported without one
+		players.append(AnimationPlayer.new())
+		_body.add_child(players[0])
 	_player = players[0] as AnimationPlayer
 	_player.add_animation_library(TripoFigureRef.LIBRARY_NAME, lib)
-	_player.speed_scale = 0.0  ## seeked, never played
+	_seek_only(_player)
 	return true
 
 
@@ -510,67 +551,97 @@ func _load_gait(lib: AnimationLibrary, gait: String, g_pass: float) -> Dictionar
 	return row
 
 
+## What the arms do beyond the clips: the draw of a weapon, its shot, the throw. The Agent has it from the start, anyone else from the first time it takes
+## a weapon up or throws (`_sync`), since 2026-12-18: every guard carried the thirty draws of the whole arsenal, worked through each frame for nothing.
+func _build_arms() -> void:
+	_arms_built = true
+	_build_aim_layer()
+	_build_throw_layer()
+
+
+## `layer` on the skeleton, asleep until it has something to do (`active`): right after `after`, or before the head turn, for a skeleton's modifiers run in
+## child order.
+func _add_arm_layer(layer: SkeletonModifier3D, after: Node = null) -> void:
+	layer.active = false
+	_skeleton.add_child(layer)
+	if after != null:
+		_skeleton.move_child(layer, after.get_index() + 1)
+	elif _head != null:
+		_skeleton.move_child(layer, _head.get_index())
+
+
+## The stops of the timeline `name` as `ActorAimPose3D` reads them, from the game set's poses. [] (said) when the set lacks one.
+func _stops_of(seq: AimSequenceRef, name: String) -> Array:
+	var stops: Array = []
+	for stop: Dictionary in seq.stops:
+		var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
+		if not _lib.has_animation(pose_id):
+			push_warning("[ActorMesh3D] the %s game set has no '%s': this figure does without '%s' (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id, name])
+			return []
+		stops.append([float(stop["weight"]), _lib.get_animation(pose_id), bool(stop["passing"])])
+	return stops
+
+
+## A path layer along `stops` on this skeleton, the timeline `name`'s; null (said by the layer) when the poses do not fit the rig.
+func _path_layer(stops: Array, name: String, after: Node = null) -> ActorAimPoseRef:
+	var layer: ActorAimPoseRef = ActorAimPoseRef.new()
+	if not layer.load_shared(_skeleton, stops, "%s/%s" % [_rig_key, name]):
+		layer.free()
+		return null
+	_add_arm_layer(layer, after)
+	return layer
+
+
+## The blend shapes of the coat the timeline `seq` drives, name -> index; a key the coat lacks (an empty one, never shaped) plays without it.
+func _coat_morphs_of(seq: AimSequenceRef) -> Dictionary:
+	var morphs: Dictionary = {}
+	if _coat != null:
+		for morph: String in seq.at(0.5)["morphs"]:
+			var idx: int = _coat.find_blend_shape_by_name(morph)
+			if idx >= 0:
+				morphs[morph] = idx
+	return morphs
+
+
 ## The aim layer and the pistol in the right hand of a Tripo Agent, from the game set's `pose_aim_pistol`. Missing pose or model: said loudly, the agent
 ## simply does not aim (it stands through it, as before).
-func _build_aim_layer(lib: AnimationLibrary, figure: String) -> void:
-	var stops: Array = []
-	_sequence = AimSequenceRef.new()
-	if not _sequence.load_file(figure, AimSequenceRef.PISTOL_DRAW):
+func _build_aim_layer() -> void:
+	_sequence = AimSequenceRef.shared(_figure, AimSequenceRef.PISTOL_DRAW)
+	var stops: Array = _stops_of(_sequence, AimSequenceRef.PISTOL_DRAW) if _sequence != null else []
+	if stops.is_empty():   ## no timeline: the plain draw
 		_sequence = null
-	if _sequence != null:
-		for stop: Dictionary in _sequence.stops:
-			var seq_pose: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
-			if not lib.has_animation(seq_pose):
-				push_warning("[ActorMesh3D] the %s game set has no '%s': the agent plays the plain draw (run pose_lab.py sequence %s)" % [figure, seq_pose, AimSequenceRef.PISTOL_DRAW])
-				_sequence = null
-				stops.clear()
-				break
-			stops.append([float(stop["weight"]), lib.get_animation(seq_pose), bool(stop["passing"])])
-	if _sequence == null:
 		for stop: Array in AIM_STOPS:
 			var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop[0])
-			if not lib.has_animation(pose_id):
-				push_warning("[ActorMesh3D] the %s game set has no '%s': the agent will not aim (run godot/scripts/tools/tripo_game_clips.gd)" % [figure, pose_id])
+			if not _lib.has_animation(pose_id):
+				push_warning("[ActorMesh3D] the %s game set has no '%s': the agent will not aim (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id])
 				return
-			stops.append([float(stop[1]), lib.get_animation(pose_id), stop.size() > 2])
-	var layer: ActorAimPoseRef = ActorAimPoseRef.new()
-	_skeleton.add_child(layer)
-	if not layer.load_stops(_skeleton, stops):
-		layer.queue_free()
+			stops.append([float(stop[1]), _lib.get_animation(pose_id), stop.size() > 2])
+	var layer: ActorAimPoseRef = _path_layer(stops, AimSequenceRef.PISTOL_DRAW if _sequence != null else "AIM_STOPS")
+	if layer == null:
 		return
 	_aim = layer
 	var recoil: ActorRecoilRef = ActorRecoilRef.new()
-	_skeleton.add_child(recoil)   ## after the aim, before the head turn
 	if recoil.setup(_skeleton):
 		_recoil = recoil
+		_add_arm_layer(recoil)   ## after the aim, before the head turn
 	else:
-		recoil.queue_free()
+		recoil.free()
 	var pitch: ActorLaunchPitchRef = ActorLaunchPitchRef.new()
-	_skeleton.add_child(pitch)   ## after the recoil: the arc's angle is held under the kick of the launch
 	if pitch.setup(_skeleton):
 		_launch_pitch = pitch
+		_add_arm_layer(pitch)   ## after the recoil: the arc's angle is held under the kick of the launch
 	else:
-		pitch.queue_free()
+		pitch.free()
 	_raise_s = _sequence.raise_seconds() if _sequence != null else AIM_RAISE_S
 	_lower_s = _raise_s if _sequence != null else AIM_LOWER_S
 	_aim_kind = _aim_key("pistol", "standing")
 	_aim_family = "pistol"
-	_aim_sets[_aim_kind] = {"layer": _aim, "seq": _sequence, "raise": _raise_s, "lower": _lower_s, "hip": 1.0, "coat": null, "morphs": {},
-		"family": "pistol"}
-	for family: String in FAMILY_DRAWS:
-		for posture: String in FAMILY_DRAWS[family]:
-			if not _aim_sets.has(_aim_key(family, posture)):
-				_build_family_aim(lib, figure, family, posture)
-	for draw: String in _own_draws():   ## a long gun with a timeline of its own (2026-11-26): a set keyed by that timeline, standing only
-		if not _aim_sets.has(_aim_key(draw, "standing")):
-			_build_family_aim(lib, figure, "shotgun", "standing", draw)
+	_aim_sets[_aim_kind] = {"layer": _aim, "seq": _sequence, "raise": _raise_s, "lower": _lower_s, "hip": 1.0, "morphs": {}, "family": "pistol"}
 	_build_pistol(stops)
-	var coat: MeshInstance3D = TripoFigureRef.coat_of(_body)
-	_coat_draw_shape = coat.find_blend_shape_by_name(DRAW_COAT_SHAPE) if coat != null else -1
-	if _coat_draw_shape >= 0:
-		_coat = coat
-	else:
-		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [figure, DRAW_COAT_SHAPE])
+	_aim_set(_aim_key("pistol", "crouch"))   ## the reference weapon kneels at once; any other draw waits for its weapon
+	_coat_draw_shape = _coat.find_blend_shape_by_name(DRAW_COAT_SHAPE) if _coat != null else -1
+	if _coat != null and _coat_draw_shape < 0:
+		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [_figure, DRAW_COAT_SHAPE])
 
 
 ## A grenade launcher held at its hip while its arc is aimed (`ActorPose.launch_elevation`, MV-6): the arms turn the barrel to the arc's launch
@@ -581,28 +652,17 @@ func _update_launch_pitch(state: Dictionary, drawn: bool) -> void:
 	var want: float = float(state.get("launch", NAN))
 	var on: bool = drawn and not is_nan(want) and _pistol != null and _aim_target > 0.0 and absf(_aim_t - _aim_target) < 1e-3
 	_launch_pitch.aiming = on
-	if not on:
-		return
-	_launch_pitch.elevation = want
-	_launch_pitch.hand_bone = TripoFigureRef.find_bone(_skeleton, _pistol.bone_name)
-	_launch_pitch.gun_in_hand = _pistol_holder.transform
-	_launch_pitch.muzzle = _held_muzzle()
-
-
-## The timelines the weapon rows name as their own draw (`WeaponDef.draw`), each once.
-static func _own_draws() -> PackedStringArray:
-	var out := PackedStringArray()
-	var reg: WeaponRegistry = WeaponRegistry.shared()
-	for id: String in reg.registry:
-		var d: String = String(reg.registry[id].draw)
-		if d != "" and not out.has(d):
-			out.append(d)
-	return out
+	if on:
+		_launch_pitch.elevation = want
+		_launch_pitch.hand_bone = TripoFigureRef.find_bone(_skeleton, _pistol.bone_name)
+		_launch_pitch.gun_in_hand = _pistol_holder.transform
+		_launch_pitch.muzzle = _held_muzzle()
+	_launch_pitch.active = _launch_pitch.busy()
 
 
 ## The aim set a weapon row is drawn with in a posture: its own timeline's when it names one and this figure has it (standing), else its family's.
 func _set_key_for(w: WeaponDef, family: String, posture: String) -> String:
-	if w != null and w.draw != "" and posture == "standing" and _aim_sets.has(_aim_key(w.draw, "standing")):
+	if w != null and w.draw != "" and posture == "standing" and not _aim_set(_aim_key(w.draw, "standing")).is_empty():
 		return _aim_key(w.draw, "standing")
 	return _aim_key(family, posture)
 
@@ -617,49 +677,39 @@ static func _posture_kind(state: Dictionary) -> String:
 	return "crouch" if String(state["posture"]) == "crouch" else "standing"
 
 
-## A further draw's layer (the crouched pistol, the long guns' draw), right after the standing pistol's, so the recoil still acts after all of them. No
-## timeline or a missing pose: the set does not exist and the figure simply does not draw that family in that posture (said once when a pose is missing).
-## A long draw also drives its own coat keys (`LongDrawFix_f<frame>`, each at its frame); the pistol's draws drive only `DrawFix` (`_coat_draw_shape`).
-## `own`: a weapon row's own timeline (`WeaponDef.draw`) instead of the family's; its set is keyed by that name. No file for this figure: no set, the
-## row is drawn on the family's timeline (silently: a figure may simply not have it yet).
-func _build_family_aim(lib: AnimationLibrary, figure: String, family: String, posture: String, own: String = "") -> void:
-	var seq: AimSequenceRef = AimSequenceRef.new()
-	var seq_name: String = own if own != "" else String(FAMILY_DRAWS[family][posture])
-	if not FileAccess.file_exists(AimSequenceRef.SEQUENCE_FILE % [figure, seq_name]) and own != "":
-		return
-	if not seq.load_file(figure, seq_name):
-		return
-	var stops: Array = []
-	for stop: Dictionary in seq.stops:
-		var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
-		if not lib.has_animation(pose_id):
-			push_warning("[ActorMesh3D] the %s game set has no '%s': no %s draw %s (run godot/scripts/tools/tripo_game_clips.gd)" % [figure, pose_id, seq_name, posture])
-			return
-		stops.append([float(stop["weight"]), lib.get_animation(pose_id), bool(stop["passing"])])
-	var layer: ActorAimPoseRef = ActorAimPoseRef.new()
-	_skeleton.add_child(layer)
-	_skeleton.move_child(layer, _aim.get_index() + 1)
-	if not layer.load_stops(_skeleton, stops):
-		layer.queue_free()
-		return
-	layer.weight = 0.0
-	var morphs: Dictionary = {}
-	var coat: MeshInstance3D = TripoFigureRef.coat_of(_body) if family != "pistol" else null
-	if coat != null:
-		for morph: String in seq.at(0.5)["morphs"]:
-			var idx: int = coat.find_blend_shape_by_name(morph)
-			if idx >= 0:
-				morphs[morph] = idx   ## a key the coat lacks (an empty one, never shaped) plays without it
-	_aim_sets[_aim_key(own if own != "" else family, posture)] = {"layer": layer, "seq": seq, "raise": seq.raise_seconds(), "lower": seq.raise_seconds(),
-		"hip": seq.marker_weight("hip", 1.0), "coat": coat if not morphs.is_empty() else null, "morphs": morphs, "family": family}
+## The aim set `key` (`_aim_key`), built the first time it is asked for, so a figure carries the draws of the weapons it has held and no others. {} when this
+## figure has no such draw: no timeline for that posture, no file (a row with a timeline of its own is then drawn on its family's) or a missing pose.
+func _aim_set(key: String) -> Dictionary:
+	if _aim == null:
+		return {}
+	if not _aim_sets.has(key):
+		_aim_sets[key] = _build_aim_set(key.get_slice(":", 0), key.get_slice(":", 1))
+	return _aim_sets[key]
+
+
+## A further draw's layer (the crouched pistol, the long guns' draw), right after the active one's, so the recoil still acts after all of them. `draw` is a
+## hold family, or a weapon row's own timeline (`WeaponDef.draw`): a long gun, standing only. A long draw also drives its own coat keys
+## (`LongDrawFix_f<frame>`, each at its frame); the pistol's draws drive only `DrawFix` (`_coat_draw_shape`).
+func _build_aim_set(draw: String, posture: String) -> Dictionary:
+	var family: String = draw if FAMILY_DRAWS.has(draw) else "shotgun"
+	var seq_name: String = String((FAMILY_DRAWS[draw] as Dictionary).get(posture, "")) if FAMILY_DRAWS.has(draw) else (draw if posture == "standing" else "")
+	var seq: AimSequenceRef = AimSequenceRef.shared(_figure, seq_name) if seq_name != "" else null
+	var stops: Array = _stops_of(seq, seq_name) if seq != null else []
+	var layer: ActorAimPoseRef = _path_layer(stops, seq_name, _aim) if not stops.is_empty() else null
+	if layer == null:
+		return {}
+	return {"layer": layer, "seq": seq, "raise": seq.raise_seconds(), "lower": seq.raise_seconds(), "hip": seq.marker_weight("hip", 1.0),
+		"morphs": _coat_morphs_of(seq) if family != "pistol" else {}, "family": family}
 
 
 ## The set `kind` becomes the active one (only with the gun away, `_aim_t` 0): its layer, timeline, paces, hip stop and coat keys, and the gun node
 ## follows its timeline's bone (a long gun rides the LEFT hand). The set it leaves gives its coat keys back.
 func _use_aim_set(kind: String) -> void:
 	_aim.weight = 0.0
+	_aim.active = false
+	_aim_at_rest = false
 	for morph: String in _aim_morphs:
-		_aim_coat.set_blend_shape_value(int(_aim_morphs[morph]), 0.0)
+		_set_coat_shape(int(_aim_morphs[morph]), 0.0)
 	var aim_set: Dictionary = _aim_sets[kind]
 	_aim_kind = kind
 	_aim_family = String(aim_set["family"])
@@ -668,7 +718,6 @@ func _use_aim_set(kind: String) -> void:
 	_raise_s = float(aim_set["raise"])
 	_lower_s = float(aim_set["lower"])
 	_aim_hip_w = float(aim_set["hip"])
-	_aim_coat = aim_set["coat"]
 	_aim_morphs = aim_set["morphs"]
 	if _pistol == null or _sequence == null:
 		return
@@ -680,23 +729,12 @@ func _use_aim_set(kind: String) -> void:
 
 
 ## The throw's timeline as a path layer and the grenade in its hand. No timeline or a missing pose: said once, the agent throws standing still as before.
-func _build_throw_layer(lib: AnimationLibrary, figure: String) -> void:
-	var seq: AimSequenceRef = AimSequenceRef.new()
-	if not seq.load_file(figure, AimSequenceRef.THROW_OVERHAND):
+func _build_throw_layer() -> void:
+	var seq: AimSequenceRef = AimSequenceRef.shared(_figure, AimSequenceRef.THROW_OVERHAND)
+	var stops: Array = _stops_of(seq, AimSequenceRef.THROW_OVERHAND) if seq != null else []
+	_throw = _path_layer(stops, AimSequenceRef.THROW_OVERHAND) if not stops.is_empty() else null
+	if _throw == null:
 		return
-	var stops: Array = []
-	for stop: Dictionary in seq.stops:
-		var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
-		if not lib.has_animation(pose_id):
-			push_warning("[ActorMesh3D] the %s game set has no '%s': no throw on this figure (run pose_lab.py sequence %s)" % [figure, pose_id, AimSequenceRef.THROW_OVERHAND])
-			return
-		stops.append([float(stop["weight"]), lib.get_animation(pose_id), bool(stop["passing"])])
-	var layer: ActorAimPoseRef = ActorAimPoseRef.new()
-	_skeleton.add_child(layer)
-	if not layer.load_stops(_skeleton, stops):
-		layer.queue_free()
-		return
-	_throw = layer
 	_throw_seq = seq
 	var hand: int = TripoFigureRef.find_bone(_skeleton, seq.gun_bone())
 	var model: String = TripoFigureRef.prop_model(seq.prop)
@@ -716,12 +754,7 @@ func _build_throw_layer(lib: AnimationLibrary, figure: String) -> void:
 		_throw_grenade = attach
 		_throw_grenade_holder = holder
 		_throw_grenade_scale = TripoFigureRef.held_prop_scale(seq.prop)
-	_throw_coat = TripoFigureRef.coat_of(_body)
-	if _throw_coat != null:
-		for name: String in seq.at(0.5)["morphs"]:
-			var idx: int = _throw_coat.find_blend_shape_by_name(name)
-			if idx >= 0:
-				_throw_morphs[name] = idx
+	_throw_morphs = _coat_morphs_of(seq)
 
 
 ## The throw this frame: where along the timeline the body is (`_throw_w`), from the pose's throw and our own pace (see `THROW_TURN_RAD_S`'s note).
@@ -761,6 +794,10 @@ func _update_throw(state: Dictionary) -> void:
 				_throw_w = 0.0
 				_throw_phase = ""
 	_throw.weight = _throw_w
+	_throw.active = _throw_w > 0.0
+	if _throw_w <= 0.0 and _throw_at_rest:
+		return
+	_throw_at_rest = _throw_w <= 0.0
 	## the grenade and the coat keys at the BODY's eased path weight, in step with the arms (MOVEMENT 2026-11-26, the gun's phase: the
 	## linear weight the layer is handed put the grenade up to a frame ahead of the hand or behind it)
 	var here: Dictionary = _throw_seq.at(_throw.eased_weight(_throw_w)) if _throw_w > 0.0 else {}
@@ -776,7 +813,7 @@ func _update_throw(state: Dictionary) -> void:
 	for name: String in _throw_morphs:
 		if _throw_w <= 0.0 and _coat_keys.has(name):
 			continue   ## outside the throw a shared key (IdleFix) is `_update_run_coat`'s
-		_throw_coat.set_blend_shape_value(int(_throw_morphs[name]), float((here.get("morphs", {}) as Dictionary).get(name, 0.0)))
+		_set_coat_shape(int(_throw_morphs[name]), float((here.get("morphs", {}) as Dictionary).get(name, 0.0)))
 
 
 ## Where the thrown grenade leaves: the last place it was in the hand (global), INF when this figure has thrown nothing yet with a timeline.
@@ -837,7 +874,7 @@ func _hold_model(id: String) -> void:
 	_attach_def = null
 	var model := scene.instantiate() as Node3D
 	## its own timeline places the model itself; the family's places the reference, so the row's grip on it (`held_like`)
-	var own: bool = w.draw != "" and _aim_sets.has(_aim_key(w.draw, "standing"))
+	var own: bool = w.draw != "" and not _aim_set(_aim_key(w.draw, "standing")).is_empty()
 	var rel: Transform3D = Transform3D.IDENTITY if own else w.held_rel_for(_figure)
 	model.transform = rel
 	_split_fx_pieces(model, w)   ## before the light: the split keeps the source materials the light converts
@@ -1015,7 +1052,7 @@ func _update_aim(state: Dictionary) -> void:
 		weapon_id = String(state["weapon"])   ## "" = the grip's default weapon (`ActorPose.weapon_id`): the family's reference row, `pistol` / `shotgun`
 	var wdef: WeaponDef = WeaponRegistry.shared().get_weapon(weapon_id) if weapon_id != "" else null
 	var kind: String = _set_key_for(wdef, String(state["weapon"]), posture_kind)
-	if _aim_t <= 0.0 and kind != _aim_kind and _aim_sets.has(kind):   ## the gun is away: the family's and the posture's own layer takes over
+	if _aim_t <= 0.0 and kind != _aim_kind and not _aim_set(kind).is_empty():   ## the gun is away: the family's and the posture's own layer takes over
 		_use_aim_set(kind)
 	var ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"])))   ## crouched: once fully down
@@ -1043,15 +1080,22 @@ func _update_aim(state: Dictionary) -> void:
 		_hold_clip = wdef.idle
 	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
+	_aim.active = _aim_t > 0.0
+	if _recoil != null:
+		_recoil.active = _recoil.busy()
+	if _aim_t <= 0.0 and _aim_at_rest:
+		_update_launch_pitch(state, false)
+		return
+	_aim_at_rest = _aim_t <= 0.0
 	if _sequence != null:   ## his timeline: the coat, the gun's visibility and placement are what he keyed
 		## read at the BODY's eased path weight (`ActorAimPose3D.eased_weight`), in step with the arms (MOVEMENT 2026-11-26, the gun's phase:
 		## at the linear weight the gun showed out of the coat before the hand reached it and hung under the hands after they had closed)
 		var here: Dictionary = _sequence.at(_aim.eased_weight(_aim_t))
-		if _coat != null:
-			_coat.set_blend_shape_value(_coat_draw_shape, float(here["coat"]))
+		if _coat_draw_shape >= 0:
+			_set_coat_shape(_coat_draw_shape, float(here["coat"]))
 		var morphs: Dictionary = here["morphs"]
 		for morph: String in _aim_morphs:
-			_aim_coat.set_blend_shape_value(int(_aim_morphs[morph]), float(morphs.get(morph, 0.0)))
+			_set_coat_shape(int(_aim_morphs[morph]), float(morphs.get(morph, 0.0)))
 		if _pistol != null:
 			var placed: Transform3D = here["gun"]
 			_pistol.visible = bool(here["visible"])
@@ -1059,9 +1103,9 @@ func _update_aim(state: Dictionary) -> void:
 		_update_launch_pitch(state, want)
 		return
 	_update_launch_pitch(state, false)
-	if _coat != null:
+	if _coat_draw_shape >= 0:
 		var opened: float = smoothstep(0.0, PISTOL_SHOWN_FROM, _aim_t) if _aim_t <= PISTOL_SHOWN_FROM else 1.0 - smoothstep(PISTOL_SHOWN_FROM, DRAW_COAT_CLOSED_AT, _aim_t)
-		_coat.set_blend_shape_value(_coat_draw_shape, opened)
+		_set_coat_shape(_coat_draw_shape, opened)
 	if _pistol != null:
 		_pistol.visible = _aim_t > PISTOL_SHOWN_FROM
 		_pistol_holder.transform = _pistol_placement(_aim_t) * _gun_kick()
@@ -1111,6 +1155,7 @@ func fire_kick() -> bool:
 	## a burst's round kicks at its row's `burst.kick` share, its kicks adding up (MOVEMENT §11.6 step 5, 2026-12-03)
 	_recoil.kick(gt.basis.z, _recoil.profile_for(_aim_family, "hip" if _stance == "hip" else "aimed"),
 		_held_def.burst_kick if _held_def != null and _held_def.is_burst() else 1.0)
+	_recoil.active = true
 	_shot_t = 0.0
 	_shot_hold = SHOT_HOLD_S
 	if _held_def == null or _held_def.fx_case:
@@ -1213,6 +1258,8 @@ func _sync() -> void:
 	_body.rotation.y = _shown_yaw + _front_yaw
 	var body_yaw: float = _shown_yaw
 	if not _tripo.is_empty():
+		if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
+			_build_arms()
 		_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 		_update_aim(state)
 		_update_throw(state)
@@ -1238,15 +1285,15 @@ func _sync() -> void:
 		_show_or_fallback(action, u, weapon)
 	if _head != null:
 		var head: float = float(state["head"])
-		var posture: String = state["posture"]
-		if is_nan(head) or posture == "prone":
-			_head.set("yaw", 0.0)
-		else:
+		var head_yaw: float = 0.0
+		if not is_nan(head) and String(state["posture"]) != "prone":
 			## A grid angle: 0 = North (0, -1), +90 = East (1, 0), the guard's `vision_angle` convention.
 			var rad: float = deg_to_rad(head)
 			var want: float = yaw_for_direction(Vector2(sin(rad), -cos(rad)))
 			var limit: float = deg_to_rad(ActorPose.HEAD_YAW_LIMIT_DEG)
-			_head.set("yaw", clampf(wrapf(want - body_yaw, -PI, PI), -limit, limit))
+			head_yaw = clampf(wrapf(want - body_yaw, -PI, PI), -limit, limit)
+		_head.set("yaw", head_yaw)
+		_head.active = not is_zero_approx(head_yaw)
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,
@@ -1386,7 +1433,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		## The pose layers (aim, draw, throw) all start from the idle's frame 90 (Director 2026-11-13: 145 was farthest from the legs but its stance is crooked
 		## on the female): the moment one is asked for, the idle CUTS to it and holds, no blend, no wait.
 		var layered: bool = _aim_t > 0.0 or _throwing() or String(state["throw"]) != "" \
-			or (_armed and _aim_sets.has(_aim_key(String(state["weapon"]), "standing")) and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing")
+			or (_armed and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing" and not _aim_set(_aim_key(String(state["weapon"]), "standing")).is_empty())
 		if layered and _aim != null and _hold_clip != "" and _aim_t >= 1.0 and _aim_target >= 1.0:
 			## a melee row at its grip (2026-12-04): its idle loop plays, from its first frame (the grip itself), the layer standing aside
 			var hold: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _hold_clip]
@@ -1497,8 +1544,7 @@ func _plan_stop(length: float, started: bool, dash: bool) -> void:
 
 ## The coat keys of a move: the passage's own per frame (a start or a stop), else the gait's corrective key held (none while standing but the idle's).
 func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
-	var coat: MeshInstance3D = TripoFigureRef.coat_of(_body) if not _coat_keys.is_empty() else null
-	if coat == null:
+	if _coat_keys.is_empty():
 		return
 	var passage: Dictionary = _gait.get("start_morphs", {})
 	var frame: float = _start_t * float(_gait.get("start_fps", 24.0))
@@ -1521,7 +1567,14 @@ func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
 			v = 1.0
 		elif name == IDLE_COAT_KEY and not walking:
 			v = 1.0 - _aim_t   ## a throw's timeline takes it over while it plays (`_update_throw`)
-		coat.set_blend_shape_value(int(_coat_keys[name]), v)
+		_set_coat_shape(int(_coat_keys[name]), v)
+
+
+## One blend shape of the coat, written only when it changes (about thirty keys a frame were written over with what they already held).
+func _set_coat_shape(idx: int, value: float) -> void:
+	if _coat_shapes[idx] != value:
+		_coat_shapes[idx] = value
+		_coat.set_blend_shape_value(idx, value)
 
 
 ## Every surface becomes one board-lit material carrying the model's own albedo colour and texture (one per source
@@ -1572,6 +1625,23 @@ func _build_contact_shadow(actor: Node) -> void:
 ## The contact shadow as a node of its own, the same disc for every actor and (HERITAGE, 2026-11-11, Director: "a mesma
 ## sombrinha genérica que está embaixo dos atores") for a floating pickup, which scales it.
 static func contact_shadow_node() -> MeshInstance3D:
+	if _shadow_mesh == null:
+		_shadow_mesh = _contact_shadow_mesh()
+		_shadow_material = ShaderMaterial.new()
+		_shadow_material.shader = load(SHADOW_SHADER)
+	var node := MeshInstance3D.new()
+	node.name = "ContactShadow"
+	node.mesh = _shadow_mesh
+	node.material_override = _shadow_material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+static var _shadow_mesh: ArrayMesh = null           ## the one disc every contact shadow draws, and its material
+static var _shadow_material: ShaderMaterial = null
+
+
+static func _contact_shadow_mesh() -> ArrayMesh:
 	var verts := PackedVector3Array([Vector3(0.0, SHADOW_LIFT, 0.0)])
 	var cols := PackedColorArray([Color(0.0, 0.0, 0.0, CONTACT_SHADOW_OPACITY)])
 	var indices := PackedInt32Array()
@@ -1597,14 +1667,7 @@ static func contact_shadow_node() -> MeshInstance3D:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var node := MeshInstance3D.new()
-	node.name = "ContactShadow"
-	node.mesh = mesh
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADOW_SHADER)
-	node.material_override = mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return node
+	return mesh
 
 
 ## A body folding over itself (a blow's reaction, the fall) covers its own parts by more than `depth_bias`, and the reveal would

@@ -23,3 +23,8 @@ static func agent_rig(figure: String, light: bool) -> String:
 ## an enemy's file: faction = FID | CALM_WATERS | BUNSEN | CORP, character = e.g. guard_male, stage = game | textures
 static func enemy(faction: String, character: String, stage: String, file_name: String) -> String:
 	return "%s/actors/enemies/%s/%s/%s/%s" % [MODELS, faction, character, stage, file_name]
+
+
+## what every enemy of a figure shares, in enemies/shared/game/: the pool's clothed body (POOL_BODY_<FIG>.glb, enemy_pool_pack.py)
+static func enemy_shared(file_name: String) -> String:
+	return "%s/actors/enemies/shared/game/%s" % [MODELS, file_name]

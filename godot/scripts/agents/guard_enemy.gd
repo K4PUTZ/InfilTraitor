@@ -1234,6 +1234,9 @@ func attach_pose(p_room: Node) -> bool:
 	if family_env != "":
 		s.frame_family = family_env
 		print("[GuardEnemy] WHITE-AMBIENT-01 bracket: frame_family='%s'" % family_env)
+	var row: Dictionary = ActorMesh3D.TRIPO_BY_FAMILY.get(s.frame_family, {})
+	if row.has("carry") and s.set_weapon(String(row["weapon"])):   ## its main weapon, in sight (ENEMIES §5a)
+		s.carry = String(row["carry"])
 	add_child(s)
 	if not s.setup(p_room):
 		s.queue_free()

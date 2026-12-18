@@ -65,7 +65,7 @@ const RIG_BY_FAMILY := {
 ## a map gives a guard one of them by name (`actors.bodies`, `GuardEnemy.body`): the family is "_" + that name. A ponytail
 ## painted strand by strand has a map of its own (`Enemy_hair`, biker_female 2026-12-10).
 const TRIPO_BY_FAMILY := {
-	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}},
+	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}, "weapon": "shotgun", "carry": "shoulder"},
 	"_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_body": "enemy_biker_female_body.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
 	"_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png", "Enemy_body": "enemy_biker_male_body.png"}},
 	"_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png", "Enemy_body": "enemy_soldier_male_body.png"}},
@@ -74,14 +74,20 @@ const TRIPO_BY_FAMILY := {
 	## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it.
 	## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then
 	## only its head and hands, put on that body's skeleton (`_tripo_scene`).
-	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1},
-	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}},
-	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1},
-	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}},
-	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
+	## `weapon` + `carry` (2026-12-18): the main weapon in sight and the casual pose it is held in on patrol (`pose_carry_<carry>`, tools/carry_pose.gd).
+	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off", "carry": "dangle"},
+	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun", "carry": "waist"},
+	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle", "carry": "low_ready"},
+	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun", "carry": "shoulder"},
+	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off", "carry": "upright"},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6
+## How long the arms take to leave or take up the casual carry when a one-shot starts or ends.
+const CARRY_EASE_S: float = 0.15
+## The reveal silhouette's `depth_bias` for a figure with a weapon in sight: the gun stands further off the body than an arm does, and at the shader's
+## own 0.3 it striped the body behind it in the open. Below the 0.8 a wall half a GU away is from the figure's middle, down the camera's ray.
+const CARRY_REVEAL_DEPTH: float = 0.7
 ## The family's `scale` (TRIPO_BY_FAMILY), 1 for every other actor.
 var _family_scale: float = 1.0
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")
@@ -168,6 +174,8 @@ var _figure: String = ""            ## the Tripo figure ("male" / "female"): a f
 var _held_id: String = ""            ## the weapon row whose model is in `_pistol_holder` (the family's reference until another is chosen)
 var _held_def: WeaponDef = null      ## its row: its model's place in the reference's frame (`held_rel_for`) and its muzzle
 var _held_rel: Transform3D = Transform3D.IDENTITY   ## that model's place in the holder as `_hold_model` set it: identity when a timeline of its own places it, else its row's grip on the reference
+var _carry: ActorAimPoseRef = null    ## the casual carry (`ActorPose.carry`): the arms over the idle and the walk (null: none)
+var _carry_gun: Node3D = null         ## its weapon, in the right hand
 var _attach_id: String = ""          ## the attachment on its muzzle ("" = none)
 var _attach_def: AttachmentDef = null
 ## MOVEMENT §11.6 step 5 — the held model's pieces a shot moves (`WeaponDef.fx_*`): the piece that flies (hidden from the shot until the
@@ -361,6 +369,8 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 			source.set("dash_rise" if gait == "run" else "walk_rise", (row["rise"] as Dictionary)["start_dist"])
 		if not (row["pose_stops"] as Dictionary).is_empty():
 			source.set("dash_stop" if gait == "run" else "walk_stop", row["pose_stops"])
+	if source.carry != "" and not _tripo.is_empty():
+		_build_carry(source.carry)
 	_build_contact_shadow(source.get_parent())
 	name = "Mesh_%s" % (source.get_parent().name if source.get_parent() != null else source.name)
 	process_priority = 100  ## after the actor has moved and the sprite has decided, this frame
@@ -568,6 +578,46 @@ func _add_arm_layer(layer: SkeletonModifier3D, after: Node = null) -> void:
 		_skeleton.move_child(layer, after.get_index() + 1)
 	elif _head != null:
 		_skeleton.move_child(layer, _head.get_index())
+
+
+## The casual carry `id` (MOVEMENT §11.6 step 11): its pose as a layer under every other one, so the arms stay on the weapon while the legs idle or walk
+## and an aim starts from them, and the weapon its `props` name in the hand. Said loudly when something is missing: the figure goes empty-handed.
+func _build_carry(id: String) -> void:
+	var pose_id: String = TripoFigureRef.POSE_PREFIX + "carry_" + id
+	var pose: Animation = _lib.get_animation(pose_id) if _lib.has_animation(pose_id) else null
+	var props: Dictionary = pose.get_meta("props", {}) if pose != null else {}
+	var scene: PackedScene = load(TripoFigureRef.prop_model(String(props.keys()[0]))) as PackedScene if not props.is_empty() else null
+	if scene == null:
+		push_error("[ActorMesh3D] the %s game set has no '%s' with a weapon in it (carry_pose.gd, then tripo_game_clips.gd)" % [_figure, pose_id])
+		return
+	_carry = ActorAimPoseRef.new()
+	if not _carry.load_shared(_skeleton, [[1.0, pose]], "%s/%s" % [_rig_key, pose_id]):
+		_carry.free()
+		_carry = null
+		return
+	_carry.weight = 1.0
+	_add_arm_layer(_carry)
+	var placed: Dictionary = props.values()[0]
+	var attach := BoneAttachment3D.new()
+	attach.name = "CarryHand"
+	attach.bone_name = _skeleton.get_bone_name(TripoFigureRef.find_bone(_skeleton, String(placed["bone"])))
+	_skeleton.add_child(attach)
+	var model := scene.instantiate() as Node3D
+	var holder := Node3D.new()
+	holder.transform = Transform3D(Basis(placed["quat"] as Quaternion).scaled(Vector3.ONE * float(placed["scale"])), placed["pos"])
+	attach.add_child(holder)
+	holder.add_child(model)
+	_apply_board_light(model)
+	_carry_gun = attach
+
+
+## A one-shot (the fall) has the whole body, the arms leaving the weapon's pose in CARRY_EASE_S; the weapon stays in the hand until the aim's own is out.
+func _update_carry() -> void:
+	if _carry == null:
+		return
+	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, get_process_delta_time() / CARRY_EASE_S)
+	_carry.active = _carry.weight > 0.0
+	_carry_gun.visible = _pistol == null or not _pistol.visible
 
 
 ## The stops of the timeline `name` as `ActorAimPose3D` reads them, from the game set's poses. [] (said) when the set lacks one.
@@ -1263,6 +1313,7 @@ func _sync() -> void:
 		_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 		_update_aim(state)
 		_update_throw(state)
+		_update_carry()
 		_update_impact()
 	else:
 		var weapon: String = String(state["weapon"])   ## the grip the rig holds (`ActorPose.set_weapon`, the row's `held_as`)
@@ -1687,6 +1738,8 @@ func _apply_reveal() -> void:
 		_silhouette.shader = load(SILHOUETTE_SHADER_PATH)
 		_silhouette.render_priority = SILHOUETTE_PRIORITY
 		_silhouette.set_shader_parameter("phase", silhouette_phase)
+		if _carry != null:
+			_silhouette.set_shader_parameter("depth_bias", CARRY_REVEAL_DEPTH)
 		_apply_reveal_palette()
 	for m: ShaderMaterial in _materials:
 		m.next_pass = _silhouette if reveal_behind_walls and not _reveal_muted else null

@@ -1445,3 +1445,25 @@ game set's tracks found her bones (16 405 warnings a load, 0.7 s of it) and she 
 The code, old against new, filmed at a fixed frame rate on both figures (walk, run, crouch, the draws and shots of four guns and a
 club, a throw, guards alerted, turned and knocked out): 4 440 frames, every one identical. The cost on the Moto is in
 `PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-18 block.
+
+### 12.19 The main weapon in hand, carried casually on patrol (2026-12-18)
+
+The Director: *"Cria uma pose simples pra cada guarda, segurando sua arma de maneira casual no modo de ronda."* One pose per thug, for
+standing and walking, so §4's poses that only work standing (the cane, the arms crossed over a sling, the phone) wait for a later pass.
+
+| Guard | Weapon | The carry |
+|---|---|---|
+| FID (guards 0-3) | `shotgun` | `shoulder`: on the right shoulder, one hand, the left arm swings |
+| Calm Waters | `assault_rifle` | `low_ready`: both hands, across the body, muzzle down (no sling model exists) |
+| Bunsen, the man | `shotgun_sawed_off` | `dangle`: one hand, hanging at the side |
+| Bunsen, the woman | `shotgun_sawed_off` | `upright`: one hand, the elbow bent, muzzle up by the shoulder |
+| Corporation | `submachine_gun` | `waist`: both hands, low in front of the belt |
+
+**How.** `godot/scripts/tools/carry_pose.gd` takes the hands' grip and the fingers from the last stop of each weapon's own draw, places
+the gun against the body (`CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<id>.json`, a file like any posed by hand
+(`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` takes it into the game set. `--sheet <png>` draws them all. The
+guard's family row names them (`TRIPO_BY_FAMILY`: `weapon`, `carry`) and `ActorMesh3D._build_carry` lays the pose over the idle and the walk.
+The reveal silhouette's tolerance is 0.7 for a figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
+
+**Open.** The same carry stays in every guard state: the passage to the aim on alert is `MOVEMENT` §11.6 step 11's. A guard knocked out falls
+with the weapon in his hand (the rifle filmed; no drop). The officer keeps the old rig and its own gun, which still stripes him in the open.

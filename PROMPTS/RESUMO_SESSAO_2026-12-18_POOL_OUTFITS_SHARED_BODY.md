@@ -19,9 +19,8 @@
   guard by more than 8/255 at the closest zoom.
 
 ## Open
-- **Next (unchanged from 12-17): weapons in the guards' hands and patrol poses per weapon.** His choice of weapons and poses comes first.
-  The engine side is ready for it: a guard gets the arms' layers when its state asks for a weapon, and five guards with one gun hold one
-  copy of its poses.
+- **Weapons in the guards' hands: BUILT the same day** (ENEMIES §12.19), one casual carry each, standing and walking; his look at the
+  poses is next. After it: the passage from the carry to the aim on alert. The Moto has not been measured with the weapons on.
 - **biker_female has no club blow nor falls**: the one-shots of 12-14 are in the male game set only. Struck, she stays standing and the
   log says which clip is missing.
 - The old `*_LIGHT.glb` thug bodies stay in `TRIPO_BY_FAMILY`, unused by PLAYGROUND.

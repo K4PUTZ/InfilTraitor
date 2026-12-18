@@ -343,6 +343,27 @@ def shirt(s):
 
 
 # ---------------------------------------------------------------- trousers
+def side_line(obj):
+    """the middle of each leg's outer side at any height, front to back, read from the mesh: a side seam or stripe follows
+    the leg (it leans back below the knee), never a plumb line"""
+    co = np.array([obj.matrix_world @ v.co for v in obj.data.vertices])
+    a, b = (co[np.array([e.vertices[i] for e in obj.data.edges])] for i in (0, 1))
+    lines = {}
+    for sign in (1, -1):
+        zs, mids = [], []
+        for z in np.linspace(co[:, 2].min() + 0.003, co[:, 2].max() - 0.003, 60):
+            cross = (a[:, 2] - z) * (b[:, 2] - z) < 0
+            t = ((z - a[cross, 2]) / (b[cross, 2] - a[cross, 2]))[:, None]
+            cut = a[cross] + (b[cross] - a[cross]) * t
+            cut = cut[cut[:, 0] * sign > 0.004]
+            if len(cut):
+                zs.append(z)
+                mids.append((cut[:, 1].min() + cut[:, 1].max()) / 2)
+        mids = np.convolve(np.pad(mids, 2, mode="edge"), np.ones(5) / 5, mode="valid")
+        lines[sign] = (np.array(zs), mids)
+    return np.where(X > 0, np.interp(Z, *lines[1]), np.interp(Z, *lines[-1]))
+
+
 def trousers(s, belt_low, belt_high):
     m = on("trousers")
     base = np.array(s["colour"], float)
@@ -357,14 +378,15 @@ def trousers(s, belt_low, belt_high):
     out = ax - leg_x                       # > 0 outward of the leg's axis
     crotch = J["LeftUpLeg"][2] - 0.055
     low = knee - 0.02
+    mid_y = side_line(garments["trousers"])
 
     if kind == "jeans":      # the wash: thighs and seat lighter
         fade = np.clip(1 - np.abs(Z - mix(knee, crotch, 0.6)) / 0.14, 0, 1) * np.clip(1 - np.abs(out) / 0.03, 0, 1)
         colour[m] = np.clip(colour[m] * (1 + 0.16 * fade[m])[:, None], 0, 255)
 
     # construction: outseam, inseam, centre seam, waistband, hem
-    seam(m & (NX * np.sign(X) > 0.6), Y - J["LeftLeg"][1], thread if kind in ("jeans", "cargo") else None, Z)
-    seam(m & (NX * np.sign(X) < -0.6), Y - J["LeftLeg"][1], None)
+    seam(m & (NX * np.sign(X) > 0.6), Y - mid_y, thread if kind in ("jeans", "cargo") else None, Z)
+    seam(m & (NX * np.sign(X) < -0.6), Y - mid_y, None)
     shade(m & (ax < 0.0016) & (Z > crotch) & (Z < belt_low), 0.66)
     fly = m & front & (Z > crotch + 0.008) & (Z < belt_low)
     hook = np.where(Z > crotch + 0.028, 0.013, 0.013 * np.sqrt(np.clip((Z - crotch - 0.008) / 0.020, 0, 1)))
@@ -410,7 +432,7 @@ def trousers(s, belt_low, belt_high):
 
     if kind == "cargo":
         outer = m & (NX * np.sign(X) > 0.35)
-        rect(outer, Y - J["LeftLeg"][1], Z, 0.0, mix(knee, crotch, 0.55), 0.052, 0.072, base, thread, flap=0.020,
+        rect(outer, Y - mid_y, Z, 0.0, mix(knee, crotch, 0.55), 0.052, 0.072, base, thread, flap=0.020,
              button=tuple(base * 0.5))
         for sign, face in ((1, front), (-1, back)):
             if sign > 0:
@@ -421,8 +443,8 @@ def trousers(s, belt_low, belt_high):
             else:
                 seam(m & face & (Z > crotch - 0.02) & (ax < 0.07), Z - (crotch + 0.01 + ax * 0.55), thread, X)
     if kind == "uniform" and s.get("stripe"):
-        side_m = m & (NX * np.sign(X) > 0.45) & (Z > hem) & (Z < belt_low - 0.004)
-        paint(side_m & (np.abs(Y - J["LeftLeg"][1] - 0.004) < 0.0045), s["stripe"])
+        side_m = m & (NX * np.sign(X) > 0.3) & (Z > hem) & (Z < belt_low - 0.004)
+        paint(side_m & (np.abs(Y - mid_y) < 0.0045), s["stripe"])
     return low
 
 

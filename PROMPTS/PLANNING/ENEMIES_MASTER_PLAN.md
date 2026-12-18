@@ -1398,3 +1398,14 @@ game yet.
 character (`ENEMY_<CHARACTER>_POOL.glb`), the hands coloured from the head's neck; `ActorMesh3D` families `_pool_<character>`, with an
 optional `scale` for the whole figure (biker_male and soldier_male at 1.1, the Director's call; the weapon in the hand scales with it).
 PLAYGROUND's guards 3, 4, 6, 7, 8 wear them. Guards hold no weapon yet: weapons and patrol poses are next.
+
+### 12.17 The thugs' outfits, painted by rule on the shared body (2026-12-18, first proof, NOT in the game)
+
+The Director: change the thugs' clothes on the Agent's body, aiming at the concepts, but texture them deliberately: standard shirts,
+trousers, pockets, belts and trimmings with a logic, not a copy of the references.
+
+`enemy_outfit_specs.py` holds one grammar and four outfits (Bunsen, Calm Waters, Corporation, FID); `enemy_outfit.py` unwraps the
+pool body's garments into one 1024 atlas and paints every texel from its point on the rest figure, so one spec dresses both figures.
+It renders four views per head into `temp/work/outfits/`. Every trimming is paint: the garments have no pocket or pouch geometry, and
+the shirt mesh keeps its pointed collar under every collar style. Owed: the Director's look; then the atlas and the UVs into the pool
+GLBs (`enemy_pool_export.py`), and the texture memory read on the Moto (`device` margin is small).

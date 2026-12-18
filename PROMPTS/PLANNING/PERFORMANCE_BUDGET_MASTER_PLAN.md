@@ -3,12 +3,31 @@
 
 > ⏭️ **2026-11-10 — WHAT GETS MEASURED (Director).** A cost is measured only when one change could move processing or memory by more than 5 % on its own (about 1.7 ms of the frame or 51 MiB on the Moto). Smaller details are not measured and not listed as owed; the whole engine is reviewed at the end of M7.0's optimization, before the beta and the playtests (`docs/production/milestones.md`).
 
-> ⏭️ **2026-12-18 — THE POOL'S OUTFITS COST +5 MiB; PLAYGROUND IS BACK AT THE CEILING, FROM BEFORE THEM.** Moto g04s, release APKs,
-> `MAP=PLAYGROUND ZOOM=0.5 MEM_STAGES=1`, three boots each (none dropped), engine video peak / TOTAL PSS peak / GL mtrack peak:
-> without the outfits (the files of `8d499a80^` for the pool GLBs and `actor_mesh3d.gd`) 271.1 / 1035-1036 / 468 MiB; with them
-> (`8d499a80`) 276.2 / 1019-1025 / 468. Against 2026-12-12 (153.9 / 738-767 / 198-212) the 256 MiB block is open again. Probable cause,
-> NOT yet proven by a fix: the pool GLBs of 12-17 carry their head images, extracted beside them as lossless 2048 PNGs with mipmaps
-> (four heads, about 21 MiB each, plus the hair), which the game loads and then replaces with `textures/`.
+> ⏭️ **2026-12-18 — THE POOL THUGS OPENED THE 256 MiB BLOCK AGAIN; ONE SHARED BODY AND NO IMAGE IN ANY GLB CLOSED IT (PSS 1 025 -> 739).**
+> Moto g04s, release APKs, `MAP=PLAYGROUND ZOOM=0.5 MEM_STAGES=1`, the first boot after an install not read:
+>
+> | Build | Engine video, steady / peak | GL mtrack | TOTAL PSS peak | `board attach: actors` | start to 2nd drawn frame | Boots |
+> |---|---|---|---|---|---|---|
+> | before the pool (2026-12-12) | 145.3 / 153.9 | 198-212 | 738-767 | not read | not read | 4 |
+> | the pool, no outfits (`8d499a80^`) | 262.6 / 271.1 | 468 | 1 036 | 4.4-4.6 s | 19.1-19.6 s | 2 |
+> | the pool with the painted outfits (`8d499a80`) | 267.7 / 276.2 | 468 | 1 025 | 4.5-4.7 s | 19.0-19.5 s | 2 |
+> | **the shared body, the arms on demand (`ebf82ed6`, the game now)** | **135.5 / 143.9** | **212** | **737-739** | **1.3-1.4 s** | **15.8-16.4 s** | 3 |
+>
+> - **The cause:** a GLB with an image inside. Godot writes every embedded image beside the GLB as a lossless PNG with mipmaps (21 MiB of
+>   video memory for a 2048 head) and loads it with the scene, even when `TRIPO_BY_FAMILY`'s `maps` replaces it a moment later. The
+>   actors' textures by `gfx_census`: 16.5 MiB on 12-12, 87.8 with the pool, 14.8 now (the five outfits in it). **No enemy GLB in a `game/` folder carries an image now** (the Agents' do,
+>   and there the extracted PNGs are the ones drawn): `segment_budget.py` (`verify.py quick`) fails on one that does, and
+>   `glb_strip_images.py` takes the images out of it.
+> - **The margin to the block is now 12 to 21 MiB** (peak 143.9 against the 156-165 where it opens; it was 2 to 11). The outfits cost
+>   5.1 MiB, one 1024 map each. A new pool thug costs its head's map (1.0), an outfit's map when it is a new one (1.0) and about 0.1 of mesh.
+> - **What went with it:** the thugs of a figure share one body (2 draws each instead of 7-8); a guard is no longer built with the thirty
+>   weapon draws; the FID guard's body map is read at 1024 and the coat's emblem at 256 wide (2.0 + 1.5 MiB). Record: `ENEMIES_MASTER_PLAN`
+>   §12.18.
+> - **The frame, uncapped, the same view (3 boots before, 2 after):** 21.88-21.93 -> 21.64-21.67 ms. It is the GPU's (19.8 ms on both), so the
+>   CPU's saving does not show there. Read from `/proc/<pid>/task/*/stat` over 19 s a boot: **14.00-14.12 -> 11.83-11.84 ms of CPU per frame**
+>   (all threads), the main thread 11.61-11.72 -> 9.44-9.55. That is 2.2 ms less work and heat per frame, and room for what runs on the CPU.
+> - **Measured and NOT built: skipping the update of actors off the screen.** On the Mac, not updating any of the nine guards takes the whole
+>   frame from 1.72 to 1.49 ms; the real gain is a part of that, and a guard's head has to stay true for its vision beam.
 >
 > ⏭️ **2026-12-12 — PLAYGROUND ON THE MOTO: THE FOUR THUGS OPENED THE 256 MiB BLOCK, THE LIGHT TEXTURES CLOSED IT.** Found while the enemies' head
 > maps were compressed (`ENEMIES_MASTER_PLAN` §12.16). Before the thugs (the aim dome's logs, 2026-11-29/30) PLAYGROUND peaked at GL

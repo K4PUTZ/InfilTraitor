@@ -1434,6 +1434,8 @@ an actor that is not the Agent gets the arms' layers the first time it takes a w
 weapon's draw is built the first time that weapon is asked for (`_aim_set`), the pose paths and the timelines are read once and shared
 by every figure with the same skeleton (`ActorAimPose3D.load_shared`, `AimSequence.shared`), and a layer with nothing to do is switched
 off (`active`). This is what the next step, weapons in the guards' hands, stands on: five guards with the same gun hold one copy of it.
+Tried on PLAYGROUND's eight guards with a test run that armed them: `ActorPose.set_weapon` + `set_grip("_aimed")` draws the pistol,
+`set_grip("")` puts it away, and the bullpup comes to the shoulder, on the men and on the woman.
 
 **Found on the way: biker_female had not moved since 2026-12-17.** Her whole model's skeleton was called `Armature_F`, so none of the
 game set's tracks found her bones (16 405 warnings a load, 0.7 s of it) and she stood in the rest pose. The packer always writes

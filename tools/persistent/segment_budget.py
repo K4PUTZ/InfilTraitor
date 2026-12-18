@@ -15,6 +15,10 @@
 ## any glass-family material), materials in use (distinct non-glass ids over blocks, panels, roofs, floor zones), roofs. Rooms and
 ## cameras are not in the map format and are not counted.
 ##
+## AND ONE COST OF THE MODELS: no enemy GLB the game loads (`game/`) may carry an image. Godot writes it beside the model uncompressed, with
+## mipmaps, and keeps it in the phone's memory although `ActorMesh3D` replaces it: on 2026-12-18 six of them held 92 MiB and PLAYGROUND sat
+## at the 1.0 GiB ceiling. `tools/asset_generation/tripo/glb_strip_images.py` takes them out.
+##
 ##     python3 tools/persistent/segment_budget.py              # the self-test, then every flagged map; exit 1 on any excess (verify quick)
 ##     python3 tools/persistent/segment_budget.py maps/X.map.json --force   # one map, flagged or not
 ##     python3 tools/persistent/segment_budget.py --self-test  # HEAVY passes, HEAVY + 1 of each kind fails
@@ -22,6 +26,7 @@
 import argparse
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -91,6 +96,17 @@ def self_test(glass: list) -> int:
     return 1 if bad else 0
 
 
+def models_with_images(root: Path) -> list:
+    """The GLBs under any `game/` folder of `root` that have an image inside."""
+    found = []
+    for path in sorted(root.glob("**/game/*.glb")):
+        with open(path, "rb") as f:
+            size = struct.unpack("<I", f.read(20)[12:16])[0]
+            if json.loads(f.read(size)).get("images"):
+                found.append(path)
+    return found
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="PB-7 segment content budget (see the header)")
     ap.add_argument("maps", nargs="*", help="map files (default: every maps/*.map.json flagged as a segment)")
@@ -104,6 +120,9 @@ def main() -> int:
     checked, failed = 0, 0
     if not args.maps:   ## the gate's own proof first: a gate that cannot fail is not run as one
         failed += self_test(glass)
+        for path in models_with_images(ROOT / "ASSETS/MODELS/actors/enemies"):
+            failed += 1
+            print("[SEGMENT-BUDGET] %s: an image inside an enemy model (glb_strip_images.py)" % path.relative_to(ROOT))
     for path in paths:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))

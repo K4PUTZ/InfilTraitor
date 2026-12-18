@@ -196,8 +196,8 @@ $B -b -P $X/enemy_outfit.py -- <that GLB> <outfit> temp/work/outfits --install  
 python3 $X/enemy_pool_pack.py                                                   # what the game loads: shared/game/POOL_BODY_<FIG>.glb + a head per thug
 ```
 
-Then `Godot --headless --path . --import`, and a row in `ActorMesh3D.TRIPO_BY_FAMILY` with `body` and `maps`. No GLB in a `game/`
-folder carries an image: Godot writes every embedded image beside the GLB as a lossless PNG with mipmaps (21 MiB of the phone's memory
+Then `Godot --headless --path . --import`, and a row in `ActorMesh3D.TRIPO_BY_FAMILY` with `body` and `maps`. No enemy GLB in a
+`game/` folder carries an image: Godot writes every embedded image beside the GLB as a lossless PNG with mipmaps (21 MiB of the phone's memory
 for a 2048 head) and loads it even when the row's `maps` replaces it. `glb_strip_images.py <glb>` takes the images out of one.
 
 ## In Blender, for the slot key (the Director's commands)

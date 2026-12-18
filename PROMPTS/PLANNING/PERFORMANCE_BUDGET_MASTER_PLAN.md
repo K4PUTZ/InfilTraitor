@@ -3,6 +3,13 @@
 
 > ⏭️ **2026-11-10 — WHAT GETS MEASURED (Director).** A cost is measured only when one change could move processing or memory by more than 5 % on its own (about 1.7 ms of the frame or 51 MiB on the Moto). Smaller details are not measured and not listed as owed; the whole engine is reviewed at the end of M7.0's optimization, before the beta and the playtests (`docs/production/milestones.md`).
 
+> ⏭️ **2026-12-18 — THE POOL'S OUTFITS COST +5 MiB; PLAYGROUND IS BACK AT THE CEILING, FROM BEFORE THEM.** Moto g04s, release APKs,
+> `MAP=PLAYGROUND ZOOM=0.5 MEM_STAGES=1`, three boots each (none dropped), engine video peak / TOTAL PSS peak / GL mtrack peak:
+> without the outfits (the files of `8d499a80^` for the pool GLBs and `actor_mesh3d.gd`) 271.1 / 1035-1036 / 468 MiB; with them
+> (`8d499a80`) 276.2 / 1019-1025 / 468. Against 2026-12-12 (153.9 / 738-767 / 198-212) the 256 MiB block is open again. Probable cause,
+> NOT yet proven by a fix: the pool GLBs of 12-17 carry their head images, extracted beside them as lossless 2048 PNGs with mipmaps
+> (four heads, about 21 MiB each, plus the hair), which the game loads and then replaces with `textures/`.
+>
 > ⏭️ **2026-12-12 — PLAYGROUND ON THE MOTO: THE FOUR THUGS OPENED THE 256 MiB BLOCK, THE LIGHT TEXTURES CLOSED IT.** Found while the enemies' head
 > maps were compressed (`ENEMIES_MASTER_PLAN` §12.16). Before the thugs (the aim dome's logs, 2026-11-29/30) PLAYGROUND peaked at GL
 > mtrack 211-221 MiB and TOTAL PSS 762-863. Moto g04s, release APKs, portrait, zoom 0.5, Godot 4.7.2; the first boot after each install is not read:

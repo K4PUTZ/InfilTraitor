@@ -1466,7 +1466,12 @@ Weapons: FID `shotgun`, Calm Waters `assault_rifle`, Bunsen `shotgun_sawed_off` 
 **The rhythm.** Standing, one hand (5-9 s) and both hands (3-5 s) take turns, never the same one-handed hold twice running, each guard on his
 own clock; a move brings both hands to the weapon (`ActorMesh3D`, the `CARRY_*` constants). `ActorCarryPose3D` eases from any hold to any other.
 **The guards walk now:** they used to slide in the idle pose, since nothing told their `ActorPose` of a step; `GuardEnemy._step_next` does, at
-an even pace (it was eased in and out of every cell). The seconds per cell did not change.
+an even pace (it was eased in and out of every cell). On patrol a step is the agent's 0.56 s (`PATROL_STEP_S`; the Director: *"os guardas vão
+caminhar mesmo"*).
+**A calm patrol moves all at once** (the Director, the same day: to save enemy-turn time during development, *"depois vamos testar isso na
+milestone de gameplay"*): `EnemyPhaseController.run_guards_together` overlaps only the walking; the looks, choices and noises keep the guards'
+order, and a chosen cell is taken at once. The camera stays on the agent. With any guard in alert, chase or search (or when a first look starts
+one) they go one at a time, as before. PLAYGROUND's nine guards: 1.3 s together, 9.3 s one by one. The turn now waits for each walk to end.
 
 **How.** `godot/scripts/tools/carry_pose.gd` takes the hands' grip and the fingers from the last stop of each weapon's own draw, places
 the gun against the body (`HOLDS`, `CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<weapon>_<hold>.json`, a file like any posed
@@ -1475,7 +1480,7 @@ by hand (`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` ta
 went through it, 0.013 of a 1 m figure from the middle of the head; by `shoulder_lift` 0.108). The reveal silhouette's tolerance is 0.7 for a
 figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
 
-**Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). A
-patrol step is 0.29 s a cell against D61's 0.56, so the legs are quick: the pace is the AI's to rule. A guard knocked out falls with the
+**Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). The
+faster states keep their old pace (0.10 to 0.18 s a cell) with the walk clip: their gait comes with the alert poses. A guard knocked out falls with the
 weapon in his hand (no drop). The officer keeps the old rig and its own gun, which still stripes him in the open. The Moto is unmeasured with
 the weapons on.

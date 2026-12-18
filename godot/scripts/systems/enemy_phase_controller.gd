@@ -1,6 +1,6 @@
 extends Node
 class_name EnemyPhaseController
-## Runs the enemy phase in sequence so movement and detection stay deterministic.
+## Runs the enemy phase: one guard after another, or a calm patrol all at once (`run_guards_together`). Detection is deterministic in both.
 
 
 
@@ -20,56 +20,91 @@ func run_single_guard_turn(
 ) -> Dictionary:
 	if not is_instance_valid(guard):
 		return {"max_severity": 0, "events": []}
+	var report: Dictionary = {"max_severity": 0, "events": []}
+	_tic(guard, "before_move", report, player_cell, blocked_cells, blocked_edges, tic_callback)
+	var moved: bool = await _walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
+	if not is_instance_valid(guard):
+		return report
+	_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+	return report
 
-	occupied.erase(guard.cell)
-	var events: Array[Dictionary] = []
-	var max_severity := 0
 
-	## Tic before the move
-	var before := TicSystem.evaluate(guard, player_cell, blocked_cells, blocked_edges)
-	tic_callback.call(guard, before)
-	if bool(before.detected):
-		max_severity = 2
-	elif bool(before.visible):
-		max_severity = 1
-	events.append({
+## Every guard's turn at once, for a patrol nobody is fighting in (Director, 2026-12-18: it shortens the enemy turn during development, to be judged at
+## the GAMEPLAY milestone). Only the walking overlaps: the looks, the choices and the noises still go one guard after another, in `guards`' order.
+## `in_combat` is asked again after the first looks: if one of them starts a fight, the moves go one at a time.
+func run_guards_together(
+		guards: Array,
+		in_combat: Callable,
+		player_cell: Vector2i,
+		blocked_cells: Dictionary,
+		blocked_edges: Dictionary,
+		room_size: Vector2i,
+		occupied: Dictionary,
+		tic_callback: Callable,
+		noise_callback: Callable,
+		movement_edges: Dictionary = {}
+) -> void:
+	var acting: Array = guards.filter(func(guard) -> bool: return is_instance_valid(guard))
+	var report: Dictionary = {"max_severity": 0, "events": []}
+	for guard in acting:
+		_tic(guard, "before_move", report, player_cell, blocked_cells, blocked_edges, tic_callback)
+	if bool(in_combat.call()):
+		for guard in acting:
+			var moved: bool = await _walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
+			if is_instance_valid(guard):
+				_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+		return
+	var from: Array[Vector2i] = []
+	for guard in acting:
+		from.append(guard.cell)
+		_walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)   ## not awaited: they walk side by side
+	for guard in acting:
+		while is_instance_valid(guard) and guard.is_moving:
+			await guard.move_finished
+	for n in range(acting.size()):
+		if is_instance_valid(acting[n]):
+			_close_turn(acting[n], acting[n].cell != from[n], report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+
+
+## One look of `guard` at the player, its result handed to the alert (Rule 5) and noted in `report`.
+func _tic(guard, moment: String, report: Dictionary, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary,
+		tic_callback: Callable) -> void:
+	var seen := TicSystem.evaluate(guard, player_cell, blocked_cells, blocked_edges)
+	tic_callback.call(guard, seen)
+	report["max_severity"] = maxi(int(report["max_severity"]), 2 if bool(seen.detected) else (1 if bool(seen.visible) else 0))
+	(report["events"] as Array).append({
 		"enemy_id": guard.enemy_id,
 		"cell": guard.cell,
-		"detected": before.detected,
-		"moment": "before_move",
+		"detected": seen.detected,
+		"moment": moment,
 	})
 
+
+## The guard chooses its cell and walks there; true when it moved. The cell is taken in `occupied` as it is chosen, so no other guard picks it.
+func _walk(guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary,
+		movement_edges: Dictionary) -> bool:
 	## G3 STAGE D — the guard's FEET use the movement set (intact glass blocks),
 	## its EYES the vision one (glass does not). Defaulted to `blocked_edges` so a
 	## caller that has not been split yet behaves exactly as before.
 	var move_edges: Dictionary = movement_edges if not movement_edges.is_empty() else blocked_edges
+	occupied.erase(guard.cell)
 	var next_cell: Vector2i = guard.choose_next_cell(occupied, blocked_cells, move_edges, player_cell, room_size)
-	if next_cell != guard.cell:
-		await guard.move_to_cell_animated(next_cell, blocked_cells, move_edges, room_size)
-		## M2-14: Emit noise after the guard moves
-		noise_callback.call(guard, next_cell)
+	occupied[next_cell] = guard
+	if next_cell == guard.cell:
+		return false
+	guard.move_to_cell_animated(next_cell, blocked_cells, move_edges, room_size)   ## returns at the first step; the walk goes on
+	while is_instance_valid(guard) and guard.is_moving:
+		await guard.move_finished
+	return true
 
-	## Tic after the move
-	var after := TicSystem.evaluate(guard, player_cell, blocked_cells, blocked_edges)
-	tic_callback.call(guard, after)
-	if bool(after.detected):
-		max_severity = 2
-	elif bool(after.visible):
-		max_severity = maxi(max_severity, 1)
-	events.append({
-		"enemy_id": guard.enemy_id,
-		"cell": guard.cell,
-		"detected": after.detected,
-		"moment": "after_move",
-	})
 
-	occupied[guard.cell] = guard
+## What follows the move: its noise (M2-14), the second look, the state's clock.
+func _close_turn(guard, moved: bool, report: Dictionary, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary,
+		tic_callback: Callable, noise_callback: Callable) -> void:
+	if moved:
+		noise_callback.call(guard, guard.cell)
+	_tic(guard, "after_move", report, player_cell, blocked_cells, blocked_edges, tic_callback)
 	guard.tick_state()
-
-	return {
-		"max_severity": max_severity,
-		"events": events,
-	}
 
 
 func build_blocked_edge_set(edges: Array[Dictionary]) -> Dictionary:

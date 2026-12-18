@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**362 scripts · 105488 lines total** (under `godot/scripts/`)
+**362 scripts · 105543 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -202,7 +202,7 @@
 
 ### `guard_enemy.gd`
 
-`class_name GuardEnemy` · extends `Node2D` · 1343 lines
+`class_name GuardEnemy` · extends `Node2D` · 1345 lines
 
 `godot/scripts/agents/guard_enemy.gd`
 
@@ -219,6 +219,7 @@
 - `TileOverlayClass` = `preload("res://godot/scripts/overlays/tile_overlay.gd")`
 - `TILE_CENTER_OFFSET` = `Vector2(0.0, 64.0)`
 - `STEP_DURATION_BASE` = `0.13`
+- `PATROL_STEP_S` = `0.56`
 - `FOV_DISTANCE_CURVE` = `[ 1.00, 1.00, 0.95, 0.88, 0.70, 0.48, 0.20, 0.06, 0.01 ]`
 - `FOV_LATERAL_FALLOFF` = `[1.0, 0.50, 0.10]`
 - `COLOR_VISION_SMOOTH` = `Color(1.0, 0.9, 0.2, 0.5)`
@@ -4204,12 +4205,13 @@ extends `Node` · 217 lines
 
 ### `enemy_phase_controller.gd`
 
-`class_name EnemyPhaseController` · extends `Node` · 130 lines
+`class_name EnemyPhaseController` · extends `Node` · 165 lines
 
 `godot/scripts/systems/enemy_phase_controller.gd`
 
 **Public API**
 - `func run_single_guard_turn( guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary, tic_callback: Callable,   ## room._apply_tic_result noise_callback: Callable,  ## M2-14: room._on_guard_emits_noise (guard noise emission) ## G3 STAGE D — the set the guard's FEET obey, which since G-D8 is not the ## one its eyes do. Empty means "same as `blocked_edges`", so every caller ## that has not been split behaves exactly as it did. movement_edges: Dictionary = {} ) -> Dictionary:`
+- `func run_guards_together( guards: Array, in_combat: Callable, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary, tic_callback: Callable, noise_callback: Callable, movement_edges: Dictionary = {} ) -> void:`
 - `func build_blocked_edge_set(edges: Array[Dictionary]) -> Dictionary:`
 - `func build_movement_edge_set(edges: Array[Dictionary], glass_edges: Dictionary, edge_registry) -> Dictionary:`
 
@@ -6069,7 +6071,7 @@ extends `SceneTree` · 322 lines
 - `Carry` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
 - `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(0.8, -1.0, -0.2), "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, "shoulder": {"only": true, "barrel": Vector3(0.10, 0.50, -0.86), "sights": Vector3(0.0, 1.0, 1.0), "wrist": Vector3(0.02, -0.12, 0.20), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) "shoulder_lift": {"only": true, "barrel": Vector3(-0.15, 1.0, 0.0), "sights": Vector3(-0.50, 0.0, 0.85), "wrist": Vector3(-0.05, -0.13, 0.16), "pole": Vector3(-0.6, -1.0, -0.1)},   ## the way to the shoulder and back, beside the head }`
-- `CARRIES` = `[ ["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}], ]`
+- `CARRIES` = `[ ["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}], ]`
 - `IDLE_T` = `90.0 / 24.0`
 
 ---
@@ -8549,7 +8551,7 @@ extends `Node` · 1011 lines
 
 ### `turn_controller.gd`
 
-`class_name TurnController` · 398 lines
+`class_name TurnController` · 416 lines
 
 `godot/scripts/world/controllers/turn_controller.gd`
 

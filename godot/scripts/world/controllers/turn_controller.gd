@@ -289,6 +289,16 @@ func _run_enemy_phase() -> void:
 		if is_instance_valid(guard):
 			occupied[guard.cell] = guard
 
+	var movement_edges: Dictionary = room._movement_edge_set() if room != null and room.has_method("_movement_edge_set") else {}
+	var on_noise: Callable = _guard_coordinator._on_guard_emits_noise if _guard_coordinator != null else func(_a, _b): pass
+	## A calm patrol walks all at once, the camera staying on the agent; in a fight each guard still has his own turn and the camera on him.
+	if not _guards_in_combat():
+		await enemy_phase_controller.run_guards_together(_guards, _guards_in_combat, agent.cell, _blocked_cells, blocked_edges, _room_size, occupied,
+				_apply_tic_result, on_noise, movement_edges)
+		await _hold_actor_end_pause()
+		_update_enemy_visibility()
+		return
+
 	var max_severity := 0
 	for i in range(_guards.size()):
 		var guard = _guards[i]
@@ -320,6 +330,14 @@ func _run_enemy_phase() -> void:
 
 	## Alert accumulation now happens in _apply_tic_result() during the tics
 	_update_enemy_visibility()
+
+
+## Any guard alerted, chasing, or searching for the player he lost.
+func _guards_in_combat() -> bool:
+	for guard in _guards:
+		if is_instance_valid(guard) and guard.state in [GuardEnemy.STATE_ALERT, GuardEnemy.STATE_CHASE, GuardEnemy.STATE_SEARCH]:
+			return true
+	return false
 
 
 func _hold_actor_end_pause() -> void:

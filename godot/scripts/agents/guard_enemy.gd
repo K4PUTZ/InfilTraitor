@@ -18,6 +18,8 @@ signal radioed(origin_cell: Vector2i, last_known: Vector2i)
 
 const TILE_CENTER_OFFSET := Vector2(0.0, 64.0)
 const STEP_DURATION_BASE := 0.13
+## On patrol a guard WALKS, at the agent's own step (Director, 2026-12-18; `ACTOR` D61).
+const PATROL_STEP_S := 0.56
 
 
 ## Base probabilities by distance, indexed by tile distance
@@ -554,7 +556,7 @@ func _set_facing_from_route() -> void:
 func _get_step_duration() -> float:
 	match state:
 		STATE_PATROL:
-			return STEP_DURATION_BASE * 2.2
+			return PATROL_STEP_S
 		STATE_SUSPICIOUS:
 			return STEP_DURATION_BASE * 1.4
 		STATE_ALERT:

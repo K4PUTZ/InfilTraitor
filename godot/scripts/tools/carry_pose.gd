@@ -33,7 +33,7 @@ const CARRIES: Array = [
 	["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}],
 	["male", "assault_rifle", {}],
 	["male", "shotgun_sawed_off", {}],
-	["female", "shotgun_sawed_off", {}],
+	["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}],
 	["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}],
 ]
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on

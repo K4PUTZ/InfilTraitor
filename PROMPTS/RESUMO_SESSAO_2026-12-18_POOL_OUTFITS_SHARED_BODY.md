@@ -20,7 +20,8 @@
 
 ## Open
 - **Weapons in the guards' hands: BUILT the same day** (ENEMIES §12.19), then made to vary: four relaxed holds (five for the shotgun) that
-  change with time, one hand or both standing, both walking; the guards now walk instead of sliding. Next: his look, then the alert / search
+  change with time, one hand or both standing, both walking; the guards now walk instead of sliding, at 0.56 s a cell and all at once
+  while nobody is in combat (to be judged at the GAMEPLAY milestone). Next: his look, then the alert / search
   poses and the pistol-only ones. The Moto has not been measured with the weapons on.
 - **biker_female has no club blow nor falls**: the one-shots of 12-14 are in the male game set only. Struck, she stays standing and the
   log says which clip is missing.

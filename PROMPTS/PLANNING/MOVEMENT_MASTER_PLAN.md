@@ -1373,7 +1373,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
 11. **The enemies' carry, PLANNED (Director, 2026-11-18, opening `ENEMIES_MASTER_PLAN`).** *"Os inimigos em geral vão ter um tipo de
     arma principal (mais algumas secundárias) e ela vai estar sendo carregada na mão, a tiracolo ou seguradas casualmente de umas 3
     maneira diferentes."* One set of animations still serves everyone (§11.8 Q8); these are poses the Agent has not needed.
-    - **First slice BUILT 2026-12-18:** one walkable casual carry per pool thug, solved in code (`carry_pose.gd`; `ENEMIES` §12.19). The
+    - **First slice BUILT 2026-12-18:** relaxed holds per pool thug that change with time (one hand or both standing, both walking), solved in code (`carry_pose.gd`; `ENEMIES` §12.19). The
       rest of this step stands.
     - **What it needs:** per hold family (H1, H2, H3; H9's launcher), the main weapon carried in the hand, slung across the body, and
       held casually (Claude's reading: three casual holds besides the hand and the sling, chosen on renders); the passage from each carry

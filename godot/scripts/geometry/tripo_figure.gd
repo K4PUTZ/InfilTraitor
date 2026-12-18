@@ -68,8 +68,9 @@ const POSES: Dictionary = {
 	## Derived, never posed or stored (`_between_pose`): that in-between with the front foot off the floor (`lift`: the rig's own units, Blender's metres on the 1 m figure); `travel` = the stops the foot goes between.
 	"step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02},
 }
-## The casual carries (MOVEMENT §11.6 step 11, 2026-12-18): pose files `carry_pose.gd` writes; a figure without a file has none.
-const CARRY_POSES: PackedStringArray = ["carry_shoulder", "carry_low_ready", "carry_dangle", "carry_upright", "carry_waist"]
+## The holds of a weapon carried casually (MOVEMENT §11.6 step 11, the Director's drawing of 2026-12-18): pose files `carry_<weapon>_<hold>.json`, which
+## `carry_pose.gd` writes; a weapon or a figure without a file has not that hold. `two_` = both hands (walking, and between two one-handed ones); `_lift` = only passed through.
+const CARRY_HOLDS: PackedStringArray = ["two_low", "two_high", "one_up", "one_down", "shoulder", "shoulder_lift"]
 ## A foot that travels less than this between the two stops of a derived pose stays on the floor (the figure's units).
 const STEP_MIN_TRAVEL: float = 0.02
 ## THE DIRECTOR'S POSE FILE (2026-11-08): a pose posed BY HAND in Blender (`tools/persistent/pose_lab.py`) is `ASSETS/ANIMATIONS/poses/<figure>/<id>.json` and REPLACES the
@@ -702,9 +703,11 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 				return null
 			shot.loop_mode = Animation.LOOP_NONE
 			lib.add_animation(id, shot)
-	for id: String in CARRY_POSES:
-		if FileAccess.file_exists(POSE_FILE % [figure, id]):
-			timeline_ids.append(id)
+	for wid: String in WeaponRegistry.shared().registry:
+		for hold: String in CARRY_HOLDS:
+			var carry: String = "carry_%s_%s" % [wid, hold]
+			if FileAccess.file_exists(POSE_FILE % [figure, carry]):
+				timeline_ids.append(carry)
 	for id: String in timeline_ids:
 		var pose: Animation = bank_pose(figure, id)
 		if pose == null:

@@ -59,8 +59,8 @@ var grip: String = ""
 ## The grip the figure holds its weapon with ("shotgun" by default) and the weapon's id ("" = the default).
 var weapon: String = "shotgun"
 var weapon_id: String = ""
-## The casual pose the weapon is carried in, in sight (a guard on patrol; `TripoFigure.CARRY_POSES` without the prefix). "" = it is not in sight.
-var carry: String = ""
+## The weapon is in sight, carried casually (a guard on patrol; `TripoFigure.CARRY_HOLDS`).
+var carry: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)

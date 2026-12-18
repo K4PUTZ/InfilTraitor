@@ -1446,24 +1446,36 @@ The code, old against new, filmed at a fixed frame rate on both figures (walk, r
 club, a throw, guards alerted, turned and knocked out): 4 440 frames, every one identical. The cost on the Moto is in
 `PERFORMANCE_BUDGET_MASTER_PLAN`, the 2026-12-18 block.
 
-### 12.19 The main weapon in hand, carried casually on patrol (2026-12-18)
+### 12.19 The main weapon in hand, carried at ease on patrol (2026-12-18)
 
-The Director: *"Cria uma pose simples pra cada guarda, segurando sua arma de maneira casual no modo de ronda."* One pose per thug, for
-standing and walking, so §4's poses that only work standing (the cane, the arms crossed over a sling, the phone) wait for a later pass.
+The Director: *"Cria uma pose simples pra cada guarda, segurando sua arma de maneira casual no modo de ronda"*, and on the first version (one
+pose each): *"precisamos fazer eles darem uma variada nas poses conforme o tempo passa"*. These are the RELAXED poses; the alert / search ones
+and those of an enemy with only a pistol come later.
 
-| Guard | Weapon | The carry |
-|---|---|---|
-| FID (guards 0-3) | `shotgun` | `shoulder`: on the right shoulder, one hand, the left arm swings |
-| Calm Waters | `assault_rifle` | `low_ready`: both hands, across the body, muzzle down (no sling model exists) |
-| Bunsen, the man | `shotgun_sawed_off` | `dangle`: one hand, hanging at the side |
-| Bunsen, the woman | `shotgun_sawed_off` | `upright`: one hand, the elbow bent, muzzle up by the shoulder |
-| Corporation | `submachine_gun` | `waist`: both hands, low in front of the belt |
+| Hold | Hands | When | Who |
+|---|---|---|---|
+| `two_low` | both, muzzle diagonally down | standing, walking | every guard |
+| `two_high` | both, muzzle diagonally up | standing, walking | every guard |
+| `one_up` | right, barrel straight up | standing | every guard |
+| `one_down` | right, barrel straight down | standing | every guard |
+| `shoulder` | right, resting on the shoulder, the sights up | standing | the FID's `shotgun` only (a magazine or a short gun does not lie there) |
+| `shoulder_lift` | right | passed through | the way to the shoulder and back, beside the head |
+
+Weapons: FID `shotgun`, Calm Waters `assault_rifle`, Bunsen `shotgun_sawed_off` (both figures), Corporation `submachine_gun`.
+
+**The rhythm.** Standing, one hand (5-9 s) and both hands (3-5 s) take turns, never the same one-handed hold twice running, each guard on his
+own clock; a move brings both hands to the weapon (`ActorMesh3D`, the `CARRY_*` constants). `ActorCarryPose3D` eases from any hold to any other.
+**The guards walk now:** they used to slide in the idle pose, since nothing told their `ActorPose` of a step; `GuardEnemy._step_next` does, at
+an even pace (it was eased in and out of every cell). The seconds per cell did not change.
 
 **How.** `godot/scripts/tools/carry_pose.gd` takes the hands' grip and the fingers from the last stop of each weapon's own draw, places
-the gun against the body (`CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<id>.json`, a file like any posed by hand
-(`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` takes it into the game set. `--sheet <png>` draws them all. The
-guard's family row names them (`TRIPO_BY_FAMILY`: `weapon`, `carry`) and `ActorMesh3D._build_carry` lays the pose over the idle and the walk.
-The reveal silhouette's tolerance is 0.7 for a figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
+the gun against the body (`HOLDS`, `CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<weapon>_<hold>.json`, a file like any posed
+by hand (`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` takes it into the game set. `--sheet <png>` draws them all;
+`--film <folder>` films the passages with the game's own layer and prints how near the barrel comes to the head (straight to the shoulder it
+went through it, 0.013 of a 1 m figure from the middle of the head; by `shoulder_lift` 0.108). The reveal silhouette's tolerance is 0.7 for a
+figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
 
-**Open.** The same carry stays in every guard state: the passage to the aim on alert is `MOVEMENT` §11.6 step 11's. A guard knocked out falls
-with the weapon in his hand (the rifle filmed; no drop). The officer keeps the old rig and its own gun, which still stripes him in the open.
+**Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). A
+patrol step is 0.29 s a cell against D61's 0.56, so the legs are quick: the pace is the AI's to rule. A guard knocked out falls with the
+weapon in his hand (no drop). The officer keeps the old rig and its own gun, which still stripes him in the open. The Moto is unmeasured with
+the weapons on.

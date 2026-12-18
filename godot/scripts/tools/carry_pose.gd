@@ -7,23 +7,35 @@
 ## `tripo_game_clips.gd` then takes the files into the game set; `ActorMesh3D` lays them over the idle and the walk.
 ##
 ##   Godot --headless --path . --script godot/scripts/tools/carry_pose.gd                      writes the files
-##   Godot --path . --script godot/scripts/tools/carry_pose.gd -- --sheet <png> [--only <id>]  and draws each one from the game's four views
+##   Godot --path . --script godot/scripts/tools/carry_pose.gd -- --sheet <png> [--only <part of an id>] [--dry]  and draws each from the game's four views
+##   ... --fixed-fps 30 --script ... -- --film <folder>    the passages between the holds, one .jpg a frame
 extends SceneTree
 
 const Fig = preload("res://godot/scripts/geometry/tripo_figure.gd")
 const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const Seq = preload("res://godot/scripts/geometry/aim_sequence.gd")
+const Carry = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
 const Mesh3D = preload("res://godot/scripts/geometry/actor_mesh3d.gd")
 
 ## Skeleton space, the 1 m figure: +Z its front, +X its LEFT, +Y up. `wrist` is the right wrist from the right shoulder joint; `pole` / `pole_left` where
 ## the elbows point; `left`: the left hand stays where the aim puts it on the gun (else that arm is the clip's, and swings with the walk).
-const CARRIES: Dictionary = {
-	"shoulder": {"figure": "male", "weapon": "shotgun", "barrel": Vector3(-0.10, 0.60, -0.79), "sights": Vector3(0.0, 0.79, 0.60), "wrist": Vector3(-0.02, -0.065, 0.13), "pole": Vector3(-0.5, -1.0, 0.0)},
-	"low_ready": {"figure": "male", "weapon": "assault_rifle", "barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(0.8, -1.0, -0.2), "left": true},
-	"dangle": {"figure": "male", "weapon": "shotgun_sawed_off", "barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)},
-	"upright": {"figure": "female", "weapon": "shotgun_sawed_off", "barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)},
-	"waist": {"figure": "male", "weapon": "submachine_gun", "barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4), "left": true},
+## The holds are the Director's drawing of 2026-12-18 (`TripoFigure.CARRY_HOLDS`).
+const HOLDS: Dictionary = {
+	"two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(0.8, -1.0, -0.2), "left": true},
+	"two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true},
+	"one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)},
+	"one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)},
+	"shoulder": {"only": true, "barrel": Vector3(0.10, 0.50, -0.86), "sights": Vector3(0.0, 1.0, 1.0), "wrist": Vector3(0.02, -0.12, 0.20), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way)
+	"shoulder_lift": {"only": true, "barrel": Vector3(-0.15, 1.0, 0.0), "sights": Vector3(-0.50, 0.0, 0.85), "wrist": Vector3(-0.05, -0.13, 0.16), "pole": Vector3(-0.6, -1.0, -0.1)},   ## the way to the shoulder and back, beside the head
 }
+## figure, weapon, and what that gun needs different from the hold
+const CARRIES: Array = [
+	["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}],
+	["male", "assault_rifle", {}],
+	["male", "shotgun_sawed_off", {}],
+	["female", "shotgun_sawed_off", {}],
+	["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(1.0, -0.5, -0.4)}}],
+]
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
 
 
@@ -32,17 +44,27 @@ func _init() -> void:
 	var only: String = args[args.find("--only") + 1] if args.has("--only") else ""
 	var fails: int = 0
 	var made: Array = []
-	for id: String in CARRIES:
-		if only != "" and only != id:
-			continue
-		var pose: Animation = _solve(id, CARRIES[id])
-		if pose == null:
-			fails += 1
-			continue
-		made.append([id, pose])
-		_write(String(CARRIES[id]["figure"]), id, pose)
+	for row: Array in CARRIES:
+		for hold: String in HOLDS:
+			var id: String = "%s_%s" % [row[1], hold]
+			if bool((HOLDS[hold] as Dictionary).get("only", false)) and not (row[2] as Dictionary).has(hold):
+				continue
+			if only != "" and not id.contains(only):
+				continue
+			var spec: Dictionary = (HOLDS[hold] as Dictionary).duplicate()
+			spec.merge((row[2] as Dictionary).get(hold, {}), true)
+			spec.merge({"figure": row[0], "weapon": row[1], "hold": hold})
+			var pose: Animation = _solve(id, spec)
+			if pose == null:
+				fails += 1
+				continue
+			made.append([spec, pose])
+			if not args.has("--dry"):
+				_write(String(row[0]), id, pose)
 	if args.has("--sheet") and fails == 0:
 		await _sheet(made, args[args.find("--sheet") + 1])
+	if args.has("--film") and fails == 0:
+		await _film(made, args[args.find("--film") + 1])
 	quit(1 if fails > 0 else 0)
 
 
@@ -83,7 +105,7 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 		var hand: Transform3D = gun * (right_on_gun if side == "Right" else left_on_gun)
 		var arm: Dictionary = Kit.solve_arm(sk, side, idle_rots, hand.origin, hand.basis, spec["pole" if side == "Right" else "pole_left"])
 		var bent: float = rad_to_deg((arm["Hand"] as Quaternion * Vector3.UP).angle_to(Vector3.UP))
-		print("[carry_pose] %-10s %-5s reach %.3f of %.3f wanted, the wrist bent %.0f deg" % [id, side, arm["reach"], arm["wanted"], bent])
+		print("[carry_pose] %-28s %-5s reach %.3f of %.3f wanted, the wrist bent %.0f deg" % [id, side, arm["reach"], arm["wanted"], bent])
 		for bone: String in ["Arm", "ForeArm", "Hand"]:
 			out[side + bone] = arm[bone]
 		out[side + "Shoulder"] = idle_rots[Kit.find_bone(sk, side + "Shoulder")]
@@ -114,12 +136,39 @@ func _write(figure: String, id: String, pose: Animation) -> void:
 	print("[carry_pose] wrote %s" % path)
 
 
-## Every carry on the first guard that has it: the idle and two beats of the walk, seen from the game's camera at the four facings.
+## Every carry on the first guard that has it: the idle seen from the game's camera at the four facings, then one beat of the walk.
 func _sheet(made: Array, path: String) -> void:
 	var cell := Vector2i(300, 420)
-	var sheet := Image.create(cell.x * 8, cell.y * made.size(), false, Image.FORMAT_RGB8)
+	var sheet := Image.create(cell.x * 5, cell.y * made.size(), false, Image.FORMAT_RGB8)
+	var view: SubViewport = _view(cell, 1.25)
+	for r in range(made.size()):
+		var pose: Animation = made[r][1]
+		var body: Node3D = _figure(made[r][0], pose)
+		view.add_child(body)
+		var sk := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var lib: AnimationLibrary = Fig.library(String(made[r][0]["figure"]))
+		for c in range(5):
+			var still: bool = c < 4
+			var clip: Animation = lib.get_animation("idle" if still else "walk")
+			var t: float = IDLE_T if still else clip.length * 0.25
+			_lay(sk, clip, t)
+			_lay(sk, pose, 0.0)
+			body.rotation_degrees.y = 90.0 * (c % 4)
+			for f in range(3):
+				await process_frame
+			var shot: Image = view.get_texture().get_image()
+			shot.convert(Image.FORMAT_RGB8)
+			sheet.blit_rect(shot, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
+		body.queue_free()
+		await process_frame
+	sheet.save_png(path)
+	print("[carry_pose] sheet %s" % path)
+
+
+## An empty stage the game's camera looks at.
+func _view(size: Vector2i, height: float) -> SubViewport:
 	var view := SubViewport.new()
-	view.size = cell
+	view.size = size
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_4X
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -137,64 +186,137 @@ func _sheet(made: Array, path: String) -> void:
 	view.add_child(sun)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 1.25
+	cam.size = height
 	cam.rotation_degrees = Vector3(-30, 45, 0)
 	view.add_child(cam)
 	cam.position = Vector3(0, 0.5, 0) + cam.basis.z * 5.0
-	for r in range(made.size()):
-		var id: String = made[r][0]
-		var pose: Animation = made[r][1]
-		var family: String = _family_of(id)
-		var row: Dictionary = Mesh3D.TRIPO_BY_FAMILY[family]
-		var where: Array = row["enemy"]
-		var body: Node3D = Mesh3D._tripo_scene(ModelPaths.enemy(String(where[0]), String(where[1]), "game", String(where[2])), ModelPaths.enemy_shared(String(row["body"])))
-		view.add_child(body)
-		for node: Node in body.find_children("*", "MeshInstance3D", true, false):
-			var mi := node as MeshInstance3D
-			for s in range(mi.mesh.get_surface_count()):
-				var mat := (mi.get_active_material(s) as StandardMaterial3D).duplicate() as StandardMaterial3D
-				var map: String = String((row["maps"] as Dictionary).get(mat.resource_name, ""))
-				if map != "":
-					mat.albedo_texture = load(ModelPaths.enemy(String(where[0]), String(where[1]), "textures", map))
-				mi.set_surface_override_material(s, mat)
-		var sk := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-		var prop: Dictionary = (pose.get_meta("props") as Dictionary).values()[0]
-		var attach := BoneAttachment3D.new()
-		attach.bone_name = sk.get_bone_name(Kit.find_bone(sk, "RightHand"))
-		sk.add_child(attach)
-		var gun := (load(Fig.prop_model(String((pose.get_meta("props") as Dictionary).keys()[0]))) as PackedScene).instantiate() as Node3D
-		var hold := Node3D.new()
-		hold.transform = Transform3D(Basis(prop["quat"] as Quaternion).scaled(Vector3.ONE * float(prop["scale"])), prop["pos"])
-		attach.add_child(hold)
-		hold.add_child(gun)
-		var lib: AnimationLibrary = Fig.library(String(row["figure"]))
-		for c in range(8):
-			var still: bool = c < 4
-			var clip: Animation = lib.get_animation("idle" if still else "walk")
-			var t: float = IDLE_T if still else clip.length * (0.25 if c % 2 == 0 else 0.75)
-			for src: Animation in [clip, pose]:
-				for k in range(src.get_track_count()):
-					var bone: int = sk.find_bone(String(src.track_get_path(k)).get_slice(":", 1))
-					if bone < 0:
-						continue
-					if src.track_get_type(k) == Animation.TYPE_ROTATION_3D:
-						sk.set_bone_pose_rotation(bone, src.rotation_track_interpolate(k, t if src == clip else 0.0))
-					elif src.track_get_type(k) == Animation.TYPE_POSITION_3D:
-						sk.set_bone_pose_position(bone, src.position_track_interpolate(k, t if src == clip else 0.0))
-			body.rotation_degrees.y = 90.0 * (c % 4)
-			for f in range(3):
-				await process_frame
-			var shot: Image = view.get_texture().get_image()
-			shot.convert(Image.FORMAT_RGB8)
-			sheet.blit_rect(shot, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
-		body.queue_free()
-		await process_frame
-	sheet.save_png(path)
-	print("[carry_pose] sheet %s" % path)
+	return view
 
 
-static func _family_of(id: String) -> String:
+## The thug that carries `spec`'s weapon, dressed, with the weapon where `pose` puts it in the hand.
+func _figure(spec: Dictionary, pose: Animation) -> Node3D:
+	var family: String = _family_of(spec)
+	var row: Dictionary = Mesh3D.TRIPO_BY_FAMILY[family]
+	var where: Array = row["enemy"]
+	var body: Node3D = Mesh3D._tripo_scene(ModelPaths.enemy(String(where[0]), String(where[1]), "game", String(where[2])), ModelPaths.enemy_shared(String(row["body"])))
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for s in range(mi.mesh.get_surface_count()):
+			var mat := (mi.get_active_material(s) as StandardMaterial3D).duplicate() as StandardMaterial3D
+			var map: String = String((row["maps"] as Dictionary).get(mat.resource_name, ""))
+			if map != "":
+				mat.albedo_texture = load(ModelPaths.enemy(String(where[0]), String(where[1]), "textures", map))
+			mi.set_surface_override_material(s, mat)
+	var sk := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var prop: Dictionary = (pose.get_meta("props") as Dictionary).values()[0]
+	var attach := BoneAttachment3D.new()
+	attach.bone_name = sk.get_bone_name(Kit.find_bone(sk, "RightHand"))
+	sk.add_child(attach)
+	var gun := (load(Fig.prop_model(String((pose.get_meta("props") as Dictionary).keys()[0]))) as PackedScene).instantiate() as Node3D
+	var hold := Node3D.new()
+	hold.name = "Gun"
+	hold.transform = Transform3D(Basis(prop["quat"] as Quaternion).scaled(Vector3.ONE * float(prop["scale"])), prop["pos"])
+	attach.add_child(hold)
+	hold.add_child(gun)
+	var box := AABB()
+	for node: Node in gun.find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(_under(gun, node as Node3D) * (node as MeshInstance3D).get_aabb())
+	hold.set_meta("muzzle", box.end.x)
+	return body
+
+
+## `src` at `t` written on the skeleton.
+static func _lay(sk: Skeleton3D, src: Animation, t: float) -> void:
+	for k in range(src.get_track_count()):
+		var bone: int = sk.find_bone(String(src.track_get_path(k)).get_slice(":", 1))
+		if bone < 0:
+			continue
+		if src.track_get_type(k) == Animation.TYPE_ROTATION_3D:
+			sk.set_bone_pose_rotation(bone, src.rotation_track_interpolate(k, t))
+		elif src.track_get_type(k) == Animation.TYPE_POSITION_3D:
+			sk.set_bone_pose_position(bone, src.position_track_interpolate(k, t))
+
+
+## The five thugs side by side, front above and back below, going through the holds with the game's own layer (`ActorCarryPose3D`), then walking.
+## One .jpg per frame into `dir`; run it with `--fixed-fps 30`.
+func _film(made: Array, dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var size := Vector2i(1280, 420)
+	var acts: Array = [["two_low", 1.5], ["one_up", 2.5], ["two_high", 2.0], ["one_down", 2.5], ["two_low", 2.0], ["shoulder", 2.5], ["two_high", 2.0], ["walk", 4.0]]
+	var by_thug: Dictionary = {}
+	for m: Array in made:
+		var key: String = "%s/%s" % [m[0]["figure"], m[0]["weapon"]]
+		if not by_thug.has(key):
+			by_thug[key] = {"spec": m[0], "poses": {}}
+		by_thug[key]["poses"][m[0]["hold"]] = m[1]
+	var views: Array[SubViewport] = [_view(size, 1.35), _view(size, 1.35)]
+	var cast: Array = []
+	for v in range(2):
+		for n in range(by_thug.size()):
+			var key: String = by_thug.keys()[n]
+			var poses: Dictionary = by_thug[key]["poses"]
+			var body: Node3D = _figure(by_thug[key]["spec"], poses.values()[0])
+			views[v].add_child(body)
+			body.position = Vector3(1, 0, -1).normalized() * (float(n) - 2.0) * 0.8
+			body.rotation_degrees.y = 90.0 + 180.0 * v
+			var sk := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+			var layer := Carry.new()
+			layer.load_holds(sk, poses, key)
+			sk.add_child(layer)
+			cast.append([sk, layer, Fig.library(String(by_thug[key]["spec"]["figure"]))])
+	var near: Dictionary = {}   ## "<act> <thug>" -> how near the barrel came to the middle of the head, the 1 m figure's units (the head's own half-width is about 0.06)
+	var frame: int = 0
+	var clock: float = 0.0
+	for act: Array in acts:
+		for c: Array in cast:
+			var layer := c[1] as Carry
+			var hold: String = act[0]
+			if hold == "walk":
+				hold = "two_low"
+			elif not layer.has_hold(hold):
+				hold = "one_up"
+			layer.go_to(hold, Mesh3D.CARRY_WALK_S if act[0] == "walk" else Mesh3D.CARRY_CHANGE_S)
+		for f in range(int(float(act[1]) * 30.0)):
+			for c: Array in cast:
+				var clip: Animation = (c[2] as AnimationLibrary).get_animation("walk" if act[0] == "walk" else "idle")
+				_lay(c[0], clip, fposmod(clock if act[0] != "walk" else f / 30.0, clip.length))
+			clock += 1.0 / 30.0
+			await process_frame
+			var out := Image.create(size.x, size.y * 2, false, Image.FORMAT_RGB8)
+			for v in range(2):
+				var shot: Image = views[v].get_texture().get_image()
+				shot.convert(Image.FORMAT_RGB8)
+				out.blit_rect(shot, Rect2i(Vector2i.ZERO, size), Vector2i(0, v * size.y))
+			out.save_jpg("%s/f%05d.jpg" % [dir, frame], 0.92)
+			frame += 1
+			for n in range(by_thug.size()):
+				var sk := cast[n][0] as Skeleton3D
+				var gun := sk.find_child("Gun", true, false) as Node3D
+				var head: Vector3 = sk.global_transform * (sk.get_bone_global_pose(Kit.find_bone(sk, "Head")) * Vector3(0.0, 0.06, 0.0))
+				var at: Transform3D = gun.global_transform
+				var gap: float = head.distance_to(Geometry3D.get_closest_point_to_segment(head, at.origin, at * Vector3(float(gun.get_meta("muzzle")), 0.0, 0.0)))
+				var key: String = "%s %s" % [act[0], by_thug.keys()[n]]
+				near[key] = minf(float(near.get(key, 9.0)), gap)
+	var nearest: Array = near.keys()
+	nearest.sort_custom(func(a: String, b: String) -> bool: return float(near[a]) < float(near[b]))
+	for key: String in nearest.slice(0, 5):
+		print("[carry_pose] the barrel's nearest to the head: %-40s %.3f" % [key, near[key]])
+	print("[carry_pose] film %d frames in %s" % [frame, dir])
+
+
+## `node`'s place in `top`'s own frame, out of the tree too.
+static func _under(top: Node3D, node: Node3D) -> Transform3D:
+	var at: Transform3D = node.transform
+	var up: Node = node.get_parent()
+	while up != null and up != top:
+		at = (up as Node3D).transform * at
+		up = up.get_parent()
+	return at
+
+
+static func _family_of(spec: Dictionary) -> String:
 	for family: String in Mesh3D.TRIPO_BY_FAMILY:
-		if String((Mesh3D.TRIPO_BY_FAMILY[family] as Dictionary).get("carry", "")) == id and (Mesh3D.TRIPO_BY_FAMILY[family] as Dictionary).has("body"):
+		var row: Dictionary = Mesh3D.TRIPO_BY_FAMILY[family]
+		if row.has("body") and row.get("weapon", "") == spec["weapon"] and row["figure"] == spec["figure"]:
 			return family
 	return ""

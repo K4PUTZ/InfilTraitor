@@ -147,7 +147,7 @@
  },
  "figure": "male",
  "format": "infiltraitor-pose",
- "id": "carry_dangle",
+ "id": "carry_shotgun_sawed_off_one_down",
  "props": {
   "shotgun_sawed_off": {
    "bone": "RightHand",

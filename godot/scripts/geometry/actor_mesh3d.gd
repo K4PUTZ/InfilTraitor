@@ -65,7 +65,7 @@ const RIG_BY_FAMILY := {
 ## a map gives a guard one of them by name (`actors.bodies`, `GuardEnemy.body`): the family is "_" + that name. A ponytail
 ## painted strand by strand has a map of its own (`Enemy_hair`, biker_female 2026-12-10).
 const TRIPO_BY_FAMILY := {
-	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}, "weapon": "shotgun", "carry": "shoulder"},
+	"_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}, "weapon": "shotgun"},
 	"_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_body": "enemy_biker_female_body.png", "Enemy_hair": "enemy_biker_female_hair.png"}},
 	"_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png", "Enemy_body": "enemy_biker_male_body.png"}},
 	"_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png", "Enemy_body": "enemy_soldier_male_body.png"}},
@@ -74,17 +74,22 @@ const TRIPO_BY_FAMILY := {
 	## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it.
 	## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then
 	## only its head and hands, put on that body's skeleton (`_tripo_scene`).
-	## `weapon` + `carry` (2026-12-18): the main weapon in sight and the casual pose it is held in on patrol (`pose_carry_<carry>`, tools/carry_pose.gd).
-	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off", "carry": "dangle"},
-	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun", "carry": "waist"},
-	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle", "carry": "low_ready"},
-	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun", "carry": "shoulder"},
-	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off", "carry": "upright"},
+	## `weapon` (2026-12-18): the main weapon in sight, carried casually in the holds the game set has for it (`pose_carry_<weapon>_<hold>`, tools/carry_pose.gd).
+	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off"},
+	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun"},
+	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle"},
+	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun"},
+	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off"},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6
 ## How long the arms take to leave or take up the casual carry when a one-shot starts or ends.
 const CARRY_EASE_S: float = 0.15
+## Standing at ease: how long a hold lasts, with one hand and with both (seconds, drawn between the two), and how long changing it takes; setting off, less.
+const CARRY_ONE_S := Vector2(5.0, 9.0)
+const CARRY_TWO_S := Vector2(3.0, 5.0)
+const CARRY_CHANGE_S: float = 0.8
+const CARRY_WALK_S: float = 0.4
 ## The reveal silhouette's `depth_bias` for a figure with a weapon in sight: the gun stands further off the body than an arm does, and at the shader's
 ## own 0.3 it striped the body behind it in the open. Below the 0.8 a wall half a GU away is from the figure's middle, down the camera's ray.
 const CARRY_REVEAL_DEPTH: float = 0.7
@@ -106,6 +111,7 @@ const CROUCH_CLIP := "crouch"
 ## (Director: no holster, it leaves the coat). `AIM_RAISE_S` / `AIM_LOWER_S` are the weight's travel; the gun shows from `PISTOL_SHOWN_FROM` of it.
 const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd")
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
+const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
@@ -174,7 +180,10 @@ var _figure: String = ""            ## the Tripo figure ("male" / "female"): a f
 var _held_id: String = ""            ## the weapon row whose model is in `_pistol_holder` (the family's reference until another is chosen)
 var _held_def: WeaponDef = null      ## its row: its model's place in the reference's frame (`held_rel_for`) and its muzzle
 var _held_rel: Transform3D = Transform3D.IDENTITY   ## that model's place in the holder as `_hold_model` set it: identity when a timeline of its own places it, else its row's grip on the reference
-var _carry: ActorAimPoseRef = null    ## the casual carry (`ActorPose.carry`): the arms over the idle and the walk (null: none)
+var _carry: ActorCarryPoseRef = null  ## the casual carry (`ActorPose.carry`): the arms over the idle and the walk (null: none)
+var _carry_left: float = 0.0          ## seconds until a figure standing at ease changes its hold
+var _carry_last: String = ""          ## the one-handed hold it was in last
+var _carry_rng := RandomNumberGenerator.new()
 var _carry_gun: Node3D = null         ## its weapon, in the right hand
 var _attach_id: String = ""          ## the attachment on its muzzle ("" = none)
 var _attach_def: AttachmentDef = null
@@ -369,8 +378,8 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 			source.set("dash_rise" if gait == "run" else "walk_rise", (row["rise"] as Dictionary)["start_dist"])
 		if not (row["pose_stops"] as Dictionary).is_empty():
 			source.set("dash_stop" if gait == "run" else "walk_stop", row["pose_stops"])
-	if source.carry != "" and not _tripo.is_empty():
-		_build_carry(source.carry)
+	if source.carry and not _tripo.is_empty():
+		_build_carry(source.weapon_id)
 	_build_contact_shadow(source.get_parent())
 	name = "Mesh_%s" % (source.get_parent().name if source.get_parent() != null else source.name)
 	process_priority = 100  ## after the actor has moved and the sprite has decided, this frame
@@ -580,23 +589,31 @@ func _add_arm_layer(layer: SkeletonModifier3D, after: Node = null) -> void:
 		_skeleton.move_child(layer, _head.get_index())
 
 
-## The casual carry `id` (MOVEMENT §11.6 step 11): its pose as a layer under every other one, so the arms stay on the weapon while the legs idle or walk
-## and an aim starts from them, and the weapon its `props` name in the hand. Said loudly when something is missing: the figure goes empty-handed.
+## The casual carry of the weapon `id` (ENEMIES §12.19): its holds (`pose_carry_<weapon>_<hold>` in the game set) as a layer under every other one, so the
+## arms stay on the weapon while the legs idle or walk and an aim starts from them, and the weapon their `props` name in the hand. Said loudly when
+## something is missing: the figure goes empty-handed.
 func _build_carry(id: String) -> void:
-	var pose_id: String = TripoFigureRef.POSE_PREFIX + "carry_" + id
-	var pose: Animation = _lib.get_animation(pose_id) if _lib.has_animation(pose_id) else null
-	var props: Dictionary = pose.get_meta("props", {}) if pose != null else {}
+	var poses: Dictionary = {}
+	var props: Dictionary = {}
+	for hold: String in TripoFigureRef.CARRY_HOLDS:
+		var pose_id: String = TripoFigureRef.POSE_PREFIX + "carry_%s_%s" % [id, hold]
+		if _lib.has_animation(pose_id):
+			poses[hold] = _lib.get_animation(pose_id)
+			props = (poses[hold] as Animation).get_meta("props", {})
 	var scene: PackedScene = load(TripoFigureRef.prop_model(String(props.keys()[0]))) as PackedScene if not props.is_empty() else null
 	if scene == null:
-		push_error("[ActorMesh3D] the %s game set has no '%s' with a weapon in it (carry_pose.gd, then tripo_game_clips.gd)" % [_figure, pose_id])
+		push_error("[ActorMesh3D] the %s game set has no carry of '%s' with a weapon in it (carry_pose.gd, then tripo_game_clips.gd)" % [_figure, id])
 		return
-	_carry = ActorAimPoseRef.new()
-	if not _carry.load_shared(_skeleton, [[1.0, pose]], "%s/%s" % [_rig_key, pose_id]):
+	_carry = ActorCarryPoseRef.new()
+	if not _carry.load_holds(_skeleton, poses, "%s/%s" % [_rig_key, id]):
 		_carry.free()
 		_carry = null
 		return
-	_carry.weight = 1.0
 	_add_arm_layer(_carry)
+	var owner_name: String = String(_source.get_parent().name) if _source.get_parent() != null else id
+	_carry_rng.seed = hash(owner_name + id)   ## its own: each guard changes hands in his own time, and the game's random numbers are not touched
+	_carry_next()
+	_carry_left = _carry_rng.randf_range(0.5, CARRY_ONE_S.y)
 	var placed: Dictionary = props.values()[0]
 	var attach := BoneAttachment3D.new()
 	attach.name = "CarryHand"
@@ -611,13 +628,40 @@ func _build_carry(id: String) -> void:
 	_carry_gun = attach
 
 
+## The next hold of a figure standing at ease (Director, 2026-12-18): one hand, both, the other one-handed hold, both, and so on. Walking, both hands.
+func _carry_next(walking: bool = false) -> void:
+	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder"
+	var pool: Array[String] = []
+	for hold: String in TripoFigureRef.CARRY_HOLDS:
+		if _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last and not hold.ends_with("_lift"):
+			pool.append(hold)
+	if pool.is_empty():
+		return
+	var next: String = pool[_carry_rng.randi_range(0, pool.size() - 1)]
+	if not both:
+		_carry_last = next   ## never the same one-handed hold twice running
+	_carry.go_to(next, CARRY_WALK_S if walking else CARRY_CHANGE_S)
+	var wait: Vector2 = CARRY_TWO_S if both else CARRY_ONE_S
+	_carry_left = _carry_rng.randf_range(wait.x, wait.y)
+
+
 ## A one-shot (the fall) has the whole body, the arms leaving the weapon's pose in CARRY_EASE_S; the weapon stays in the hand until the aim's own is out.
-func _update_carry() -> void:
+func _update_carry(walking: bool) -> void:
 	if _carry == null:
 		return
-	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, get_process_delta_time() / CARRY_EASE_S)
+	var delta: float = get_process_delta_time()
+	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, delta / CARRY_EASE_S)
 	_carry.active = _carry.weight > 0.0
 	_carry_gun.visible = _pistol == null or not _pistol.visible
+	if _freeze_idle:
+		return
+	if walking:
+		if not _carry.hold.begins_with("two_"):
+			_carry_next(true)
+		return
+	_carry_left -= delta
+	if _carry_left <= 0.0:
+		_carry_next()
 
 
 ## The stops of the timeline `name` as `ActorAimPose3D` reads them, from the game set's poses. [] (said) when the set lacks one.
@@ -1313,7 +1357,7 @@ func _sync() -> void:
 		_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 		_update_aim(state)
 		_update_throw(state)
-		_update_carry()
+		_update_carry(float(state["walk"]) >= 0.0)
 		_update_impact()
 	else:
 		var weapon: String = String(state["weapon"])   ## the grip the rig holds (`ActorPose.set_weapon`, the row's `held_as`)

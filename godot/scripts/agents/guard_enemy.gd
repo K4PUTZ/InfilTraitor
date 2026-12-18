@@ -506,6 +506,8 @@ func move_along_path(path: Array[Vector2i]) -> void:
 func _step_next() -> void:
 	if _path_queue.is_empty():
 		is_moving = false
+		if pose != null:
+			pose.stop_walking()
 		move_finished.emit(cell)
 		queue_redraw()
 		return
@@ -517,9 +519,10 @@ func _step_next() -> void:
 	_update_facing_angle()
 	_update_debug_label()
 	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_SINE)
-	tween.set_ease(Tween.EASE_IN_OUT)
+	## An even pace, as the agent's: an eased step would halt the legs at every cell.
 	tween.tween_property(self, "position", _cell_to_world(next_cell), _get_step_duration())
+	if pose != null:
+		tween.parallel().tween_method(pose.set_walk_phase, 0.0, 0.999, _get_step_duration())
 	await tween.finished
 	step_finished.emit(next_cell)
 	queue_redraw()
@@ -1235,8 +1238,8 @@ func attach_pose(p_room: Node) -> bool:
 		s.frame_family = family_env
 		print("[GuardEnemy] WHITE-AMBIENT-01 bracket: frame_family='%s'" % family_env)
 	var row: Dictionary = ActorMesh3D.TRIPO_BY_FAMILY.get(s.frame_family, {})
-	if row.has("carry") and s.set_weapon(String(row["weapon"])):   ## its main weapon, in sight (ENEMIES §5a)
-		s.carry = String(row["carry"])
+	if row.has("weapon") and s.set_weapon(String(row["weapon"])):   ## its main weapon, in sight (ENEMIES §5a)
+		s.carry = true
 	add_child(s)
 	if not s.setup(p_room):
 		s.queue_free()

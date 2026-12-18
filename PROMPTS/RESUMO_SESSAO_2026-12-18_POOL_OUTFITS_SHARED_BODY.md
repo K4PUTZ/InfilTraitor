@@ -19,8 +19,9 @@
   guard by more than 8/255 at the closest zoom.
 
 ## Open
-- **Weapons in the guards' hands: BUILT the same day** (ENEMIES §12.19), one casual carry each, standing and walking; his look at the
-  poses is next. After it: the passage from the carry to the aim on alert. The Moto has not been measured with the weapons on.
+- **Weapons in the guards' hands: BUILT the same day** (ENEMIES §12.19), then made to vary: four relaxed holds (five for the shotgun) that
+  change with time, one hand or both standing, both walking; the guards now walk instead of sliding. Next: his look, then the alert / search
+  poses and the pistol-only ones. The Moto has not been measured with the weapons on.
 - **biker_female has no club blow nor falls**: the one-shots of 12-14 are in the male game set only. Struck, she stays standing and the
   log says which clip is missing.
 - The old `*_LIGHT.glb` thug bodies stay in `TRIPO_BY_FAMILY`, unused by PLAYGROUND.

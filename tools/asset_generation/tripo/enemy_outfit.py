@@ -371,7 +371,7 @@ def trousers(s, belt_low, belt_high):
     kind = s["kind"]
     paint(m, base)
     ax = np.abs(X)
-    knee, ankle = J["LeftLeg"][2], J["LeftFoot"][2]
+    knee = J["LeftLeg"][2]
     leg_x = np.where(Z > knee, mix(J["LeftLeg"][0], J["LeftUpLeg"][0], np.clip((Z - knee) / (J["LeftUpLeg"][2] - knee), 0, 1)),
                      J["LeftLeg"][0])
     leg_x = np.abs(leg_x)
@@ -394,10 +394,10 @@ def trousers(s, belt_low, belt_high):
     band = m & (Z >= belt_low - 0.004)
     shade(band, 1.06)
     seam(m, belt_low - 0.004 - Z, thread, X)
-    hem = ankle + 0.014 if kind != "cargo" else ankle + 0.032
+    # no stitch line at the hem: the trousers end inside the boot, so a line at the ankle read as a scratch on the shin
+    hem = max((garments["shoes"].matrix_world @ v.co).z for v in garments["shoes"].data.vertices)   # where the boot takes over
     if kind == "cargo":        # bloused into the boot
-        shade(m & (Z < hem + 0.012) & (np.mod(np.arctan2(X - np.sign(X) * leg_x, Y) * 2.5, 1) < 0.5), 0.86)
-    seam(m, Z - hem, thread, X)
+        shade(m & (Z < hem + 0.028) & (np.mod(np.arctan2(X - np.sign(X) * leg_x, Y) * 2.5, 1) < 0.5), 0.86)
 
     waist = belt_low - 0.006
     if kind == "jeans":
@@ -443,7 +443,7 @@ def trousers(s, belt_low, belt_high):
             else:
                 seam(m & face & (Z > crotch - 0.02) & (ax < 0.07), Z - (crotch + 0.01 + ax * 0.55), thread, X)
     if kind == "uniform" and s.get("stripe"):
-        side_m = m & (NX * np.sign(X) > 0.3) & (Z > hem) & (Z < belt_low - 0.004)
+        side_m = m & (NX * np.sign(X) > 0.3) & (Z < belt_low - 0.004)
         paint(side_m & (np.abs(Y - mid_y) < 0.0045), s["stripe"])
     return low
 

@@ -48,7 +48,7 @@ def bone(name):
     return np.array(arm.matrix_world @ arm.data.bones["mixamorig:" + name].head_local)
 
 
-J = {n: bone(n) for n in ("Hips", "Spine2", "Neck", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm",
+J = {n: bone(n) for n in ("LeftToe_End", "RightFoot", "RightToe_End", "Hips", "Spine2", "Neck", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm",
                           "RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot")}
 
 
@@ -504,31 +504,45 @@ def shoes(s):
     base, sole = np.array(s["colour"], float), np.array(s["sole"], float)
     kind = s["kind"]
     paint(m, base)
-    zs, ys = Z[m], Y[m]
-    top, heel, toe = zs.max(), ys.max(), ys.min()
-    length = heel - toe
-    shoe_x = abs(J["LeftFoot"][0])
-    inx = np.abs(X) - shoe_x
+    # each shoe in its own frame: the feet splay outward, so everything runs ankle -> toe, not front to back
+    along, across = np.zeros_like(X), np.zeros_like(X)
+    for side, sign in (("Left", 1), ("Right", -1)):
+        ankle = J[side + "Foot"][:2]
+        axis = J[side + "Toe_End"][:2] - ankle
+        axis /= np.linalg.norm(axis)
+        here = X * sign > 0
+        dx, dy = X - ankle[0], Y - ankle[1]
+        along[here] = (dx * axis[0] + dy * axis[1])[here]
+        across[here] = (dx * -axis[1] + dy * axis[0])[here]
+    top, toe, heel = Z[m].max(), along[m].max(), along[m].min()
+    length = toe - heel
     upper = m & (NZ > 0.15)
     thread = np.clip(base * 2.0 + 18, 0, 255)
     sole_h = 0.011 if kind != "dress" else 0.008
-    cap = toe + length * (0.24 if kind != "dress" else 0.30)
-    seam(m & (NZ > -0.5), Y - cap, thread, X)
+    cap = toe - length * (0.24 if kind != "dress" else 0.30)
+    seam(m & (NZ > -0.5), along - cap, thread, across)
     if kind != "dress":
-        lacing = m & (NY < 0.2) & (np.abs(inx) < 0.016) & (Y > cap + 0.004) & (Y < heel - length * 0.42) & (Z > sole_h)
-        shade(lacing, 0.75)
-        run = Z + (Y - toe) * 0.6
-        for flip in (1, -1):
-            paint(lacing & (np.mod(run + flip * inx * 0.75, 0.013) < 0.0032), s["lace"])
-        for side in (-0.017, 0.017):
-            paint(m & (np.abs(inx - side) < 0.0028) & (np.mod(run, 0.013) < 0.0045) & (NY < 0.2) & (Y > cap) &
-                  (Y < heel - length * 0.42) & (Z > sole_h), (112, 108, 100))
-        seam(m & (Z > sole_h), Z - (top - 0.012), thread, X + Y)
+        first, last, step = 0.008, cap - 0.006, 0.0160
+        rows = int((last - first) / step)
+        t = (along - first) / step
+        half = mix(0.0135, 0.0105, np.clip((along - first) / (last - first), 0, 1))     # the throat narrows to the toe
+        throat = upper & (Z > sole_h) & (t > 0) & (t < rows)
+        shade(throat & (np.abs(across) < half), 0.72)                                 # the tongue
+        shade(throat & (np.abs(np.abs(across) - half - 0.0035) < 0.0012), 1.5)          # the quarters' edge
+        cell, v = np.mod(t, 1), np.clip(across / half * 0.5 + 0.5, 0, 1)
+        lace = throat & (np.abs(across) < half)
+        for diagonal in (v, 1 - v):                                                    # crossed laces
+            paint(lace & (np.abs(cell - (0.15 + 0.7 * diagonal)) < 0.075), s["lace"])
+        eyelet = np.hypot((np.abs(cell - 0.5) - 0.35) * step, np.abs(across) - half - 0.001)
+        paint(throat & (eyelet < 0.0023), (88, 84, 78))
+        seam(m & (Z > sole_h), Z - (top - 0.012), thread, along)
         if kind == "combat":
-            seam(m & (Y > heel - length * 0.34) & (Z > sole_h), Y - (heel - length * 0.34), thread, Z)
+            seam(m & (along < heel + length * 0.34) & (Z > sole_h), along - (heel + length * 0.34), thread, Z)
     else:
-        shade(upper & (Y < cap) , 1.12)
-        shade(upper & (np.abs(inx) < 0.014) & (Y > cap) & (Y < cap + 0.028) & (np.mod(Y, 0.008) < 0.002), 0.6)
+        shade(upper & (along > cap), 1.12)
+        for k in range(3):     # a dress shoe's short, tidy lacing: three thin bars under the trouser's edge
+            paint(upper & (np.abs(across) < 0.0095 - 0.001 * k) & (np.abs(along - (cap - 0.036 + 0.010 * k)) < 0.0016),
+                  base * 2.2 + 16)
     paint(m & ((Z < sole_h) | (NZ < -0.7)), sole)
     paint(m & (np.abs(Z - sole_h) < 0.0013) & (NZ > -0.7), sole * 1.9 + 14)
 
@@ -645,4 +659,11 @@ for view, deg in (("front", 0), ("three", 40), ("side", 90), ("back", 180)):
     cam.rotation_euler = (math.radians(90), 0, a)
     scene.render.filepath = os.path.abspath(f"{out_dir}/{stem}_{outfit_name}_{view}.png")
     bpy.ops.render.render(write_still=True)
+scene.render.resolution_x, scene.render.resolution_y = 1100, 560
+cam.data.ortho_scale = 0.36
+up = math.radians(38)
+cam.location = Vector((0, -math.cos(up) * 3, 0.05 + math.sin(up) * 3))
+cam.rotation_euler = (math.radians(90) - up, 0, 0)
+scene.render.filepath = os.path.abspath(f"{out_dir}/{stem}_{outfit_name}_feet.png")
+bpy.ops.render.render(write_still=True)
 print(f"{TAG} {stem} {outfit_name}: atlas {atlas_path}, coverage {used.mean():.2f}")

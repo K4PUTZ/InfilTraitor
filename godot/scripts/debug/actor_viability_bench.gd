@@ -2,8 +2,7 @@
 ##
 ## Spawns `count` copies of a candidate rig on the live 3D board, lit the board's way (`actor_mesh3d.gdshader`, exactly the
 ## conversion `ActorMesh3D._apply_board_light()` does), so a handset run measures the real material, the real skinning and the
-## real draw-call count of the candidate against the shipped agent:
-##   `agent` — `agent_live.glb`, its own `walk_shotgun` action looping (the baseline: 11 080 tris, 20 joints).
+## real draw-call count of the candidate (the first agent, the baseline until 2026-12-19, is gone; its numbers are in docs/measurements):
 ##   `agent_<light|full>_<female|male>[_nocoat]` — the Tripo Agents of ACTOR D87 / D91 (`ModelPaths.agent_rig()`): 65 Mixamo joints, the
 ##             DRESSED set only (coat, hat, the coated shirt / trousers / belt, the hat's hair), each piece its own surface. They stand in their
 ##             rest pose with the material's flat albedo (the palette and the painted head live in Blender's look, not in the glb): this measures
@@ -13,14 +12,13 @@
 ##             key baked at its value and removed (`..._NOKEYS.glb`: the same coat, no keys), so the two runs differ by the keys' cost alone.
 ##   `..._clip_<id>`: a clip on the Tripo Agent, in place. The game set's clips (`TripoFigure.GAME_CLIPS`: what the game plays, and what an APK carries)
 ##             come from its library; any other id is decoded from the bank, on the desktop only (the bank is held out of the APK).
-## Scenario op (`scenario_runner.gd`): `actor_bench <agent|agent_*> <count>`. Not a gameplay path, not part of any save.
+## Scenario op (`scenario_runner.gd`): `actor_bench <agent_*> <count>`. Not a gameplay path, not part of any save.
 ## The Quaternius modes (`quat`, `hero_*`) and the costume suffixes that went with them left on 2026-11-04: ACTOR D85 retired that line. The code is in git history,
 ## the models in `ARCHIVE/hero_sources/`; the D70-D72 prototype shaders they drove stay in `godot/shaders/`, unwired, for when those features reach the Tripo Agents.
 extends RefCounted
 
 const SHADER_PATH := "res://godot/shaders/actor_mesh3d.gdshader"
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")   ## how a Tripo Agent is dressed and which clips it plays: the game's own (`ActorMesh3D`)
-const AGENT_RIG := "res://ASSETS/ISOMETRIC/source_assets/imported_models/agent/agent_live.glb"
 ## the D99 base FULL, exported for measurement by `tools/asset_generation/tripo/tripo_export_base.py` (`%s` = FEMALE | MALE, then "" or "_NOKEYS")
 ## the corrective coat key held at 1 while each game clip plays (`ACTOR` D103, the per-clip way)
 const KEY_OF_CLIP := {"idle": "IdleFix", "walk": "WalkFix", "run": "RunFix"}
@@ -105,7 +103,10 @@ static func spawn(room: Node, model: String, count: int) -> String:
 			model = model.trim_suffix("_unmasked")
 		else:
 			break
-	var path: String = AGENT_RIG
+	if not official:
+		push_error("[ActorViabilityBench] %s: expected agent_<light|full|base>_<female|male>" % model)
+		return ""
+	var path: String = ""
 	if official:
 		var parts: PackedStringArray = model.split("_")
 		if parts.size() != 3 or not ["light", "full", "base"].has(parts[1]) or not TripoFigureRef.FIGURES.has(parts[2]):
@@ -174,10 +175,6 @@ static func spawn(room: Node, model: String, count: int) -> String:
 				if idx >= 0:
 					var sw: Array = OFFICIAL_SWING[bone_name]
 					rig.swing_bones.append([idx, sw[0], deg_to_rad(float(sw[1])), float(sw[2]), rig.skeleton.get_bone_rest(idx).basis.get_rotation_quaternion()])
-		elif model == "agent" and rig.player != null and rig.player.has_animation("walk_shotgun"):
-			rig.player.play("walk_shotgun")
-			rig.player.seek(float(i) * 0.07, true)
-			rig.player.get_animation("walk_shotgun").loop_mode = Animation.LOOP_LINEAR
 		_rigs.append(rig)
 		if i == 0:
 			joints = rig.skeleton.get_bone_count() if rig.skeleton != null else 0

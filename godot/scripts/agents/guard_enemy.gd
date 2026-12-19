@@ -34,6 +34,9 @@ const FOV_LATERAL_FALLOFF: Array[float] = [1.0, 0.50, 0.10]
 const COLOR_VISION_SMOOTH := Color(1.0, 0.9, 0.2, 0.5)
 
 const VISION_RANGE := 6
+## THE CONE'S REACH (Director, 2026-12-19): whole on the alert, whatever the state, RELAXED_REACH of it on a calm patrol. What he detects shrinks with it.
+const CONE_RANGE := 7
+const RELAXED_REACH: float = 0.4
 const STATE_PATROL := "patrol"
 const STATE_SUSPICIOUS := "suspicious"
 const STATE_ALERT := "alert"
@@ -88,11 +91,8 @@ var _los_revision: int = 0
 ## Which faction this guard serves (DESIGN_MASTER_PLAN 11.1: agency, militia, corporation). One archetype ships, and it is the Agency's;
 ## the id picks the colour of its reveal silhouette (`ActorMesh3D.REVEAL_PALETTES`).
 var faction: StringName = &"agency"
-## A field OFFICER (2026-11-08): wears the old agent's model (`ActorMesh3D` family `_officer`) instead of the rank-and-file's body (the FID's Standard, `ActorMesh3D.TRIPO_BY_FAMILY`, 2026-11-19). Only the
-## look so far; rank has no rules yet (GAMEPLAY milestone). Set by `Room._spawn_guards` from the map's `actors.officers`, before `attach_pose`.
-var officer: bool = false
 ## The BODY a map gives this guard (2026-12-02, ENEMIES_MASTER_PLAN §12.15): a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its
-## leading "_" (biker_female, biker_male, soldier_male, corp_male); "" = the rank-and-file's (or the officer's). Only the look:
+## leading "_" (biker_female, biker_male, soldier_male, corp_male); "" = the rank-and-file's. Only the look:
 ## faction and rank have no rules yet. Set by `Room._spawn_guards` from the map's `actors.bodies`, before `attach_pose`.
 var body: String = ""
 ## Knocked out (the club blow, 2026-12-13): lies where he fell, sees nothing, draws no cone. Waking, carrying and being found are undesigned.
@@ -120,6 +120,20 @@ var facing_angle_deg: float = 0.0  ## 0=UP 90=RIGHT 180=DOWN 270=LEFT
 var body_angle: float   = 0.0
 var vision_angle: float = 0.0
 const TURN_SPEED := 4.0
+## ON THE ALERT he LOOKS ABOUT (Director, 2026-12-19): his eyes go from side to side of the way he faces, this far (degrees), stay this long (seconds)
+## and cross at this speed; his trunk, his gun, his head and his cone follow them (`vision_angle`). What he DETECTS does not swing: it is the sector
+## he faces (`evaluate_detection`), so a turn's result never depends on the moment.
+const LOOK_REACH_DEG := Vector2(30.0, 60.0)
+const LOOK_STAY_S := Vector2(0.5, 1.3)
+const LOOK_RAD_S: float = 1.7
+## While he looks about the cone is worked out again only past this angle (radians), wider while his eyes cross: a cone is ~3 ms of the Moto's frame
+## (AI_MASTER_PLAN, the redraw contract), and `VisionCone3D` eases between the two.
+const LOOK_REDRAW_EPS: float = 0.015
+const LOOK_CROSSING_EPS: float = 0.1
+var _look: float = 0.0
+var _look_to: float = 0.0
+var _look_stay: float = 0.0
+var _look_rng := RandomNumberGenerator.new()   ## its own: the game's random numbers are not touched
 ## ⚠️ CAPTURE-ONLY: SNAP THE BODY AND HEAD TO THEIR TARGETS INSTEAD OF EASING.
 ##
 ## (Director, 2026-09-04: *"os guardas tem um movimento automatico no inicio do
@@ -271,7 +285,9 @@ func _process(delta: float) -> void:
 	## grid delta is available directly and needs no screen round-trip (which in
 	## an isometric projection is not a rotation at all — the 128/64 tile ratio
 	## makes it a non-uniform transform, so no constant offset could undo it).
-	var target_vision := body_angle
+	if pose != null:
+		pose.alert = state != STATE_PATROL and not knocked_out
+	var target_vision := body_angle + _look_about(delta)
 	if attention.active():
 		var grid_delta: Vector2i = attention.target_cell - cell
 		if grid_delta != Vector2i.ZERO:
@@ -305,12 +321,29 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Where his eyes are now, off the way he faces (radians). Straight ahead at ease, in a chase (he knows where the agent is) and in a frozen capture.
+func _look_about(delta: float) -> float:
+	var looking: bool = state != STATE_PATROL and state != STATE_CHASE and not knocked_out and not FREEZE_TURN
+	if not looking:
+		_look_to = 0.0
+		_look_stay = 0.0
+	elif is_equal_approx(_look, _look_to):
+		_look_stay -= delta
+		if _look_stay <= 0.0:
+			var side: float = -signf(_look_to) if _look_to != 0.0 else (1.0 if _look_rng.randf() < 0.5 else -1.0)
+			_look_to = side * deg_to_rad(_look_rng.randf_range(LOOK_REACH_DEG.x, LOOK_REACH_DEG.y))
+			_look_stay = _look_rng.randf_range(LOOK_STAY_S.x, LOOK_STAY_S.y)
+	_look = move_toward(_look, _look_to, LOOK_RAD_S * delta)
+	return _look
+
+
 ## Everything `_draw()`, `_compute_vision_smooth()` and `_draw_vision_tiles_body()` read
 ## that can change frame to frame. Explicit redraw requests elsewhere (dev vision,
 ## state entry, search queue) still call `queue_redraw()` themselves.
 func _cone_inputs_changed() -> bool:
 	var los_key := Vector3i(_los_revision, _los_blocked_cells.size(), _los_blocked_edges.size())
-	if absf(angle_difference(_cone_drawn_angle, vision_angle)) <= CONE_REDRAW_ANGLE_EPS \
+	var eps: float = CONE_REDRAW_ANGLE_EPS if is_zero_approx(_look) else (LOOK_REDRAW_EPS if is_equal_approx(_look, _look_to) else LOOK_CROSSING_EPS)
+	if absf(angle_difference(_cone_drawn_angle, vision_angle)) <= eps \
 			and _cone_drawn_facing == facing_angle_deg \
 			and _cone_drawn_cell == cell and _cone_drawn_state == state \
 			and _cone_drawn_los == los_key:
@@ -331,6 +364,7 @@ func setup(
 ) -> void:
 	visual_offset = offset
 	enemy_id = id
+	_look_rng.seed = hash(id)
 	patrol_route = route.duplicate()
 	if patrol_route.is_empty():
 		patrol_route = [Vector2i.ZERO]
@@ -375,6 +409,11 @@ func reset_to_route_start() -> void:
 	queue_redraw()
 
 
+## How far he detects now, in tiles: all of `fov_range` on the alert, RELAXED_REACH of it at ease.
+func detection_range() -> int:
+	return fov_range if state != STATE_PATROL else roundi(float(fov_range) * RELAXED_REACH)
+
+
 func evaluate_detection(
 		player_cell: Vector2i,
 		_vision_range: int = VISION_RANGE,
@@ -390,7 +429,7 @@ func evaluate_detection(
 		return {"visible": true, "severity": 2, "distance": 0, "angle_ratio": 1.0}
 
 	var dist := absi(delta.x) + absi(delta.y)
-	if dist > fov_range:
+	if dist > detection_range():
 		return {"visible": false, "severity": 0}
 
 	var to_target_angle := rad_to_deg(atan2(float(delta.x), float(-delta.y)))
@@ -555,12 +594,8 @@ func _set_facing_from_route() -> void:
 
 func _get_step_duration() -> float:
 	match state:
-		STATE_PATROL:
+		STATE_PATROL, STATE_SUSPICIOUS, STATE_ALERT, STATE_SEARCH:   ## he walks while he looks for someone (2026-12-19)
 			return PATROL_STEP_S
-		STATE_SUSPICIOUS:
-			return STEP_DURATION_BASE * 1.4
-		STATE_ALERT:
-			return STEP_DURATION_BASE * 1.0
 		STATE_CHASE:
 			return STEP_DURATION_BASE * 0.75
 	return STEP_DURATION_BASE
@@ -643,27 +678,27 @@ static func _prob_to_color(prob: float, alpha_mult: float = 1.0) -> Color:
 
 ## Returns the cone's visual parameters by guard state
 ## The visual cone is intentionally smaller than the real detection cone:
-## the player sees less than the guard perceives, creating a margin of hidden risk.
+## the player sees less than the guard perceives, creating a margin of hidden risk. `range` is in tiles, the rim half a tile short of it.
 func _get_cone_visual_params() -> Dictionary:
 	match state:
 		STATE_PATROL:
-			return {"range": 4, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
+			return {"range": CONE_RANGE * RELAXED_REACH, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
 		STATE_SUSPICIOUS:
-			return {"range": 6, "fov": 90.0, "alpha": 0.8, "prob_mult": 1.60}
+			return {"range": float(CONE_RANGE), "fov": 90.0, "alpha": 0.8, "prob_mult": 1.60}
 		STATE_ALERT:
-			return {"range": 7, "fov": 100.0, "alpha": 0.95, "prob_mult": 2.00}
+			return {"range": float(CONE_RANGE), "fov": 100.0, "alpha": 0.95, "prob_mult": 2.00}
 		STATE_CHASE:
-			return {"range": 7, "fov": 110.0, "alpha": 1.0, "prob_mult": 2.80}
+			return {"range": float(CONE_RANGE), "fov": 110.0, "alpha": 1.0, "prob_mult": 2.80}
 		STATE_SEARCH:
-			return {"range": 5, "fov": 120.0, "alpha": 0.7, "prob_mult": 0.80}
+			return {"range": float(CONE_RANGE), "fov": 120.0, "alpha": 0.7, "prob_mult": 0.80}
 	## Default (relaxed)
-	return {"range": 4, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
+	return {"range": CONE_RANGE * RELAXED_REACH, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
 
 
 ## Returns an Array of {delta: Vector2i, prob: float} for every tile in the vision cone
 func _get_cone_tiles(p_range: int = -1, p_fov: float = -1, p_facing_deg: float = -1.0) -> Array:
 	var params       := _get_cone_visual_params()
-	var vis_range: int   = p_range if p_range > 0 else int(params["range"])
+	var vis_range: int   = p_range if p_range > 0 else roundi(float(params["range"]))
 	var vis_fov: float   = p_fov if p_fov > 0 else float(params["fov"])
 	var vis_facing: float = p_facing_deg if p_facing_deg >= 0 else facing_angle_deg
 
@@ -1105,7 +1140,7 @@ func _draw_vision_tiles_body() -> void:
 	var visual_facing_deg := wrapf(rad_to_deg(vision_angle), 0.0, 360.0)
 
 	var alpha_mult: float = params["alpha"]
-	var cone_tiles  := _get_cone_tiles(params["range"], fov_degrees, visual_facing_deg)
+	var cone_tiles  := _get_cone_tiles(roundi(float(params["range"])), fov_degrees, visual_facing_deg)
 
 	## Dimensions of the full isometric diamond (256px horizontal base)
 	var hw := 128.0   ## horizontal half-width
@@ -1155,6 +1190,7 @@ func _compute_vision_smooth() -> void:
 	points.append(Vector2.ZERO)
 	colors.append(COLOR_VISION_SMOOTH)
 
+	var full: float = (float(CONE_RANGE) - 0.5) * (float(params["range"]) / float(CONE_RANGE))   ## to the rim, in tiles
 	var steps := 32   ## smoother than 24
 	var half_fov := v_fov / 2.0
 
@@ -1176,16 +1212,16 @@ func _compute_vision_smooth() -> void:
 		var effective_range := 0.0
 
 		## Compute v_range in pixels for this specific direction
-		var max_iso_vec := Vector2((gdx - gdy) * (params["range"] - 0.5) * hw, (gdx + gdy) * (params["range"] - 0.5) * hh)
+		var max_iso_vec := Vector2((gdx - gdy) * full * hw, (gdx + gdy) * full * hh)
 		var max_dist := max_iso_vec.length()
 		effective_range = max_dist
 
-		for step in range(1, params["range"] + 1):
+		for step in range(1, ceili(full + 0.5)):
 			var check_cell := cell + Vector2i(roundi(gdx * step), roundi(gdy * step))
 			if not can_see_cell(check_cell, _los_blocked_cells, _los_blocked_edges):
 				## Cut the visual range on this ray: stop at the edge (0.5 tiles away)
 				var cut_iso_vec := Vector2((gdx - gdy) * (float(step) - 0.5) * hw, (gdx + gdy) * (float(step) - 0.5) * hh)
-				effective_range = cut_iso_vec.length()
+				effective_range = minf(cut_iso_vec.length(), max_dist)
 				break
 
 		var iso_dir := Vector2(gdx - gdy, (gdx + gdy) * 0.5).normalized()
@@ -1223,7 +1259,7 @@ func attach_pose(p_room: Node) -> bool:
 	## (hair, beard, eyes, nose) to differentiate front/back. Inherits light
 	## response from test_white (ambient 0.75) to prevent the "branco virou cinza"
 	## issue. The faceless dark-suit _enemy palette remains in the repo.
-	s.frame_family = "_officer" if officer else "_enemy_white"
+	s.frame_family = "_enemy_white"
 	if not body.is_empty():
 		if ActorMesh3D.TRIPO_BY_FAMILY.has("_" + body):
 			s.frame_family = "_" + body

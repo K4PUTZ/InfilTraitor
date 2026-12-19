@@ -366,14 +366,11 @@ static func register_props(registry) -> void:
 			return { "items": [] }
 	))
 
-## `officers` (optional, added 2026-11-08): the indices into `guards` of the guards that are field OFFICERS (they wear the old agent's
-## model, `GuardEnemy.officer`); absent = every guard is a soldier. `bodies` (optional, added 2026-12-02): an index into `guards`
+## `bodies` (optional, added 2026-12-02): an index into `guards`
 ## (as a string) -> the BODY that guard wears (`GuardEnemy.body`, a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its "_");
-## absent = every guard wears the rank-and-file's. Each is kept only when present, so a map that never names one round-trips
+## absent = every guard wears the rank-and-file's. Kept only when present, so a map that never names one round-trips
 ## byte for byte.
-static func _actors_with_officers(source: Dictionary, out: Dictionary) -> Dictionary:
-	if source.has("officers"):
-		out["officers"] = source["officers"]
+static func _actors_with_bodies(source: Dictionary, out: Dictionary) -> Dictionary:
 	if source.has("bodies"):
 		out["bodies"] = source["bodies"]
 	return out
@@ -385,12 +382,12 @@ static func register_actors(registry) -> void:
 		"actors",
 		1,
 		func(fragment: Dictionary) -> Dictionary:
-			return _actors_with_officers(fragment, {
+			return _actors_with_bodies(fragment, {
 				"agent_start": fragment.get("agent_start", [0, 0]),
 				"guards": fragment.get("guards", [])
 			}),
 		func(raw: Dictionary) -> Dictionary:
-			return _actors_with_officers(raw, {
+			return _actors_with_bodies(raw, {
 				"agent_start": raw.get("agent_start", [0, 0]),
 				"guards": raw.get("guards", [])
 			}),

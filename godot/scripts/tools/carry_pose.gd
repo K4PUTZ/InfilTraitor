@@ -27,6 +27,8 @@ const HOLDS: Dictionary = {
 	"one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)},
 	## the upright gun leaned back until the barrel lies on the shoulder, in the same grip: its sights down, so neither the gun nor the wrist rolls on the way
 	"shoulder": {"only": true, "barrel": Vector3(0.0, 0.64, -0.77), "sights": Vector3(0.0, -0.77, -0.64), "wrist": Vector3(0.0, -0.005, 0.14), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way)
+	## the ALERT one (Director, 2026-12-19): the agent's own hip shot, the gun where the weapon's draw has it at its `hip` marker, against the chest
+	"hip": {"draw": "hip", "left": true},
 }
 ## figure, weapon, and what that gun needs different from the hold
 const CARRIES: Array = [
@@ -102,12 +104,16 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 	var slide := Basis(Vector3.RIGHT, deg_to_rad(float(spec.get("slide_left", 0.0))))
 	left_on_gun = Transform3D(slide, forend - slide * forend) * left_on_gun
 	## the gun where the carry wants it
-	var x: Vector3 = (spec["barrel"] as Vector3).normalized()
-	var y: Vector3 = spec["sights"]
-	y = (y - x * y.dot(x)).normalized()
-	var gun := Transform3D(Basis(x, y, x.cross(y)), Vector3.ZERO)
-	var shoulder: Vector3 = Kit.bone_global(sk, Kit.find_bone(sk, "RightArm"), idle_rots, {}).origin
-	gun.origin = shoulder + (spec["wrist"] as Vector3) - (gun * right_on_gun).origin
+	var gun: Transform3D
+	if spec.has("draw"):
+		gun = _gun_of_draw(sk, seq, figure, spec, idle_rots, Transform3D.IDENTITY if own else weapon.held_rel_for(figure))
+	else:
+		var x: Vector3 = (spec["barrel"] as Vector3).normalized()
+		var y: Vector3 = spec["sights"]
+		y = (y - x * y.dot(x)).normalized()
+		gun = Transform3D(Basis(x, y, x.cross(y)), Vector3.ZERO)
+		var shoulder: Vector3 = Kit.bone_global(sk, Kit.find_bone(sk, "RightArm"), idle_rots, {}).origin
+		gun.origin = shoulder + (spec["wrist"] as Vector3) - (gun * right_on_gun).origin
 	var out: Dictionary = {}
 	for side: String in (["Right", "Left"] if bool(spec.get("left", false)) else ["Right"]):
 		var hand: Transform3D = gun * (right_on_gun if side == "Right" else left_on_gun)
@@ -133,6 +139,25 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 	pose.set_meta("props", {weapon.id: {"bone": "RightHand", "pos": right_on_gun.affine_inverse().origin, "quat": right_on_gun.affine_inverse().basis.get_rotation_quaternion(), "scale": size}})
 	body.free()
 	return pose
+
+
+## Where the gun is at the marker `spec["draw"]` of its own draw, carried from that pose's chest to the idle's (the hold keys only the arms); the
+## elbows' poles and the clavicles are that pose's too, written into `spec` and `idle_rots`.
+static func _gun_of_draw(sk: Skeleton3D, seq: RefCounted, figure: String, spec: Dictionary, idle_rots: Dictionary, rel: Transform3D) -> Transform3D:
+	var weight: float = seq.marker_weight(String(spec["draw"]), -1.0)
+	var rots: Dictionary = idle_rots.duplicate()
+	for stop: Dictionary in seq.stops:
+		if is_equal_approx(float(stop["weight"]), weight):
+			rots.merge(Kit.bone_rotations(sk, Fig.bank_pose(figure, String(stop["id"])), 0.0), true)
+	var there: Dictionary = {}
+	var chest: int = Kit.find_bone(sk, "Spine2")
+	var carried: Transform3D = Kit.bone_global(sk, chest, idle_rots, {}) * Kit.bone_global(sk, chest, rots, there).affine_inverse()
+	for side: String in ["Right", "Left"]:
+		var at: Array = ["Arm", "ForeArm", "Hand"].map(func(b: String) -> Vector3: return Kit.bone_global(sk, Kit.find_bone(sk, side + b), rots, there).origin)
+		var clavicle: int = Kit.find_bone(sk, side + "Shoulder")
+		idle_rots[clavicle] = rots[clavicle]
+		spec["pole" if side == "Right" else "pole_left"] = carried.basis * ((at[1] - (at[0] + at[2]) * 0.5) as Vector3).normalized()
+	return (carried * Kit.bone_global(sk, Kit.find_bone(sk, seq.gun_bone()), rots, there) * (seq.at(weight) as Dictionary)["gun"] * rel).orthonormalized()
 
 
 ## How far `side`'s hand is turned about its forearm from the thumb-up of a bent elbow, in degrees: + = palm up (supination). A wrist of flesh has
@@ -266,7 +291,7 @@ static func _lay(sk: Skeleton3D, src: Animation, t: float) -> void:
 func _film(made: Array, dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var size := Vector2i(1280, 420)
-	var acts: Array = [["two_low", 1.5], ["one_up", 2.5], ["two_high", 2.0], ["one_down", 2.5], ["two_low", 2.0], ["shoulder", 2.5], ["two_high", 2.0], ["walk", 4.0]]
+	var acts: Array = [["two_low", 1.5], ["one_up", 2.5], ["two_high", 2.0], ["one_down", 2.5], ["two_low", 2.0], ["shoulder", 2.5], ["two_high", 2.0], ["hip", 2.5], ["one_down", 2.0], ["hip", 2.0], ["walk", 3.0], ["hip walk", 3.0]]
 	var by_thug: Dictionary = {}
 	for m: Array in made:
 		var key: String = "%s/%s" % [m[0]["figure"], m[0]["weapon"]]
@@ -295,15 +320,15 @@ func _film(made: Array, dir: String) -> void:
 		for c: Array in cast:
 			var layer := c[1] as Carry
 			var hold: String = act[0]
-			if hold == "walk":
-				hold = "two_low"
+			if hold.ends_with("walk"):
+				hold = "two_low" if hold == "walk" else "hip"
 			elif not layer.has_hold(hold):
 				hold = "one_up"
-			layer.go_to(hold, Mesh3D.CARRY_WALK_S if act[0] == "walk" else Mesh3D.CARRY_CHANGE_S)
+			layer.go_to(hold, Mesh3D.CARRY_WALK_S if String(act[0]).ends_with("walk") else Mesh3D.CARRY_CHANGE_S)
 		for f in range(int(float(act[1]) * 30.0)):
 			for c: Array in cast:
-				var clip: Animation = (c[2] as AnimationLibrary).get_animation("walk" if act[0] == "walk" else "idle")
-				_lay(c[0], clip, fposmod(clock if act[0] != "walk" else f / 30.0, clip.length))
+				var clip: Animation = (c[2] as AnimationLibrary).get_animation("walk" if String(act[0]).ends_with("walk") else "idle")
+				_lay(c[0], clip, fposmod(clock if not String(act[0]).ends_with("walk") else f / 30.0, clip.length))
 			clock += 1.0 / 30.0
 			await process_frame
 			var out := Image.create(size.x, size.y * 2, false, Image.FORMAT_RGB8)

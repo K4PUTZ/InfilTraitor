@@ -2,8 +2,8 @@
 ##
 ## actor_scenario.py — what N live Agents cost on a handset (ACTOR D91 / CHARACTER_MASTER_PLAN, 2026-11-01). One boot per model: PLAYGROUND, portrait, a `mark idle` segment
 ## with nothing spawned, then `actor_bench <model> <n>` and a second segment, so each run carries its own baseline (frame time, from bench_analyze's `frame.window` medians,
-## and the PSS poll). Models: `agent` (the shipped agent_live), `agent_<light|full>_<female|male>[_nocoat]` (the Tripo Agents, their own `dive` action looping).
-##     python3 tools/persistent/actor_scenario.py --device ZF524T5TG5 --uncapped --models agent,agent_light_female,agent_full_female [--count 9] [--seconds 160]
+## and the PSS poll). Models: `agent_<light|full>_<female|male>[_nocoat]` (the Tripo Agents, their own `dive` action looping).
+##     python3 tools/persistent/actor_scenario.py --device ZF524T5TG5 --uncapped --models agent_light_female,agent_full_female [--count 9] [--seconds 160]
 ## Logs land in <--out> (default docs/measurements). The device's dev_flags.cfg is removed at the end. GPU cost wants --uncapped (MAX_FPS=0).
 import argparse
 import subprocess

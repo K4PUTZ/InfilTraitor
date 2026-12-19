@@ -265,8 +265,7 @@ clips, so a coat generated on them needs keys for those alone.
   - The rank-and-file guards wear the FID's male Standard on the Tripo rig (`ENEMY_FID_MALE_LIGHT.glb`, §12.13-12.14).
   - A map can give a guard one of the four THUGS by name (`actors.bodies`, §12.15).
   - `agent_live_enemy_white.glb` is no longer read.
-  - The field officers still wear `agent_live.glb` through `ActorMesh3D.RIG_BY_FAMILY`. That is the old Agent, promoted on
-    2026-11-08: `guard_enemy.gd`'s `officer`, the map's `actors.officers`.
+  - The field officers have no body yet: the old Agent's model they wore, its rig code and `actors.officers` were deleted on 2026-12-19.
   - Rank has no rules yet (GAMEPLAY).
   - Per faction, the actor shader knows only the reveal silhouette's colours (`REVEAL_PALETTES`), not the clothes'.
   - Until 2026-11-19 the guards wore `agent_live_enemy_white.glb`: the pre-Tripo rig, 20 joints, a white blazer.
@@ -613,8 +612,8 @@ normalised): 10 971 vertices, none unweighted. The bank's `walk` plays on it in 
   Output: `ASSETS/MODELS/actors/enemies/FID/guard_male/game/ENEMY_FID_MALE_LIGHT.glb`. The stripe on the trousers and the face are not painted; a few
   collar faces at the nape still take the skin colour (hidden at the game's size).
 - **The engine:** `ActorMesh3D.TRIPO_BY_FAMILY` puts that body on the rank-and-file family (`_enemy_white`), playing the male
-  Agent's game clips; `agent_live_enemy_white.glb` is no longer read. The officers keep the old Agent's rig (`_officer`) until their
-  own body exists (§6).
+  Agent's game clips; `agent_live_enemy_white.glb` is no longer read. The officers kept the old Agent's rig until 2026-12-19,
+  when it was deleted; their own body is §6's.
 - **Checked:** PLAYGROUND's nine guards boot on it with no error; capture `capture.py --map PLAYGROUND --still guard_7 --mode detail
   --view all` (the map's automatic `guard_<n>` anchors); `verify.py smoke` green. **Not measured:** the Moto with ten actors on two
   different Tripo bodies (the memory per distinct model, §7).
@@ -1449,8 +1448,8 @@ club, a throw, guards alerted, turned and knocked out): 4 440 frames, every one 
 ### 12.19 The main weapon in hand, carried at ease on patrol (2026-12-18)
 
 The Director: *"Cria uma pose simples pra cada guarda, segurando sua arma de maneira casual no modo de ronda"*, and on the first version (one
-pose each): *"precisamos fazer eles darem uma variada nas poses conforme o tempo passa"*. These are the RELAXED poses; the alert / search ones
-and those of an enemy with only a pistol come later.
+pose each): *"precisamos fazer eles darem uma variada nas poses conforme o tempo passa"*. These are the RELAXED poses; the alert
+one is below, those of an enemy with only a pistol come later.
 
 | Hold | Hands | When | Who |
 |---|---|---|---|
@@ -1482,8 +1481,14 @@ wrong way round; with the elbow by the ribs and the hand slid 15 degrees round t
 folded the right wrist to 131 degrees and spun the gun on the way: never roll a gun in the hand between holds, lean it. The reveal silhouette's tolerance is 0.7 for a
 figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
 
-**Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). The
-faster states keep their old pace (0.10 to 0.18 s a cell) with the walk clip: their gait comes with the alert poses. A guard knocked out falls with the
-weapon in his hand (no drop). The officer (the old agent's model) left PLAYGROUND on 2026-12-18: the
-Director will not use that model any more; its rig and the `actors.officers` key are still in the code, no map names one. The Moto is unmeasured with
+**ON THE ALERT (2026-12-19).** The Director: *"vai ser a posição do HIP das armas que fizemos para os agentes, enquanto os inimigos andam e giram o
+tronco e cabeça para os lados, procurando alguma coisa"*. In every state but patrol the hold is `hip`: `carry_pose.gd` takes the gun's place
+against the chest, the elbows and the clavicles from the `hip` marker of the weapon's own draw and solves the arms in the same grip. While
+suspicious, alert or searching he looks from side to side (`GuardEnemy._look_about`); the trunk takes 55 % of it, up to 35 degrees, the gun with
+it, the head the rest (`ActorMesh3D`, the `ALERT_*` constants); he walks at the patrol's 0.56 s a cell. The cone is whole on the alert and 40 %
+at ease (`AI_MASTER_PLAN`, Guard Vision Cone).
+
+**Open.** The passage to the aim is `MOVEMENT` §11.6 step 11's. The chase keeps its old pace (0.10 s a cell) with the walk clip: it wants a run.
+Enemies with only a pistol have no poses yet. A guard knocked out falls with the
+weapon in his hand (no drop). The Moto is unmeasured with
 the weapons on.

@@ -5,11 +5,8 @@
 ## the throw and the head's grid angle — and this node reads them each frame through `ActorPose.mesh_state()` and turns
 ## them into a yaw, an action and a time. Nothing in the actor's logic knows which of the two draws it.
 ##
-## THE RIG is `tools/asset_generation/r3d_live_rig_export.py`'s: one skinned mesh, every motion a keyed action
-## (`<posture>_<weapon>_<grip>`, `walk_<weapon>`, `throw_raise_<weapon>`, `throw_release_<weapon>`), the weapons on
-## `hand_R` and the grenade on `hand_L` as `BoneAttachment3D`s. An action is never PLAYED: it is SEEKED to the fraction
-## the sprite is at, so the walk stays locked to the step's progress (one cycle per GU, D61) and the throw to the sprite's
-## own clock, which is what fires `throw_released`.
+## A clip is never PLAYED: it is SEEKED, so the walk stays locked to the ground covered and the throw to the pose's own clock, which is
+## what fires `throw_released`.
 ##
 ## LIT the board's way (`actor_mesh3d.gdshader`: no Godot light, one cell-plane fetch; Moto: 9 walking rigs +1.0 ms),
 ## its materials kept in sync by `Board3DLive.register_prop_light_material()` exactly as a prop's are.
@@ -17,9 +14,9 @@
 ## PLACED in BASE world coordinates: the feet are the sprite's 2D position through `Board3DLive.ground_point()` (the N
 ## lattice in every view), the yaw is the base grid step's, so a camera yaw turns the figure with the board for free.
 ##
-## A TRIPO AGENT (MOVEMENT MV-4, first slice, 2026-11-05; THE AGENT'S DEFAULT since 2026-11-08, the male unless `TRIPO_FIGURE=female`,
-## `none` = the old rig; guards are never affected: the soldier keeps the white rig, the officer wears the old agent's `agent_live.glb`).
-## The agent wears that LIGHT Agent instead (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and
+## THE FIGURE (MOVEMENT MV-4, 2026-11-05) is a Tripo one on the Mixamo skeleton: the agent's is the male unless `TRIPO_FIGURE=female`, a guard's is its family's
+## (`TRIPO_BY_FAMILY`). The first rig (`agent_live.glb`, 20 joints) left on 2026-12-19 with its officer. The agent wears the LIGHT Agent
+## (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and
 ## plays the game set's clips: `idle` on its own clock while the actor stands, the move clip (`TRIPO_MOVE`, `walk` by default)
 ## while it walks, phased by the GROUND it covers (one pass of the clip per its `travel_m`), so the feet do not slide at any step
 ## length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer
@@ -49,18 +46,10 @@ const CONTACT_SHADOW_SEGMENTS: int = 32
 const EYE_ABOVE_HEAD_BONE: float = 0.07
 const EYE_AHEAD_OF_HEAD_BONE: float = 0.06
 const HeadTurnRef = preload("res://godot/scripts/geometry/actor_head_turn3d.gd")
-const RIG_DIR := "res://ASSETS/ISOMETRIC/source_assets/imported_models/agent/"
-## `ActorPose.frame_family` -> the rig exported from that model. A family with no rig of its own falls back to the
-## agent's, loudly, once.
-const RIG_BY_FAMILY := {
-	"": "agent_live.glb",
-	## The field officer (2026-11-08): the old agent's model, promoted when the Tripo figure became the agent.
-	"_officer": "agent_live.glb",
-}
 ## A guard family that wears a Tripo body on the Agent's skeleton (ENEMIES_MASTER_PLAN §12.12-§12.13): the model, and the figure
 ## whose game clips it plays. `maps`: the model's material name -> its painted map in the character's textures/ folder, read by
 ## the game itself so the Director's edit of that PNG reaches the board on save (Godot reimports it); it replaces the copy inside
-## the GLB. A head and a uniform are separate maps (2026-11-20), so one head goes with any uniform. The rank-and-file guard (2026-11-19) is the FID's male Standard, retiring `agent_live_enemy_white.glb`.
+## the GLB. A head and a uniform are separate maps (2026-11-20), so one head goes with any uniform. The rank-and-file guard (2026-11-19) is the FID's male Standard, retiring the white rig.
 ## The first THUGS (ENEMIES_MASTER_PLAN §12.15, 2026-12-02) are cut from one Tripo stack and painted from their reference sheet;
 ## a map gives a guard one of them by name (`actors.bodies`, `GuardEnemy.body`): the family is "_" + that name. A ponytail
 ## painted strand by strand has a map of its own (`Enemy_hair`, biker_female 2026-12-10).
@@ -90,17 +79,23 @@ const CARRY_ONE_S := Vector2(5.0, 9.0)
 const CARRY_TWO_S := Vector2(3.0, 5.0)
 const CARRY_CHANGE_S: float = 0.8
 const CARRY_WALK_S: float = 0.4
+## On the alert (Director, 2026-12-19): the gun goes to the hip in this long, and the trunk, the gun with it, takes this share of where the figure
+## looks, up to this far; the head takes the rest.
+const CARRY_ALERT_S: float = 0.35
+const ALERT_HOLD := "hip"
+const ALERT_TRUNK_SHARE: float = 0.55
+const ALERT_TRUNK_LIMIT_DEG: float = 35.0
+const TRUNK_BONES: PackedStringArray = ["Spine", "Spine1", "Spine2"]
 ## The reveal silhouette's `depth_bias` for a figure with a weapon in sight: the gun stands further off the body than an arm does, and at the shader's
 ## own 0.3 it striped the body behind it in the open. Below the 0.8 a wall half a GU away is from the figure's middle, down the camera's ray.
 const CARRY_REVEAL_DEPTH: float = 0.7
 ## The family's `scale` (TRIPO_BY_FAMILY), 1 for every other actor.
 var _family_scale: float = 1.0
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")
-## Dev flags of the Tripo slice: which Agent every actor wears ("" = the r3d_live rig), and the clip it moves with.
+## Dev flags of the Tripo slice: which Agent the agent wears, and the clip it moves with.
 const TRIPO_FIGURE_FLAG := "TRIPO_FIGURE"
-## The Agent is the male LIGHT figure unless the flag says `female`; `none` puts the old r3d_live rig back on the agent (comparisons).
+## The Agent is the male LIGHT figure unless the flag says `female`.
 const AGENT_FIGURE_DEFAULT := "male"
-const TRIPO_FIGURE_NONE := "none"
 const TRIPO_MOVE_FLAG := "TRIPO_MOVE"
 const TRIPO_MOVE_DEFAULT := "walk"
 const TRIPO_RUN := "run"   ## the dash's clip: both AP spent on one move
@@ -156,15 +151,14 @@ var _materials: Array[ShaderMaterial] = []
 const SOURCE_MATERIAL_META := &"source_material"
 var _player: AnimationPlayer = null
 var _head: SkeletonModifier3D = null
-var _weapons: Dictionary = {}       ## weapon name -> Node3D under hand_R
-var _grenade: Node3D = null
+var _trunk: SkeletonModifier3D = null   ## the spine's part of where a figure on the alert looks (null: it carries no weapon)
+var _alert: float = 0.0                 ## how far into the alert stance the figure is, 0..1
 var _action: String = ""
 var _skeleton: Skeleton3D = null
 var _head_bone: int = -1
 var _stand_y: float = NAN            ## the height the feet rest at now (eased toward `Board3DLive.stand_height`)
 var _yaw: float = 0.0                ## the body's yaw toward its grid facing (the head's clamp is relative to it)
-var _front_yaw: float = 0.0          ## added to `_yaw` on the model: 0 for the r3d_live rig (front -Z), PI for a Tripo Agent (front +Z)
-var _tripo: String = ""              ## the Tripo Agent this actor wears ("" = the r3d_live rig)
+var _front_yaw: float = 0.0          ## added to `_yaw` on the model (`TripoFigure.FRONT_YAW`: its front is +Z)
 var _tripo_move: String = ""         ## the clip it moves with
 var _tripo_units: float = 1.0        ## world units per metre of the 1 m Tripo export (its scale on the board)
 var _aim: ActorAimPoseRef = null      ## the aim layer of a Tripo Agent (null: its game set carries no aim pose)
@@ -316,17 +310,15 @@ var reveal_faction: StringName = &"":
 	set(value):
 		reveal_faction = value
 		_apply_reveal_palette()
-static var _warned_family: Dictionary = {}
-static var _warned_action: Dictionary = {}
 
 
 ## Drive this mesh from `source`. Returns false (and logs) when the rig cannot be loaded, leaving nothing half-built.
 func setup_actor(board: Node3D, source: ActorPose) -> bool:
-	## The AGENT (family "") wears the Tripo Agent; a guard family listed in TRIPO_BY_FAMILY wears its Tripo body; the others keep
-	## the rig of their own family (the officer).
+	## The AGENT (family "") wears the Tripo Agent; a guard its family's body (TRIPO_BY_FAMILY).
+	if source.frame_family != "" and not TRIPO_BY_FAMILY.has(source.frame_family):
+		push_error("[ActorMesh3D] no figure for the family '%s' (have %s)" % [source.frame_family, TRIPO_BY_FAMILY.keys()])
+		return false
 	var tripo: String = _dev_value(TRIPO_FIGURE_FLAG, AGENT_FIGURE_DEFAULT) if source.frame_family.is_empty() else ""
-	if tripo == TRIPO_FIGURE_NONE:
-		tripo = ""
 	var tripo_rig: String = ""
 	var tripo_body: String = ""
 	if TRIPO_BY_FAMILY.has(source.frame_family):
@@ -336,39 +328,28 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 		tripo_rig = ModelPaths.enemy(String(where[0]), String(where[1]), "game", String(where[2]))
 		tripo_body = ModelPaths.enemy_shared(String(row["body"])) if row.has("body") else ""
 		_family_scale = float(row.get("scale", 1.0))
-	if not tripo.is_empty():
-		if not TripoFigureRef.FIGURES.has(tripo):
-			push_error("[ActorMesh3D] %s=%s: expected one of %s" % [TRIPO_FIGURE_FLAG, tripo, TripoFigureRef.FIGURES])
-			return false
-		if not _load_tripo(board, tripo, _dev_value(TRIPO_MOVE_FLAG, TRIPO_MOVE_DEFAULT), tripo_rig, tripo_body):
-			return false
-		if TRIPO_BY_FAMILY.has(source.frame_family) and TRIPO_BY_FAMILY[source.frame_family].has("maps"):
-			var where_t: Array = TRIPO_BY_FAMILY[source.frame_family]["enemy"]
-			var maps: Dictionary = TRIPO_BY_FAMILY[source.frame_family]["maps"]
-			for m: ShaderMaterial in _materials:
-				var src_name: String = String(m.get_meta(SOURCE_MATERIAL_META, ""))
-				if not src_name.begins_with("Enemy_"):
-					continue   ## what it carries (the weapon) keeps its own texture
-				if not maps.has(src_name):
-					push_error("[ActorMesh3D] %s: material %s has no map in %s" % [source.frame_family, src_name, maps.keys()])
-					return false
-				var map_path: String = ModelPaths.enemy(String(where_t[0]), String(where_t[1]), "textures", String(maps[src_name]))
-				var map := load(map_path) as Texture2D
-				if map == null:
-					push_error("[ActorMesh3D] %s: map %s missing" % [source.frame_family, map_path])
-					return false
-				m.set_shader_parameter("albedo_tex", map)
-				m.set_shader_parameter("has_tex", 1.0)
-	else:
-		var family: String = source.frame_family
-		var file: String = String(RIG_BY_FAMILY.get(family, ""))
-		if file.is_empty():
-			file = String(RIG_BY_FAMILY[""])
-			if not _warned_family.has(family):
-				_warned_family[family] = true
-				push_warning("[ActorMesh3D] no live rig for family '%s' — it wears the agent's (export one with P2_MODEL)" % family)
-		if not _load_rig(board, RIG_DIR + file):
-			return false
+	if not TripoFigureRef.FIGURES.has(tripo):
+		push_error("[ActorMesh3D] %s=%s: expected one of %s" % [TRIPO_FIGURE_FLAG, tripo, TripoFigureRef.FIGURES])
+		return false
+	if not _load_tripo(board, tripo, _dev_value(TRIPO_MOVE_FLAG, TRIPO_MOVE_DEFAULT), tripo_rig, tripo_body):
+		return false
+	if TRIPO_BY_FAMILY.has(source.frame_family) and TRIPO_BY_FAMILY[source.frame_family].has("maps"):
+		var where_t: Array = TRIPO_BY_FAMILY[source.frame_family]["enemy"]
+		var maps: Dictionary = TRIPO_BY_FAMILY[source.frame_family]["maps"]
+		for m: ShaderMaterial in _materials:
+			var src_name: String = String(m.get_meta(SOURCE_MATERIAL_META, ""))
+			if not src_name.begins_with("Enemy_"):
+				continue   ## what it carries (the weapon) keeps its own texture
+			if not maps.has(src_name):
+				push_error("[ActorMesh3D] %s: material %s has no map in %s" % [source.frame_family, src_name, maps.keys()])
+				return false
+			var map_path: String = ModelPaths.enemy(String(where_t[0]), String(where_t[1]), "textures", String(maps[src_name]))
+			var map := load(map_path) as Texture2D
+			if map == null:
+				push_error("[ActorMesh3D] %s: map %s missing" % [source.frame_family, map_path])
+				return false
+			m.set_shader_parameter("albedo_tex", map)
+			m.set_shader_parameter("has_tex", 1.0)
 	_source = source
 	for gait: String in _gaits:
 		var row: Dictionary = _gaits[gait]
@@ -378,46 +359,12 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 			source.set("dash_rise" if gait == "run" else "walk_rise", (row["rise"] as Dictionary)["start_dist"])
 		if not (row["pose_stops"] as Dictionary).is_empty():
 			source.set("dash_stop" if gait == "run" else "walk_stop", row["pose_stops"])
-	if source.carry and not _tripo.is_empty():
+	if source.carry:
 		_build_carry(source.weapon_id)
 	_build_contact_shadow(source.get_parent())
 	name = "Mesh_%s" % (source.get_parent().name if source.get_parent() != null else source.name)
 	process_priority = 100  ## after the actor has moved and the sprite has decided, this frame
 	_sync()
-	return true
-
-
-func _load_rig(board: Node3D, path: String) -> bool:
-	var scene := load(path) as PackedScene
-	if scene == null:
-		push_error("[ActorMesh3D] cannot load the rig %s (run tools/asset_generation/r3d_live_rig_export.py)" % path)
-		return false
-	var body := scene.instantiate() as Node3D
-	var players := body.find_children("*", "AnimationPlayer", true, false)
-	if players.is_empty():
-		push_error("[ActorMesh3D] %s has no AnimationPlayer — re-export the rig" % path)
-		body.free()
-		return false
-	_board = board
-	_body = body
-	_body.scale = Vector3.ONE * METRES_TO_UNITS
-	add_child(_body)
-	_apply_board_light(_body)
-	_player = players[0] as AnimationPlayer
-	_seek_only(_player)
-	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
-	if not skeletons.is_empty():
-		_skeleton = skeletons[0] as Skeleton3D
-		_head_bone = _skeleton.find_bone("head")
-		_head = HeadTurnRef.new()
-		(skeletons[0] as Skeleton3D).add_child(_head)
-	for attachment in _body.find_children("*", "BoneAttachment3D", true, false):
-		var bone: String = (attachment as BoneAttachment3D).bone_name
-		for child in attachment.get_children():
-			if bone == "hand_R" and String(child.name).begins_with("Weapon_"):
-				_weapons[String(child.name).trim_prefix("Weapon_")] = child
-			elif bone == "hand_L":
-				_grenade = child
 	return true
 
 
@@ -472,7 +419,6 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	var skeletons := body.find_children("*", "Skeleton3D", true, false)
 	_board = board
 	_body = body
-	_tripo = figure
 	_tripo_move = move_clip
 	_front_yaw = TripoFigureRef.FRONT_YAW
 	_tripo_units = TripoFigureRef.WORLD_SCALE * _family_scale
@@ -502,7 +448,7 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 		_build_arms()
 	if _head_bone >= 0:
 		_head = HeadTurnRef.new()
-		_head.set("bone_name", _skeleton.get_bone_name(_head_bone))
+		_head.set("bones", PackedInt32Array([_head_bone]))
 		_skeleton.add_child(_head)
 	TripoFigureRef.dress_coat(_body, _skeleton, true, true)
 	if _coat != null:
@@ -610,6 +556,10 @@ func _build_carry(id: String) -> void:
 		_carry = null
 		return
 	_add_arm_layer(_carry)
+	_trunk = HeadTurnRef.new()
+	for bone: String in TRUNK_BONES:
+		_trunk.bones.append(TripoFigureRef.find_bone(_skeleton, bone))
+	_add_arm_layer(_trunk)
 	var owner_name: String = String(_source.get_parent().name) if _source.get_parent() != null else id
 	_carry_rng.seed = hash(owner_name + id)   ## its own: each guard changes hands in his own time, and the game's random numbers are not touched
 	_carry_next()
@@ -630,10 +580,10 @@ func _build_carry(id: String) -> void:
 
 ## The next hold of a figure standing at ease (Director, 2026-12-18): one hand, both, the other one-handed hold, both, and so on. Walking, both hands.
 func _carry_next(walking: bool = false) -> void:
-	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder"
+	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder" or _carry.hold == ALERT_HOLD
 	var pool: Array[String] = []
 	for hold: String in TripoFigureRef.CARRY_HOLDS:
-		if _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last:
+		if hold != ALERT_HOLD and _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last:
 			pool.append(hold)
 	if pool.is_empty():
 		return
@@ -653,6 +603,10 @@ func _update_carry(walking: bool) -> void:
 	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, delta / CARRY_EASE_S)
 	_carry.active = _carry.weight > 0.0
 	_carry_gun.visible = _pistol == null or not _pistol.visible
+	_alert = move_toward(_alert, 1.0 if _source.alert else 0.0, delta / CARRY_ALERT_S)
+	if _source.alert:
+		_carry.go_to(ALERT_HOLD, CARRY_ALERT_S)
+		return
 	if _freeze_idle:
 		return
 	if walking:
@@ -1292,9 +1246,7 @@ func _dev_value(flag_name: String, fallback: String) -> String:
 func hand_grenade_world() -> Vector3:
 	if _throw_grenade != null and _throw_grenade.visible and _throw_grenade_holder.is_inside_tree():
 		return _throw_grenade_holder.global_position
-	if _grenade == null or not _grenade.visible or not _grenade.is_inside_tree():
-		return Vector3(INF, INF, INF)
-	return _grenade.global_position
+	return Vector3(INF, INF, INF)
 
 
 func _process(_delta: float) -> void:
@@ -1351,33 +1303,13 @@ func _sync() -> void:
 	_facing_aim = not aiming or tapping or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
 	_body.rotation.y = _shown_yaw + _front_yaw
 	var body_yaw: float = _shown_yaw
-	if not _tripo.is_empty():
-		if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
-			_build_arms()
-		_show_tripo(float(state["walk"]) >= 0.0, ground, state)
-		_update_aim(state)
-		_update_throw(state)
-		_update_carry(float(state["walk"]) >= 0.0)
-		_update_impact()
-	else:
-		var weapon: String = String(state["weapon"])   ## the grip the rig holds (`ActorPose.set_weapon`, the row's `held_as`)
-		for held: String in _weapons:
-			(_weapons[held] as Node3D).visible = held == weapon
-		var throw_seq: String = state["throw"]
-		var u: float = 0.0
-		var action: String
-		if throw_seq != "":
-			action = "throw_%s_%s" % [throw_seq, weapon]
-			u = float(state["throw_u"])
-		elif float(state["walk"]) >= 0.0:
-			action = "walk_%s" % weapon
-			u = float(state["walk"])
-		else:
-			action = "%s_%s_%s" % [state["posture"], weapon, "aimed" if String(state["grip"]) == "_aimed" else "lowered"]
-		if _grenade != null:
-			_grenade.visible = throw_seq == ActorPose.THROW_RAISE \
-				or (throw_seq == ActorPose.THROW_RELEASE and u < ActorPose.THROW_RELEASE_FRACTION)
-		_show_or_fallback(action, u, weapon)
+	if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
+		_build_arms()
+	_show_tripo(float(state["walk"]) >= 0.0, ground, state)
+	_update_aim(state)
+	_update_throw(state)
+	_update_carry(float(state["walk"]) >= 0.0)
+	_update_impact()
 	if _head != null:
 		var head: float = float(state["head"])
 		var head_yaw: float = 0.0
@@ -1386,7 +1318,14 @@ func _sync() -> void:
 			var rad: float = deg_to_rad(head)
 			var want: float = yaw_for_direction(Vector2(sin(rad), -cos(rad)))
 			var limit: float = deg_to_rad(ActorPose.HEAD_YAW_LIMIT_DEG)
-			head_yaw = clampf(wrapf(want - body_yaw, -PI, PI), -limit, limit)
+			head_yaw = wrapf(want - body_yaw, -PI, PI)
+			if _trunk != null:
+				var most: float = deg_to_rad(ALERT_TRUNK_LIMIT_DEG)
+				var trunk_yaw: float = clampf(head_yaw * ALERT_TRUNK_SHARE, -most, most) * smoothstep(0.0, 1.0, _alert) * _carry.weight
+				_trunk.set("yaw", trunk_yaw)
+				_trunk.active = not is_zero_approx(trunk_yaw)
+				head_yaw -= trunk_yaw
+			head_yaw = clampf(head_yaw, -limit, limit)
 		_head.set("yaw", head_yaw)
 		_head.active = not is_zero_approx(head_yaw)
 
@@ -1420,30 +1359,6 @@ func eye_position(forward: Vector3) -> Vector3:
 ## world +X, grid y is world +Z (`Board3DLive.ground_point()`).
 static func yaw_for_direction(dir: Vector2) -> float:
 	return atan2(-dir.x, -dir.y)
-
-
-func _show(action: String, u: float) -> void:
-	if action != _action:
-		if not _player.has_animation(action):
-			if not _warned_action.has("!" + action):
-				_warned_action["!" + action] = true
-				push_error("[ActorMesh3D] the rig has no '%s' action, not even the fallback — re-export it" % action)
-			return
-		_action = action
-		_player.play(action)
-	_player.seek(clampf(u, 0.0, 1.0) * _player.current_animation_length, true)
-
-
-## `_show()` for an action the rig may lack: a missing one is said ONCE (it would otherwise log every frame) and the
-## figure falls back to standing with the lowered grip, which every rig has.
-func _show_or_fallback(action: String, u: float, weapon: String) -> void:
-	if _player.has_animation(action):
-		_show(action, u)
-		return
-	if not _warned_action.has(action):
-		_warned_action[action] = true
-		push_warning("[ActorMesh3D] the rig has no '%s' action — showing standing; re-export it with r3d_live_rig_export.py" % action)
-	_show("standing_%s_lowered" % weapon, 0.0)
 
 
 ## The Tripo Agent's clip this frame: the move clip while the actor walks, phased by the ground it has covered (`ground`: the feet
@@ -1634,7 +1549,7 @@ func _plan_stop(length: float, started: bool, dash: bool) -> void:
 				_stop_side = side
 	if _source != null:
 		_source.stop_side = _stop_side
-	print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_tripo, "dash" if dash else "walk", length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
+	print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_figure, "dash" if dash else "walk", length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
 
 
 ## The coat keys of a move: the passage's own per frame (a start or a stop), else the gait's corrective key held (none while standing but the idle's).

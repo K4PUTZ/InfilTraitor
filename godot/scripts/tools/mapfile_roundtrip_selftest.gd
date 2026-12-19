@@ -28,8 +28,6 @@ func _init() -> void:
 		all_pass = false
 	if not _test_roofs_section():
 		all_pass = false
-	if not _test_actors_officers():
-		all_pass = false
 	if not _test_actors_bodies():
 		all_pass = false
 
@@ -40,47 +38,6 @@ func _init() -> void:
 		print("MAPFILE ROUNDTRIP: SOME TESTS FAILED")
 	print("=".repeat(70) + "\n")
 	quit(0 if all_pass else 1)
-
-## Test 6 (2026-11-08): `actors.officers` (the indices into `guards` of the field officers) survives a save and a load, and a map that never names one does NOT
-## gain the key (it round-trips byte for byte). JSON numbers come back as floats: the compiler compares as ints (`MapCompiler._build_enemy_defs`).
-func _test_actors_officers() -> bool:
-	print("[TEST 6] actors.officers: kept when present, absent when not\n")
-	var registry = MapSectionRegistryClass.new()
-	MapSectionsV1Class.register_all(registry)
-	var service = MapFileServiceClass.new(registry)
-	var path: String = "user://test_officers.map.json"
-	var base = {"id": "OFFICERS_MAP", "meta": {"title": "Officers"}, "sections": {
-		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
-		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]], [[6, 6], [7, 6]]], "officers": [1]},
-	}}
-	var saved = service.save_file(path, base)
-	if not saved["ok"]:
-		print("  ✗ save failed: %s" % saved["errors"])
-		return false
-	var loaded = service.load_file(path)
-	if not loaded["ok"]:
-		print("  ✗ load failed: %s" % loaded["errors"])
-		return false
-	var actors: Dictionary = loaded["spec"]["sections"]["actors"]
-	var officers: Array = actors.get("officers", [])
-	if officers.size() != 1 or int(officers[0]) != 1:
-		print("  ✗ officers did not survive: %s" % [actors])
-		return false
-	print("  ✓ officers [1] survived the save and the load")
-	var plain = {"id": "NO_OFFICERS_MAP", "meta": {"title": "Plain"}, "sections": {
-		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
-		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]]]},
-	}}
-	service.save_file(path, plain)
-	var reloaded = service.load_file(path)
-	DirAccess.remove_absolute(path)
-	if not reloaded["ok"] or (reloaded["spec"]["sections"]["actors"] as Dictionary).has("officers"):
-		print("  ✗ a map with no officers gained the key: %s" % [reloaded["spec"]["sections"]["actors"]])
-		return false
-	print("  ✓ a map with no officers gains no key")
-	print("  PASS: actors_officers\n")
-	return true
-
 
 ## Test 7 (2026-12-02): `actors.bodies` (an index into `guards`, as a string -> the body that guard wears, ENEMIES §12.15) survives a
 ## save and a load, a map that never names one does NOT gain the key, and the compiler hands each guard its body (the others none).
@@ -108,7 +65,7 @@ func _test_actors_bodies() -> bool:
 		return false
 	print("  ✓ bodies {1: biker_female} survived the save and the load")
 	var defs: Array[Dictionary] = MapCompiler._build_enemy_defs([[Vector2i(3, 3), Vector2i(4, 3)], [Vector2i(6, 6), Vector2i(7, 6)]],
-			Vector2i.ZERO, Vector2i(1, 1), {}, Vector2i(20, 15), [], bodies)
+			Vector2i.ZERO, Vector2i(1, 1), {}, Vector2i(20, 15), bodies)
 	if defs.size() != 2 or String(defs[0]["body"]) != "" or String(defs[1]["body"]) != "biker_female":
 		print("  ✗ the compiler's defs carry the wrong bodies: %s" % [defs.map(func(d: Dictionary) -> String: return String(d["body"]))])
 		return false

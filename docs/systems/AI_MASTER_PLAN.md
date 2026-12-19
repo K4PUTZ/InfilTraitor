@@ -128,9 +128,9 @@ FOV_LATERAL_FALLOFF: [1.0, 0.50, 0.10]
 
 **State-Based Detection Multipliers:**
 ```
-patrol:     0.55× (range 4, fov 70°,  alpha 0.40)
-suspicious: 1.60× (range 6, fov 90°,  alpha 0.80)
-search:     0.80× (range 5, fov 120°, alpha 0.70)
+patrol:     0.55× (range 2.8, fov 70°,  alpha 0.40)
+suspicious: 1.60× (range 7, fov 90°,  alpha 0.80)
+search:     0.80× (range 7, fov 120°, alpha 0.70)
 alert:      2.00× (range 7, fov 100°, alpha 0.95)
 chase:      2.80× (range 7, fov 110°, alpha 1.00)
 ```
@@ -177,11 +177,16 @@ Vector-based, per-tile, color-coded by detection probability (red = high risk �
 
 | State | Range | FOV | Alpha | Color Mode |
 |-------|-------|-----|-------|-----------|
-| Patrol | 4 tiles | 70° | 0.40 | Blue (low) → Green (medium) |
-| Suspicious | 6 tiles | 90° | 0.80 | Yellow (medium) |
-| Search | 5 tiles | 120° | 0.70 | Yellow-Orange (medium-high) |
+| Patrol | 2.8 tiles (40 %) | 70° | 0.40 | Blue (low) → Green (medium) |
+| Suspicious | 7 tiles | 90° | 0.80 | Yellow (medium) |
+| Search | 7 tiles | 120° | 0.70 | Yellow-Orange (medium-high) |
 | Alert | 7 tiles | 100° | 0.95 | Orange (high) |
 | Chase | 7 tiles | 110° | 1.00 | Red (highest) |
+
+**The reach (Director, 2026-12-19): whole on the alert, 40 % of it on a calm patrol** (`CONE_RANGE`, `RELAXED_REACH`). What he detects shrinks
+with it: 3 tiles on patrol instead of 8 (`detection_range()`). **He looks about** while suspicious, alert or searching (`_look_about`): the eyes
+swing 30-60 degrees to each side, and the trunk, the gun, the head and the drawn cone follow. ⚠️ The DETECTED sector does not swing: it stays
+on the way he faces (90 degrees), so a turn's result never depends on the moment; whether it should is GAMEPLAY's.
 
 **Redraw contract (DIAG-12, 2026-09-12).** The cone is redrawn only when what it
 draws changed — `GuardEnemy._cone_inputs_changed()` keys on `vision_angle` (beyond

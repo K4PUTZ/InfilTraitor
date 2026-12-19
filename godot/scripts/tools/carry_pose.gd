@@ -57,7 +57,7 @@ const STOWS: Dictionary = {
 		"lift": {"at": Vector3(0.020, -0.030, 0.145), "barrel": Vector3(0.93, -0.30, 0.20), "sights": Vector3(0.28, 0.95, 0.0), "pole": Vector3(-0.8, -0.6, 0.1)}},
 	"front": {"on": "Hips", "at": Vector3(-0.080, 0.086, 0.055), "barrel": Vector3(0.18, -0.86, -0.46), "sights": Vector3(0.93, 0.0, 0.37), "pole": Vector3(-1.0, -0.05, -0.1),
 		"lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}},
-	"back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.65, 0.12, -0.75),
+	"back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.80, -0.50, -0.45),
 		"lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}},
 }
 const FOREND_FROM_PALM: float = 0.02   ## the 1 m figure's units

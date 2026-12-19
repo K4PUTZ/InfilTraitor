@@ -26,4 +26,4 @@
 - **biker_female has no club blow nor falls**: the one-shots of 12-14 are in the male game set only. Struck, she stays standing and the
   log says which clip is missing.
 - The old `*_LIGHT.glb` thug bodies stay in `TRIPO_BY_FAMILY`, unused by PLAYGROUND.
-- The officer (guard 5) still draws the old rig (11 surfaces, ~16 000 vertices); his model is a later step of ENEMIES.
+- The officer (guard 5) left PLAYGROUND and the old rig was deleted later on (`RESUMO_SESSAO_2026-12-19_GUARDS_HOLDS_ALERT_PISTOLS.md`).

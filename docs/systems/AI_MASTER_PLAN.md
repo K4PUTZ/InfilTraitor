@@ -186,7 +186,12 @@ Vector-based, per-tile, color-coded by detection probability (red = high risk �
 **The reach (Director, 2026-12-19): whole on the alert, 40 % of it on a calm patrol** (`CONE_RANGE`, `RELAXED_REACH`). What he detects shrinks
 with it: 3 tiles on patrol instead of 8 (`detection_range()`). **He looks about** while suspicious, alert or searching (`_look_about`): the eyes
 swing 30-60 degrees to each side, and the trunk, the gun, the head and the drawn cone follow. ⚠️ The DETECTED sector does not swing: it stays
-on the way he faces (90 degrees), so a turn's result never depends on the moment; whether it should is GAMEPLAY's.
+on the way he faces (90 degrees), so a turn's result never depends on the moment; whether it should is GAMEPLAY's. The Director finds the
+alert's cone too big (2026-12-19): its size is worked out again at the GAMEPLAY milestone.
+
+**A guard with a pistol (2026-12-19).** In alert or chase with the agent in sight he raises it to the aim and follows him (`GuardEnemy.aim_cell`); in
+the enemies' turn he then fires one round instead of walking (`EnemyPhaseController.shoot`). The shot is only drawn so far: no damage, no noise
+(`ENEMIES_MASTER_PLAN` §12.20).
 
 **Redraw contract (DIAG-12, 2026-09-12).** The cone is redrawn only when what it
 draws changed — `GuardEnemy._cone_inputs_changed()` keys on `vision_angle` (beyond

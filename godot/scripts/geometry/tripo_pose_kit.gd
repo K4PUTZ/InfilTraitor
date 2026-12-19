@@ -48,9 +48,15 @@ static func bone_global(skeleton: Skeleton3D, bone: int, rots: Dictionary, cache
 	return global
 
 
-## Bends the leg above `foot` so its ankle rides `height` straight up, the foot keeping its orientation in space: a two-bone IK on the thigh and the shin, the knee staying in the plane
-## it bends in. `rots` (bone -> local rotation) is changed in place. False, and `rots` untouched, when the leg cannot reach or has no bend to work with.
+## Bends the leg above `foot` so its ankle rides `height` straight up, the foot keeping its orientation in space (`reach`).
 static func lift_foot(skeleton: Skeleton3D, foot: int, rots: Dictionary, height: float) -> bool:
+	var at: Transform3D = bone_global(skeleton, foot, rots, {})
+	return reach(skeleton, foot, rots, Transform3D(at.basis, at.origin + Vector3.UP * height))
+
+
+## Bends the limb above `foot` (or a hand) so that bone takes the place and the orientation `to` (as `bone_global` gives them): a two-bone IK on the thigh and the shin, the knee staying
+## in the plane it bends in. `rots` (bone -> local rotation) is changed in place. False, and `rots` untouched, when the limb cannot reach or has no bend to work with.
+static func reach(skeleton: Skeleton3D, foot: int, rots: Dictionary, to: Transform3D) -> bool:
 	var shin: int = skeleton.get_bone_parent(foot)
 	var thigh: int = skeleton.get_bone_parent(shin) if shin >= 0 else -1
 	if thigh < 0:
@@ -62,17 +68,17 @@ static func lift_foot(skeleton: Skeleton3D, foot: int, rots: Dictionary, height:
 	var hip: Vector3 = g_thigh.origin
 	var knee: Vector3 = g_shin.origin
 	var ankle: Vector3 = g_foot.origin
-	var target: Vector3 = ankle + Vector3.UP * height
+	var target: Vector3 = to.origin
 	var upper: float = hip.distance_to(knee)
 	var lower: float = knee.distance_to(ankle)
-	var reach: float = hip.distance_to(target)
-	if reach >= upper + lower or reach <= absf(upper - lower):
+	var far: float = hip.distance_to(target)
+	if far >= upper + lower or far <= absf(upper - lower):
 		return false
-	var axis: Vector3 = (target - hip) / reach
+	var axis: Vector3 = (target - hip) / far
 	var bend: Vector3 = (knee - hip) - axis * (knee - hip).dot(axis)
 	if bend.length_squared() < 1e-10:
 		return false
-	var along: float = (upper * upper + reach * reach - lower * lower) / (2.0 * reach)
+	var along: float = (upper * upper + far * far - lower * lower) / (2.0 * far)
 	var new_knee: Vector3 = hip + axis * along + bend.normalized() * sqrt(maxf(upper * upper - along * along, 0.0))
 	var swing_thigh := Quaternion((knee - hip).normalized(), (new_knee - hip).normalized())
 	var carried_ankle: Vector3 = hip + swing_thigh * (ankle - hip)
@@ -83,7 +89,7 @@ static func lift_foot(skeleton: Skeleton3D, foot: int, rots: Dictionary, height:
 	var parent_q: Quaternion = bone_global(skeleton, parent, rots, cache).basis.get_rotation_quaternion() if parent >= 0 else Quaternion.IDENTITY
 	rots[thigh] = (parent_q.inverse() * thigh_q).normalized()
 	rots[shin] = (thigh_q.inverse() * shin_q).normalized()
-	rots[foot] = (shin_q.inverse() * g_foot.basis.get_rotation_quaternion()).normalized()
+	rots[foot] = (shin_q.inverse() * to.basis.get_rotation_quaternion()).normalized()
 	return true
 
 

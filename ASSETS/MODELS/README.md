@@ -14,7 +14,8 @@
       enemies/shared/work/  the head bench (ignored)
       enemies/shared/game/  POOL_BODY_<FIG>.glb, the one clothed body every pool thug of a figure wears; each thug's own
                             game/ENEMY_<CHARACTER>_POOL.glb is only its head and hands. Both are written by
-                            tools/asset_generation/tripo/enemy_pool_pack.py from the whole models in <character>/work/ (2026-12-18)
+                            tools/asset_generation/tripo/enemy_pool_pack.py from the whole models in <character>/work/ (2026-12-18).
+                            HOLSTER_<BELT|ARMPIT>_<FIG>.glb, worn on it: tools/asset_generation/weapons/holsters.py (2026-12-19)
     props/                  Tripo's prop and gadget generations, raw, split and zoned (was sources/tripo_props*; ignored)
     history/                earlier steps (ignored)
 

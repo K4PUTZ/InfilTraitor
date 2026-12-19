@@ -36,8 +36,30 @@ const CARRIES: Array = [
 	["male", "assault_rifle", {}],
 	["male", "shotgun_sawed_off", {}],
 	["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}],
+	["male", "pistol", {"one_down": {"barrel": Vector3(0.10, -0.94, 0.30), "sights": Vector3(0.0, 0.30, 0.95)}}],
+	["female", "pistol", {}],
 	["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}],
 ]
+## THE PISTOLS (Director, 2026-12-19), solved once a figure on the family's reference gun: any other pistol sits in the same hand by its row's `held_like`.
+## `low` is the ALERT one: the aim's own two-handed grip, the muzzle to the floor ahead.
+const PISTOL_HOLDS: Dictionary = {
+	"one_down": {"barrel": Vector3(-0.04, -0.97, 0.22), "sights": Vector3(0.0, 0.22, 0.97), "wrist": Vector3(-0.07, -0.272, 0.03), "pole": Vector3(-0.3, 0.0, -1.0)},
+	"one_up": {"barrel": Vector3(-0.12, 0.99, 0.05), "sights": Vector3(0.0, 0.05, -0.99), "wrist": Vector3(-0.06, -0.02, 0.075), "pole": Vector3(0.1, -1.0, 0.05)},
+	"low": {"barrel": Vector3(0.03, -0.80, 0.60), "sights": Vector3(0.0, 0.60, 0.80), "wrist": Vector3(0.075, -0.205, 0.155), "pole": Vector3(-0.8, -0.5, -0.3), "pole_left": Vector3(0.8, -0.5, -0.3), "left": true},
+}
+## Where a pistol is when no hand holds it (`TripoFigure.STOW_PLACES`): its grip `at` from the joint `on`, its barrel and its sights. Each place gives two
+## holds: `reach_<place>`, the hand on the gun where it is stowed, and `lift_<place>`, the gun just drawn clear of it (`lift`: what changes), the muzzle
+## already coming forward.
+const STOWS: Dictionary = {
+	"belt": {"on": "Hips", "at": Vector3(-0.104, 0.030, -0.024), "barrel": Vector3(0.03, -0.98, 0.12), "sights": Vector3(0.0, 0.12, 0.98), "pole": Vector3(0.0, 0.0, -1.0),
+		"lift": {"at": Vector3(-0.112, 0.100, 0.035), "barrel": Vector3(0.05, -0.72, 0.69), "sights": Vector3(0.0, 0.69, 0.72)}},
+	"armpit": {"on": "Spine2", "at": Vector3(0.070, -0.040, 0.075), "barrel": Vector3(0.35, -0.45, -0.82), "sights": Vector3(0.20, 0.89, -0.40), "pole": Vector3(-0.75, -0.5, 0.45),
+		"lift": {"at": Vector3(0.020, -0.030, 0.145), "barrel": Vector3(0.93, -0.30, 0.20), "sights": Vector3(0.28, 0.95, 0.0), "pole": Vector3(-0.8, -0.6, 0.1)}},
+	"front": {"on": "Hips", "at": Vector3(-0.080, 0.086, 0.055), "barrel": Vector3(0.18, -0.86, -0.46), "sights": Vector3(0.93, 0.0, 0.37), "pole": Vector3(-1.0, -0.05, -0.1),
+		"lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}},
+	"back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.65, 0.12, -0.75),
+		"lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}},
+}
 const FOREND_FROM_PALM: float = 0.02   ## the 1 m figure's units
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
 
@@ -48,13 +70,14 @@ func _init() -> void:
 	var fails: int = 0
 	var made: Array = []
 	for row: Array in CARRIES:
-		for hold: String in HOLDS:
+		var holds: Dictionary = _pistol_holds() if row[1] == "pistol" else HOLDS
+		for hold: String in holds:
 			var id: String = "%s_%s" % [row[1], hold]
-			if bool((HOLDS[hold] as Dictionary).get("only", false)) and not (row[2] as Dictionary).has(hold):
+			if bool((holds[hold] as Dictionary).get("only", false)) and not (row[2] as Dictionary).has(hold):
 				continue
 			if only != "" and not id.contains(only):
 				continue
-			var spec: Dictionary = (HOLDS[hold] as Dictionary).duplicate()
+			var spec: Dictionary = (holds[hold] as Dictionary).duplicate()
 			spec.merge((row[2] as Dictionary).get(hold, {}), true)
 			spec.merge({"figure": row[0], "weapon": row[1], "hold": hold})
 			var pose: Animation = _solve(id, spec)
@@ -71,11 +94,20 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+## The pistol's holds and the two of every place it is stowed in.
+static func _pistol_holds() -> Dictionary:
+	var holds: Dictionary = PISTOL_HOLDS.duplicate()
+	for place: String in STOWS:
+		holds["reach_" + place] = (STOWS[place] as Dictionary).merged({"stow": true})
+		holds["lift_" + place] = (STOWS[place] as Dictionary).merged(STOWS[place]["lift"], true)
+	return holds
+
+
 func _solve(id: String, spec: Dictionary) -> Animation:
 	var figure: String = spec["figure"]
 	var weapon: WeaponDef = WeaponRegistry.shared().get_weapon(String(spec["weapon"]))
 	var own: bool = weapon.draw != "" and FileAccess.file_exists(Seq.SEQUENCE_FILE % [figure, weapon.draw])
-	var seq: RefCounted = Seq.shared(figure, weapon.draw if own else Seq.LONG_DRAW)
+	var seq: RefCounted = Seq.shared(figure, weapon.draw if own else (Seq.PISTOL_DRAW if weapon.held_as == "pistol" else Seq.LONG_DRAW))
 	if seq == null:
 		push_error("[carry_pose] %s: %s has no draw timeline to take the grip from" % [id, weapon.id])
 		return null
@@ -112,8 +144,11 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 		var y: Vector3 = spec["sights"]
 		y = (y - x * y.dot(x)).normalized()
 		gun = Transform3D(Basis(x, y, x.cross(y)), Vector3.ZERO)
-		var shoulder: Vector3 = Kit.bone_global(sk, Kit.find_bone(sk, "RightArm"), idle_rots, {}).origin
-		gun.origin = shoulder + (spec["wrist"] as Vector3) - (gun * right_on_gun).origin
+		if spec.has("at"):
+			gun.origin = Kit.bone_global(sk, Kit.find_bone(sk, spec["on"]), idle_rots, {}).origin + (spec["at"] as Vector3)
+		else:
+			var shoulder: Vector3 = Kit.bone_global(sk, Kit.find_bone(sk, "RightArm"), idle_rots, {}).origin
+			gun.origin = shoulder + (spec["wrist"] as Vector3) - (gun * right_on_gun).origin
 	var out: Dictionary = {}
 	for side: String in (["Right", "Left"] if bool(spec.get("left", false)) else ["Right"]):
 		var hand: Transform3D = gun * (right_on_gun if side == "Right" else left_on_gun)
@@ -136,9 +171,16 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 		var track: int = pose.add_track(Animation.TYPE_ROTATION_3D)
 		pose.track_set_path(track, NodePath("Armature/Skeleton3D:" + sk.get_bone_name(Kit.find_bone(sk, bone))))
 		pose.rotation_track_insert_key(track, 0.0, (out[bone] as Quaternion).normalized())
-	pose.set_meta("props", {weapon.id: {"bone": "RightHand", "pos": right_on_gun.affine_inverse().origin, "quat": right_on_gun.affine_inverse().basis.get_rotation_quaternion(), "scale": size}})
+	pose.set_meta("props", {weapon.id: _placed("RightHand", right_on_gun.affine_inverse(), size)})
+	if spec.has("stow"):
+		pose.set_meta("stow", _placed(spec["on"], Kit.bone_global(sk, Kit.find_bone(sk, spec["on"]), idle_rots, {}).affine_inverse() * gun, size))
 	body.free()
 	return pose
+
+
+## A placement as a pose file keeps it.
+static func _placed(bone: String, at: Transform3D, size: float) -> Dictionary:
+	return {"bone": bone, "pos": at.origin, "quat": at.basis.get_rotation_quaternion(), "scale": size}
 
 
 ## Where the gun is at the marker `spec["draw"]` of its own draw, carried from that pose's chest to the idle's (the hold keys only the arms); the
@@ -364,8 +406,13 @@ static func _under(top: Node3D, node: Node3D) -> Transform3D:
 
 
 static func _family_of(spec: Dictionary) -> String:
+	var found: String = ""
 	for family: String in Mesh3D.TRIPO_BY_FAMILY:
 		var row: Dictionary = Mesh3D.TRIPO_BY_FAMILY[family]
-		if row.has("body") and row.get("weapon", "") == spec["weapon"] and row["figure"] == spec["figure"]:
+		if not row.has("body") or row["figure"] != spec["figure"]:
+			continue
+		if spec["weapon"] != "pistol" and row.get("weapon", "") == spec["weapon"]:
 			return family
-	return ""
+		if spec["weapon"] == "pistol" and (found == "" or String(spec["hold"]).ends_with(String(row.get("stow", "?")))):   ## who stows it there
+			found = family
+	return found

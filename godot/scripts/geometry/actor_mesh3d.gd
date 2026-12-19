@@ -64,11 +64,12 @@ const TRIPO_BY_FAMILY := {
 	## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then
 	## only its head and hands, put on that body's skeleton (`_tripo_scene`).
 	## `weapon` (2026-12-18): the main weapon in sight, carried casually in the holds the game set has for it (`pose_carry_<weapon>_<hold>`, tools/carry_pose.gd).
-	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off"},
-	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun"},
-	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle"},
-	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun"},
-	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off"},
+	## `stow` (2026-12-19): where this one keeps a pistol when his map gives him one (`TripoFigure.STOW_PLACES`, `HOLSTERS`).
+	"_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off", "stow": "front"},
+	"_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun", "stow": "armpit"},
+	"_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle", "stow": "belt"},
+	"_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun", "stow": "belt"},
+	"_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off", "stow": "back"},
 }
 ## D61: a GU is 1.60 m, and a GU is one world unit; the rig is authored in metres.
 const METRES_TO_UNITS: float = 1.0 / 1.6
@@ -79,10 +80,20 @@ const CARRY_ONE_S := Vector2(5.0, 9.0)
 const CARRY_TWO_S := Vector2(3.0, 5.0)
 const CARRY_CHANGE_S: float = 0.8
 const CARRY_WALK_S: float = 0.4
-## On the alert (Director, 2026-12-19): the gun goes to the hip in this long, and the trunk, the gun with it, takes this share of where the figure
-## looks, up to this far; the head takes the rest.
+## A PISTOL need not be in the hand all through a round (Director, 2026-12-19): how long it stays where it is kept (seconds), and how many holds it goes
+## through when it is out. Taken from its place, or put back, the gun closes on its new one at this rate (a second's share of what is left).
+const CARRY_STOWED_S := Vector2(9.0, 18.0)
+const CARRY_OUT_HOLDS := Vector2i(2, 3)
+const CARRY_CLOSE_RATE: float = 25.0
+## What is worn where a pistol is kept; in the trousers, nothing is. Built by tools/asset_generation/weapons/holsters.py on the shared bodies.
+const HOLSTERS: Dictionary = {"belt": "HOLSTER_BELT_%s.glb", "armpit": "HOLSTER_ARMPIT_%s.glb"}
+## A pistol carried by a guard goes up to the aim from his hands (`ActorRaisePose3D`), not out of a coat: how long up, and down.
+const CARRY_RAISE_S: float = 0.55
+const CARRY_LOWER_S: float = 0.45
+## On the alert (Director, 2026-12-19): the gun goes to the hip, or a pistol to both hands pointing at the floor ahead, in this long, and the trunk, the
+## gun with it, takes this share of where the figure looks, up to this far; the head takes the rest.
 const CARRY_ALERT_S: float = 0.35
-const ALERT_HOLD := "hip"
+const ALERT_HOLDS: PackedStringArray = ["hip", "low"]
 const ALERT_TRUNK_SHARE: float = 0.55
 const ALERT_TRUNK_LIMIT_DEG: float = 35.0
 const TRUNK_BONES: PackedStringArray = ["Spine", "Spine1", "Spine2"]
@@ -107,6 +118,7 @@ const CROUCH_CLIP := "crouch"
 const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd")
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
 const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
+const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
@@ -178,7 +190,12 @@ var _carry: ActorCarryPoseRef = null  ## the casual carry (`ActorPose.carry`): t
 var _carry_left: float = 0.0          ## seconds until a figure standing at ease changes its hold
 var _carry_last: String = ""          ## the one-handed hold it was in last
 var _carry_rng := RandomNumberGenerator.new()
-var _carry_gun: Node3D = null         ## its weapon, in the right hand
+var _carry_gun: Node3D = null         ## its weapon, a child of the place it is in now:
+var _carry_hand: Node3D = null        ## the right hand's grip ...
+var _carry_seat: Node3D = null        ## ... or where a pistol is kept (null: this one is never put away)
+var _carry_alert: String = ""         ## the hold it takes on the alert (`ALERT_HOLDS`)
+var _carry_pistol: bool = false       ## it is a pistol: holds of its own, and it may be put away
+var _carry_out: int = 0               ## how many more holds a pistol goes through before it is put away
 var _attach_id: String = ""          ## the attachment on its muzzle ("" = none)
 var _attach_def: AttachmentDef = null
 ## MOVEMENT §11.6 step 5 — the held model's pieces a shot moves (`WeaponDef.fx_*`): the piece that flies (hidden from the shot until the
@@ -390,14 +407,18 @@ static func _tripo_scene(path: String, shared: String) -> Node3D:
 			return null
 	if found.size() == 1:
 		return found[0]
-	var skeleton: Node = found[0].find_children("*", "Skeleton3D", true, false)[0]
-	for piece: Node in found[1].find_children("*", "MeshInstance3D", true, false):
+	_wear(found[0].find_children("*", "Skeleton3D", true, false)[0], found[1])
+	return found[0]
+
+
+## The pieces of `scene` moved to `skeleton`, whose joints they are skinned to; the rest of that scene goes.
+static func _wear(skeleton: Node, scene: Node) -> void:
+	for piece: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		piece.owner = null
 		piece.get_parent().remove_child(piece)
 		skeleton.add_child(piece)
-		(piece as MeshInstance3D).skeleton = NodePath("..")
-	found[1].free()
-	return found[0]
+		piece.skeleton = NodePath("..")
+	scene.free()
 
 
 ## The Tripo Agent `figure` (LIGHT), dressed and board-lit, with the game set of its clips on its player (`TripoFigure`). False
@@ -536,22 +557,34 @@ func _add_arm_layer(layer: SkeletonModifier3D, after: Node = null) -> void:
 
 
 ## The casual carry of the weapon `id` (ENEMIES §12.19): its holds (`pose_carry_<weapon>_<hold>` in the game set) as a layer under every other one, so the
-## arms stay on the weapon while the legs idle or walk and an aim starts from them, and the weapon their `props` name in the hand. Said loudly when
-## something is missing: the figure goes empty-handed.
+## arms stay on the weapon while the legs idle or walk and an aim starts from them, and the weapon their `props` name in the hand. Every pistol is held
+## as the family's reference is (`WeaponDef.held_rel_for`), and is kept where the figure's `stow` says. Said loudly when something is missing: the figure
+## goes empty-handed.
 func _build_carry(id: String) -> void:
+	var w: WeaponDef = WeaponRegistry.shared().get_weapon(id)
+	_carry_pistol = w != null and w.held_as == "pistol"
+	var stem: String = TripoFigureRef.POSE_PREFIX + "carry_%s_" % ("pistol" if _carry_pistol else id)
+	var place: String = String((TRIPO_BY_FAMILY[_source.frame_family] as Dictionary).get("stow", "")) if _carry_pistol else ""
 	var poses: Dictionary = {}
 	var props: Dictionary = {}
 	for hold: String in TripoFigureRef.CARRY_HOLDS:
-		var pose_id: String = TripoFigureRef.POSE_PREFIX + "carry_%s_%s" % [id, hold]
-		if _lib.has_animation(pose_id):
-			poses[hold] = _lib.get_animation(pose_id)
+		if _lib.has_animation(stem + hold):
+			poses[hold] = _lib.get_animation(stem + hold)
 			props = (poses[hold] as Animation).get_meta("props", {})
-	var scene: PackedScene = load(TripoFigureRef.prop_model(String(props.keys()[0]))) as PackedScene if not props.is_empty() else null
-	if scene == null:
-		push_error("[ActorMesh3D] the %s game set has no carry of '%s' with a weapon in it (carry_pose.gd, then tripo_game_clips.gd)" % [_figure, id])
+			if ALERT_HOLDS.has(hold):
+				_carry_alert = hold
+	var kept: Dictionary = {}
+	if place != "" and _lib.has_animation(stem + "reach_" + place) and _lib.has_animation(stem + "lift_" + place):
+		poses[ActorCarryPoseRef.REACH] = _lib.get_animation(stem + "reach_" + place)
+		poses[ActorCarryPoseRef.LIFT] = _lib.get_animation(stem + "lift_" + place)
+		poses[ActorCarryPoseRef.STOWED] = Animation.new()
+		kept = (poses[ActorCarryPoseRef.REACH] as Animation).get_meta("stow", {})
+	var scene: PackedScene = load(w.model_path) as PackedScene if w != null and w.model_path != "" and not props.is_empty() else null
+	if scene == null or _carry_alert == "" or (place != "" and kept.is_empty()):
+		push_error("[ActorMesh3D] the %s game set has no whole carry of '%s' with a weapon in it (kept: '%s'; carry_pose.gd, then tripo_game_clips.gd)" % [_figure, id, place])
 		return
 	_carry = ActorCarryPoseRef.new()
-	if not _carry.load_holds(_skeleton, poses, "%s/%s" % [_rig_key, id]):
+	if not _carry.load_holds(_skeleton, poses, "%s/%s/%s" % [_rig_key, stem, place]):
 		_carry.free()
 		_carry = null
 		return
@@ -560,30 +593,56 @@ func _build_carry(id: String) -> void:
 	for bone: String in TRUNK_BONES:
 		_trunk.bones.append(TripoFigureRef.find_bone(_skeleton, bone))
 	_add_arm_layer(_trunk)
+	_carry_hand = _ride("CarryHand", props.values()[0])
+	_carry_seat = _ride("CarrySeat", kept) if not kept.is_empty() else null
 	var owner_name: String = String(_source.get_parent().name) if _source.get_parent() != null else id
 	_carry_rng.seed = hash(owner_name + id)   ## its own: each guard changes hands in his own time, and the game's random numbers are not touched
-	_carry_next()
+	if _carry_seat != null and _carry_rng.randf() < 0.5:
+		_carry.go_to(ActorCarryPoseRef.STOWED, CARRY_CHANGE_S)
+	else:
+		_carry_next()
 	_carry_left = _carry_rng.randf_range(0.5, CARRY_ONE_S.y)
-	var placed: Dictionary = props.values()[0]
+	_carry_gun = Node3D.new()
+	var model := scene.instantiate() as Node3D
+	model.transform = w.held_rel_for(_figure) if _carry_pistol else Transform3D.IDENTITY
+	_carry_gun.add_child(model)
+	(_carry_hand if _carry.in_hand else _carry_seat).add_child(_carry_gun)
+	_apply_board_light(_carry_gun)
+	if HOLSTERS.has(place):
+		_wear_holster(ModelPaths.enemy_shared(String(HOLSTERS[place]) % _figure.to_upper()))
+
+
+## A place on the figure a weapon rides in: a node on the bone `placed` names, where it says (a pose file's placement).
+func _ride(title: String, placed: Dictionary) -> Node3D:
 	var attach := BoneAttachment3D.new()
-	attach.name = "CarryHand"
+	attach.name = title
 	attach.bone_name = _skeleton.get_bone_name(TripoFigureRef.find_bone(_skeleton, String(placed["bone"])))
 	_skeleton.add_child(attach)
-	var model := scene.instantiate() as Node3D
-	var holder := Node3D.new()
-	holder.transform = Transform3D(Basis(placed["quat"] as Quaternion).scaled(Vector3.ONE * float(placed["scale"])), placed["pos"])
-	attach.add_child(holder)
-	holder.add_child(model)
-	_apply_board_light(model)
-	_carry_gun = attach
+	var at := Node3D.new()
+	at.transform = TripoFigureRef.placement(placed)
+	attach.add_child(at)
+	return at
+
+
+func _wear_holster(path: String) -> void:
+	var scene: PackedScene = load(path) as PackedScene if ResourceLoader.exists(path) else null
+	if scene == null:
+		push_error("[ActorMesh3D] no holster at %s (tools/asset_generation/weapons/holsters.py): the pistol hangs on nothing" % path)
+		return
+	var root: Node = scene.instantiate()
+	_apply_board_light(root)
+	_wear(_skeleton, root)
 
 
 ## The next hold of a figure standing at ease (Director, 2026-12-18): one hand, both, the other one-handed hold, both, and so on. Walking, both hands.
 func _carry_next(walking: bool = false) -> void:
-	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder" or _carry.hold == ALERT_HOLD
+	if _carry_pistol:
+		_carry_next_pistol(walking)
+		return
+	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder" or _carry.hold == _carry_alert
 	var pool: Array[String] = []
 	for hold: String in TripoFigureRef.CARRY_HOLDS:
-		if hold != ALERT_HOLD and _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last:
+		if hold != _carry_alert and _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last:
 			pool.append(hold)
 	if pool.is_empty():
 		return
@@ -595,22 +654,45 @@ func _carry_next(walking: bool = false) -> void:
 	_carry_left = _carry_rng.randf_range(wait.x, wait.y)
 
 
+## A pistol's (Director, 2026-12-19): out of its place, pointing down or up by turns, and back there after a few. Walking with it, down.
+func _carry_next_pistol(walking: bool) -> void:
+	var next: String = "one_down"
+	if not walking:
+		if _carry_out <= 0 and _carry_seat != null and _carry.hold != ActorCarryPoseRef.STOWED and _carry.hold != "":
+			_carry.go_to(ActorCarryPoseRef.STOWED, CARRY_CHANGE_S)
+			_carry_left = _carry_rng.randf_range(CARRY_STOWED_S.x, CARRY_STOWED_S.y)
+			return
+		if _carry_out <= 0:
+			_carry_out = _carry_rng.randi_range(CARRY_OUT_HOLDS.x, CARRY_OUT_HOLDS.y)
+		_carry_out -= 1
+		if _carry.hold == "one_down" or (_carry.hold != "one_up" and _carry_rng.randf() < 0.5):
+			next = "one_up"
+	_carry.go_to(next, CARRY_WALK_S if walking else CARRY_CHANGE_S)
+	_carry_left = _carry_rng.randf_range(CARRY_ONE_S.x, CARRY_ONE_S.y)
+
+
 ## A one-shot (the fall) has the whole body, the arms leaving the weapon's pose in CARRY_EASE_S; the weapon stays in the hand until the aim's own is out.
 func _update_carry(walking: bool) -> void:
 	if _carry == null:
 		return
 	var delta: float = get_process_delta_time()
 	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, delta / CARRY_EASE_S)
-	_carry.active = _carry.weight > 0.0
+	_carry.active = _carry.weight > 0.0 and not _carry.asleep()
 	_carry_gun.visible = _pistol == null or not _pistol.visible
+	var at: Node3D = _carry_hand if _carry.in_hand else _carry_seat
+	if _carry_gun.get_parent() != at:
+		_carry_gun.reparent(at)   ## where it is in the world, then it closes on its new place
+	if not _carry_gun.transform.is_equal_approx(Transform3D.IDENTITY):
+		_carry_gun.transform = _carry_gun.transform.interpolate_with(Transform3D.IDENTITY, minf(delta * CARRY_CLOSE_RATE, 1.0))
 	_alert = move_toward(_alert, 1.0 if _source.alert else 0.0, delta / CARRY_ALERT_S)
 	if _source.alert:
-		_carry.go_to(ALERT_HOLD, CARRY_ALERT_S)
+		_carry_out = 1   ## calm again, he does not put it away at once
+		_carry.go_to(_carry_alert, CARRY_ALERT_S)
 		return
 	if _freeze_idle:
 		return
 	if walking:
-		if not _carry.hold.begins_with("two_"):
+		if not _carry.hold.begins_with("two_") and _carry.hold != ActorCarryPoseRef.STOWED and not (_carry_pistol and _carry.hold == "one_down"):
 			_carry_next(true)
 		return
 	_carry_left -= delta
@@ -630,9 +712,9 @@ func _stops_of(seq: AimSequenceRef, name: String) -> Array:
 	return stops
 
 
-## A path layer along `stops` on this skeleton, the timeline `name`'s; null (said by the layer) when the poses do not fit the rig.
-func _path_layer(stops: Array, name: String, after: Node = null) -> ActorAimPoseRef:
-	var layer: ActorAimPoseRef = ActorAimPoseRef.new()
+## A path layer along `stops` on this skeleton (a plain one unless it is handed in), the timeline `name`'s; null (said by the layer) when the poses do not
+## fit the rig.
+func _path_layer(stops: Array, name: String, after: Node = null, layer: ActorAimPoseRef = ActorAimPoseRef.new()) -> ActorAimPoseRef:
 	if not layer.load_shared(_skeleton, stops, "%s/%s" % [_rig_key, name]):
 		layer.free()
 		return null
@@ -656,7 +738,12 @@ func _coat_morphs_of(seq: AimSequenceRef) -> Dictionary:
 func _build_aim_layer() -> void:
 	_sequence = AimSequenceRef.shared(_figure, AimSequenceRef.PISTOL_DRAW)
 	var stops: Array = _stops_of(_sequence, AimSequenceRef.PISTOL_DRAW) if _sequence != null else []
-	if stops.is_empty():   ## no timeline: the plain draw
+	var layer: ActorAimPoseRef = null
+	if _carry != null and not stops.is_empty():   ## a guard's pistol is in his hands already: up from there to the timeline's last stop, the aim
+		_sequence = null
+		stops = [[1.0, stops.back()[1], false]]
+		layer = _path_layer(stops, "CARRY_RAISE", null, ActorRaisePoseRef.new())
+	elif stops.is_empty():   ## no timeline: the plain draw
 		_sequence = null
 		for stop: Array in AIM_STOPS:
 			var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop[0])
@@ -664,7 +751,8 @@ func _build_aim_layer() -> void:
 				push_warning("[ActorMesh3D] the %s game set has no '%s': the agent will not aim (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id])
 				return
 			stops.append([float(stop[1]), _lib.get_animation(pose_id), stop.size() > 2])
-	var layer: ActorAimPoseRef = _path_layer(stops, AimSequenceRef.PISTOL_DRAW if _sequence != null else "AIM_STOPS")
+	if layer == null:
+		layer = _path_layer(stops, AimSequenceRef.PISTOL_DRAW if _sequence != null else "AIM_STOPS")
 	if layer == null:
 		return
 	_aim = layer
@@ -680,13 +768,14 @@ func _build_aim_layer() -> void:
 		_add_arm_layer(pitch)   ## after the recoil: the arc's angle is held under the kick of the launch
 	else:
 		pitch.free()
-	_raise_s = _sequence.raise_seconds() if _sequence != null else AIM_RAISE_S
-	_lower_s = _raise_s if _sequence != null else AIM_LOWER_S
+	_raise_s = _sequence.raise_seconds() if _sequence != null else (CARRY_RAISE_S if _carry != null else AIM_RAISE_S)
+	_lower_s = _raise_s if _sequence != null else (CARRY_LOWER_S if _carry != null else AIM_LOWER_S)
 	_aim_kind = _aim_key("pistol", "standing")
 	_aim_family = "pistol"
 	_aim_sets[_aim_kind] = {"layer": _aim, "seq": _sequence, "raise": _raise_s, "lower": _lower_s, "hip": 1.0, "morphs": {}, "family": "pistol"}
 	_build_pistol(stops)
-	_aim_set(_aim_key("pistol", "crouch"))   ## the reference weapon kneels at once; any other draw waits for its weapon
+	if _carry == null:
+		_aim_set(_aim_key("pistol", "crouch"))   ## the reference weapon kneels at once; any other draw waits for its weapon
 	_coat_draw_shape = _coat.find_blend_shape_by_name(DRAW_COAT_SHAPE) if _coat != null else -1
 	if _coat != null and _coat_draw_shape < 0:
 		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [_figure, DRAW_COAT_SHAPE])
@@ -1103,7 +1192,8 @@ func _update_aim(state: Dictionary) -> void:
 	if _aim_t <= 0.0 and kind != _aim_kind and not _aim_set(kind).is_empty():   ## the gun is away: the family's and the posture's own layer takes over
 		_use_aim_set(kind)
 	var ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
-		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"])))   ## crouched: once fully down
+		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
+		and (_carry == null or (_carry.holding() and _source.one_shot == ""))   ## crouched: once fully down; a guard's pistol: once it is out of its place
 	if weapon_id != _armed_id:
 		_armed_id = weapon_id
 		_armed = wdef != null and wdef.model_path != ""
@@ -1155,7 +1245,7 @@ func _update_aim(state: Dictionary) -> void:
 		var opened: float = smoothstep(0.0, PISTOL_SHOWN_FROM, _aim_t) if _aim_t <= PISTOL_SHOWN_FROM else 1.0 - smoothstep(PISTOL_SHOWN_FROM, DRAW_COAT_CLOSED_AT, _aim_t)
 		_set_coat_shape(_coat_draw_shape, opened)
 	if _pistol != null:
-		_pistol.visible = _aim_t > PISTOL_SHOWN_FROM
+		_pistol.visible = _aim_t > (PISTOL_SHOWN_FROM if _carry == null else 0.0)
 		_pistol_holder.transform = _pistol_placement(_aim_t) * _gun_kick()
 
 
@@ -1343,6 +1433,13 @@ func head_offset_px() -> Vector2:
 	var ppu: float = _board.call("px_per_unit")
 	return Vector2(d.dot(lattice.x), -d.dot(lattice.y)) * ppu
 
+
+## Where a round meets this figure, in world space: the middle of the chest. `Vector3.INF` when the rig has no such bone.
+func chest_global() -> Vector3:
+	var chest: int = TripoFigureRef.find_bone(_skeleton, "Spine2") if _skeleton != null else -1
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(chest).origin if chest >= 0 else Vector3.INF
+
+
 ## Where this figure's EYES are, in world space, or `Vector3.INF` when the rig has no head bone (the vision beam starts
 ## here). Read from the posed head, so a crouch, a fall and every body's own height move it. `forward` is the direction
 ## the head looks, flat on the ground.
@@ -1457,7 +1554,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_player.seek(_hold_t, true)
 			return
 		if layered:
-			if not _idle_cut:
+			if not _idle_cut and _carry == null:   ## a carried pistol goes up from any frame (`ActorRaisePose3D`): the idle only waits there
 				_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)
 			_idle_cut = true
 		else:

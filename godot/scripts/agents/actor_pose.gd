@@ -61,7 +61,8 @@ var weapon: String = "shotgun"
 var weapon_id: String = ""
 ## The weapon is in sight, carried casually (a guard on patrol; `TripoFigure.CARRY_HOLDS`).
 var carry: bool = false
-## A carried weapon is held at the hip, ready, and the trunk turns with the eyes (a guard on the alert, 2026-12-19).
+## A carried weapon is held ready, a long gun at the hip, a pistol in both hands pointing at the floor ahead, and the trunk turns with the eyes (a guard
+## on the alert, 2026-12-19).
 var alert: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
@@ -243,6 +244,12 @@ func set_dev_vision(enabled: bool) -> void:
 ## to refresh here.
 func update_for_cell() -> void:
 	pass
+
+
+## The figure drawn for this pose (`ActorMesh3D`), null when none is (a headless selftest, before the board is up).
+func figure() -> ActorMesh3D:
+	var drawn: Variant = get_meta("figure3d") if has_meta("figure3d") else null
+	return drawn as ActorMesh3D if is_instance_valid(drawn) else null
 
 
 ## Where the head is above the feet, in 2D canvas pixels on the N lattice: the live rig's head bone, asked of the mesh

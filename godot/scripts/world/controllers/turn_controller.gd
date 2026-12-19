@@ -71,6 +71,8 @@ func setup(
 ) -> void:
 	turn_manager = p_turn_manager
 	enemy_phase_controller = p_enemy_phase_controller
+	if enemy_phase_controller != null:
+		enemy_phase_controller.shoot = _guard_fires
 	agent = p_agent
 	camera = p_camera
 	_fow_controller = p_fow_controller
@@ -208,6 +210,7 @@ func _apply_tic_result(guard, result: TicSystem.TicResult) -> void:
 		## Decay outside the cone
 		var decay := _get_detection_decay(guard.state)
 		guard.detection = clampf(guard.detection + decay, 0.0, 1.0)
+		guard.observe_player(false, 0, agent.cell)
 
 	## M2-04: Noise amplifies detection if the guard already sees the tile
 	if _noise_system != null:
@@ -330,6 +333,36 @@ func _run_enemy_phase() -> void:
 
 	## Alert accumulation now happens in _apply_tic_result() during the tics
 	_update_enemy_visibility()
+
+
+## A GUARD FIRES (Director, 2026-12-19) at the agent he has in his sights (`GuardEnemy.aim_cell`): the camera goes to him, his pistol comes up to the
+## eyes, and one round leaves it at the agent's chest, with its flash, its kick and its case. The round is only DRAWN: what it does to the agent is
+## `DESIGN` §8's, to the walls and to the ears the GAMEPLAY milestone's. A guard in the fog, whom nothing draws, has nothing to show.
+const GUARD_AIM_WAIT_S: float = 2.0   ## a figure that never reports the gun up does not hold the turn longer than this
+const GUARD_SHOT_HOLD_S: float = 0.6
+
+func _guard_fires(guard) -> void:
+	var shooter: ActorMesh3D = guard.pose.figure()
+	var target: ActorMesh3D = agent.pose.figure() if agent.pose != null else null
+	if shooter == null or target == null or not guard.is_visible_in_tree():
+		return
+	await _focus_camera_for_enemy_phase(guard.cell)
+	var waited: float = 0.0
+	while is_instance_valid(shooter) and not (shooter.weapon_out() and shooter.weapon_at_stance() and shooter.facing_aim()):
+		if waited >= GUARD_AIM_WAIT_S:
+			push_warning("[TurnController] %s: the pistol was not at the aim after %.1f s, no shot" % [guard.enemy_id, GUARD_AIM_WAIT_S])
+			return
+		await room.get_tree().process_frame
+		waited += room.get_process_delta_time()
+	if not is_instance_valid(shooter) or not is_instance_valid(target):
+		return
+	var board: Node3D = room.board3d()
+	var from: Array = board.lift_pair_of_global(shooter.muzzle_global())   ## [the point, the floor under it], on the 2D lattice the effects take
+	var to: Array = board.lift_pair_of_global(target.chest_global())
+	room.spawn_muzzle_flash(from[0], ((to[0] as Vector2) - (from[0] as Vector2)).normalized(), from[1])
+	shooter.fire_kick()
+	room._tracer_overlay.add_tracer(from[0], to[0], from[1], to[1])
+	await room.get_tree().create_timer(GUARD_SHOT_HOLD_S).timeout
 
 
 ## Any guard alerted, chasing, or searching for the player he lost.

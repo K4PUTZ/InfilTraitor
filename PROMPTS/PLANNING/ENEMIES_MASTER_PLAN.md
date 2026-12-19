@@ -1486,9 +1486,55 @@ tronco e cabeça para os lados, procurando alguma coisa"*. In every state but pa
 against the chest, the elbows and the clavicles from the `hip` marker of the weapon's own draw and solves the arms in the same grip. While
 suspicious, alert or searching he looks from side to side (`GuardEnemy._look_about`); the trunk takes 55 % of it, up to 35 degrees, the gun with
 it, the head the rest (`ActorMesh3D`, the `ALERT_*` constants); he walks at the patrol's 0.56 s a cell. The cone is whole on the alert and 40 %
-at ease (`AI_MASTER_PLAN`, Guard Vision Cone).
+at ease (`AI_MASTER_PLAN`, Guard Vision Cone); the Director finds the alert's *"muito grande"*, to be worked out again at GAMEPLAY.
 
 **Open.** The passage to the aim is `MOVEMENT` §11.6 step 11's. The chase keeps its old pace (0.10 s a cell) with the walk clip: it wants a run.
-Enemies with only a pistol have no poses yet. A guard knocked out falls with the
+A guard knocked out falls with the
 weapon in his hand (no drop). The Moto is unmeasured with
-the weapons on.
+the weapons on. The long guns neither rise to the aim nor fire; the pistols do (§12.20).
+
+### 12.20 The pistol: at ease, on the alert, stowed on the body, raised and fired (2026-12-19)
+
+The Director: *"Quando estiverem relaxados eles podem segurar a pistola apontando pra baixo ou com o braço dobrado apontando pra cima. Quando
+estiverem alertas, usam basicamente a mesma pose do AIM que fizemos para as pistolas (...) porém apontando pro chão enquanto andam. Ao detectar
+o agente, eles sobem a arma para a pose do AIM na altura dos olhos e atiram. Os inimigos não precisam andar sempre com a pistola empunhada."*
+
+| Hold | Hands | When |
+|---|---|---|
+| stowed | none on it | at ease, standing or walking (9-18 s at a time) |
+| `one_down` | right, pointing at the ground | at ease, standing or walking |
+| `one_up` | right, the arm bent, pointing up | at ease, standing |
+| `low` | both, the aim's own grip, pointing at the ground | suspicious, alert, search, chase: standing or walking |
+| the aim | both, at eye height | while he has the agent in sight, on the alert or in a chase |
+
+| Place | Who | What holds it |
+|---|---|---|
+| `belt` | the FID's guard, Calm Waters' soldier | `HOLSTER_BELT_<FIG>.glb`, on the right hip |
+| `armpit` | the Corporation; the other officers when they come onto the map | `HOLSTER_ARMPIT_<FIG>.glb`: under the left arm, the harness over both shoulders, a magazine pouch |
+| `front` | Bunsen, the male | tucked in the trousers |
+| `back` | Bunsen, the female | tucked in the trousers |
+
+The place is the body's (`ActorMesh3D.TRIPO_BY_FAMILY` `stow`), the pistol is the map's (`actors.weapons`, `MAPFILE_REFERENCE`); any of the H1 rows
+works, they share one grip. PLAYGROUND has five more guards with pistols beside the ones with long guns (POI `pool_pistols_yard`), so its older
+device numbers do not compare any more.
+
+**The holsters are ours.** No CC0 one was found (Sketchfab's CC0 filter, Poly Pizza and OpenGameArt have none; CGTrader's are paid).
+`tools/asset_generation/weapons/holsters.py` builds the sleeve round the family's pistols where the pose file says the gun is stowed, and lays the
+harness on the shared body's surface, skinned like the cloth under it. Black (`LEATHER`); brown is `5a3a24`. **To move a stowed gun:** `STOWS` in
+`carry_pose.gd` (`-- --only pistol_`), then `holsters.py`, let Godot import, then `tripo_game_clips.gd`.
+
+**Drawing and putting away.** Two poses per place: `reach_<place>` (the hand on the stowed gun) and `lift_<place>` (the gun just clear of it). The
+gun rides the body until the hand is on it, then the hand (`ActorCarryPose3D.in_hand`). Out, he changes hold two or three times and puts it away.
+
+**The raise (`ActorRaisePose3D`).** From whatever he is doing to the agent's own aim, 0.55 s, and back in 0.45 s. Blending the joints alone parted the left
+hand from the gun by up to 5.9 cm on the male and 4.1 on the female, and slid the feet: the left hand is solved onto the gun all the way, and
+the feet go one at a time, the right first. From the holster to the aim it is about 1 s.
+
+**Who raises and who fires.** A guard with a pistol raises as soon as a look puts him in alert or in chase with the agent in sight, in the player's turn too, turns
+after him and lowers when he loses him (`GuardEnemy._aim_at`). In the enemies' turn, with him in his sights, he fires ONE round instead of walking
+(`EnemyPhaseController._act`, `TurnController._guard_fires`). ⚠️ **The shot is only drawn** (flash, kick, tracer): no damage, no mark on a wall, no
+noise; those, the odds and how many rounds are GAMEPLAY's. A guard knocked out drops his aim and takes no turn: since the club came in
+(2026-12-14) he had gone on walking his round lying down. The scenario step `end_turn` runs a real enemies' turn for a take.
+
+**Open.** Officers with the coat draw from it as the Agent does, or from the armpit harness (built on the pool's bodies): when the first one comes
+onto the map. The long guns could rise and fire by the same path. The Moto is unmeasured with the holsters and the five guards.

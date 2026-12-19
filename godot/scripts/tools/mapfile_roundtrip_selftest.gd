@@ -39,17 +39,18 @@ func _init() -> void:
 	print("=".repeat(70) + "\n")
 	quit(0 if all_pass else 1)
 
-## Test 7 (2026-12-02): `actors.bodies` (an index into `guards`, as a string -> the body that guard wears, ENEMIES §12.15) survives a
-## save and a load, a map that never names one does NOT gain the key, and the compiler hands each guard its body (the others none).
+## Test 7 (2026-12-02): `actors.bodies` (an index into `guards`, as a string -> the body that guard wears, ENEMIES §12.15) and
+## `actors.weapons` (the same index -> the weapon he carries, §12.20, 2026-12-19) survive a save and a load, a map that never names one
+## does NOT gain the key, and the compiler hands each guard his own (the others none).
 func _test_actors_bodies() -> bool:
-	print("[TEST 7] actors.bodies: kept when present, absent when not, on the guard's def\n")
+	print("[TEST 7] actors.bodies and actors.weapons: kept when present, absent when not, on the guard's def\n")
 	var registry = MapSectionRegistryClass.new()
 	MapSectionsV1Class.register_all(registry)
 	var service = MapFileServiceClass.new(registry)
 	var path: String = "user://test_bodies.map.json"
 	var base = {"id": "BODIES_MAP", "meta": {"title": "Bodies"}, "sections": {
 		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
-		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]], [[6, 6], [7, 6]]], "bodies": {"1": "biker_female"}},
+		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]], [[6, 6], [7, 6]]], "bodies": {"1": "biker_female"}, "weapons": {"0": "revolver"}},
 	}}
 	var saved = service.save_file(path, base)
 	if not saved["ok"]:
@@ -63,13 +64,20 @@ func _test_actors_bodies() -> bool:
 	if bodies.size() != 1 or String(bodies.get("1", "")) != "biker_female":
 		print("  ✗ bodies did not survive: %s" % [loaded["spec"]["sections"]["actors"]])
 		return false
-	print("  ✓ bodies {1: biker_female} survived the save and the load")
+	var weapons: Dictionary = (loaded["spec"]["sections"]["actors"] as Dictionary).get("weapons", {})
+	if weapons.size() != 1 or String(weapons.get("0", "")) != "revolver":
+		print("  ✗ weapons did not survive: %s" % [loaded["spec"]["sections"]["actors"]])
+		return false
+	print("  ✓ bodies {1: biker_female} and weapons {0: revolver} survived the save and the load")
 	var defs: Array[Dictionary] = MapCompiler._build_enemy_defs([[Vector2i(3, 3), Vector2i(4, 3)], [Vector2i(6, 6), Vector2i(7, 6)]],
-			Vector2i.ZERO, Vector2i(1, 1), {}, Vector2i(20, 15), bodies)
+			Vector2i.ZERO, Vector2i(1, 1), {}, Vector2i(20, 15), bodies, weapons)
 	if defs.size() != 2 or String(defs[0]["body"]) != "" or String(defs[1]["body"]) != "biker_female":
 		print("  ✗ the compiler's defs carry the wrong bodies: %s" % [defs.map(func(d: Dictionary) -> String: return String(d["body"]))])
 		return false
-	print("  ✓ the compiler gives guard 2 the biker_female and guard 1 none")
+	if String(defs[0]["weapon"]) != "revolver" or String(defs[1]["weapon"]) != "":
+		print("  ✗ the compiler's defs carry the wrong weapons: %s" % [defs.map(func(d: Dictionary) -> String: return String(d["weapon"]))])
+		return false
+	print("  ✓ the compiler gives guard 2 the biker_female and guard 1 none, guard 1 the revolver and guard 2 none")
 	var plain = {"id": "NO_BODIES_MAP", "meta": {"title": "Plain"}, "sections": {
 		"board": {"v": 1, "inner_size": [20, 15], "buffer": 1, "floor_tile": "floor_SE"},
 		"actors": {"v": 1, "agent_start": [1, 1], "guards": [[[3, 3], [4, 3]]]},
@@ -77,10 +85,11 @@ func _test_actors_bodies() -> bool:
 	service.save_file(path, plain)
 	var reloaded = service.load_file(path)
 	DirAccess.remove_absolute(path)
-	if not reloaded["ok"] or (reloaded["spec"]["sections"]["actors"] as Dictionary).has("bodies"):
-		print("  ✗ a map with no bodies gained the key: %s" % [reloaded["spec"]["sections"]["actors"]])
+	var plain_actors: Dictionary = (reloaded["spec"]["sections"]["actors"] as Dictionary) if reloaded["ok"] else {"bodies": "the load failed"}
+	if plain_actors.has("bodies") or plain_actors.has("weapons"):
+		print("  ✗ a map with no bodies and no weapons gained a key: %s" % [plain_actors])
 		return false
-	print("  ✓ a map with no bodies gains no key")
+	print("  ✓ a map with no bodies and no weapons gains no key")
 	print("  PASS: actors_bodies\n")
 	return true
 

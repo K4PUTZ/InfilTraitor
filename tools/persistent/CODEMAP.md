@@ -8,14 +8,14 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**362 scripts · 105477 lines total** (under `godot/scripts/`)
+**363 scripts · 105896 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, tripo_figure.gd, tripo_pose_kit.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, tripo_figure.gd, tripo_pose_kit.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 336 lines
+`class_name ActorPose` · extends `Node` · 343 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -99,6 +99,7 @@
 - `func set_head_yaw_grid_deg(grid_deg: float) -> void:`
 - `func set_dev_vision(enabled: bool) -> void:`
 - `func update_for_cell() -> void:`
+- `func figure() -> ActorMesh3D:`
 - `func head_offset_px() -> Vector2:`
 - `func play_throw(sequence: String, seconds: float, hold: bool = false, reversed_playback: bool = false) -> bool:`
 - `func stop_throw() -> void:`
@@ -203,7 +204,7 @@
 
 ### `guard_enemy.gd`
 
-`class_name GuardEnemy` · extends `Node2D` · 1381 lines
+`class_name GuardEnemy` · extends `Node2D` · 1411 lines
 
 `godot/scripts/agents/guard_enemy.gd`
 
@@ -259,7 +260,9 @@
 - `var enemy_id: String = ""`
 - `var faction: StringName = &"agency"`
 - `var body: String = ""`
-- `var knocked_out: bool = false`
+- `var weapon: String = ""`
+- `var aim_cell: Vector2i = INVALID_CELL`
+- `var knocked_out: bool = false:`
 - `var cell: Vector2i = Vector2i.ZERO`
 - `var patrol_route: Array[Vector2i] = []`
 - `var patrol_index: int = 0`
@@ -292,6 +295,7 @@
 - `func can_see_cell(target_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary) -> bool:`
 - `func receive_alert(known_cell: Vector2i, target_state: String) -> void:`
 - `func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) -> void:`
+- `func weapon_up() -> bool:`
 - `func hear_noise(noise_tile: Vector2i, perceived_intensity: float) -> void:`
 - `func tick_state() -> void:`
 - `func choose_next_cell( occupied_cells: Dictionary, blocked_cells: Dictionary, blocked_edges: Dictionary, player_cell: Vector2i, room_size: Vector2i ) -> Vector2i:`
@@ -601,23 +605,30 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_carry_pose3d.gd`
 
-`class_name ActorCarryPose3D` · extends `SkeletonModifier3D` · 95 lines
+`class_name ActorCarryPose3D` · extends `SkeletonModifier3D` · 153 lines
 
 `godot/scripts/geometry/actor_carry_pose3d.gd`
 
-> ActorCarryPose3D — the arms of a figure carrying its weapon at ease (ENEMIES §12.19, 2026-12-18): one HOLD at a time (both hands low, one hand up, on the shoulder...) laid over whatever clip plays, and an eased passage from any hold to any other, even when it is changed halfway. Not `ActorAimPose3D`: that is one path read forward and back, and the holds have no order. A hold keys only the arms it uses, so in a one-handed one the other arm is the clip's and swings with the walk. The weapon rides the right hand, which grips it the same way in every hold. A child of the skeleton like the other layers: it runs after the AnimationPlayer, and before the aim, which starts from the pose it leaves.
+> ActorCarryPose3D — the arms of a figure carrying its weapon at ease (ENEMIES §12.19, 2026-12-18): one HOLD at a time (both hands low, one hand up, on the shoulder...) laid over whatever clip plays, and an eased passage from any hold to any other, even when it is changed halfway. Not `ActorAimPose3D`: that is one path read forward and back, and the holds have no order. A hold keys only the arms it uses, so in a one-handed one the other arm is the clip's and swings with the walk. The weapon rides the right hand, which grips it the same way in every hold. `STOWED` (a pistol, 2026-12-19) is the hold with no weapon in the hand: it keys nothing, and `in_hand` says where the owner draws the gun. A child of the skeleton like the other layers: it runs after the AnimationPlayer, and before the aim, which starts from the pose it leaves.
 
 **Constants / tuning**
 - `VIA` = `{"shoulder": "one_up"}`
+- `STOWED` = `"stowed"`
+- `REACH` = `"reach"`
+- `LIFT` = `"lift"`
+- `LEG_SHARE` = `{REACH: 0.8, LIFT: 0.5}`
 
 **Public vars**
 - `var weight: float = 1.0`
 - `var hold: String = ""`
+- `var in_hand: bool = true`
 
 **Public API**
 - `func load_holds(skeleton: Skeleton3D, poses: Dictionary, key: String) -> bool:`
 - `func has_hold(id: String) -> bool:`
 - `func go_to(id: String, seconds: float) -> void:`
+- `func holding() -> bool:`
+- `func asleep() -> bool:`
 
 ---
 
@@ -666,7 +677,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1724 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1821 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -685,15 +696,21 @@ extends `ConfirmationDialog` · 64 lines
 - `EYE_ABOVE_HEAD_BONE` = `0.07`
 - `EYE_AHEAD_OF_HEAD_BONE` = `0.06`
 - `HeadTurnRef` = `preload("res://godot/scripts/geometry/actor_head_turn3d.gd")`
-- `TRIPO_BY_FAMILY` = `{ "_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}, "weapon": "shotgun"}, "_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_body": "enemy_biker_female_body.png", "Enemy_hair": "enemy_biker_female_hair.png"}}, "_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png", "Enemy_body": "enemy_biker_male_body.png"}}, "_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png", "Enemy_body": "enemy_soldier_male_body.png"}}, "_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png", "Enemy_body": "enemy_corp_male_body.png"}}, ## The HEAD POOL (ENEMIES_MASTER_PLAN §12.16, 2026-12-17): the bench's heads on the Agent's shared coatless body (enemy_pool_export.py), ## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it. ## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then ## only its head and hands, put on that body's skeleton (`_tripo_scene`). ## `weapon` (2026-12-18): the main weapon in sight, carried casually in the holds the game set has for it (`pose_carry_<weapon>_<hold>`, tools/carry_pose.gd). "_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off"}, "_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun"}, "_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle"}, "_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun"}, "_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off"}, }`
+- `TRIPO_BY_FAMILY` = `{ "_enemy_white": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_FID_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_fid_male_head.png", "Enemy_body": "enemy_fid_male_body.png"}, "weapon": "shotgun"}, "_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_female_head.png", "Enemy_body": "enemy_biker_female_body.png", "Enemy_hair": "enemy_biker_female_hair.png"}}, "_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_biker_male_head.png", "Enemy_body": "enemy_biker_male_body.png"}}, "_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_soldier_male_head.png", "Enemy_body": "enemy_soldier_male_body.png"}}, "_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_LIGHT.glb"], "maps": {"Enemy_head": "enemy_corp_male_head.png", "Enemy_body": "enemy_corp_male_body.png"}}, ## The HEAD POOL (ENEMIES_MASTER_PLAN §12.16, 2026-12-17): the bench's heads on the Agent's shared coatless body (enemy_pool_export.py), ## so every grip and clip is the Agent's. `scale` (optional) makes the whole figure taller, the weapon in its hand with it. ## `body` (§12.18, 2026-12-18): the one clothed body every thug of the figure wears (enemy_pool_pack.py); the thug's own model is then ## only its head and hands, put on that body's skeleton (`_tripo_scene`). ## `weapon` (2026-12-18): the main weapon in sight, carried casually in the holds the game set has for it (`pose_carry_<weapon>_<hold>`, tools/carry_pose.gd). ## `stow` (2026-12-19): where this one keeps a pistol when his map gives him one (`TripoFigure.STOW_PLACES`, `HOLSTERS`). "_pool_biker_male": {"figure": "male", "enemy": ["BUNSEN", "biker_male", "ENEMY_BIKER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_biker_male_pool_body.png", "Enemy_head": "enemy_biker_male_head.png"}, "scale": 1.1, "weapon": "shotgun_sawed_off", "stow": "front"}, "_pool_corp_male": {"figure": "male", "enemy": ["CORP", "corp_male", "ENEMY_CORP_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_corp_male_pool_body.png", "Enemy_head": "enemy_corp_male_head.png"}, "weapon": "submachine_gun", "stow": "armpit"}, "_pool_soldier_male": {"figure": "male", "enemy": ["CALM_WATERS", "soldier_male", "ENEMY_SOLDIER_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_soldier_male_pool_body.png", "Enemy_head": "enemy_soldier_male_head.png"}, "scale": 1.1, "weapon": "assault_rifle", "stow": "belt"}, "_pool_guard_male": {"figure": "male", "enemy": ["FID", "guard_male", "ENEMY_GUARD_MALE_POOL.glb"], "body": "POOL_BODY_MALE.glb", "maps": {"Enemy_body": "enemy_guard_male_pool_body.png", "Enemy_head": "enemy_fid_male_head.png"}, "weapon": "shotgun", "stow": "belt"}, "_pool_biker_female": {"figure": "female", "enemy": ["BUNSEN", "biker_female", "ENEMY_BIKER_FEMALE_POOL.glb"], "body": "POOL_BODY_FEMALE.glb", "maps": {"Enemy_body": "enemy_biker_female_pool_body.png", "Enemy_head": "enemy_biker_female_head.png", "Enemy_hair": "enemy_biker_female_hair.png"}, "weapon": "shotgun_sawed_off", "stow": "back"}, }`
 - `METRES_TO_UNITS` = `1.0 / 1.6`
 - `CARRY_EASE_S` = `0.15`
 - `CARRY_ONE_S` = `Vector2(5.0, 9.0)`
 - `CARRY_TWO_S` = `Vector2(3.0, 5.0)`
 - `CARRY_CHANGE_S` = `0.8`
 - `CARRY_WALK_S` = `0.4`
+- `CARRY_STOWED_S` = `Vector2(9.0, 18.0)`
+- `CARRY_OUT_HOLDS` = `Vector2i(2, 3)`
+- `CARRY_CLOSE_RATE` = `25.0`
+- `HOLSTERS` = `{"belt": "HOLSTER_BELT_%s.glb", "armpit": "HOLSTER_ARMPIT_%s.glb"}`
+- `CARRY_RAISE_S` = `0.55`
+- `CARRY_LOWER_S` = `0.45`
 - `CARRY_ALERT_S` = `0.35`
-- `ALERT_HOLD` = `"hip"`
+- `ALERT_HOLDS` = `["hip", "low"]`
 - `ALERT_TRUNK_SHARE` = `0.55`
 - `ALERT_TRUNK_LIMIT_DEG` = `35.0`
 - `TRUNK_BONES` = `["Spine", "Spine1", "Spine2"]`
@@ -709,6 +726,7 @@ extends `ConfirmationDialog` · 64 lines
 - `ImpactBurst3DRef` = `preload("res://godot/scripts/geometry/impact_burst3d.gd")`
 - `ActorAimPoseRef` = `preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")`
 - `ActorCarryPoseRef` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
+- `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `AIM_STOPS` = `[["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]`
 - `AIM_RAISE_S` = `0.36`
@@ -758,8 +776,28 @@ extends `ConfirmationDialog` · 64 lines
 - `func muzzle_global() -> Vector3:`
 - `func hand_grenade_world() -> Vector3:`
 - `func head_offset_px() -> Vector2:`
+- `func chest_global() -> Vector3:`
 - `func eye_position(forward: Vector3) -> Vector3:`
 - `func set_status_tint(color: Color, pulse: float) -> void:`
+
+---
+
+### `actor_raise_pose3d.gd`
+
+`class_name ActorRaisePose3D` · extends `ActorAimPose3D` · 71 lines
+
+`godot/scripts/geometry/actor_raise_pose3d.gd`
+
+> ActorRaisePose3D — a pistol already in the hands raised to the aim (a guard who sees the agent; Director, 2026-12-19). The agent's draw starts from one frame of the idle and comes out of a coat; this one starts from WHATEVER the figure is doing, the idle at any frame and the arms wherever the carry has them (`ActorCarryPose3D`), and ends at the same last pose. Read forward and back like any path of `ActorAimPose3D`, with one stop, the aim. Two things a blend of the joints does not keep are worked out on each frame of the way: the left hand stays with the gun the right one carries (the joints alone part them by 6 cm of the 1 m figure), and the feet step into the stance one at a time, the other one still on the floor.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `STEPS` = `{"RightFoot": Vector2(0.0, 0.5), "LeftFoot": Vector2(0.5, 1.0)}`
+- `STEP_LIFT` = `0.03`
+- `HANDS` = `["RightHand", "LeftHand"]`
+
+**Public API**
+- `func apply_to(skeleton: Skeleton3D) -> void:`
 
 ---
 
@@ -2156,7 +2194,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 716 lines
+`class_name TripoFigure` · extends `RefCounted` · 742 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2181,7 +2219,8 @@ extends `Node3D` · 3718 lines
 - `POSE_PREFIX` = `"pose_"`
 - `FINGER_BONES` = `[ "LeftHandIndex1", "LeftHandIndex2", "LeftHandMiddle1", "LeftHandMiddle2", "LeftHandPinky1", "LeftHandPinky2", "LeftHandRing1", "LeftHandRing2", "LeftHandThumb1", "LeftHandThumb2", "RightHandIndex1", "RightHandIndex2", "RightHandMiddle1", "RightHandMiddle2", "RightHandPinky1", "RightHandPinky2", "RightHandRing1", "RightHandRing2", "RightHandThumb1", "RightHandThumb2", ]`
 - `POSES` = `{ "draw_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.07, "height": -0.075, "gap": 0.05, "pole": 0.9, "hand_pitch": 50.0}}, "aim_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.255, "height": 0.02, "gap": 0.044, "pole": 0.4}}, ## The Director's in-between (2026-11-09), two fifths of the way from the draw to the aim: his file when he has posed it, else this plain blend. "mid_pistol": {"between": ["draw_pistol", "aim_pistol"], "at": 0.4}, ## Derived, never posed or stored (`_between_pose`): that in-between with the front foot off the floor (`lift`: the rig's own units, Blender's metres on the 1 m figure); `travel` = the stops the foot goes between. "step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02}, }`
-- `CARRY_HOLDS` = `["two_low", "two_high", "one_up", "one_down", "shoulder", "hip"]`
+- `CARRY_HOLDS` = `["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]`
+- `STOW_PLACES` = `["belt", "armpit", "front", "back"]`
 - `STEP_MIN_TRAVEL` = `0.02`
 - `POSE_FILE` = `"res://ASSETS/ANIMATIONS/poses/%s/%s.json"`
 - `LIBRARY_NAME` = `&"bank"`
@@ -2196,7 +2235,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_pose_kit.gd`
 
-`class_name TripoPoseKit` · extends `RefCounted` · 200 lines
+`class_name TripoPoseKit` · extends `RefCounted` · 206 lines
 
 `godot/scripts/geometry/tripo_pose_kit.gd`
 
@@ -4211,9 +4250,12 @@ extends `Node` · 217 lines
 
 ### `enemy_phase_controller.gd`
 
-`class_name EnemyPhaseController` · extends `Node` · 165 lines
+`class_name EnemyPhaseController` · extends `Node` · 182 lines
 
 `godot/scripts/systems/enemy_phase_controller.gd`
+
+**Public vars**
+- `var shoot: Callable = Callable()`
 
 **Public API**
 - `func run_single_guard_turn( guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary, tic_callback: Callable,   ## room._apply_tic_result noise_callback: Callable,  ## M2-14: room._on_guard_emits_noise (guard noise emission) ## G3 STAGE D — the set the guard's FEET obey, which since G-D8 is not the ## one its eyes do. Empty means "same as `blocked_edges`", so every caller ## that has not been split behaves exactly as it did. movement_edges: Dictionary = {} ) -> Dictionary:`
@@ -5492,7 +5534,7 @@ extends `Node` · 849 lines
 > ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
 
 **Constants / tuning**
-- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
+- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
 - `CELL_TOKENS` = `{"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "decal_wall": [2], "occ_bench": [1, 2]}`
 - `FRAME_MODES` = `["wide", "detail", "close", "fit"]`
 - `VIEWS` = `["N", "E", "S", "W"]`
@@ -6064,7 +6106,7 @@ extends `SceneTree` · 62 lines
 
 ### `carry_pose.gd`
 
-extends `SceneTree` · 371 lines
+extends `SceneTree` · 418 lines
 
 `godot/scripts/tools/carry_pose.gd`
 
@@ -6077,7 +6119,9 @@ extends `SceneTree` · 371 lines
 - `Carry` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
 - `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0, "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, ## the upright gun leaned back until the barrel lies on the shoulder, in the same grip: its sights down, so neither the gun nor the wrist rolls on the way "shoulder": {"only": true, "barrel": Vector3(0.0, 0.64, -0.77), "sights": Vector3(0.0, -0.77, -0.64), "wrist": Vector3(0.0, -0.005, 0.14), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) ## the ALERT one (Director, 2026-12-19): the agent's own hip shot, the gun where the weapon's draw has it at its `hip` marker, against the chest "hip": {"draw": "hip", "left": true}, }`
-- `CARRIES` = `[ ["male", "shotgun", {"one_up": {"sights": Vector3(0.45, 0.13, -0.88), "wrist": Vector3(-0.06, -0.11, 0.11), "pole": Vector3(-0.35, -1.0, -0.1)}, "shoulder": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}], ]`
+- `CARRIES` = `[ ["male", "shotgun", {"one_up": {"sights": Vector3(0.45, 0.13, -0.88), "wrist": Vector3(-0.06, -0.11, 0.11), "pole": Vector3(-0.35, -1.0, -0.1)}, "shoulder": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "pistol", {"one_down": {"barrel": Vector3(0.10, -0.94, 0.30), "sights": Vector3(0.0, 0.30, 0.95)}}], ["female", "pistol", {}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}], ]`
+- `PISTOL_HOLDS` = `{ "one_down": {"barrel": Vector3(-0.04, -0.97, 0.22), "sights": Vector3(0.0, 0.22, 0.97), "wrist": Vector3(-0.07, -0.272, 0.03), "pole": Vector3(-0.3, 0.0, -1.0)}, "one_up": {"barrel": Vector3(-0.12, 0.99, 0.05), "sights": Vector3(0.0, 0.05, -0.99), "wrist": Vector3(-0.06, -0.02, 0.075), "pole": Vector3(0.1, -1.0, 0.05)}, "low": {"barrel": Vector3(0.03, -0.80, 0.60), "sights": Vector3(0.0, 0.60, 0.80), "wrist": Vector3(0.075, -0.205, 0.155), "pole": Vector3(-0.8, -0.5, -0.3), "pole_left": Vector3(0.8, -0.5, -0.3), "left": true}, }`
+- `STOWS` = `{ "belt": {"on": "Hips", "at": Vector3(-0.104, 0.030, -0.024), "barrel": Vector3(0.03, -0.98, 0.12), "sights": Vector3(0.0, 0.12, 0.98), "pole": Vector3(0.0, 0.0, -1.0), "lift": {"at": Vector3(-0.112, 0.100, 0.035), "barrel": Vector3(0.05, -0.72, 0.69), "sights": Vector3(0.0, 0.69, 0.72)}}, "armpit": {"on": "Spine2", "at": Vector3(0.070, -0.040, 0.075), "barrel": Vector3(0.35, -0.45, -0.82), "sights": Vector3(0.20, 0.89, -0.40), "pole": Vector3(-0.75, -0.5, 0.45), "lift": {"at": Vector3(0.020, -0.030, 0.145), "barrel": Vector3(0.93, -0.30, 0.20), "sights": Vector3(0.28, 0.95, 0.0), "pole": Vector3(-0.8, -0.6, 0.1)}}, "front": {"on": "Hips", "at": Vector3(-0.080, 0.086, 0.055), "barrel": Vector3(0.18, -0.86, -0.46), "sights": Vector3(0.93, 0.0, 0.37), "pole": Vector3(-1.0, -0.05, -0.1), "lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}}, "back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.65, 0.12, -0.75), "lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}}, }`
 - `FOREND_FROM_PALM` = `0.02`
 - `IDLE_T` = `90.0 / 24.0`
 
@@ -6902,7 +6946,7 @@ extends `SceneTree` · 58 lines
 
 ### `mapfile_roundtrip_selftest.gd`
 
-extends `SceneTree` · 415 lines
+extends `SceneTree` · 424 lines
 
 `godot/scripts/tools/mapfile_roundtrip_selftest.gd`
 
@@ -8466,7 +8510,7 @@ extends `RefCounted` · 404 lines
 
 ### `scenario_steps.gd`
 
-extends `Node` · 1011 lines
+extends `Node` · 1022 lines
 
 `godot/scripts/world/controllers/scenario_steps.gd`
 
@@ -8523,6 +8567,7 @@ extends `Node` · 1011 lines
 - `func scenario_turn_agent(cell: Vector2i) -> void:`
 - `func scenario_agent_posture(name: String) -> bool:`
 - `func scenario_new_turn() -> bool:`
+- `func scenario_end_turn() -> bool:`
 - `func scenario_canvas_check(label: String) -> void:`
 - `func scenario_aim(cell: Vector2i) -> bool:`
 - `func scenario_aim_cancel() -> bool:`
@@ -8558,7 +8603,7 @@ extends `Node` · 1011 lines
 
 ### `turn_controller.gd`
 
-`class_name TurnController` · 416 lines
+`class_name TurnController` · 449 lines
 
 `godot/scripts/world/controllers/turn_controller.gd`
 
@@ -8572,6 +8617,8 @@ extends `Node` · 1011 lines
 - `ENEMY_CAMERA_TWEEN_DURATION` = `0.4`
 - `ENEMY_PHASE_MAX_OPEN_ZOOM` = `2.0`
 - `ACTOR_END_HOLD_DELAY` = `0.2`
+- `GUARD_AIM_WAIT_S` = `2.0`
+- `GUARD_SHOT_HOLD_S` = `0.6`
 
 **Public vars**
 - `var room: Node`
@@ -8661,7 +8708,7 @@ extends `Node` · 1011 lines
 
 ### `file_map_source.gd`
 
-`class_name FileMapSource` · extends `RefCounted` · 220 lines
+`class_name FileMapSource` · extends `RefCounted` · 221 lines
 
 `godot/scripts/world/maps/file_map_source.gd`
 
@@ -8709,7 +8756,7 @@ extends `Node` · 1011 lines
 
 ### `map_compiler.gd`
 
-`class_name MapCompiler` · extends `RefCounted` · 724 lines
+`class_name MapCompiler` · extends `RefCounted` · 728 lines
 
 `godot/scripts/world/maps/map_compiler.gd`
 
@@ -8845,7 +8892,7 @@ extends `Node` · 1011 lines
 
 ### `map_sections_v1.gd`
 
-`class_name MapSectionsV1` · extends `RefCounted` · 442 lines
+`class_name MapSectionsV1` · extends `RefCounted` · 443 lines
 
 `godot/scripts/world/maps/persistence/map_sections_v1.gd`
 
@@ -8868,7 +8915,7 @@ extends `Node` · 1011 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10499 lines
+extends `Node2D` · 10500 lines
 
 `godot/scripts/world/room.gd`
 

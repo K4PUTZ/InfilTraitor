@@ -20,7 +20,8 @@ The layout: one folder per character, the stages inside it.
         enemies/shared/          what several characters share, any faction: source/ = a Tripo STACK, several characters in one
                                  download (THUGS1), cut by tripo/enemy_split_stack.py into each character's stages (ignored);
                                  work/ = the head bench (ignored); game/ = POOL_BODY_<FIG>.glb, the one clothed body of the
-                                 pool's thugs (tripo/enemy_pool_pack.py), whose own game/ models are only heads (imported)
+                                 pool's thugs (tripo/enemy_pool_pack.py), whose own game/ models are only heads, and
+                                 HOLSTER_<BELT|ARMPIT>_<FIG>.glb, worn on it (weapons/holsters.py) (imported)
       props/                   Tripo's prop and gadget generations, raw and split (ignored)
       history/                 earlier steps, kept as record (ignored)
 

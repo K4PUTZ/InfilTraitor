@@ -69,8 +69,12 @@ const POSES: Dictionary = {
 	"step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02},
 }
 ## The holds of a weapon carried casually (MOVEMENT §11.6 step 11, the Director's drawing of 2026-12-18): pose files `carry_<weapon>_<hold>.json`, which
-## `carry_pose.gd` writes; a weapon or a figure without a file has not that hold. `two_` = both hands (walking, and between two one-handed ones), `hip` = on the alert.
-const CARRY_HOLDS: PackedStringArray = ["two_low", "two_high", "one_up", "one_down", "shoulder", "hip"]
+## `carry_pose.gd` writes; a weapon or a figure without a file has not that hold. `two_` = both hands (walking, and between two one-handed ones); `hip`, and a
+## pistol's `low`, = on the alert.
+const CARRY_HOLDS: PackedStringArray = ["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]
+## Where a pistol goes when no hand holds it (the Director, 2026-12-19): a holster on the belt or under the arm, or pushed into the trousers, front or back.
+## Each place has two holds of its own, `reach_<place>` (the hand on the gun there; its file keeps the gun's `stow`, the place itself) and `lift_<place>` (just drawn).
+const STOW_PLACES: PackedStringArray = ["belt", "armpit", "front", "back"]
 ## A foot that travels less than this between the two stops of a derived pose stays on the floor (the figure's units).
 const STEP_MIN_TRAVEL: float = 0.02
 ## THE DIRECTOR'S POSE FILE (2026-11-08): a pose posed BY HAND in Blender (`tools/persistent/pose_lab.py`) is `ASSETS/ANIMATIONS/poses/<figure>/<id>.json` and REPLACES the
@@ -445,22 +449,42 @@ static func _pose_from_file(figure: String, id: String, path: String) -> Animati
 	var props: Dictionary = {}
 	var rows: Dictionary = row.get("props", {})
 	for prop: String in rows:
-		var p: Dictionary = rows[prop] as Dictionary if rows[prop] is Dictionary else {}
-		if prop_model(prop) == "" or TripoPoseKitRef.find_bone(skeleton, String(p.get("bone", ""))) < 0:
-			push_error("[TripoFigure] %s: prop '%s' is unknown or on a bone the rig lacks: skipped" % [path, prop])
+		if prop_model(prop) == "":
+			push_error("[TripoFigure] %s: prop '%s' is unknown: skipped" % [path, prop])
 			continue
-		var pos: Vector3 = JsonFile.vector3(p.get("pos"), Vector3.ZERO, "%s prop %s pos" % [path, prop], errors)
-		var qq: Array = p.get("quat", []) as Array if p.get("quat") is Array else []
-		if qq.size() != 4:
-			push_error("[TripoFigure] %s: prop '%s' has no quat [x, y, z, w]: skipped" % [path, prop])
-			continue
-		props[prop] = {"bone": String(p["bone"]), "pos": pos, "quat": Quaternion(float(qq[0]), float(qq[1]), float(qq[2]), float(qq[3])).normalized(), "scale": float(p.get("scale", 1.0))}
+		var placed: Dictionary = _placement_in(rows[prop], skeleton, "%s prop %s" % [path, prop], errors)
+		if not placed.is_empty():
+			props[prop] = placed
 	pose.set_meta("props", props)
+	if row.has("stow"):
+		pose.set_meta("stow", _placement_in(row["stow"], skeleton, "%s stow" % path, errors))
 	holder.free()
 	if pose.get_track_count() == 0:
 		push_error("[TripoFigure] %s holds no usable bone" % path)
 		return null
 	return pose
+
+
+## A model's place in a bone's frame, as a pose file writes it: {bone, pos, quat, scale}. {} (loud) when the row is no such thing.
+static func _placement_in(row: Variant, skeleton: Skeleton3D, what: String, errors: Array) -> Dictionary:
+	var p: Dictionary = row as Dictionary if row is Dictionary else {}
+	var q: Array = p.get("quat", []) as Array if p.get("quat") is Array else []
+	if TripoPoseKitRef.find_bone(skeleton, String(p.get("bone", ""))) < 0 or q.size() != 4:
+		push_error("[TripoFigure] %s: on a bone the rig lacks, or no quat [x, y, z, w]: skipped" % what)
+		return {}
+	return {"bone": String(p["bone"]), "pos": JsonFile.vector3(p.get("pos"), Vector3.ZERO, what + " pos", errors),
+		"quat": Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized(), "scale": float(p.get("scale", 1.0))}
+
+
+static func _placement_out(p: Dictionary) -> Dictionary:
+	var pos: Vector3 = p["pos"]
+	var q: Quaternion = p["quat"]
+	return {"bone": p["bone"], "pos": [pos.x, pos.y, pos.z], "quat": [q.x, q.y, q.z, q.w], "scale": p["scale"]}
+
+
+## A placement as the transform of the model in that bone's frame.
+static func placement(p: Dictionary) -> Transform3D:
+	return Transform3D(Basis(p["quat"] as Quaternion).scaled(Vector3.ONE * float(p["scale"])), p["pos"])
 
 
 ## `pose` as the JSON the Director's file uses (see `POSE_FILE`), bones by Mixamo name without prefix. For the dump that starts a Blender session and for the selftest.
@@ -483,13 +507,12 @@ static func pose_to_json(figure: String, id: String, pose: Animation) -> Diction
 	var props: Dictionary = {}
 	var have: Dictionary = pose.get_meta("props", {})
 	for prop: String in have:
-		var p: Dictionary = have[prop]
-		var pos: Vector3 = p["pos"]
-		var qq: Quaternion = p["quat"]
-		props[prop] = {"bone": p["bone"], "pos": [pos.x, pos.y, pos.z], "quat": [qq.x, qq.y, qq.z, qq.w], "scale": p["scale"]}
+		props[prop] = _placement_out(have[prop])
 	var out: Dictionary = {"format": "infiltraitor-pose", "v": 1, "figure": figure, "id": id, "bones": bones, "props": props}
 	if not hips_pos.is_empty():
 		out["hips_pos"] = hips_pos
+	if pose.has_meta("stow"):
+		out["stow"] = _placement_out(pose.get_meta("stow"))
 	return out
 
 
@@ -703,8 +726,11 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 				return null
 			shot.loop_mode = Animation.LOOP_NONE
 			lib.add_animation(id, shot)
+	var holds: PackedStringArray = CARRY_HOLDS.duplicate()
+	for place: String in STOW_PLACES:
+		holds.append_array(["reach_" + place, "lift_" + place])
 	for wid: String in WeaponRegistry.shared().registry:
-		for hold: String in CARRY_HOLDS:
+		for hold: String in holds:
 			var carry: String = "carry_%s_%s" % [wid, hold]
 			if FileAccess.file_exists(POSE_FILE % [figure, carry]):
 				timeline_ids.append(carry)

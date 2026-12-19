@@ -98,6 +98,7 @@ func _translate_to_runtime_spec(file_spec: Dictionary) -> Dictionary:
 	var guards = actors.get("guards", [])
 	runtime["patrols"] = _convert_from_json_compatible(guards)
 	runtime["guard_bodies"] = actors.get("bodies", {})
+	runtime["guard_weapons"] = actors.get("weapons", {})
 
 	# --- Bridge translation (legacy_compiler): everything MapCompiler needs that the
 	# native sections can't express yet (rooms, dividers, props-in-compiler-shape,

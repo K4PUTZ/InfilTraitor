@@ -95,8 +95,17 @@ var faction: StringName = &"agency"
 ## leading "_" (biker_female, biker_male, soldier_male, corp_male); "" = the rank-and-file's. Only the look:
 ## faction and rank have no rules yet. Set by `Room._spawn_guards` from the map's `actors.bodies`, before `attach_pose`.
 var body: String = ""
+## The WEAPON a map gives this guard (2026-12-19): a row of weapons/, instead of his body's own (`ActorMesh3D.TRIPO_BY_FAMILY`'s `weapon`). A pistol is
+## kept where that body keeps one (`stow`). Set with `body`, from the map's `actors.weapons`.
+var weapon: String = ""
+## Where his pistol is up at: the cell of the agent he sees, INVALID_CELL while it is down (`_aim_at`). In the enemies' turn he fires at it.
+var aim_cell: Vector2i = INVALID_CELL
 ## Knocked out (the club blow, 2026-12-13): lies where he fell, sees nothing, draws no cone. Waking, carrying and being found are undesigned.
-var knocked_out: bool = false
+var knocked_out: bool = false:
+	set(value):
+		knocked_out = value
+		if value:
+			_aim_at(INVALID_CELL)
 var cell: Vector2i = Vector2i.ZERO
 var patrol_route: Array[Vector2i] = []
 var patrol_index: int = 0
@@ -288,8 +297,8 @@ func _process(delta: float) -> void:
 	if pose != null:
 		pose.alert = state != STATE_PATROL and not knocked_out
 	var target_vision := body_angle + _look_about(delta)
-	if attention.active():
-		var grid_delta: Vector2i = attention.target_cell - cell
+	if aim_cell != INVALID_CELL or attention.active():
+		var grid_delta: Vector2i = (aim_cell if aim_cell != INVALID_CELL else attention.target_cell) - cell
 		if grid_delta != Vector2i.ZERO:
 			target_vision = atan2(float(grid_delta.x), float(-grid_delta.y))
 
@@ -321,9 +330,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Where his eyes are now, off the way he faces (radians). Straight ahead at ease, in a chase (he knows where the agent is) and in a frozen capture.
+## Where his eyes are now, off the way he faces (radians). Straight ahead at ease, in a chase (he knows where the agent is), over his sights and in a
+## frozen capture.
 func _look_about(delta: float) -> float:
-	var looking: bool = state != STATE_PATROL and state != STATE_CHASE and not knocked_out and not FREEZE_TURN
+	var looking: bool = state != STATE_PATROL and state != STATE_CHASE and aim_cell == INVALID_CELL and not knocked_out and not FREEZE_TURN
 	if not looking:
 		_look_to = 0.0
 		_look_stay = 0.0
@@ -404,6 +414,7 @@ func reset_to_route_start() -> void:
 	patrol_index = 0
 	cell = patrol_route[patrol_index]
 	position = _cell_to_world(cell)
+	_aim_at(INVALID_CELL)
 	_set_facing_from_route()
 	_update_facing_angle()
 	queue_redraw()
@@ -892,6 +903,7 @@ func receive_alert(known_cell: Vector2i, target_state: String) -> void:
 ## Never downgrades the state — only escalates (or refreshes the timer at the same level).
 func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) -> void:
 	if not player_visible:
+		_aim_at(INVALID_CELL)
 		_update_debug_label()
 		return
 
@@ -930,7 +942,24 @@ func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) 
 		state_timer = target_timer
 	## target_prio < current_prio: never downgrade
 
+	_aim_at(player_cell if state == STATE_ALERT or state == STATE_CHASE else INVALID_CELL)
 	_update_debug_label()
+
+
+## THE AGENT DETECTED (Director, 2026-12-19): the body turns to him and the pistol goes up to the eyes, at `at`, and follows him; INVALID_CELL brings it
+## down again. What he detects stays the sector he faces (`facing_angle_deg`). A long gun stays at the hip, where the alert holds it.
+func _aim_at(at: Vector2i) -> void:
+	if pose == null or not pose.carry or pose.weapon != "pistol":
+		return
+	aim_cell = at
+	pose.set_grip("_aimed" if at != INVALID_CELL else "")
+	pose.shot_aim_dir = Vector2(at - cell) if at != INVALID_CELL else Vector2.ZERO
+
+
+## His pistol is up, or on its way down.
+func weapon_up() -> bool:
+	var drawn: ActorMesh3D = pose.figure() if pose != null else null
+	return drawn != null and drawn.is_visible_in_tree() and drawn.weapon_out()
 
 
 ## M2-05: Reacts to perceived noise — auditory detection
@@ -1276,7 +1305,8 @@ func attach_pose(p_room: Node) -> bool:
 		s.frame_family = family_env
 		print("[GuardEnemy] WHITE-AMBIENT-01 bracket: frame_family='%s'" % family_env)
 	var row: Dictionary = ActorMesh3D.TRIPO_BY_FAMILY.get(s.frame_family, {})
-	if row.has("weapon") and s.set_weapon(String(row["weapon"])):   ## its main weapon, in sight (ENEMIES §5a)
+	var armed: String = weapon if not weapon.is_empty() else String(row.get("weapon", ""))
+	if not armed.is_empty() and s.set_weapon(armed):   ## his main weapon, in sight (ENEMIES §5a)
 		s.carry = true
 	add_child(s)
 	if not s.setup(p_room):

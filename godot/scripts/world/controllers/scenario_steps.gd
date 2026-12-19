@@ -887,6 +887,17 @@ func scenario_new_turn() -> bool:
 	return true
 
 
+## `end_turn` — the player's turn ends as the HUD's button ends it and the guards take theirs; goes on when the next one starts.
+func scenario_end_turn() -> bool:
+	room._turn_controller._on_hud_end_turn_requested()
+	if not room.turn_manager.is_enemy_phase:
+		push_error("[ScenarioSteps] end_turn: the turn did not end (the agent is moving, or it is the enemies' already)")
+		return false
+	while room.turn_manager.is_enemy_phase:
+		await room.get_tree().process_frame
+	return true
+
+
 ## RETIRE-2D — `canvas_check <name>`: one line saying how many overlays that carry a 3D target (`_ground` / `_world`) exist (`examined`),
 ## how many of those are visible now (`shown`), and which of them are painting the 2D canvas. `examined` and `shown` are the controls:
 ## a check that looked at nothing, or at a state that showed nothing, would print canvas=0 forever.

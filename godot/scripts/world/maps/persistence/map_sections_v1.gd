@@ -366,13 +366,14 @@ static func register_props(registry) -> void:
 			return { "items": [] }
 	))
 
-## `bodies` (optional, added 2026-12-02): an index into `guards`
-## (as a string) -> the BODY that guard wears (`GuardEnemy.body`, a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its "_");
-## absent = every guard wears the rank-and-file's. Kept only when present, so a map that never names one round-trips
-## byte for byte.
-static func _actors_with_bodies(source: Dictionary, out: Dictionary) -> Dictionary:
-	if source.has("bodies"):
-		out["bodies"] = source["bodies"]
+## What a map may say of one guard, each an index into `guards` (as a string) -> a name:
+## `bodies` (2026-12-02): the BODY he wears (`GuardEnemy.body`, a name of `ActorMesh3D.TRIPO_BY_FAMILY` without its "_"); absent = the rank-and-file's.
+## `weapons` (2026-12-19): the WEAPON he carries (`GuardEnemy.weapon`, a row of weapons/); absent = his body's own.
+## Kept only when present, so a map that never names one round-trips byte for byte.
+static func _actors_with_guards(source: Dictionary, out: Dictionary) -> Dictionary:
+	for key: String in ["bodies", "weapons"]:
+		if source.has(key):
+			out[key] = source[key]
 	return out
 
 
@@ -382,12 +383,12 @@ static func register_actors(registry) -> void:
 		"actors",
 		1,
 		func(fragment: Dictionary) -> Dictionary:
-			return _actors_with_bodies(fragment, {
+			return _actors_with_guards(fragment, {
 				"agent_start": fragment.get("agent_start", [0, 0]),
 				"guards": fragment.get("guards", [])
 			}),
 		func(raw: Dictionary) -> Dictionary:
-			return _actors_with_bodies(raw, {
+			return _actors_with_guards(raw, {
 				"agent_start": raw.get("agent_start", [0, 0]),
 				"guards": raw.get("guards", [])
 			}),

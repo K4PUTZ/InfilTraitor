@@ -22,7 +22,19 @@
         "4": "pool_biker_female",
         "5": "pool_biker_male",
         "6": "pool_soldier_male",
-        "7": "pool_corp_male"
+        "7": "pool_corp_male",
+        "8": "pool_guard_male",
+        "9": "pool_soldier_male",
+        "10": "pool_corp_male",
+        "11": "pool_biker_male",
+        "12": "pool_biker_female"
+      },
+      "weapons": {
+        "8": "pistol_service",
+        "9": "pistol_tactical",
+        "10": "pistol_compact",
+        "11": "revolver",
+        "12": "revolver_snub"
       },
       "agent_start": [
         27,
@@ -107,6 +119,56 @@
           [
             40,
             5
+          ]
+        ],
+        [
+          [
+            14,
+            9
+          ],
+          [
+            16,
+            9
+          ]
+        ],
+        [
+          [
+            18,
+            9
+          ],
+          [
+            20,
+            9
+          ]
+        ],
+        [
+          [
+            14,
+            12
+          ],
+          [
+            16,
+            12
+          ]
+        ],
+        [
+          [
+            18,
+            12
+          ],
+          [
+            20,
+            12
+          ]
+        ],
+        [
+          [
+            16,
+            15
+          ],
+          [
+            18,
+            15
           ]
         ]
       ],
@@ -3084,6 +3146,12 @@
           "id": "pool_heads_row",
           "at": [28.0, 5.0, 0.625],
           "extent": [11.5, 1.0, 0.75],
+          "tags": ["wide"]
+        },
+        {
+          "id": "pool_pistols_yard",
+          "at": [17.5, 12.5, 0.625],
+          "extent": [9.0, 9.0, 1.25],
           "tags": ["wide"]
         },
         {

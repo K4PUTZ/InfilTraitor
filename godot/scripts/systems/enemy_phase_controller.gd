@@ -2,6 +2,8 @@ extends Node
 class_name EnemyPhaseController
 ## Runs the enemy phase: one guard after another, or a calm patrol all at once (`run_guards_together`). Detection is deterministic in both.
 
+## What a guard with the agent in his sights does with his turn instead of walking: called with him and awaited (`TurnController._guard_fires`).
+var shoot: Callable = Callable()
 
 
 func run_single_guard_turn(
@@ -22,7 +24,7 @@ func run_single_guard_turn(
 		return {"max_severity": 0, "events": []}
 	var report: Dictionary = {"max_severity": 0, "events": []}
 	_tic(guard, "before_move", report, player_cell, blocked_cells, blocked_edges, tic_callback)
-	var moved: bool = await _walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
+	var moved: bool = await _act(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
 	if not is_instance_valid(guard):
 		return report
 	_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
@@ -50,17 +52,22 @@ func run_guards_together(
 		_tic(guard, "before_move", report, player_cell, blocked_cells, blocked_edges, tic_callback)
 	if bool(in_combat.call()):
 		for guard in acting:
-			var moved: bool = await _walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
+			var moved: bool = await _act(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
 			if is_instance_valid(guard):
 				_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
 		return
 	var from: Array[Vector2i] = []
+	var busy: Dictionary = {}
 	for guard in acting:
 		from.append(guard.cell)
-		_walk(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)   ## not awaited: they walk side by side
+		busy[guard] = true
+		var act: Callable = func() -> void:
+			await _act(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
+			busy.erase(guard)
+		act.call()   ## not awaited: they walk side by side
 	for guard in acting:
-		while is_instance_valid(guard) and guard.is_moving:
-			await guard.move_finished
+		while is_instance_valid(guard) and busy.has(guard):
+			await guard.get_tree().process_frame
 	for n in range(acting.size()):
 		if is_instance_valid(acting[n]):
 			_close_turn(acting[n], acting[n].cell != from[n], report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
@@ -80,9 +87,19 @@ func _tic(guard, moment: String, report: Dictionary, player_cell: Vector2i, bloc
 	})
 
 
-## The guard chooses its cell and walks there; true when it moved. The cell is taken in `occupied` as it is chosen, so no other guard picks it.
-func _walk(guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary,
+## A guard with the agent in his sights fires and stays where he is (Director, 2026-12-19); one knocked out lies where he fell. Any other chooses its
+## cell and walks there; true when it moved. The cell is taken in `occupied` as it is chosen, so no other guard picks it.
+func _act(guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i, occupied: Dictionary,
 		movement_edges: Dictionary) -> bool:
+	if guard.knocked_out:
+		return false
+	if guard.aim_cell != GuardEnemy.INVALID_CELL and shoot.is_valid():
+		await shoot.call(guard)
+		return false
+	while is_instance_valid(guard) and guard.weapon_up():   ## he has lost him: the pistol comes down before the feet go
+		await guard.get_tree().process_frame
+	if not is_instance_valid(guard):
+		return false
 	## G3 STAGE D — the guard's FEET use the movement set (intact glass blocks),
 	## its EYES the vision one (glass does not). Defaulted to `blocked_edges` so a
 	## caller that has not been split yet behaves exactly as before.

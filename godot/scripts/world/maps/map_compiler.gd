@@ -28,6 +28,7 @@ extends RefCounted
 ##                      }],
 ##     "patrols":       Array[Array[Vector2i]],
 ##     "guard_bodies": Dictionary,    (optional: an index into `patrols`, as a string -> the body that guard wears)
+##     "guard_weapons": Dictionary,   (optional: the same index -> the weapon that guard carries)
 ##   }
 ##
 ## Output layout dict (grid/raw coords) — identical contract to the old builder:
@@ -430,7 +431,8 @@ static func compile(spec: Dictionary, context: Dictionary = {}) -> Dictionary:
 			l["y"] = int(light.get("y", 0)) + buffer
 		light_sources.append(l)
 
-	var enemy_defs := _build_enemy_defs(spec.get("patrols", []), offset, agent_start_raw, blocked_map, map_size, spec.get("guard_bodies", {}))
+	var enemy_defs := _build_enemy_defs(spec.get("patrols", []), offset, agent_start_raw, blocked_map, map_size, spec.get("guard_bodies", {}),
+			spec.get("guard_weapons", {}))
 
 	## --- half-thickness panels (M3-2b) ---------------------------------------
 	## Offset-adjusted here and nowhere else (architecture Rule 7: maps use
@@ -619,7 +621,8 @@ static func _build_enemy_defs(
 		agent_start_raw: Vector2i,
 		blocked_map: Dictionary,
 		map_size: Vector2i,
-		guard_bodies: Dictionary = {}
+		guard_bodies: Dictionary = {},
+		guard_weapons: Dictionary = {}
 ) -> Array[Dictionary]:
 	var defs: Array[Dictionary] = []
 	for i in range(patrols.size()):
@@ -642,6 +645,7 @@ static func _build_enemy_defs(
 			"route": route,
 			"start_index": 0,
 			"body": String(guard_bodies.get(str(i), "")),
+			"weapon": String(guard_weapons.get(str(i), "")),
 		})
 
 	return defs

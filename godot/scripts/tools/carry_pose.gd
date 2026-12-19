@@ -25,12 +25,12 @@ const HOLDS: Dictionary = {
 	"two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true},
 	"one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)},
 	"one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)},
-	"shoulder": {"only": true, "barrel": Vector3(0.10, 0.50, -0.86), "sights": Vector3(0.0, 1.0, 1.0), "wrist": Vector3(0.02, -0.12, 0.20), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way)
-	"shoulder_lift": {"only": true, "barrel": Vector3(-0.15, 1.0, 0.0), "sights": Vector3(-0.50, 0.0, 0.85), "wrist": Vector3(-0.05, -0.13, 0.16), "pole": Vector3(-0.6, -1.0, -0.1)},   ## the way to the shoulder and back, beside the head
+	## the upright gun leaned back until the barrel lies on the shoulder, in the same grip: its sights down, so neither the gun nor the wrist rolls on the way
+	"shoulder": {"only": true, "barrel": Vector3(0.0, 0.64, -0.77), "sights": Vector3(0.0, -0.77, -0.64), "wrist": Vector3(0.0, -0.005, 0.14), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way)
 }
 ## figure, weapon, and what that gun needs different from the hold
 const CARRIES: Array = [
-	["male", "shotgun", {"shoulder": {}, "shoulder_lift": {}}],
+	["male", "shotgun", {"one_up": {"sights": Vector3(0.45, 0.13, -0.88), "wrist": Vector3(-0.06, -0.11, 0.11), "pole": Vector3(-0.35, -1.0, -0.1)}, "shoulder": {}}],
 	["male", "assault_rifle", {}],
 	["male", "shotgun_sawed_off", {}],
 	["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}],

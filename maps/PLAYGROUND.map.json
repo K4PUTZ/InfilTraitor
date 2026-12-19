@@ -20,13 +20,10 @@
       "bodies": {
         "3": "pool_guard_male",
         "4": "pool_biker_female",
-        "6": "pool_biker_male",
-        "7": "pool_soldier_male",
-        "8": "pool_corp_male"
+        "5": "pool_biker_male",
+        "6": "pool_soldier_male",
+        "7": "pool_corp_male"
       },
-      "officers": [
-        5
-      ],
       "agent_start": [
         27,
         9
@@ -79,16 +76,6 @@
           ],
           [
             24,
-            5
-          ]
-        ],
-        [
-          [
-            26,
-            5
-          ],
-          [
-            28,
             5
           ]
         ],
@@ -1332,6 +1319,7 @@
           "profile": "engine",
           "rail": "agent_aim_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 0.9",
@@ -1780,6 +1768,7 @@
           "profile": "engine",
           "rail": "agent_shot_rail",
           "steps": [
+            "place_guard 5 31,10",
             "posture crouch",
             "wait 1.0",
             "weapon pistol",
@@ -1798,6 +1787,7 @@
           "profile": "engine",
           "rail": "agent_shot_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.2",
@@ -1814,6 +1804,7 @@
           "profile": "engine",
           "rail": "agent_long_aim_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon shotgun",
             "shot_aim 5",
             "wait 1.6",
@@ -2226,6 +2217,7 @@
           "profile": "engine",
           "rail": "agent_long_shot_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon shotgun",
             "shot_aim 5",
             "wait 1.4",
@@ -2247,6 +2239,7 @@
           "profile": "ui",
           "rail": "shot_stages_rail",
           "steps": [
+            "place_guard 5 31,10",
             "place_guard 4 @shot_target_left",
             "place_guard 6 @shot_target_right",
             "draw shotgun",
@@ -2279,6 +2272,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.0",
@@ -2366,6 +2360,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.0",
@@ -2483,6 +2478,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon grapple_gun",
             "shot_aim 5",
             "wait 1.0",
@@ -2502,6 +2498,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "attach suppressor_a",
             "shot_aim 5",
@@ -2578,6 +2575,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "attach suppressor_a",
             "shot_aim 5",
@@ -2769,6 +2767,7 @@
           "profile": "engine",
           "rail": "walk_lane_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.2",
@@ -2787,6 +2786,7 @@
           "profile": "engine",
           "rail": "run_lane_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.2",
@@ -2805,6 +2805,7 @@
           "profile": "engine",
           "rail": "h1_family_rail",
           "steps": [
+            "place_guard 5 31,10",
             "weapon pistol",
             "shot_aim 5",
             "wait 1.2",
@@ -2954,8 +2955,8 @@
           "profile": "engine",
           "rail": "club_hit_rail",
           "steps": [
-            "place_guard 6 31,14",
-            "guard_back 6",
+            "place_guard 5 31,14",
+            "guard_back 5",
             "draw baseball_bat_i2jcd3w8gh",
             "wait 2.6",
             "swing weak",
@@ -2974,8 +2975,8 @@
           "profile": "engine",
           "rail": "club_hit_rail",
           "steps": [
-            "place_guard 6 31,14",
-            "guard_front 6",
+            "place_guard 5 31,14",
+            "guard_front 5",
             "draw baseball_bat_i2jcd3w8gh",
             "wait 2.6",
             "swing weak",
@@ -2994,22 +2995,22 @@
           "profile": "engine",
           "rail": "vision_beam_rail",
           "steps": [
-            "place_guard 6 28,12",
-            "guard_face 6 90",
+            "place_guard 5 28,12",
+            "guard_face 5 90",
             "wait 2.0",
-            "guard_face 6 180",
+            "guard_face 5 180",
             "wait 1.5",
-            "guard_face 6 270",
+            "guard_face 5 270",
             "wait 1.5",
-            "guard_face 6 0",
+            "guard_face 5 0",
             "wait 1.5",
-            "guard_state 6 suspicious",
+            "guard_state 5 suspicious",
             "wait 2.0",
-            "guard_state 6 alert",
+            "guard_state 5 alert",
             "wait 2.0",
-            "guard_face 6 270",
+            "guard_face 5 270",
             "wait 2.0",
-            "guard_state 6 patrol",
+            "guard_state 5 patrol",
             "wait 2.0"
           ],
           "at_key": 0,
@@ -3074,22 +3075,6 @@
             5.0,
             5.0,
             1.5
-          ],
-          "tags": [
-            "detail"
-          ]
-        },
-        {
-          "id": "officer_close",
-          "at": [
-            26.5,
-            5.5,
-            0.5
-          ],
-          "extent": [
-            0.5,
-            0.5,
-            0.75
           ],
           "tags": [
             "detail"

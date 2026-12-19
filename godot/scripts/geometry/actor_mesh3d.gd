@@ -633,7 +633,7 @@ func _carry_next(walking: bool = false) -> void:
 	var both: bool = walking or _carry.hold.begins_with("one_") or _carry.hold == "shoulder"
 	var pool: Array[String] = []
 	for hold: String in TripoFigureRef.CARRY_HOLDS:
-		if _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last and not hold.ends_with("_lift"):
+		if _carry.has_hold(hold) and hold.begins_with("two_") == both and hold != _carry_last:
 			pool.append(hold)
 	if pool.is_empty():
 		return

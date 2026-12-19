@@ -7,7 +7,7 @@ class_name ActorCarryPose3D
 extends SkeletonModifier3D
 
 ## A hold reached and left only through another: straight from the hands in front to the shoulder, the barrel went through the head.
-const VIA: Dictionary = {"shoulder": "shoulder_lift"}
+const VIA: Dictionary = {"shoulder": "one_up"}
 
 ## 1 = the arms are the hold's, 0 = the clip's (a fall takes the whole body).
 var weight: float = 1.0

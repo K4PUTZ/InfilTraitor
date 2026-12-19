@@ -1458,8 +1458,7 @@ and those of an enemy with only a pistol come later.
 | `two_high` | both, muzzle diagonally up | standing, walking | every guard |
 | `one_up` | right, barrel straight up | standing | every guard |
 | `one_down` | right, barrel straight down | standing | every guard |
-| `shoulder` | right, resting on the shoulder, the sights up | standing | the FID's `shotgun` only (a magazine or a short gun does not lie there) |
-| `shoulder_lift` | right | passed through | the way to the shoulder and back, beside the head |
+| `shoulder` | right, the upright gun leaned back onto the shoulder in the same grip (sights down) | standing, reached through `one_up` | the FID's `shotgun` only (a magazine or a short gun does not lie there) |
 
 Weapons: FID `shotgun`, Calm Waters `assault_rifle`, Bunsen `shotgun_sawed_off` (both figures), Corporation `submachine_gun`.
 
@@ -1477,12 +1476,14 @@ one) they go one at a time, as before. PLAYGROUND's nine guards: 1.3 s together,
 the gun against the body (`HOLDS`, `CARRIES`) and solves the arms; it writes `poses/<figure>/carry_<weapon>_<hold>.json`, a file like any posed
 by hand (`"hand": true` in it keeps the tool off), then `tripo_game_clips.gd` takes it into the game set. `--sheet <png>` draws them all;
 `--film <folder>` films the passages with the game's own layer and prints how near the barrel comes to the head (straight to the shoulder it
-went through it, 0.013 of a 1 m figure from the middle of the head; by `shoulder_lift` 0.108). It also prints how far each hand
+went through it, 0.013 of a 1 m figure from the middle of the head; through `one_up` 0.12). It also prints how far each hand
 is turned about its forearm: `two_low` had the left one at 159-169 degrees from thumb up (the elbow out), so every passage to it spun the hand the
-wrong way round; with the elbow by the ribs and the hand slid 15 degrees round the forend it is 87-107 (flesh has about 90). The reveal silhouette's tolerance is 0.7 for a
+wrong way round; with the elbow by the ribs and the hand slid 15 degrees round the forend it is 87-107 (flesh has about 90). The shoulder rest was first rolled sights up, which
+folded the right wrist to 131 degrees and spun the gun on the way: never roll a gun in the hand between holds, lean it. The reveal silhouette's tolerance is 0.7 for a
 figure with a weapon in sight (`CARRY_REVEAL_DEPTH`): at 0.3 it striped his own body in the open.
 
 **Open.** The relaxed holds stay in every guard state until the alert poses exist (the passage to the aim is `MOVEMENT` §11.6 step 11's). The
 faster states keep their old pace (0.10 to 0.18 s a cell) with the walk clip: their gait comes with the alert poses. A guard knocked out falls with the
-weapon in his hand (no drop). The officer keeps the old rig and its own gun, which still stripes him in the open. The Moto is unmeasured with
+weapon in his hand (no drop). The officer (the old agent's model) left PLAYGROUND on 2026-12-18: the
+Director will not use that model any more; its rig and the `actors.officers` key are still in the code, no map names one. The Moto is unmeasured with
 the weapons on.

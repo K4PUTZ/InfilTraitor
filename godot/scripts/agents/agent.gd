@@ -102,7 +102,7 @@ const TILE_CENTER_OFFSET := Vector2(0.0, 64.0)
 ## bracket sweeps this exact field rather than a parallel test-only path.
 var step_duration: float = 0.56
 ## Seconds per GU of a DASH (both AP on one move). ASSUMPTION, not yet ratified: D61 fixes only the walk's 0.56 s; the run gets its own tempo.
-var dash_step_duration: float = 0.32
+static var dash_step_duration: float = 0.32
 var _dashing: bool = false
 
 ## The body/head colours that used to sit here went with the placeholder they

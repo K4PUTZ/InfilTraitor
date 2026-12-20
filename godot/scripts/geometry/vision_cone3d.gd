@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_guard) or not is_instance_valid(_board):
 		queue_free()
 		return
-	visible = _guard.is_visible_in_tree() and not _guard.get("knocked_out")
+	visible = _guard.is_visible_in_tree() and not _guard.get("knocked_out") and not DevFlag.on("HIDE_VISION_CONES")
 	if not visible or _target.is_empty():
 		return
 	var moved: bool = false

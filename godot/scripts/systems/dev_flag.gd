@@ -78,6 +78,7 @@ const FLAGS: Dictionary = {
 	"GROUND_TRANSITIONS": ["1", "0: hard GU edges between grounds (an A/B of the feathered transitions)"],
 	"GUARD_FACTIONS": ["", "\"a,b,...\": the factions dealt to the guards in order (a look comparison)"],
 	"GUARD_REVEAL": ["1", "0: guards are not revealed by the reveal pass"],
+	"HIDE_VISION_CONES": ["", "1: the guards' vision beams are not drawn (capture.py sets it: a take shows poses, not cones)"],
 	"HIDE_NODES": ["", "\"pattern,...\": hides every CanvasItem whose name matches (a cost ablation)"],
 	"HIDE_NON_VOXEL": ["", "1: hides everything outside the voxel renderer (a cost ablation)"],
 	"HIT_STOP": ["1", "0: no hit-stop on a bomb tagged hit_stop"],

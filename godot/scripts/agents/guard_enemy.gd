@@ -554,6 +554,8 @@ func move_along_path(path: Array[Vector2i]) -> void:
 	move_started.emit(path[0], path.back())
 	_path_queue = path.duplicate()
 	_path_queue.pop_front()
+	if pose != null:
+		pose.set_dash(state == STATE_CHASE)   ## a CHASE move runs; `stop_walking()` ends it
 	_step_next()
 
 
@@ -610,7 +612,7 @@ func _get_step_duration() -> float:
 		STATE_PATROL, STATE_SUSPICIOUS, STATE_ALERT, STATE_SEARCH:   ## he walks while he looks for someone (2026-12-19)
 			return PATROL_STEP_S
 		STATE_CHASE:
-			return STEP_DURATION_BASE * 0.75
+			return Agent.dash_step_duration   ## the chase runs at the Agent's run step: one source (2026-12-20)
 	return STEP_DURATION_BASE
 
 

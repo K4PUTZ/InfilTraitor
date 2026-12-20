@@ -178,6 +178,7 @@ var _recoil: ActorRecoilRef = null  ## the shot's kick on the arms (null: no aim
 var _launch_pitch: ActorLaunchPitchRef = null   ## a grenade launcher's arms at the arc's launch angle (MV-6, 2026-11-29; null: no aim layer)
 var _shot_t: float = INF             ## seconds since the last shot (the gun's own kick)
 var _shot_hold: float = 0.0          ## the aim is held this long more after a shot
+var _wanted: bool = false            ## this frame's aim update found the figure ready and asked for the gun
 var _aim_t: float = 0.0              ## how far the aim has travelled, 0 (down) to 1 (held)
 var _aim_target: float = 0.0         ## where it is heading this frame: 0, the long gun's hip stop, or 1 (`weapon_at_stance`)
 var _pistol: Node3D = null           ## the pistol in the right hand (hidden until the fists reach the sternum)
@@ -813,6 +814,7 @@ func _build_long_raise() -> void:
 	_raise_s = (1.0 - seq.marker_weight("hip", 0.0)) * seq.raise_seconds()
 	_lower_s = _raise_s
 	_aim_family = w.held_as
+	_aim_hip_w = 0.0   ## the hip is where the alert holds it already (`_use_aim_set` never runs for this one set)
 	_aim_kind = _aim_key(own if own != "" else w.held_as, "standing")
 	var aim_set: Dictionary = {"layer": _aim, "seq": null, "raise": _raise_s, "lower": _lower_s, "hip": 0.0, "morphs": {}, "family": w.held_as}
 	_aim_sets[_aim_kind] = aim_set
@@ -1253,6 +1255,7 @@ func _update_aim(state: Dictionary) -> void:
 		_shot_hold = 0.0
 	var want: bool = not stow and ready and _armed and (String(state["grip"]) == "_aimed" or _shot_hold > 0.0)
 	_stance = String(state.get("stance", "aimed"))
+	_wanted = want
 	_aim_target = 0.0
 	if want:
 		_aim_target = _aim_hip_w if _stance == "hip" else 1.0
@@ -1308,6 +1311,13 @@ func weapon_out() -> bool:
 ## there is nothing to wait for.
 func weapon_at_stance() -> bool:
 	return _aim == null or _aim_target <= 0.0 or absf(_aim_t - _aim_target) <= 1e-4
+
+
+## A guard's shot may leave (ENEMIES §12.21 B): the figure has taken the grip, faces its target, has a gun that can fire and holds it at the stance (the
+## hip shot leaves from the alert's hold itself, so that passage has to be over too).
+func shot_ready() -> bool:
+	return _aim != null and _wanted and _facing_aim and _fire_holder() != null and absf(_aim_t - _aim_target) <= 1e-4 \
+		and (_carry == null or _carry_pistol or _carry.settled())
 
 
 ## MOVEMENT §11.6 step 3 (Director, 2026-11-23): whether the body has finished turning to the shot's target (`ActorPose.shot_aim_dir`), so the

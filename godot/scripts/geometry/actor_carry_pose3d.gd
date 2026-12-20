@@ -117,6 +117,11 @@ func holding() -> bool:
 	return in_hand and _leg == hold
 
 
+## The arms have finished their passage into `hold`.
+func settled() -> bool:
+	return _leg == hold and _t >= 1.0
+
+
 ## Nothing to do: the weapon is put away and the arms are the clip's. The owner lets the layer rest.
 func asleep() -> bool:
 	return hold == STOWED and _leg == STOWED and _t >= 1.0

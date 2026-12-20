@@ -98,8 +98,10 @@ var body: String = ""
 ## The WEAPON a map gives this guard (2026-12-19): a row of weapons/, instead of his body's own (`ActorMesh3D.TRIPO_BY_FAMILY`'s `weapon`). A pistol is
 ## kept where that body keeps one (`stow`). Set with `body`, from the map's `actors.weapons`.
 var weapon: String = ""
-## Where his pistol is up at: the cell of the agent he sees, INVALID_CELL while it is down (`_aim_at`). In the enemies' turn he fires at it.
+## The cell of the agent he has in his sights, INVALID_CELL while he has not (`_aim_at`). In the enemies' turn he fires at it. A pistol is up whenever
+## this is set; a long gun only once his own turn has raised it (`ready_weapon`), until then it stays at the hip.
 var aim_cell: Vector2i = INVALID_CELL
+var _long_up: bool = false
 ## Knocked out (the club blow, 2026-12-13): lies where he fell, sees nothing, draws no cone. Waking, carrying and being found are undesigned.
 var knocked_out: bool = false:
 	set(value):
@@ -947,13 +949,55 @@ func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) 
 
 
 ## THE AGENT DETECTED (Director, 2026-12-19): the body turns to him and the pistol goes up to the eyes, at `at`, and follows him; INVALID_CELL brings it
-## down again. What he detects stays the sector he faces (`facing_angle_deg`). A long gun stays at the hip, where the alert holds it.
+## down again. What he detects stays the sector he faces (`facing_angle_deg`). A long gun stays at the hip, where the alert holds it, unless his own turn
+## has already raised it (ENEMIES §12.21 B): then it follows him too.
 func _aim_at(at: Vector2i) -> void:
-	if pose == null or not pose.carry or pose.weapon != "pistol":
+	if pose == null or not pose.carry:
 		return
 	aim_cell = at
-	pose.set_grip("_aimed" if at != INVALID_CELL else "")
+	if at == INVALID_CELL:
+		_long_up = false
+	pose.set_grip("_aimed" if at != INVALID_CELL and (has_pistol() or _long_up) else "")
 	pose.shot_aim_dir = Vector2(at - cell) if at != INVALID_CELL else Vector2.ZERO
+
+
+func has_pistol() -> bool:
+	return pose != null and pose.weapon == "pistol"
+
+
+## His own turn readies the gun on the agent in his sights: "aimed" raises it (and it stays up while he sees him), "hip" holds it where the alert
+## has it for a shot from there. A pistol has no hip: it is up already.
+func ready_weapon(stance: String) -> void:
+	if pose == null or aim_cell == INVALID_CELL:
+		return
+	_long_up = stance == "aimed" and not has_pistol()
+	pose.set_shot_stance("aimed" if has_pistol() else stance)
+	pose.set_grip("_aimed")
+
+
+## After a shot from the hip the gun is not "up": the grip goes back.
+func end_shot() -> void:
+	if pose != null and not has_pistol() and not _long_up:
+		pose.set_grip("")
+
+
+## THE SHOOTER `ShotResolver` asks for, as `Agent`'s: where the round leaves (the gun's muzzle, as the pair the effects take) and the kick.
+func muzzle_points() -> Dictionary:
+	var drawn: ActorMesh3D = pose.figure() if pose != null else null
+	var g: Vector3 = drawn.muzzle_global() if drawn != null else Vector3.INF
+	if g != Vector3.INF and _board != null:
+		var pair: Array = _board.call("lift_pair_of_global", g)
+		return {"pos": pair[0], "floor": pair[1]}
+	return {"pos": muzzle_origin(), "floor": position}
+
+
+func muzzle_origin() -> Vector2:
+	return position + Vector2(0.0, -MUZZLE_FALLBACK_PX)
+
+
+func play_shot_kick() -> bool:
+	var drawn: ActorMesh3D = pose.figure() if pose != null else null
+	return drawn != null and drawn.fire_kick()
 
 
 ## His pistol is up, or on its way down.
@@ -1321,6 +1365,7 @@ func attach_pose(p_room: Node) -> bool:
 ## 2D shadow, the fallback diamond and the 2D dev-vision draws are gone (RETIRE-2D): the patrol route is a ground canvas on the 3D board
 ## and the detection meter is a `Label3D` above the head. With no board nothing is drawn.
 const PATROL_DASH_PX := 8.0
+const MUZZLE_FALLBACK_PX := 48.0   ## the chest, when no figure draws the gun (a headless run)
 const DETECTION_LABEL_HEIGHT_PX := 82.0
 var _ground: GroundCanvas3D = null
 var _board: Node3D = null

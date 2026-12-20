@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**364 scripts · 106078 lines total** (under `godot/scripts/`)
+**364 scripts · 106189 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -204,7 +204,7 @@
 
 ### `guard_enemy.gd`
 
-`class_name GuardEnemy` · extends `Node2D` · 1411 lines
+`class_name GuardEnemy` · extends `Node2D` · 1456 lines
 
 `godot/scripts/agents/guard_enemy.gd`
 
@@ -253,6 +253,7 @@
 - `SEARCH_TURNS_MAX` = `5`
 - `COMMS_LABEL_DURATION` = `2.0`
 - `PATROL_DASH_PX` = `8.0`
+- `MUZZLE_FALLBACK_PX` = `48.0`
 - `DETECTION_LABEL_HEIGHT_PX` = `82.0`
 
 **Public vars**
@@ -295,6 +296,12 @@
 - `func can_see_cell(target_cell: Vector2i, blocked_cells: Dictionary, blocked_edges: Dictionary) -> bool:`
 - `func receive_alert(known_cell: Vector2i, target_state: String) -> void:`
 - `func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) -> void:`
+- `func has_pistol() -> bool:`
+- `func ready_weapon(stance: String) -> void:`
+- `func end_shot() -> void:`
+- `func muzzle_points() -> Dictionary:`
+- `func muzzle_origin() -> Vector2:`
+- `func play_shot_kick() -> bool:`
 - `func weapon_up() -> bool:`
 - `func hear_noise(noise_tile: Vector2i, perceived_intensity: float) -> void:`
 - `func tick_state() -> void:`
@@ -605,7 +612,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_carry_pose3d.gd`
 
-`class_name ActorCarryPose3D` · extends `SkeletonModifier3D` · 153 lines
+`class_name ActorCarryPose3D` · extends `SkeletonModifier3D` · 158 lines
 
 `godot/scripts/geometry/actor_carry_pose3d.gd`
 
@@ -628,6 +635,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func has_hold(id: String) -> bool:`
 - `func go_to(id: String, seconds: float) -> void:`
 - `func holding() -> bool:`
+- `func settled() -> bool:`
 - `func asleep() -> bool:`
 
 ---
@@ -677,7 +685,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1871 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1881 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -771,6 +779,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
 - `func weapon_out() -> bool:`
 - `func weapon_at_stance() -> bool:`
+- `func shot_ready() -> bool:`
 - `func facing_aim() -> bool:`
 - `func fire_kick() -> bool:`
 - `func muzzle_global() -> Vector3:`
@@ -4251,7 +4260,7 @@ extends `Node` · 217 lines
 
 ### `enemy_phase_controller.gd`
 
-`class_name EnemyPhaseController` · extends `Node` · 182 lines
+`class_name EnemyPhaseController` · extends `Node` · 196 lines
 
 `godot/scripts/systems/enemy_phase_controller.gd`
 
@@ -8630,7 +8639,7 @@ extends `Node` · 1022 lines
 
 ### `turn_controller.gd`
 
-`class_name TurnController` · 449 lines
+`class_name TurnController` · 486 lines
 
 `godot/scripts/world/controllers/turn_controller.gd`
 
@@ -8656,6 +8665,7 @@ extends `Node` · 1022 lines
 - `var VISUAL_GRID_OFFSET: Vector2 = Vector2.ZERO`
 - `var FOW_REVEAL_RADIUS: int = 0`
 - `var vision_bonus_tiles: int = 0`
+- `var HIP_SHOT_MAX_GU: float = 3.0`
 
 **Public API**
 - `func setup( p_turn_manager: TacticalTurnManager, p_enemy_phase_controller: EnemyPhaseController, p_agent: Agent, p_camera: Camera2D, p_fow_controller: Object, p_hud_controller: Object, p_vision_controller: Object, p_guard_coordinator: Object, p_noise_system: Object, p_noise_overlay: Object ) -> void:`

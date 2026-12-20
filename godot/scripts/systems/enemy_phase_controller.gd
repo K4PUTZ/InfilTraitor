@@ -2,7 +2,8 @@ extends Node
 class_name EnemyPhaseController
 ## Runs the enemy phase: one guard after another, or a calm patrol all at once (`run_guards_together`). Detection is deterministic in both.
 
-## What a guard with the agent in his sights does with his turn instead of walking: called with him and awaited (`TurnController._guard_fires`).
+## What a guard with the agent in his sights does with his turn: called with him and whether he has just moved, and awaited
+## (`TurnController._guard_fires`).
 var shoot: Callable = Callable()
 
 
@@ -28,7 +29,15 @@ func run_single_guard_turn(
 	if not is_instance_valid(guard):
 		return report
 	_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+	if moved:
+		await _shoot_after_move(guard)
 	return report
+
+
+## Seen only after moving (ENEMIES §12.21 B): the callee chooses the play (a pistol or a near agent: now; farther: he raises and waits).
+func _shoot_after_move(guard) -> void:
+	if is_instance_valid(guard) and not guard.knocked_out and guard.aim_cell != GuardEnemy.INVALID_CELL and shoot.is_valid():
+		await shoot.call(guard, true)
 
 
 ## Every guard's turn at once, for a patrol nobody is fighting in (Director, 2026-12-18: it shortens the enemy turn during development, to be judged at
@@ -55,6 +64,8 @@ func run_guards_together(
 			var moved: bool = await _act(guard, player_cell, blocked_cells, blocked_edges, room_size, occupied, movement_edges)
 			if is_instance_valid(guard):
 				_close_turn(guard, moved, report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+			if moved:
+				await _shoot_after_move(guard)
 		return
 	var from: Array[Vector2i] = []
 	var busy: Dictionary = {}
@@ -71,6 +82,9 @@ func run_guards_together(
 	for n in range(acting.size()):
 		if is_instance_valid(acting[n]):
 			_close_turn(acting[n], acting[n].cell != from[n], report, player_cell, blocked_cells, blocked_edges, tic_callback, noise_callback)
+	for n in range(acting.size()):
+		if is_instance_valid(acting[n]) and acting[n].cell != from[n]:
+			await _shoot_after_move(acting[n])
 
 
 ## One look of `guard` at the player, its result handed to the alert (Rule 5) and noted in `report`.
@@ -94,7 +108,7 @@ func _act(guard, player_cell: Vector2i, blocked_cells: Dictionary, blocked_edges
 	if guard.knocked_out:
 		return false
 	if guard.aim_cell != GuardEnemy.INVALID_CELL and shoot.is_valid():
-		await shoot.call(guard)
+		await shoot.call(guard, false)
 		return false
 	while is_instance_valid(guard) and guard.weapon_up():   ## he has lost him: the pistol comes down before the feet go
 		await guard.get_tree().process_frame

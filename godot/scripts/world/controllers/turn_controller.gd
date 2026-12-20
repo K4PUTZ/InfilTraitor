@@ -335,34 +335,71 @@ func _run_enemy_phase() -> void:
 	_update_enemy_visibility()
 
 
-## A GUARD FIRES (Director, 2026-12-19) at the agent he has in his sights (`GuardEnemy.aim_cell`): the camera goes to him, his pistol comes up to the
-## eyes, and one round leaves it at the agent's chest, with its flash, its kick and its case. The round is only DRAWN: what it does to the agent is
-## `DESIGN` §8's, to the walls and to the ears the GAMEPLAY milestone's. A guard in the fog, whom nothing draws, has nothing to show.
+## A GUARD FIRES (Director, 2026-12-19; ENEMIES §12.21 B) at the agent he has in his sights (`GuardEnemy.aim_cell`), by the situation: in sight at the
+## start of his turn, he raises and fires; seen only after moving, a pistol raises and fires, a long gun within `HIP_SHOT_MAX_GU` fires from the hip and
+## one farther away raises and waits for his next turn. The round is the Agent's own (`ShotResolver`): it rolls, is forced to miss for both sides until
+## GAMEPLAY-01, and breaks the scenery. A guard nothing draws does not fire (Director, 2026-12-20: a hidden guard does not see the agent either; judged
+## at GAMEPLAY).
 const GUARD_AIM_WAIT_S: float = 2.0   ## a figure that never reports the gun up does not hold the turn longer than this
 const GUARD_SHOT_HOLD_S: float = 0.6
+var HIP_SHOT_MAX_GU: float = 3.0   ## GAMEPLAY's to tune
 
-func _guard_fires(guard) -> void:
+func _guard_fires(guard, moved: bool) -> void:
 	var shooter: ActorMesh3D = guard.pose.figure()
-	var target: ActorMesh3D = agent.pose.figure() if agent.pose != null else null
-	if shooter == null or target == null or not guard.is_visible_in_tree():
+	var weapon_def: WeaponDef = Registries.get_weapon_registry().get_weapon(guard.pose.weapon_id)
+	if shooter == null or agent == null or weapon_def == null or not guard.is_visible_in_tree():
 		return
+	if weapon_def.delivery != WeaponDef.DELIVERY_CONE and weapon_def.delivery != WeaponDef.DELIVERY_LINE:
+		return   ## no round to fire (a club)
+	var origin: Vector2i = guard.cell
+	var target: Vector2i = guard.aim_cell
+	if origin == target:
+		return
+	var stance: String = "aimed"
 	await _focus_camera_for_enemy_phase(guard.cell)
-	var waited: float = 0.0
-	while is_instance_valid(shooter) and not (shooter.weapon_out() and shooter.weapon_at_stance() and shooter.facing_aim()):
-		if waited >= GUARD_AIM_WAIT_S:
-			push_warning("[TurnController] %s: the pistol was not at the aim after %.1f s, no shot" % [guard.enemy_id, GUARD_AIM_WAIT_S])
+	if moved and not guard.has_pistol():
+		if Vector2(target - origin).length() <= HIP_SHOT_MAX_GU:
+			stance = "hip"
+		else:
+			guard.ready_weapon("aimed")
+			await _wait_for_shot(guard, "aimed")
 			return
+	while room._destruction_render_busy:
 		await room.get_tree().process_frame
-		waited += room.get_process_delta_time()
-	if not is_instance_valid(shooter) or not is_instance_valid(target):
+	var shots = room._shot_resolver
+	var tag: String = "GUARDSHOT_%s" % guard.enemy_id
+	var salt: String = shots.salt_for(tag, origin, target)
+	if not shots.roll_rounds(origin, target, weapon_def, salt):
 		return
-	var board: Node3D = room.board3d()
-	var from: Array = board.lift_pair_of_global(shooter.muzzle_global())   ## [the point, the floor under it], on the 2D lattice the effects take
-	var to: Array = board.lift_pair_of_global(target.chest_global())
-	room.spawn_muzzle_flash(from[0], ((to[0] as Vector2) - (from[0] as Vector2)).normalized(), from[1])
-	shooter.fire_kick()
-	room._tracer_overlay.add_tracer(from[0], to[0], from[1], to[1])
+	## The lag goes before the animation (Director, 2026-08-19): warmed and joined before the gun moves.
+	var plan: Dictionary = shots.build_plan(origin, target, weapon_def, salt)
+	if not plan.is_empty():
+		room.begin_shot_precook(plan["destroyed"], room.shot_repaint_scope(plan["impact_gus"]))
+		await room.shot_precook_ready()
+	if not is_instance_valid(guard):
+		return
+	guard.ready_weapon(stance)
+	if not await _wait_for_shot(guard, stance):
+		return
+	await shots.fire(guard, origin, target, weapon_def, salt, "GUARD-SHOT")
 	await room.get_tree().create_timer(GUARD_SHOT_HOLD_S).timeout
+	if is_instance_valid(guard):
+		guard.end_shot()
+
+
+## Until the gun is where this shot leaves from; false (said) when the figure never gets there.
+func _wait_for_shot(guard, stance: String) -> bool:
+	var waited: float = 0.0
+	while is_instance_valid(guard):
+		await room.get_tree().process_frame   ## at least one: the figure reads its new grip on its own frame
+		var shooter: ActorMesh3D = guard.pose.figure() if is_instance_valid(guard) else null
+		if shooter != null and shooter.shot_ready():
+			return true
+		waited += room.get_process_delta_time()
+		if waited >= GUARD_AIM_WAIT_S:
+			push_warning("[TurnController] %s: the gun was not at the %s after %.1f s, no shot" % [guard.enemy_id, stance, GUARD_AIM_WAIT_S])
+			return false
+	return false
 
 
 ## Any guard alerted, chasing, or searching for the player he lost.

@@ -286,6 +286,7 @@ const RUN_COAT_KEY := "RunFix"       ## the run's corrective coat key (`ACTOR` D
 var _move_pass: float = 0.0          ## world units of ground one pass of the move clip covers
 var _last_ground := Vector2(NAN, NAN)
 var _idle_t: float = 0.0             ## the idle clip's own clock
+var _idle_phased: bool = false       ## a guard's idle starts at a phase of its own, once (2026-12-20), so a group does not breathe in step
 ## THE CROUCH (2026-11-15): idle frame 90 -> kneeling (`TripoFigure.FOOTED_CLIPS` "crouch"), played once when the posture becomes "crouch", its
 ## last frame held while it stays so, and played backwards to stand up. {} = the figure has no crouch clip (it stands through the posture).
 ## `_crouch_t`: clip seconds, -1 = neither crouched nor rising.
@@ -1619,6 +1620,11 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_idle_cut = true
 		else:
 			_idle_cut = false
+			if not _idle_phased:
+				_idle_phased = true
+				if _source != null and _source.frame_family != "" and not _freeze_idle:
+					var who: String = String(_source.get_parent().name) if _source.get_parent() != null else str(get_instance_id())
+					_idle_t = float(absi(hash(who + "_idle")) % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
 			if not _freeze_idle:
 				_idle_t = fposmod(_idle_t + get_process_delta_time(), length)
 		t = _idle_t

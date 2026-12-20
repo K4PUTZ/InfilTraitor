@@ -5,7 +5,8 @@
 **Written:** 2026-12-19, in a claude.ai planning session with the Director, who ratified every decision below there.
 **Executor:** Claude Code on the Director's Mac (Solo Mode: build, verify, commit and push as `CLAUDE.md` says).
 **Status 2026-12-20:** part A BUILT (`ShotResolver`, `ENEMIES_MASTER_PLAN` §12.21), checked in a cloud Linux build only: run `verify.py` and
-`shot_3d_gate.py` once on the Mac. Parts B to G are open; the order stands (C, then B, D, E, F, G).
+`shot_3d_gate.py` once on the Mac. C BUILT and `verify.py` run on the Mac the same day. B and D to G are open, in that order. A shooter in the fog (part B's question), Director
+2026-12-20: a hidden guard does not see the Agent in the first place; judged further at the GAMEPLAY milestone.
 **Read first:** `CLAUDE.md`; `PROMPTS/RESUMO_SESSAO_2026-12-19_GUARDS_HOLDS_ALERT_PISTOLS.md`; `ENEMIES_MASTER_PLAN` §12.19-§12.20;
 `MOVEMENT_MASTER_PLAN` §11.6 steps 10-11; `DESIGN_MASTER_PLAN` §8.6-§8.7 and `WEAPON_MASTER_PLAN` D43; `AI_MASTER_PLAN` (Guard Vision Cone,
 the guard with a pistol).

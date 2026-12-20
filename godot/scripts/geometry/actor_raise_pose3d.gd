@@ -11,6 +11,7 @@ const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd"
 const STEPS: Dictionary = {"RightFoot": Vector2(0.0, 0.5), "LeftFoot": Vector2(0.5, 1.0)}
 const STEP_LIFT: float = 0.03
 const HANDS: PackedStringArray = ["RightHand", "LeftHand"]
+const ARM_SPAN: float = 0.998       ## of the arm's length: `reach` refuses a straight one
 
 var _ends: Dictionary = {}          ## foot or hand -> its bone
 var _aim_at: Dictionary = {}        ## that bone -> where the aim has it, the hips at their rest place
@@ -45,12 +46,30 @@ func apply_to(skeleton: Skeleton3D) -> void:
 	var held_was: Transform3D = TripoPoseKitRef.bone_global(skeleton, right, from, was).affine_inverse() * TripoPoseKitRef.bone_global(skeleton, left, from, was)
 	var held_aim: Transform3D = (_aim_at[right] as Transform3D).affine_inverse() * (_aim_at[left] as Transform3D)
 	var held: Transform3D = held_was.interpolate_with(held_aim, eased_weight(weight))
-	if TripoPoseKitRef.reach(skeleton, left, rots, TripoPoseKitRef.bone_global(skeleton, right, rots, {}) * held):
+	var support: Transform3D = TripoPoseKitRef.bone_global(skeleton, right, rots, {}) * held
+	## Half way up a long gun the joints' blend can leave the forend farther than the left arm is long (9 cm of the 1 m figure, 2026-12-20):
+	## the gun comes in toward that shoulder by what is missing, so the hand never leaves it.
+	var short: Vector3 = _short_of(skeleton, left, rots, support.origin)
+	if short != Vector3.ZERO and TripoPoseKitRef.reach(skeleton, right, rots, TripoPoseKitRef.bone_global(skeleton, right, rots, {}).translated(-short)):
+		moved.append(right)
+		support = support.translated(-short)
+	if TripoPoseKitRef.reach(skeleton, left, rots, support):
 		moved.append(left)
 	for end: int in moved:
 		var middle: int = skeleton.get_bone_parent(end)
 		for bone: int in [skeleton.get_bone_parent(middle), middle, end]:
 			skeleton.set_bone_pose_rotation(bone, rots[bone])
+
+
+## How far past the reach of `hand`'s arm `at` is, from the shoulder toward `at`; zero within it.
+func _short_of(skeleton: Skeleton3D, hand: int, rots: Dictionary, at: Vector3) -> Vector3:
+	var elbow: int = skeleton.get_bone_parent(hand)
+	var cache: Dictionary = {}
+	var shoulder: Vector3 = TripoPoseKitRef.bone_global(skeleton, skeleton.get_bone_parent(elbow), rots, cache).origin
+	var bend: Vector3 = TripoPoseKitRef.bone_global(skeleton, elbow, rots, cache).origin
+	var long: float = (shoulder.distance_to(bend) + bend.distance_to(TripoPoseKitRef.bone_global(skeleton, hand, rots, cache).origin)) * ARM_SPAN
+	var far: float = shoulder.distance_to(at)
+	return (at - shoulder) / far * (far - long) if far > long else Vector3.ZERO
 
 
 func _rots_now(skeleton: Skeleton3D) -> Dictionary:

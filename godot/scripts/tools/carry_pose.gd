@@ -15,6 +15,7 @@ const Fig = preload("res://godot/scripts/geometry/tripo_figure.gd")
 const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const Seq = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const Carry = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
+const Raise = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const Mesh3D = preload("res://godot/scripts/geometry/actor_mesh3d.gd")
 
 ## Skeleton space, the 1 m figure: +Z its front, +X its LEFT, +Y up. `wrist` is the right wrist from the right shoulder joint; `pole` / `pole_left` where
@@ -333,7 +334,7 @@ static func _lay(sk: Skeleton3D, src: Animation, t: float) -> void:
 func _film(made: Array, dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var size := Vector2i(1280, 420)
-	var acts: Array = [["two_low", 1.5], ["one_up", 2.5], ["two_high", 2.0], ["one_down", 2.5], ["two_low", 2.0], ["shoulder", 2.5], ["two_high", 2.0], ["hip", 2.5], ["one_down", 2.0], ["hip", 2.0], ["walk", 3.0], ["hip walk", 3.0]]
+	var acts: Array = [["two_low", 1.5], ["one_up", 2.5], ["two_high", 2.0], ["one_down", 2.5], ["two_low", 2.0], ["shoulder", 2.5], ["two_high", 2.0], ["hip", 2.5], ["one_down", 2.0], ["hip", 2.0], ["walk", 3.0], ["hip walk", 3.0], ["hip", 1.0], ["raise", 1.5], ["lower", 1.5]]
 	var by_thug: Dictionary = {}
 	for m: Array in made:
 		var key: String = "%s/%s" % [m[0]["figure"], m[0]["weapon"]]
@@ -354,12 +355,21 @@ func _film(made: Array, dir: String) -> void:
 			var layer := Carry.new()
 			layer.load_holds(sk, poses, key)
 			sk.add_child(layer)
-			cast.append([sk, layer, Fig.library(String(by_thug[key]["spec"]["figure"]))])
+			for bone: String in ["Head", "LeftHand"]:   ## read off a rider: a bone's own pose is the clip's, without the layers
+				var rider := BoneAttachment3D.new()
+				rider.name = "At" + bone
+				rider.bone_name = sk.get_bone_name(Kit.find_bone(sk, bone))
+				sk.add_child(rider)
+			cast.append([sk, layer, Fig.library(String(by_thug[key]["spec"]["figure"])), _raise_of(sk, by_thug[key]["spec"])])
 	var near: Dictionary = {}   ## "<act> <thug>" -> how near the barrel came to the middle of the head, the 1 m figure's units (the head's own half-width is about 0.06)
+	var parted: Dictionary = {}   ## "<thug>" -> [the least, the most] the support hand is from the barrel on the way up to the aim
 	var frame: int = 0
 	var clock: float = 0.0
 	for act: Array in acts:
+		var raising: bool = act[0] == "raise" or act[0] == "lower"
 		for c: Array in cast:
+			if raising:
+				continue
 			var layer := c[1] as Carry
 			var hold: String = act[0]
 			if hold.ends_with("walk"):
@@ -371,6 +381,11 @@ func _film(made: Array, dir: String) -> void:
 			for c: Array in cast:
 				var clip: Animation = (c[2] as AnimationLibrary).get_animation("walk" if String(act[0]).ends_with("walk") else "idle")
 				_lay(c[0], clip, fposmod(clock if not String(act[0]).ends_with("walk") else f / 30.0, clip.length))
+				if c[3] != null:
+					var up := c[3][0] as Raise
+					var u: float = clampf(f / 30.0 / float(c[3][1]), 0.0, 1.0)
+					up.weight = u if act[0] == "raise" else (1.0 - u if act[0] == "lower" else 0.0)
+					up.active = up.weight > 0.0
 			clock += 1.0 / 30.0
 			await process_frame
 			var out := Image.create(size.x, size.y * 2, false, Image.FORMAT_RGB8)
@@ -383,16 +398,38 @@ func _film(made: Array, dir: String) -> void:
 			for n in range(by_thug.size()):
 				var sk := cast[n][0] as Skeleton3D
 				var gun := sk.find_child("Gun", true, false) as Node3D
-				var head: Vector3 = sk.global_transform * (sk.get_bone_global_pose(Kit.find_bone(sk, "Head")) * Vector3(0.0, 0.06, 0.0))
+				var head: Vector3 = (sk.get_node("AtHead") as Node3D).global_transform * Vector3(0.0, 0.06, 0.0)
 				var at: Transform3D = gun.global_transform
 				var gap: float = head.distance_to(Geometry3D.get_closest_point_to_segment(head, at.origin, at * Vector3(float(gun.get_meta("muzzle")), 0.0, 0.0)))
 				var key: String = "%s %s" % [act[0], by_thug.keys()[n]]
 				near[key] = minf(float(near.get(key, 9.0)), gap)
+				if raising and cast[n][3] != null:
+					var hand: Vector3 = (sk.get_node("AtLeftHand") as Node3D).global_position
+					var off: float = hand.distance_to(Geometry3D.get_closest_point_to_segment(hand, at.origin, at * Vector3(float(gun.get_meta("muzzle")), 0.0, 0.0)))
+					var was: Vector2 = parted.get(by_thug.keys()[n], Vector2(9.0, 0.0))
+					parted[by_thug.keys()[n]] = Vector2(minf(was.x, off), maxf(was.y, off))
 	var nearest: Array = near.keys()
 	nearest.sort_custom(func(a: String, b: String) -> bool: return float(near[a]) < float(near[b]))
 	for key: String in nearest.slice(0, 5):
 		print("[carry_pose] the barrel's nearest to the head: %-40s %.3f" % [key, near[key]])
+	for key: String in parted:
+		print("[carry_pose] raise, support hand to the barrel: %-30s %.3f to %.3f" % [key, (parted[key] as Vector2).x, (parted[key] as Vector2).y])
 	print("[carry_pose] film %d frames in %s" % [frame, dir])
+
+
+## The game's raise for `spec`'s long gun (`ActorMesh3D._build_long_raise`) on `sk`: [the layer, its seconds]; null for a pistol.
+func _raise_of(sk: Skeleton3D, spec: Dictionary) -> Variant:
+	if spec["weapon"] == "pistol":
+		return null
+	var figure: String = spec["figure"]
+	var weapon: WeaponDef = WeaponRegistry.shared().get_weapon(String(spec["weapon"]))
+	var own: bool = weapon.draw != "" and Seq.shared(figure, weapon.draw) != null
+	var seq: RefCounted = Seq.shared(figure, weapon.draw if own else Seq.LONG_DRAW)
+	var up := Raise.new()
+	up.load_shared(sk, [[1.0, Fig.bank_pose(figure, String((seq.stops.back() as Dictionary)["id"])), false]], "film/%s/%s" % [figure, weapon.id])
+	up.active = false
+	sk.add_child(up)
+	return [up, (1.0 - seq.marker_weight("hip", 0.0)) * seq.raise_seconds()]
 
 
 ## `node`'s place in `top`'s own frame, out of the tree too.

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**364 scripts · 105972 lines total** (under `godot/scripts/`)
+**364 scripts · 106078 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -677,7 +677,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1821 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1871 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -784,7 +784,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_raise_pose3d.gd`
 
-`class_name ActorRaisePose3D` · extends `ActorAimPose3D` · 71 lines
+`class_name ActorRaisePose3D` · extends `ActorAimPose3D` · 90 lines
 
 `godot/scripts/geometry/actor_raise_pose3d.gd`
 
@@ -795,6 +795,7 @@ extends `ConfirmationDialog` · 64 lines
 - `STEPS` = `{"RightFoot": Vector2(0.0, 0.5), "LeftFoot": Vector2(0.5, 1.0)}`
 - `STEP_LIFT` = `0.03`
 - `HANDS` = `["RightHand", "LeftHand"]`
+- `ARM_SPAN` = `0.998`
 
 **Public API**
 - `func apply_to(skeleton: Skeleton3D) -> void:`
@@ -6106,7 +6107,7 @@ extends `SceneTree` · 62 lines
 
 ### `carry_pose.gd`
 
-extends `SceneTree` · 418 lines
+extends `SceneTree` · 455 lines
 
 `godot/scripts/tools/carry_pose.gd`
 
@@ -6117,6 +6118,7 @@ extends `SceneTree` · 418 lines
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `Seq` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `Carry` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
+- `Raise` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
 - `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0, "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, ## the upright gun leaned back until the barrel lies on the shoulder, in the same grip: its sights down, so neither the gun nor the wrist rolls on the way "shoulder": {"only": true, "barrel": Vector3(0.0, 0.64, -0.77), "sights": Vector3(0.0, -0.77, -0.64), "wrist": Vector3(0.0, -0.005, 0.14), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) ## the ALERT one (Director, 2026-12-19): the agent's own hip shot, the gun where the weapon's draw has it at its `hip` marker, against the chest "hip": {"draw": "hip", "left": true}, }`
 - `CARRIES` = `[ ["male", "shotgun", {"one_up": {"sights": Vector3(0.45, 0.13, -0.88), "wrist": Vector3(-0.06, -0.11, 0.11), "pole": Vector3(-0.35, -1.0, -0.1)}, "shoulder": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "pistol", {"one_down": {"barrel": Vector3(0.10, -0.94, 0.30), "sights": Vector3(0.0, 0.30, 0.95)}}], ["female", "pistol", {}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}], ]`

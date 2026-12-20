@@ -608,6 +608,10 @@ func _build_carry(id: String) -> void:
 	_carry_gun.add_child(model)
 	(_carry_hand if _carry.in_hand else _carry_seat).add_child(_carry_gun)
 	_apply_board_light(_carry_gun)
+	if not _carry_pistol:
+		_held_def = w   ## his long gun fires from where it is: its muzzle and its case are this row's
+		_held_id = id
+		_held_rel = Transform3D.IDENTITY
 	if HOLSTERS.has(place):
 		_wear_holster(ModelPaths.enemy_shared(String(HOLSTERS[place]) % _figure.to_upper()))
 
@@ -736,6 +740,9 @@ func _coat_morphs_of(seq: AimSequenceRef) -> Dictionary:
 ## The aim layer and the pistol in the right hand of a Tripo Agent, from the game set's `pose_aim_pistol`. Missing pose or model: said loudly, the agent
 ## simply does not aim (it stands through it, as before).
 func _build_aim_layer() -> void:
+	if _carry != null and not _carry_pistol:
+		_build_long_raise()
+		return
 	_sequence = AimSequenceRef.shared(_figure, AimSequenceRef.PISTOL_DRAW)
 	var stops: Array = _stops_of(_sequence, AimSequenceRef.PISTOL_DRAW) if _sequence != null else []
 	var layer: ActorAimPoseRef = null
@@ -756,12 +763,7 @@ func _build_aim_layer() -> void:
 	if layer == null:
 		return
 	_aim = layer
-	var recoil: ActorRecoilRef = ActorRecoilRef.new()
-	if recoil.setup(_skeleton):
-		_recoil = recoil
-		_add_arm_layer(recoil)   ## after the aim, before the head turn
-	else:
-		recoil.free()
+	_build_recoil()
 	var pitch: ActorLaunchPitchRef = ActorLaunchPitchRef.new()
 	if pitch.setup(_skeleton):
 		_launch_pitch = pitch
@@ -779,6 +781,52 @@ func _build_aim_layer() -> void:
 	_coat_draw_shape = _coat.find_blend_shape_by_name(DRAW_COAT_SHAPE) if _coat != null else -1
 	if _coat != null and _coat_draw_shape < 0:
 		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [_figure, DRAW_COAT_SHAPE])
+
+
+## The kick's layer: after the aim, before the head turn.
+func _build_recoil() -> void:
+	var recoil: ActorRecoilRef = ActorRecoilRef.new()
+	if recoil.setup(_skeleton):
+		_recoil = recoil
+		_add_arm_layer(recoil)
+	else:
+		recoil.free()
+
+
+## A GUARD'S LONG GUN goes up (ENEMIES §12.21 part C): from the hip his alert already holds it at (the path's weight 0, so the hip shot moves nothing)
+## to the last stop of the weapon's own draw (its family's, when it has none). The gun stays the carried one, in the same grip: no second model, and the
+## raise lasts what the Agent's takes from his hip to his eye.
+func _build_long_raise() -> void:
+	var w: WeaponDef = _held_def
+	var own: String = w.draw if w.draw != "" and AimSequenceRef.shared(_figure, w.draw) != null else ""
+	var seq_name: String = own if own != "" else AimSequenceRef.LONG_DRAW
+	var seq: AimSequenceRef = AimSequenceRef.shared(_figure, seq_name)
+	var stops: Array = _stops_of(seq, seq_name) if seq != null else []
+	if stops.is_empty():
+		push_warning("[ActorMesh3D] the %s figure has no '%s' timeline: a guard's %s stays at the hip" % [_figure, seq_name, w.id])
+		return
+	var layer: ActorAimPoseRef = _path_layer([[1.0, stops.back()[1], false]], "CARRY_RAISE_" + seq_name, null, ActorRaisePoseRef.new())
+	if layer == null:
+		return
+	_aim = layer
+	_build_recoil()
+	_raise_s = (1.0 - seq.marker_weight("hip", 0.0)) * seq.raise_seconds()
+	_lower_s = _raise_s
+	_aim_family = w.held_as
+	_aim_kind = _aim_key(own if own != "" else w.held_as, "standing")
+	var aim_set: Dictionary = {"layer": _aim, "seq": null, "raise": _raise_s, "lower": _lower_s, "hip": 0.0, "morphs": {}, "family": w.held_as}
+	_aim_sets[_aim_kind] = aim_set
+	_aim_sets[_aim_key(w.held_as, "standing")] = aim_set   ## what `_set_key_for` asks for: never the Agent's draw out of a coat
+	_aim_sets[_aim_key(w.held_as, "crouch")] = {}
+
+
+## The node the gun in the hands is drawn under, null while there is none to fire: a guard's long gun is the carried one, any other the drawn one.
+func _fire_holder() -> Node3D:
+	if _carry != null and not _carry_pistol:
+		return _carry_gun if _carry.in_hand and _carry_gun.is_visible_in_tree() else null
+	if _pistol == null or not _pistol.visible or not _pistol_holder.is_inside_tree():
+		return null
+	return _pistol_holder
 
 
 ## A grenade launcher held at its hip while its arc is aimed (`ActorPose.launch_elevation`, MV-6): the arms turn the barrel to the arc's launch
@@ -1193,7 +1241,7 @@ func _update_aim(state: Dictionary) -> void:
 		_use_aim_set(kind)
 	var ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
-		and (_carry == null or (_carry.holding() and _source.one_shot == ""))   ## crouched: once fully down; a guard's pistol: once it is out of its place
+		and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
 	if weapon_id != _armed_id:
 		_armed_id = weapon_id
 		_armed = wdef != null and wdef.model_path != ""
@@ -1285,9 +1333,10 @@ func _gun_kick(model_scale: float = 1.0) -> Transform3D:
 ## leaves from (a long gun at the hip or at the shoulder), the aim is held through it, a case flies when the row throws one. False when no gun is
 ## drawn (the old rig).
 func fire_kick() -> bool:
-	if _recoil == null or _pistol == null or not _pistol.visible or not _pistol_holder.is_inside_tree():
+	var holder: Node3D = _fire_holder()
+	if _recoil == null or holder == null:
 		return false
-	var gt: Transform3D = _pistol_holder.global_transform
+	var gt: Transform3D = holder.global_transform
 	## the held FAMILY at the stance the figure is held at (2026-12-01): a timeline of its own is keyed by its name, so the family read off that key
 	## kicked every such long gun with the pistol's profile; and a launcher's hip is its timeline's end, so the weights read its launch as aimed
 	## a burst's round kicks at its row's `burst.kick` share, its kicks adding up (MOVEMENT §11.6 step 5, 2026-12-03)
@@ -1318,12 +1367,13 @@ func _eject_case(gt: Transform3D) -> void:
 ## carried by the gun's real placement in the hand (the pose / the Director's draw timeline). INF when no weapon with a
 ## measured muzzle is drawn in the hand (not aiming, the old rig): the caller falls back to its old anchor.
 func muzzle_global() -> Vector3:
-	if _pistol == null or _pistol_holder == null or not _pistol.visible or not _pistol_holder.is_inside_tree():
+	var holder: Node3D = _fire_holder()
+	if holder == null:
 		return Vector3.INF
 	var tip: Vector3 = _held_muzzle()
 	if tip == Vector3.INF:
 		return Vector3.INF
-	return _pistol_holder.global_transform * tip
+	return holder.global_transform * tip
 
 
 ## A dev flag (`DevFlag`: the environment, then the APK's overrides file, then `fallback`).

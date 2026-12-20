@@ -1568,5 +1568,11 @@ shotgun 24 pellets and 29 voxels, the assault rifle 3 rounds and 23 voxels, with
 concrete; on brick its UNSHOT control moved 409 px between two captures of a scene that never runs the shot (software-rendering noise, to be
 run again on the Mac).
 
-**Open (the prompt's B to G):** the guard's firing turn, the long guns' raise and hip shot, the chase run, the pose glossary, the Moto, and the
-records of each. Until B the guard's shot is only drawn.
+**BUILT 2026-12-20 (on the Mac): the long guns go up (part C).** A guard's carried long gun rises from the alert's `hip` carry to the last stop
+of its weapon's draw (`ActorMesh3D._build_long_raise`, on `ActorRaisePose3D`), in the draw's own hip-to-eye time; the muzzle, the kick and the case
+act on the carried gun. Half way up the joints' blend put the forend up to 9 cm (of the 1 m figure) past the left arm's reach, so
+`ActorRaisePose3D` now brings the gun toward that shoulder by what is missing. Measured on both figures (`carry_pose.gd --film`): the support hand
+does not move on the gun (0.000), and the barrel comes no nearer the middle of the head than 0.098 (the head's half-width is about 0.06). In game,
+forced by a temporary edit, every long gun of PLAYGROUND reached the aim with a muzzle and a kick. Nothing raises it in play until part B.
+
+**Open (the prompt's B and D to G):** the guard's firing turn, the chase run, the pose glossary, the Moto, and their records.

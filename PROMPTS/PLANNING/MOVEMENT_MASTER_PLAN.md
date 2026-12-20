@@ -1351,7 +1351,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
 7. **The throws left:** from the kneel; the bowl (standing).
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
 9. **H8, the paired takedowns** (credits; §4.1's ranking).
-10. **Moving with a weapon in the hands (B7), PLANNED (Director, 2026-11-17).** *"vamos precisar de uma animação específica pra correr
+10. **Moving with a weapon in the hands (B7), PLANNED (Director, 2026-11-17).** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
     com a arma em modo stealth. Claramente não vale a pena tentar só atachar a arma. Vamos deixar planejado em MOVEMENT pra fazer
     movimentação segurando armas."*
     - **What was tried (2026-11-17):** the pistol fixed in the right hand at the aim's placement while today's walk and run played as they

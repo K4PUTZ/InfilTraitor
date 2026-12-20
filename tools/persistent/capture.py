@@ -75,7 +75,6 @@ START_TIMEOUT_S = int(os.environ.get("CAPTURE_START_TIMEOUT_S", "180"))
 def run_godot(map_id, scenario, window, shape, extra=(), seed=1, timeout=600, env_extra=None):
     env = dict(os.environ, **(env_extra or {}), INFILTRAITOR_MAP=map_id, INFILTRAITOR_SCENARIO=scenario, INFILTRAITOR_RNG_SEED=str(seed),
                INFILTRAITOR_CAPTURE_WINDOW_FIXED="1", INFILTRAITOR_CAPTURE_SHAPE=shape)
-    env.setdefault("INFILTRAITOR_HIDE_VISION_CONES", "1")   ## a take shows the poses, not the cones (Director, 2026-12-20); =0 brings them back
     ## OFF SCREEN (Director, 2026-10-10: the machine may be in use; a full-screen take could eat a stray click). Measured: a window
     ## at 4000,4000 still draws, and Movie Maker writes the exact profile size (1920 x 1080 measured) even on a 1920 x 1080 display.
     cmd = [GODOT, "--path", str(ROOT), "--position", "4000,4000", "--resolution", "%dx%d" % tuple(window), *extra]

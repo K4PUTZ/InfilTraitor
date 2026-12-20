@@ -1575,6 +1575,8 @@ act on the carried gun. Half way up the joints' blend put the forend up to 9 cm 
 does not move on the gun (0.000), and the barrel comes no nearer the middle of the head than 0.098 (the head's half-width is about 0.06). In game,
 forced by a temporary edit, every long gun of PLAYGROUND reached the aim with a muzzle and a kick. Nothing raised it in play until part B.
 
+**BUILT 2026-12-20: the chase runs (part D); the cone is the dev vision's alone.** A CHASE move calls `ActorPose.set_dash(true)` and steps at `Agent.dash_step_duration` (0.32 s, one source); `VisionCone3D` shows only while `dev_vision` is on (default off). Pending: the log read of the step, the pistol and female runs, the stop at the hip. **Part E (pose glossary) is postponed to the end of the MOVEMENT milestone (Director).**
+
 **BUILT 2026-12-20: the guard's firing turn (part B).** `TurnController._guard_fires` picks the play (`HIP_SHOT_MAX_GU` 3.0, a var) and fires
 through `ShotResolver` (`GUARDSHOT_<id>`, precooked before the gun moves); `GuardEnemy` is the shooter (`muzzle_points`, `play_shot_kick`) and
 raises a long gun only in its own turn (`ready_weapon`). A guard seen only after moving shoots at the end of that turn

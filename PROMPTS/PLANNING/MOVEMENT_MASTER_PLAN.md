@@ -1369,6 +1369,8 @@ Each step lands on both figures before the next; a step with a look ends in a ca
       other posture's gun still up waits for it too, and the new posture draws again if the aim is still held. The throw already
       waited for the pistol (2026-11-12). The cost: a move ordered right after a shot leaves once the holster has played (the draw
       timeline backwards: up to 0.92 s, its 22 frames at 24 fps, the same on both figures standing and crouched). Takes `holster_walk`, `holster_run`, `holster_crouch` (PLAYGROUND), both figures.
+    - **Not for the enemies (Director, 2026-12-19):** *"A corrida furtiva não vai ser usada pelos inimigos, somente em casos específicos (o
+      nemesis da máscara), porque eles não vão estar se escondendo."* S2 and S3 are the Agent's and the masked assassin's (`DESIGN` §2.2).
 
 11. **The enemies' carry, PLANNED (Director, 2026-11-18, opening `ENEMIES_MASTER_PLAN`).** *"Os inimigos em geral vão ter um tipo de
     arma principal (mais algumas secundárias) e ela vai estar sendo carregada na mão, a tiracolo ou seguradas casualmente de umas 3
@@ -1376,6 +1378,11 @@ Each step lands on both figures before the next; a step with a look ends in a ca
     - **First slice BUILT 2026-12-18:** relaxed holds per pool thug that change with time (one hand or both standing, both walking), solved in code (`carry_pose.gd`; `ENEMIES` §12.19). **The alert hold BUILT 2026-12-19** (the agent's hip, walking and looking about; the same section).
       **The pistols BUILT 2026-12-19** (`ENEMIES` §12.20): stowed in four places, drawn, one hand down or up at ease, both hands low on the
       alert, raised to the aim and fired (the shot is only drawn). The rest of this step stands.
+    - **Ruled 2026-12-19 (`ENEMIES` §12.21, being built):** the long guns go up and fire as the Agent's do (D43: from the hip or aimed), and a
+      guard in CHASE runs with the normal run, the weapon in both hands, stopping with it at the hip (*"Eles correm com a animação normal,
+      porém segurando as armas. Quando param, a arma fica na posição do HIP."*). Beside the bank, a register of every pose each actor can
+      take, with a small print of each (*"um cadastro/glossário das diferentes poses que cada ator pode performar, com um pequeno print do
+      lado"*; the prompt's part E).
     - **What it needs:** per hold family (H1, H2, H3; H9's launcher), the main weapon carried in the hand, slung across the body, and
       held casually (Claude's reading: three casual holds besides the hand and the sling, chosen on renders); the passage from each carry
       to the aim and back; walking and running with them, with step 10's gaits.

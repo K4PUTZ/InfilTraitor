@@ -1012,6 +1012,12 @@ rules, a bench screenshot does not substitute.
    spike found unmistakable. Cheap (it is one more posture bake) but it is a
    pose decision, so it is the Director's.
 
+**2026-12-20 — one path, whoever fires (`ENEMIES_MASTER_PLAN` §12.21, part A).** This section's resolution (the plan the precook warms, the
+roll, the rounds, their landing, the commit and the render pass) is `ShotResolver` now, moved out of `AgentShotController` unchanged; the
+controller keeps the flow (the menus, D43's stages, the precook at target selection). The guards' rounds are to go through it too (Director,
+2026-12-19: *"As armas vão funcionar como as do agente"*), so `ShotHitRoll.FORCE_OUTCOME` = MISS holds for them as well, and the hit lands
+for both sides together at GAMEPLAY-01.
+
 ## 6b. Shotgun calibration — measured, PAUSED awaiting Director instructions
 
 **Stale distance, 2026-07-30**: the bench moved the shotgun from y=4 to y=6

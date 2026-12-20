@@ -1389,6 +1389,17 @@ the marked target; the hip's lost accuracy and the aim's AP are GAMEPLAY-01's nu
 D31–D36. The grenade's equivalent flow is already built and is the model to read
 against — `PROMPTS/DONE/TARGETING_MASTER_PLAN.md`.
 
+### 8.8 The guards fire like the Agent — `DESIGNED` *(Director, 2026-12-19)*
+
+*"As armas vão funcionar como as do agente, acertando ou errando e destruindo o cenário."* A guard's round is resolved exactly as the Agent's
+(§8.6's roll, D43's stances, a miss that breaks the wall behind), through the same code (`ShotResolver`, `ENEMIES_MASTER_PLAN` §12.21). The
+hit, with its formula, comes for **both sides together** at GAMEPLAY-01; until then every round of either side is forced to MISS.
+
+A guard's turn has the Agent's plays (D43): *"anda e atira na cintura, ou anda e sobe a mira atirando no próximo turno, ou fica parado, sobe a
+mira e atira."* They are chosen by the situation: with the Agent in sight at the start of the turn the guard stands, raises and fires; seen
+only after his move, close he fires from the hip, far he raises and fires on his next turn. The distance is one value GAMEPLAY tunes. A pistol
+has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not AP costs (§3: no cost is wired before GAMEPLAY).
+
 ---
 
 ## 9. Agent resistance — `DESIGNED`

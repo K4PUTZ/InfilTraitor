@@ -1538,3 +1538,35 @@ noise; those, the odds and how many rounds are GAMEPLAY's. A guard knocked out d
 
 **Open.** Officers with the coat draw from it as the Agent does, or from the armpit harness (built on the pool's bodies): when the first one comes
 onto the map. The long guns could rise and fire by the same path. The Moto is unmeasured with the holsters and the five guards.
+
+### 12.21 The guards fire like the Agent: the rulings, and the shot's one path (2026-12-19/20)
+
+**The rulings (Director, 2026-12-19, in a planning session; the work is `PROMPTS/ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md`).**
+1. *"As armas vão funcionar como as do agente, acertando ou errando e destruindo o cenário."* A guard's round takes the Agent's own path: the
+   to-hit die rolls and stays forced to MISS, and the round breaks the scenery behind the Agent. **The hit comes for both sides together at
+   GAMEPLAY-01, with its formula** (his choice).
+2. A long gun has the Agent's dynamic (D43): *"anda e atira na cintura, ou anda e sobe a mira atirando no próximo turno, ou fica parado, sobe a
+   mira e atira."* The play is chosen by the situation (his choice): with the agent in sight at the start of the guard's turn he stands, raises
+   and fires; seen only after moving, close he fires from the hip, far he raises and fires on his next turn (the distance is one value for
+   GAMEPLAY to tune). Derived and told him the same day: a pistol has no hip, so it fires in the turn it goes up; a long gun rises only in the
+   guard's own turn; bursts and pellets as the Agent's; a shot makes no noise (the Agent's makes none either).
+3. The chase runs with the normal run, the weapon in the hands, and stops with it at the hip (*"Quando param, a arma fica na posição do HIP"*;
+   a pistol, with no hip, at `low`). The stealth run is not for the enemies, only for specific cases (the masked assassin, `DESIGN` §2.2).
+4. *"Completa o que está faltando, vamos usar o corp com coldre na axila, fazer as armas que sobem"*: the Corporation's armpit holster stays as
+   built (PLAYGROUND guard 10).
+5. A register of the poses: *"além do banco de animações, vamos fazer um cadastro/glossário das diferentes poses que cada ator pode performar,
+   com um pequeno print do lado"* (the prompt's part E proposes `ASSETS/ANIMATIONS/poses/GLOSSARY.md`, generated, about 128 px a figure).
+
+**BUILT 2026-12-20: the shot's one path (the prompt's part A).** The resolution half of `AgentShotController` (the plan the precook warms, the
+roll, the rounds, their landing, the commit and the render pass) moved unchanged into `ShotResolver` (`world/controllers/shot_resolver.gd`,
+the room's `_shot_resolver`). The Agent's flow (the menus, D43's stages, the precook at target selection) calls it, and the guards' turn is to
+call it too. Its shooter is any node with `cell`, `muzzle_points()`, `muzzle_origin()` and `play_shot_kick()`; the salt names who fires
+(`AGENTSHOT`, so the Agent's salts are what they were). The controller went from 1 835 lines to 688; the `WeaponBenchController` its notes
+compare it with is gone, so this is the only copy. Checked in a cloud Linux build (Godot 4.7.2 on software rendering, not the Director's
+Mac): the lint passes, and the Agent's shot at PLAYGROUND's brick trio prints the same tallies before and after (the pistol 1 voxel, the
+shotgun 24 pellets and 29 voxels, the assault rifle 3 rounds and 23 voxels, with the same punches and rubble). `shot_3d_gate.py` passes on
+concrete; on brick its UNSHOT control moved 409 px between two captures of a scene that never runs the shot (software-rendering noise, to be
+run again on the Mac).
+
+**Open (the prompt's B to G):** the guard's firing turn, the long guns' raise and hip shot, the chase run, the pose glossary, the Moto, and the
+records of each. Until B the guard's shot is only drawn.

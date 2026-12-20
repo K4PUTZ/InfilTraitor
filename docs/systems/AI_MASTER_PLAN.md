@@ -193,6 +193,12 @@ alert's cone too big (2026-12-19): its size is worked out again at the GAMEPLAY 
 the enemies' turn he then fires one round instead of walking (`EnemyPhaseController.shoot`). The shot is only drawn so far: no damage, no noise
 (`ENEMIES_MASTER_PLAN` §12.20).
 
+**A guard with a firearm, ruled (Director, 2026-12-19; `ENEMIES_MASTER_PLAN` §12.21, being built).** His rounds are the Agent's
+(`ShotResolver`): they miss (forced, for both sides, until GAMEPLAY-01) and break what is behind. His turn has the Agent's plays, chosen by the
+situation: with the agent in sight at its start he stands, raises and fires; seen only after his move, a long gun fires from the hip when
+close and is raised to fire on the next turn when far, and a pistol fires in the turn it goes up. A long gun rises only in his own turn. In
+CHASE he runs (the normal run, the weapon in both hands, at the hip when he stops).
+
 **Redraw contract (DIAG-12, 2026-09-12).** The cone is redrawn only when what it
 draws changed — `GuardEnemy._cone_inputs_changed()` keys on `vision_angle` (beyond
 `CONE_REDRAW_ANGLE_EPS`, 1e-5 rad, because `lerp_angle` never settles), `facing_angle_deg`,

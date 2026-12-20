@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**363 scripts · 105896 lines total** (under `godot/scripts/`)
+**364 scripts · 105972 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -21,7 +21,7 @@
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
 - **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
-- **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
+- **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
 ---
 
@@ -8258,7 +8258,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1835 lines
+`class_name AgentShotController` · 688 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8267,20 +8267,17 @@ extends `Node2D` · 63 lines
 **Constants / tuning**
 - `RubblePresetsRef` = `preload("res://godot/scripts/systems/destruction/rubble_presets.gd")`
 - `BlastCalculatorClass` = `preload("res://godot/scripts/systems/destruction/blast_calculator.gd")`
+- `ShotResolverClass` = `preload("res://godot/scripts/world/controllers/shot_resolver.gd")`
+- `SHOOTER_TAG` = `"AGENTSHOT"`
 - `WEAPON_ID` = `"shotgun"`
-- `FACING_DELTA` = `[ Vector2i(-1, 0),   ## NW Vector2i(0, -1),   ## NE Vector2i(1, 0),    ## SE Vector2i(0, 1),    ## SW ]`
 - `MENU_GAP_ABOVE_PX` = `30.0`
-- `PELLET_FLOOD_MAX_STEPS` = `40`
-- `MUZZLE_LEVELS_ABOVE_GROUND` = `4`
 - `GUARD_TOP_PX` = `72.0`
 - `GRIP_AIMED` = `"_aimed"`
 - `GRIP_LOWERED` = `""`
 - `STANCE_HIP` = `"hip"`
 - `STANCE_AIMED` = `"aimed"`
 - `STANCE_WAIT_MAX_FRAMES` = `180`
-- `TRACER_FLIGHT_FRAMES` = `8`
 - `AWAY_WAIT_MAX_FRAMES` = `180`
-- `_TIER_NAME` = `{ Voxel.DamageState.CRACKED: "CRACKED", Voxel.DamageState.DENTED: "DENTED", Voxel.DamageState.DESTROYED: "DESTROYED", }`
 - `SWING_FPS` = `24.0`
 - `SWING_IMPACT_FRAME` = `15.0`
 - `SWING_FALLS` = `6`
@@ -8601,6 +8598,34 @@ extends `Node` · 1022 lines
 
 ---
 
+### `shot_resolver.gd`
+
+`class_name ShotResolver` · extends `RefCounted` · 1218 lines
+
+`godot/scripts/world/controllers/shot_resolver.gd`
+
+> ShotResolver — a firearm shot's RESOLUTION, whoever fires (ENEMIES_MASTER_PLAN §12.21 A, 2026-12-19). Director, 2026-12-19: *"As armas vão funcionar como as do agente, acertando ou errando e destruindo o cenário."* So a guard's rounds go through the Agent's own path, and this file IS that path, moved out of `AgentShotController` (WEAPON_MASTER_PLAN §6c) without changing it: the plan the precook warms (`build_plan`), the to-hit roll (`roll_rounds`: forced to MISS until a hit path exists; the hit comes for both sides together at GAMEPLAY-01, his choice the same day), the rounds (`fire`: the picks, the flash at the shooter's muzzle, the kick, the tracers or the thrown body), their landing (D30's ladder, the pane roll, props), the commit (the world revision, the base records, the rubble, the soot) and the render pass. ONE copy: the Agent's flow (`AgentShotController`: the menus, D43's stages, the precook at target selection) and a guard's turn (`TurnController._guard_fires`) both call it. The `WeaponBenchController` the old notes below compare it with is gone (they are kept as history). THE SHOOTER is any node with `cell`, `muzzle_points()` ({"pos", "floor"}), `muzzle_origin()` and `play_shot_kick()`: `Agent` and `GuardEnemy`. A row whose shot is a body (`fx.projectile` dart / probes / hook / flare) also needs `fire_projectile()` (the Agent's). A shot makes no noise (the Agent's never has; a shot's noise is GAMEPLAY's).
+
+**Constants / tuning**
+- `RubblePresetsRef` = `preload("res://godot/scripts/systems/destruction/rubble_presets.gd")`
+- `BlastCalculatorClass` = `preload("res://godot/scripts/systems/destruction/blast_calculator.gd")`
+- `FACING_DELTA` = `[ Vector2i(-1, 0),   ## NW Vector2i(0, -1),   ## NE Vector2i(1, 0),    ## SE Vector2i(0, 1),    ## SW ]`
+- `PELLET_FLOOD_MAX_STEPS` = `40`
+- `MUZZLE_LEVELS_ABOVE_GROUND` = `4`
+- `TRACER_FLIGHT_FRAMES` = `8`
+- `_TIER_NAME` = `{ Voxel.DamageState.CRACKED: "CRACKED", Voxel.DamageState.DENTED: "DENTED", Voxel.DamageState.DESTROYED: "DESTROYED", }`
+
+**Public vars**
+- `var room = null`
+
+**Public API**
+- `func salt_for(shooter_tag: String, origin_gu: Vector2i, target_gu: Vector2i) -> String:`
+- `func roll_rounds(origin_gu: Vector2i, target_gu: Vector2i, weapon_def, salt: String) -> bool:`
+- `func fire(shooter, origin_gu: Vector2i, target_gu: Vector2i, weapon_def, salt: String, tag: String = "AGENT-SHOT", on_resolved: Callable = Callable()) -> void:`
+- `func build_plan(origin_gu: Vector2i, target_gu: Vector2i, weapon_def, salt: String) -> Dictionary:`
+
+---
+
 ### `turn_controller.gd`
 
 `class_name TurnController` · 449 lines
@@ -8915,7 +8940,7 @@ extends `Node` · 1022 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10500 lines
+extends `Node2D` · 10505 lines
 
 `godot/scripts/world/room.gd`
 
@@ -8966,6 +8991,7 @@ extends `Node2D` · 10500 lines
 - `SelectionControllerClass` = `preload("res://godot/scripts/world/controllers/selection_controller.gd")`
 - `GrenadeControllerClass` = `preload("res://godot/scripts/world/controllers/grenade_controller.gd")`
 - `AgentShotControllerClass` = `preload("res://godot/scripts/world/controllers/agent_shot_controller.gd")`
+- `ShotResolverClass` = `preload("res://godot/scripts/world/controllers/shot_resolver.gd")`
 - `DetonateContextMenuClass` = `preload("res://godot/scripts/ui/detonate_context_menu.gd")`
 - `ModalStackClass` = `preload("res://godot/scripts/ui/modal_stack.gd")`
 - `WorldMarkersOverlayControllerClass` = `preload("res://godot/scripts/world/controllers/world_markers_overlay_controller.gd")`

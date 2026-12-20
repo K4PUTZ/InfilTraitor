@@ -44,6 +44,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - BAKE_ORDER_CHARACTER_LAYERS.md
 - BAKE_ORDER_WEAPON_GRIPS.md
 - D33_RUNTIME_DECAL_COMPOSITING.md
+- ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md
 - ENGINE_PERFORMANCE_REVIEW.md
 - INVESTIGACAO_EXPLOSAO_2026-08-04.md
 - PLANO_PRE_FABRICATED_DAMAGE_VARIANTS.md
@@ -88,6 +89,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-17_HEAD_POOL_IN_GAME.md
 - RESUMO_SESSAO_2026-12-18_POOL_OUTFITS_SHARED_BODY.md
 - RESUMO_SESSAO_2026-12-19_GUARDS_HOLDS_ALERT_PISTOLS.md
+- RESUMO_SESSAO_2026-12-20_ENEMIES_12_21_RULINGS_SHOT_RESOLVER.md
 - THROW_STUDY_2026-11-12.md
 <!-- AUTO:END pending_prompts -->
 
@@ -96,7 +98,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 260
+- GDScript modules: 261
 - Test scripts: 96
 - Known maps: 3
 - Shipped facade files: 0

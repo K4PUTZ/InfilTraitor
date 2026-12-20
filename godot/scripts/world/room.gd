@@ -54,6 +54,8 @@ const GrenadeControllerClass = preload("res://godot/scripts/world/controllers/gr
 ## WEAPON_MASTER_PLAN §6c — the agent shoots. Separate from the bench controller
 ## above, which fires from a static prop; see agent_shot_controller.gd's header.
 const AgentShotControllerClass = preload("res://godot/scripts/world/controllers/agent_shot_controller.gd")
+## ENEMIES §12.21 A (2026-12-19): a firearm shot's resolution, whoever fires (the Agent's flow and the guards' turn).
+const ShotResolverClass = preload("res://godot/scripts/world/controllers/shot_resolver.gd")
 const DetonateContextMenuClass = preload("res://godot/scripts/ui/detonate_context_menu.gd")
 const ModalStackClass = preload("res://godot/scripts/ui/modal_stack.gd")
 const WorldMarkersOverlayControllerClass = preload("res://godot/scripts/world/controllers/world_markers_overlay_controller.gd")
@@ -1909,6 +1911,8 @@ var _collectibles: Array[Node] = []
 ## §6c: right-click an ENEMY to open "Atirar" (B1, Director 2026-08-19 — the
 ## action lives on the target's menu, not the shooter's).
 var _agent_shot_controller: AgentShotControllerClass = null
+## ENEMIES §12.21 A: the one `ShotResolver` the Agent's shot and the guards' shots go through.
+var _shot_resolver = null
 ## §6c Part D: the decorative projectile. Amends D21 — visible, never simulated.
 var _tracer_overlay: TracerOverlay = null
 var _context_menu: DetonateContextMenuClass = null
@@ -2928,6 +2932,7 @@ func _ready() -> void:
 	## are now passed in per open (DetonateContextMenu.open_at).
 	_grenade_controller = GrenadeControllerClass.new(self)
 	## §6c: the same shared menu instance carries the agent's shot as a second verb.
+	_shot_resolver = ShotResolverClass.new(self)
 	_agent_shot_controller = AgentShotControllerClass.new(self)
 	_context_menu = DetonateContextMenuClass.new()
 	$HUD.add_child(_context_menu)

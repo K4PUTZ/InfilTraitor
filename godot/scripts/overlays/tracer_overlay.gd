@@ -63,7 +63,7 @@ const TAIL_WIDTH_PX: float = 4.0
 ## pode sumir no meio do caminho. O importante é sair da arma junto com o
 ## clarão."*
 ##
-## HOLD + FADE was 15 frames while `AgentShotController.TRACER_FLIGHT_FRAMES` is
+## HOLD + FADE was 15 frames while `ShotResolver.TRACER_FLIGHT_FRAMES` is
 ## 8, so the heavy impact frame landed while the streak was still on screen — and
 ## a decorative round frozen in mid-air is the single most obvious symptom of a
 ## stall. 5 + 3 = 8 makes the round leave the barrel, cross what it crosses, and

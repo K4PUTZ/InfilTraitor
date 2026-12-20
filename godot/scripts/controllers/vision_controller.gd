@@ -36,7 +36,7 @@ const OVERLAY_AFTER_CAMERA_INDEX := 1
 ## _apply_fow_visibility() only hides the FOW *render* layer, never touches
 ## guard detection/visibility logic, so this doesn't change how the game plays,
 ## only what's visible while checking it.
-var dev_vision: bool = true
+var dev_vision: bool = false  ## OFF by default (Director, 2026-12-20): the cones and dev panels hide the poses; H toggles
 var light_vision: bool = false
 var heat_vision: bool = false
 

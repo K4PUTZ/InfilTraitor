@@ -468,7 +468,7 @@ extends `Node2D` · 325 lines
 - `OVERLAY_AFTER_CAMERA_INDEX` = `1`
 
 **Public vars**
-- `var dev_vision: bool = true`
+- `var dev_vision: bool = false`
 - `var light_vision: bool = false`
 - `var heat_vision: bool = false`
 

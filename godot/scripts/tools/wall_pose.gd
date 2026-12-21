@@ -34,7 +34,10 @@ const POSES: Dictionary = {
 	"back_foot": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "crossed", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}},
 	"back_pockets": {"thug": true, "wall": "back", "tilt": 13.0, "keep": 0.35, "arms": "pockets", "trunk": {"Head": Vector3(0, 12, 0)}},
 	"side": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "pockets", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}},
-	"flat": {"thug": false, "wall": "back", "tilt": 4.0, "keep": 0.5, "arms": "flat", "trunk": {"Head": Vector3(0, -38, 0)}},
+	## For whoever carries a long gun (Director, 2026-12-21): the same stance, the arms left to the carry layer that holds the weapon relaxed.
+	"back_armed": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}},
+	"back_foot_armed": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "none", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}},
+	"side_armed": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}},
 }
 const TRUNK_ORDER: PackedStringArray = ["Spine", "Spine1", "Spine2", "Neck", "Head"]
 
@@ -184,7 +187,8 @@ func _solve(figure: String, id: String, spec: Dictionary) -> Animation:
 			rots = kept
 		if not crossed:
 			push_warning("[wall_pose] %s %s: the %s foot cannot cross" % [figure, id, side])
-	_arms(sk, rots, idle, String(spec["arms"]), figure, id)
+	if String(spec["arms"]) != "none":
+		_arms(sk, rots, idle, String(spec["arms"]), figure, id)
 	## the pose: every bone that changed, and the Hips' place
 	var pose := Animation.new()
 	pose.length = 0.1

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**367 scripts · 106708 lines total** (under `godot/scripts/`)
+**367 scripts · 106712 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -8014,7 +8014,7 @@ extends `SceneTree` · 428 lines
 
 ### `wall_pose.gd`
 
-extends `SceneTree` · 378 lines
+extends `SceneTree` · 382 lines
 
 `godot/scripts/tools/wall_pose.gd`
 
@@ -8029,7 +8029,7 @@ extends `SceneTree` · 378 lines
 - `SOLE_TO_ANKLE` = `0.07`
 - `BACK_BONES` = `["Hips", "Spine", "Spine2", "Head"]`
 - `SHOULDER_BESIDE` = `0.075`
-- `POSES` = `{ "back": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "crossed", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "crossed", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "back_pockets": {"thug": true, "wall": "back", "tilt": 13.0, "keep": 0.35, "arms": "pockets", "trunk": {"Head": Vector3(0, 12, 0)}}, "side": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "pockets", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "flat": {"thug": false, "wall": "back", "tilt": 4.0, "keep": 0.5, "arms": "flat", "trunk": {"Head": Vector3(0, -38, 0)}}, }`
+- `POSES` = `{ "back": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "crossed", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "crossed", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "back_pockets": {"thug": true, "wall": "back", "tilt": 13.0, "keep": 0.35, "arms": "pockets", "trunk": {"Head": Vector3(0, 12, 0)}}, "side": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "pockets", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, ## For whoever carries a long gun (Director, 2026-12-21): the same stance, the arms left to the carry layer that holds the weapon relaxed. "back_armed": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot_armed": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "none", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "side_armed": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, }`
 - `TRUNK_ORDER` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
 
 ---

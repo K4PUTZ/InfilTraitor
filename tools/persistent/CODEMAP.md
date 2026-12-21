@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**367 scripts · 106468 lines total** (under `godot/scripts/`)
+**367 scripts · 106531 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -8014,7 +8014,7 @@ extends `SceneTree` · 428 lines
 
 ### `wall_pose.gd`
 
-extends `SceneTree` · 138 lines
+extends `SceneTree` · 201 lines
 
 `godot/scripts/tools/wall_pose.gd`
 
@@ -8024,8 +8024,13 @@ extends `SceneTree` · 138 lines
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `IDLE_T` = `90.0 / 24.0`
-- `LEANS` = `{ ## the back on the wall behind him: the trunk tipped back in three, the head brought level again "lean_back": {"Spine": Vector3(-6, 0, 0), "Spine1": Vector3(-6, 0, 0), "Spine2": Vector3(-5, 0, 0), "Neck": Vector3(9, 0, 0), "Head": Vector3(8, 0, 0)}, ## the left shoulder on the wall: the trunk rolled to the left, the head level, a little turned to look along the wall "lean_shoulder": {"Spine": Vector3(0, 0, -5), "Spine1": Vector3(0, 0, -5), "Spine2": Vector3(0, 0, -5), "Neck": Vector3(0, 0, 8), "Head": Vector3(0, 25, 9)}, ## the Agent flat to the wall: the trunk straight and back, the head turned to look along it "flat": {"Spine": Vector3(-3, 0, 0), "Spine1": Vector3(-3, 0, 0), "Spine2": Vector3(-2, 0, 0), "Neck": Vector3(0, -30, 0), "Head": Vector3(3, -35, 0)}, }`
-- `ORDER` = `["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"]`
+- `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
+- `LEANS` = `{ "lean_foot": {"thug": true, "foot": "Right", "pocket": "Left", "trunk": {"Spine": Vector3(-7, 0, 0), "Spine1": Vector3(-7, 0, 0), "Spine2": Vector3(-6, 0, 0), "Neck": Vector3(10, 0, 0), "Head": Vector3(9, 0, 0)}}, "lean_back": {"thug": true, "foot": "", "pocket": "Left", "trunk": {"Spine": Vector3(-7, 0, 0), "Spine1": Vector3(-7, 0, 0), "Spine2": Vector3(-6, 0, 0), "Neck": Vector3(10, 0, 0), "Head": Vector3(9, 0, 0)}}, "lean_side": {"thug": true, "foot": "", "pocket": "Right", "trunk": {"Spine": Vector3(0, 0, -6), "Spine1": Vector3(0, 0, -6), "Spine2": Vector3(0, 0, -5), "Neck": Vector3(0, 0, 9), "Head": Vector3(0, 20, 9)}}, "flat": {"thug": false, "foot": "", "pocket": "", "trunk": {"Spine": Vector3(-3, 0, 0), "Spine1": Vector3(-3, 0, 0), "Spine2": Vector3(-2, 0, 0), "Neck": Vector3(0, -30, 0), "Head": Vector3(3, -35, 0)}}, }`
+- `ORDER` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
+- `BACK_THICKNESS` = `0.085`
+- `SOLE_TO_ANKLE` = `0.07`
+- `POCKET` = `Vector3(0.125, 0.015, 0.06)`
+- `THUG_BODIES` = `{"male": "_pool_biker_male", "female": "_pool_biker_female"}`
 
 ---
 

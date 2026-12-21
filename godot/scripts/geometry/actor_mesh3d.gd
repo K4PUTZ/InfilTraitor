@@ -1588,7 +1588,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
 	if walking:
 		_idle_variant_live = false
-	var idle_name: String = _idle_variant if (not walking and _idle_variant != "" and _idle_variant_live and _carry == null) else TRIPO_IDLE
+	var idle_name: String = _idle_variant if (not walking and _idle_variant != "" and _idle_variant_live) else TRIPO_IDLE
 	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, move_name if walking else idle_name]
 	if clip != _action:
 		_action = clip
@@ -1640,13 +1640,13 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					var h: int = absi(hash(who + "_idle"))
 					var pick: int = h % (TripoFigureRef.IDLE_VARIANTS.size() + 1)   ## one in five keeps the plain idle, out of step with the rest
 					_idle_variant = "" if pick == 0 else TripoFigureRef.IDLE_VARIANTS[pick - 1]
-					if _idle_variant != "" and (_carry != null or not _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _idle_variant])):
+					if _idle_variant != "" and (not _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _idle_variant])):
 						_idle_variant = ""
 					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
 			if not _freeze_idle:
 				if _idle_t + get_process_delta_time() >= length:
 					_idle_variant_live = true   ## the plain idle ran its loop out: a variant may take over from its start
-					_idle_t = 0.0 if _idle_variant != "" and _carry == null else fposmod(_idle_t + get_process_delta_time(), length)
+					_idle_t = 0.0 if _idle_variant != "" else fposmod(_idle_t + get_process_delta_time(), length)
 				else:
 					_idle_t += get_process_delta_time()
 		t = _idle_t

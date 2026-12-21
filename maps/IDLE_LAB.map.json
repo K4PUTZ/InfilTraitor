@@ -1,0 +1,143 @@
+{
+ "format": "infiltraitor-map",
+ "schema_version": 3,
+ "id": "IDLE_LAB",
+ "meta": {
+  "title": "Idle Lab",
+  "description": "Eight unarmed guards in a row, both figures, nothing else: the bench for the guards' idle variants (the feet, the poses, the loop). Dev fixture, not a level."
+ },
+ "sections": {
+  "board": {
+   "v": 1,
+   "inner_size": [
+    16,
+    10
+   ],
+   "buffer": 5,
+   "floor_tile": "floor_SE"
+  },
+  "actors": {
+   "v": 1,
+   "agent_start": [
+    2,
+    8
+   ],
+   "guards": [
+    [
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      4,
+      4
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    [
+     [
+      5,
+      4
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    [
+     [
+      6,
+      4
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    [
+     [
+      7,
+      4
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    [
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    [
+     [
+      10,
+      4
+     ],
+     [
+      10,
+      4
+     ]
+    ]
+   ],
+   "bodies": {
+    "1": "pool_guard_male",
+    "2": "pool_biker_female",
+    "3": "pool_soldier_male",
+    "4": "pool_corp_male",
+    "5": "pool_biker_male",
+    "6": "pool_biker_female",
+    "7": "pool_guard_male",
+    "8": "pool_corp_male"
+   }
+  },
+  "legacy_compiler": {
+   "v": 1,
+   "wall_height": 1,
+   "access_points": [],
+   "dividers": [],
+   "lights": []
+  },
+  "layout": {
+   "v": 1,
+   "objectives": [],
+   "regions": [],
+   "poi": [
+    {
+     "id": "row",
+     "at": [
+      6.5,
+      4.5
+     ],
+     "tags": [
+      "detail"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**367 scripts · 106531 lines total** (under `godot/scripts/`)
+**367 scripts · 106708 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -8014,23 +8014,23 @@ extends `SceneTree` · 428 lines
 
 ### `wall_pose.gd`
 
-extends `SceneTree` · 201 lines
+extends `SceneTree` · 378 lines
 
 `godot/scripts/tools/wall_pose.gd`
 
-> wall_pose — the poses against a wall (ENEMIES / MOVEMENT, 2026-12-21): a guard leaning his back or his shoulder on it, and the Agent standing flat to it. Each pose is the IDLE's frame 90 (the frame every pose layer is made on) with a few bones turned in WORLD axes about their own joints, top-down, so the feet and the hips stay where the idle has them: the body leans on the wall's plane with nothing moving on the ground. A pose is `LEANS`: bone -> [x, y, z] degrees about the skeleton's axes (+Z the front, +X the figure's left, +Y up; a negative x tips the top BACK). Written as pose files (`poses/<fig>/wall_<id>.json`) unless `--dry`; a file with `"hand": true` is the Director's and is never written over. Godot --headless --path . --script godot/scripts/tools/wall_pose.gd                      writes the files Godot --path . --script godot/scripts/tools/wall_pose.gd -- --sheet <png> [--dry]       draws each pose from the game's four views, both figures
+> wall_pose — the poses against a wall (ENEMIES / MOVEMENT, 2026-12-21): a guard leaning on it, and the Agent standing flat to it. The wall is on an edge of the GU the actor stands in. THE BACK poses (`"wall": "back"`) face away from it: alone or with someone in front. THE SIDE poses (`"wall": "side"`) have a shoulder on it and the body turned along it, to the neighbour in the next GU: two people talking. Director's references (2026-12-21): back with arms crossed and one foot flat on the wall; back with arms crossed and the legs crossed; one shoulder on it, hands in the pockets, legs crossed. A lean is the WHOLE body tipped about its feet (the feet stay where the idle has them, the pelvis goes back toward the wall: `hips_pos`), the trunk then straightened a part of the way (`keep`) so the pelvis AND the shoulder blades are the contact. Everything is the IDLE's frame 90 (the frame every pose layer is made on) with a few bones turned in world axes about their own joints, the arms solved (`TripoPoseKit.solve_arm`) from where the wrists go, a foot put where it goes (`TripoPoseKit.reach`). The wall's plane is READ off the posed body (the furthest back, or to the side, any part of it goes, plus its thickness: `THICKNESS`) and stored in the pose's meta `wall`: whoever stands the actor on a cell puts that plane on the GU's edge. Written as pose files (`poses/<fig>/wall_<id>.json`) unless `--dry`; a file with `"hand": true` is the Director's and is never written over. Godot --headless --path . --script godot/scripts/tools/wall_pose.gd                      writes the files Godot --path . --script godot/scripts/tools/wall_pose.gd -- --sheet <png> [--dry] [--figure male] [--only back_foot] draws each pose from the game's four views and a fifth, the PROFILE with the wall's plane drawn (is the back on it?)
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
-- `IDLE_T` = `90.0 / 24.0`
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
-- `LEANS` = `{ "lean_foot": {"thug": true, "foot": "Right", "pocket": "Left", "trunk": {"Spine": Vector3(-7, 0, 0), "Spine1": Vector3(-7, 0, 0), "Spine2": Vector3(-6, 0, 0), "Neck": Vector3(10, 0, 0), "Head": Vector3(9, 0, 0)}}, "lean_back": {"thug": true, "foot": "", "pocket": "Left", "trunk": {"Spine": Vector3(-7, 0, 0), "Spine1": Vector3(-7, 0, 0), "Spine2": Vector3(-6, 0, 0), "Neck": Vector3(10, 0, 0), "Head": Vector3(9, 0, 0)}}, "lean_side": {"thug": true, "foot": "", "pocket": "Right", "trunk": {"Spine": Vector3(0, 0, -6), "Spine1": Vector3(0, 0, -6), "Spine2": Vector3(0, 0, -5), "Neck": Vector3(0, 0, 9), "Head": Vector3(0, 20, 9)}}, "flat": {"thug": false, "foot": "", "pocket": "", "trunk": {"Spine": Vector3(-3, 0, 0), "Spine1": Vector3(-3, 0, 0), "Spine2": Vector3(-2, 0, 0), "Neck": Vector3(0, -30, 0), "Head": Vector3(3, -35, 0)}}, }`
-- `ORDER` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
-- `BACK_THICKNESS` = `0.085`
-- `SOLE_TO_ANKLE` = `0.07`
-- `POCKET` = `Vector3(0.125, 0.015, 0.06)`
+- `IDLE_T` = `90.0 / 24.0`
 - `THUG_BODIES` = `{"male": "_pool_biker_male", "female": "_pool_biker_female"}`
+- `SOLE_TO_ANKLE` = `0.07`
+- `BACK_BONES` = `["Hips", "Spine", "Spine2", "Head"]`
+- `SHOULDER_BESIDE` = `0.075`
+- `POSES` = `{ "back": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "crossed", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "crossed", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "back_pockets": {"thug": true, "wall": "back", "tilt": 13.0, "keep": 0.35, "arms": "pockets", "trunk": {"Head": Vector3(0, 12, 0)}}, "side": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "pockets", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "flat": {"thug": false, "wall": "back", "tilt": 4.0, "keep": 0.5, "arms": "flat", "trunk": {"Head": Vector3(0, -38, 0)}}, }`
+- `TRUNK_ORDER` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
 
 ---
 

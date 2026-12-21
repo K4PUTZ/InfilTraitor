@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**364 scripts · 106197 lines total** (under `godot/scripts/`)
+**364 scripts · 106227 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -684,7 +684,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1887 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1909 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -2203,7 +2203,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 742 lines
+`class_name TripoFigure` · extends `RefCounted` · 750 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2225,6 +2225,7 @@ extends `Node3D` · 3718 lines
 - `BANK_CLIP` = `"res://ASSETS/ANIMATIONS/bank/%s/%s.glb"`
 - `GAME_LIBRARY` = `"res://ASSETS/ANIMATIONS/game/agent_%s.res"`
 - `GAME_CLIPS` = `["idle", "walk", "run"]`
+- `IDLE_VARIANTS` = `["standing_relax", "fold_arms", "scratch", "look_around"]`
 - `POSE_PREFIX` = `"pose_"`
 - `FINGER_BONES` = `[ "LeftHandIndex1", "LeftHandIndex2", "LeftHandMiddle1", "LeftHandMiddle2", "LeftHandPinky1", "LeftHandPinky2", "LeftHandRing1", "LeftHandRing2", "LeftHandThumb1", "LeftHandThumb2", "RightHandIndex1", "RightHandIndex2", "RightHandMiddle1", "RightHandMiddle2", "RightHandPinky1", "RightHandPinky2", "RightHandRing1", "RightHandRing2", "RightHandThumb1", "RightHandThumb2", ]`
 - `POSES` = `{ "draw_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.07, "height": -0.075, "gap": 0.05, "pole": 0.9, "hand_pitch": 50.0}}, "aim_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.255, "height": 0.02, "gap": 0.044, "pole": 0.4}}, ## The Director's in-between (2026-11-09), two fifths of the way from the draw to the aim: his file when he has posed it, else this plain blend. "mid_pistol": {"between": ["draw_pistol", "aim_pistol"], "at": 0.4}, ## Derived, never posed or stored (`_between_pose`): that in-between with the front foot off the floor (`lift`: the rig's own units, Blender's metres on the 1 m figure); `travel` = the stops the foot goes between. "step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02}, }`

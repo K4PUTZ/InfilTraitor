@@ -45,6 +45,9 @@ const BANK_CLIP := "res://ASSETS/ANIMATIONS/bank/%s/%s.glb"
 const GAME_LIBRARY := "res://ASSETS/ANIMATIONS/game/agent_%s.res"
 ## The clips the game set carries (the three the corrective keys were made on, `ACTOR` D103).
 const GAME_CLIPS: PackedStringArray = ["idle", "walk", "run"]
+## The idles a GUARD may stand in besides the Agent's `idle` (2026-12-20, Director: the Agent keeps `idle`, the guards must not dance in step).
+## Plain bank clips in the game set, played only where nothing is in the hands (`ActorMesh3D._idle_variant`).
+const IDLE_VARIANTS: PackedStringArray = ["standing_relax", "fold_arms", "scratch", "look_around"]
 ## POSES (MOVEMENT, 2026-11-08): a POSE is a handful of bone rotations, ONE KEY: the target a layer blends toward (`ActorAimPose3D`), so raising a weapon,
 ## lowering it and putting it away need no clip of their own and cost no credit. Each comes from a frame of a bank clip (`clip`, `time`, for the `bones` listed:
 ## Mixamo names without prefix) and/or is solved in code (`TripoPoseKit`). They live in the game set as `pose_<id>`: rotation tracks with one key at 0, never played.
@@ -688,6 +691,11 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if anim == null:
 			return null
 		lib.add_animation(id, anim)
+	for id: String in IDLE_VARIANTS:
+		var variant: Animation = bank_clip(figure, id, hips_rest)
+		if variant == null:
+			return null
+		lib.add_animation(id, variant)
 	for id: String in FOOTED_CLIPS:
 		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
 			var spec: Dictionary = FOOTED_CLIPS[id]

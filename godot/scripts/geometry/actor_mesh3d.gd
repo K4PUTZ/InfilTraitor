@@ -286,6 +286,8 @@ const RUN_COAT_KEY := "RunFix"       ## the run's corrective coat key (`ACTOR` D
 var _move_pass: float = 0.0          ## world units of ground one pass of the move clip covers
 var _last_ground := Vector2(NAN, NAN)
 var _idle_t: float = 0.0             ## the idle clip's own clock
+var _idle_variant: String = ""       ## the idle a guard with empty hands stands in (`TripoFigure.IDLE_VARIANTS`, chosen from its name), "" = the plain idle
+var _idle_variant_live: bool = true  ## false from any move or pose layer until the plain idle's loop wraps: the variant never cuts in over a pose it does not share
 var _idle_phased: bool = false       ## a guard's idle starts at a phase of its own, once (2026-12-20), so a group does not breathe in step
 ## THE CROUCH (2026-11-15): idle frame 90 -> kneeling (`TripoFigure.FOOTED_CLIPS` "crouch"), played once when the posture becomes "crouch", its
 ## last frame held while it stays so, and played backwards to stand up. {} = the figure has no crouch clip (it stands through the posture).
@@ -1581,9 +1583,13 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_action = crouch_clip
 			_player.play(crouch_clip)
 		_player.seek(_crouch_t, true)
+		_idle_variant_live = false
 		return
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
-	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, move_name if walking else TRIPO_IDLE]
+	if walking:
+		_idle_variant_live = false
+	var idle_name: String = _idle_variant if (not walking and _idle_variant != "" and _idle_variant_live and _carry == null) else TRIPO_IDLE
+	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, move_name if walking else idle_name]
 	if clip != _action:
 		_action = clip
 		_player.play(clip)
@@ -1614,7 +1620,14 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_aim.released = true
 			_player.seek(_hold_t, true)
 			return
+		if layered and idle_name != TRIPO_IDLE:   ## the layers all start from the plain idle's frame 90: back to it
+			_idle_variant_live = false
+			idle_name = TRIPO_IDLE
+			_action = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE]
+			_player.play(_action)
+			length = _player.current_animation_length
 		if layered:
+			_idle_variant_live = false
 			if not _idle_cut and _carry == null:   ## a carried pistol goes up from any frame (`ActorRaisePose3D`): the idle only waits there
 				_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)
 			_idle_cut = true
@@ -1624,9 +1637,18 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 				_idle_phased = true
 				if _source != null and _source.frame_family != "" and not _freeze_idle:
 					var who: String = String(_source.get_parent().name) if _source.get_parent() != null else str(get_instance_id())
-					_idle_t = float(absi(hash(who + "_idle")) % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
+					var h: int = absi(hash(who + "_idle"))
+					var pick: int = h % (TripoFigureRef.IDLE_VARIANTS.size() + 1)   ## one in five keeps the plain idle, out of step with the rest
+					_idle_variant = "" if pick == 0 else TripoFigureRef.IDLE_VARIANTS[pick - 1]
+					if _idle_variant != "" and (_carry != null or not _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _idle_variant])):
+						_idle_variant = ""
+					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
 			if not _freeze_idle:
-				_idle_t = fposmod(_idle_t + get_process_delta_time(), length)
+				if _idle_t + get_process_delta_time() >= length:
+					_idle_variant_live = true   ## the plain idle ran its loop out: a variant may take over from its start
+					_idle_t = 0.0 if _idle_variant != "" and _carry == null else fposmod(_idle_t + get_process_delta_time(), length)
+				else:
+					_idle_t += get_process_delta_time()
 		t = _idle_t
 	_player.seek(t, true)
 

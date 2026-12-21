@@ -138,6 +138,22 @@
      ]
     }
    ]
+  },
+  "capture": {
+   "v": 1,
+   "rails": [
+    {
+     "id": "idle_rail",
+     "keys": [
+      {
+       "frame": "detail",
+       "target": "@row",
+       "view": "E",
+       "hold": 1100
+      }
+     ]
+    }
+   ]
   }
  }
 }

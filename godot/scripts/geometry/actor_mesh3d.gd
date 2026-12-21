@@ -119,6 +119,7 @@ const CROUCH_CLIP := "crouch"
 const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd")
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
 const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
+const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
@@ -289,6 +290,8 @@ var _last_ground := Vector2(NAN, NAN)
 var _idle_t: float = 0.0             ## the idle clip's own clock
 var _idle_variant: String = ""       ## the idle a guard with empty hands stands in (`TripoFigure.IDLE_VARIANTS`, chosen from its name), "" = the plain idle
 var _idle_variant_live: bool = true  ## false from any move or pose layer until the plain idle's loop wraps: the variant never cuts in over a pose it does not share
+var _idle_deck: IdleActsRef = null   ## a guard's idle acts (`IdleActs`), dealt one per loop; null for the Agent
+var _idle_rng := RandomNumberGenerator.new()   ## its own, seeded from the guard's name: the same guard plays the same sequence every run
 var _idle_phased: bool = false       ## a guard's idle starts at a phase of its own, once (2026-12-20), so a group does not breathe in step
 ## THE CROUCH (2026-11-15): idle frame 90 -> kneeling (`TripoFigure.FOOTED_CLIPS` "crouch"), played once when the posture becomes "crouch", its
 ## last frame held while it stays so, and played backwards to stand up. {} = the figure has no crouch clip (it stands through the posture).
@@ -1639,21 +1642,34 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 				if _source != null and _source.frame_family != "" and not _freeze_idle:
 					var who: String = String(_source.get_parent().name) if _source.get_parent() != null else str(get_instance_id())
 					var h: int = absi(hash(who + "_idle"))
-					var pick: int = h % (TripoFigureRef.IDLE_VARIANTS.size() + 1)   ## one in five keeps the plain idle, out of step with the rest
-					_idle_variant = "" if pick == 0 else TripoFigureRef.IDLE_VARIANTS[pick - 1]
-					if _idle_variant == IDLE_BENDS and _carry != null and not _carry_pistol:
-						_idle_variant = ""   ## a long gun rides the hands, and the bend drives it into his belly (Director, 2026-12-21): the bend is for pistols and empty hands
-					if _idle_variant != "" and (not _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _idle_variant])):
-						_idle_variant = ""
+					_idle_rng.seed = h
+					var acts: PackedStringArray = [TRIPO_IDLE]   ## the plain idle is one act among the others for a guard
+					for variant: String in TripoFigureRef.IDLE_VARIANTS:
+						if variant == IDLE_BENDS and _carry != null and not _carry_pistol:
+							continue   ## a long gun rides the hands, and the bend drives it into his belly (Director, 2026-12-21): the bend is for pistols and empty hands
+						if _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, variant]):
+							acts.append(variant)
+					_idle_deck = IdleActsRef.new(acts)
+					_idle_variant = _next_idle_act()
 					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
 			if not _freeze_idle:
 				if _idle_t + get_process_delta_time() >= length:
 					_idle_variant_live = true   ## the plain idle ran its loop out: a variant may take over from its start
-					_idle_t = 0.0 if _idle_variant != "" else fposmod(_idle_t + get_process_delta_time(), length)
+					if _idle_deck != null:
+						_idle_variant = _next_idle_act()   ## the loop ran out: the deck deals the next act (every one once before any twice)
+						_idle_t = 0.0
+					else:
+						_idle_t = fposmod(_idle_t + get_process_delta_time(), length)
 				else:
 					_idle_t += get_process_delta_time()
 		t = _idle_t
 	_player.seek(t, true)
+
+
+## The next idle act of the guard's deck as a clip name: "" for the plain idle.
+func _next_idle_act() -> String:
+	var act: String = _idle_deck.next(_idle_rng)
+	return "" if act == TRIPO_IDLE else act
 
 
 ## `ActorPose.one_shot`, the whole body's: true while it has the body this frame. At its end a held one stays on its last frame; another hands

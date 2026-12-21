@@ -111,6 +111,7 @@ const TRIPO_MOVE_FLAG := "TRIPO_MOVE"
 const TRIPO_MOVE_DEFAULT := "walk"
 const TRIPO_RUN := "run"   ## the dash's clip: both AP spent on one move
 const TRIPO_IDLE := "idle"
+const IDLE_BENDS := "scratch"   ## the variant that bends the trunk forward: not for a guard holding a long gun
 const CROUCH_CLIP := "crouch"
 ## THE AIM LAYER (MOVEMENT, 2026-11-08): while the actor holds the pistol AIMED the arms are pulled from whatever clip plays toward the pose
 ## `pose_aim_pistol` (`TripoFigure.POSES`, `ActorAimPose3D`); the pistol is in the right hand only then, and comes out as the fist rises
@@ -1640,6 +1641,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					var h: int = absi(hash(who + "_idle"))
 					var pick: int = h % (TripoFigureRef.IDLE_VARIANTS.size() + 1)   ## one in five keeps the plain idle, out of step with the rest
 					_idle_variant = "" if pick == 0 else TripoFigureRef.IDLE_VARIANTS[pick - 1]
+					if _idle_variant == IDLE_BENDS and _carry != null and not _carry_pistol:
+						_idle_variant = ""   ## a long gun rides the hands, and the bend drives it into his belly (Director, 2026-12-21): the bend is for pistols and empty hands
 					if _idle_variant != "" and (not _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _idle_variant])):
 						_idle_variant = ""
 					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run

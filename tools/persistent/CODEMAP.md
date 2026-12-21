@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**364 scripts · 106227 lines total** (under `godot/scripts/`)
+**364 scripts · 106230 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -684,7 +684,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1909 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1912 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -729,6 +729,7 @@ extends `ConfirmationDialog` · 64 lines
 - `TRIPO_MOVE_DEFAULT` = `"walk"`
 - `TRIPO_RUN` = `"run"`
 - `TRIPO_IDLE` = `"idle"`
+- `IDLE_BENDS` = `"scratch"`
 - `CROUCH_CLIP` = `"crouch"`
 - `ImpactBurst3DRef` = `preload("res://godot/scripts/geometry/impact_burst3d.gd")`
 - `ActorAimPoseRef` = `preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")`

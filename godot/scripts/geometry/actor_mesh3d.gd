@@ -293,6 +293,11 @@ var _idle_variant_live: bool = true  ## false from any move or pose layer until 
 ## The wall act in progress (2026-12-21): the clip is a held pose at a wall; the figure turns to `facing` (a BASE grid step) and its body slides `shift` GU toward the wall
 ## (`wall_act_for`), so the pose's plane lies on the cell's edge. Empty = no wall act.
 var _wall: Dictionary = {}
+## The cut between two idle acts, eased (Director, 2026-12-21: the jump is very visible): the skeleton as the old act left it, and how far the new one has taken over.
+const ACT_BLEND_S: float = 0.45
+var _blend_from: Array[Quaternion] = []
+var _blend_hips: Vector3 = Vector3.ZERO
+var _blend_t: float = 1.0
 var _idle_deck: IdleActsRef = null   ## a guard's idle acts (`IdleActs`), dealt one per loop; null for the Agent
 var _idle_rng := RandomNumberGenerator.new()   ## its own, seeded from the guard's name: the same guard plays the same sequence every run
 var _idle_phased: bool = false       ## a guard's idle starts at a phase of its own, once (2026-12-20), so a group does not breathe in step
@@ -1602,9 +1607,12 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
 	if walking:
 		_idle_variant_live = false
+		_blend_t = 1.0
 	var idle_name: String = _idle_variant if (not walking and _idle_variant != "" and _idle_variant_live) else TRIPO_IDLE
 	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, move_name if walking else idle_name]
 	if clip != _action:
+		if not walking and _is_idle_act(_action) and _is_idle_act(clip):
+			_capture_blend()
 		_action = clip
 		_player.play(clip)
 	var length: float = _player.current_animation_length
@@ -1676,7 +1684,39 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					_idle_t += get_process_delta_time()
 		t = _idle_t
 	_player.seek(t, true)
+	if _blend_t < 1.0:
+		_apply_blend()
 	_place_for_wall(not walking and not _wall.is_empty() and clip.ends_with("/" + String(_wall["clip"])))
+
+
+## Whether a clip (`library/name`) is one of the idle acts: the plain idle, a bank variant, a wall pose.
+func _is_idle_act(clip: String) -> bool:
+	var id: String = clip.get_slice("/", 1)
+	return id == TRIPO_IDLE or TripoFigureRef.IDLE_VARIANTS.has(id) or id.begins_with(TripoFigureRef.WALL_PREFIX)
+
+
+## The skeleton as it stands, the start of an eased cut to the act that is about to play.
+func _capture_blend() -> void:
+	_blend_from.clear()
+	for i in range(_skeleton.get_bone_count()):
+		_blend_from.append(_skeleton.get_bone_pose_rotation(i))
+	var hips: int = _skeleton.find_bone("Hips")
+	_blend_hips = _skeleton.get_bone_pose_position(hips) if hips >= 0 else Vector3.ZERO
+	_blend_t = 0.0
+
+
+## The new act's pose (just sought) taken over from the old one's by `ACT_BLEND_S`, bone by bone.
+func _apply_blend() -> void:
+	_blend_t = minf(_blend_t + get_process_delta_time() / ACT_BLEND_S, 1.0)
+	var w: float = smoothstep(0.0, 1.0, _blend_t)
+	if _blend_from.size() != _skeleton.get_bone_count():
+		_blend_t = 1.0
+		return
+	for i in range(_blend_from.size()):
+		_skeleton.set_bone_pose_rotation(i, _blend_from[i].slerp(_skeleton.get_bone_pose_rotation(i), w))
+	var hips: int = _skeleton.find_bone("Hips")
+	if hips >= 0:
+		_skeleton.set_bone_pose_position(hips, _blend_hips.lerp(_skeleton.get_bone_pose_position(hips), w))
 
 
 ## Slides the body toward the wall the act leans on (`wall_act_for`), or back to the cell's middle.

@@ -7767,7 +7767,7 @@ extends `SceneTree` · 238 lines
 - `JOIN_S` = `0.38`
 - `OPEN_SHARE` = `0.55`
 - `LIFT_M` = `0.055`
-- `CROUCH_M` = `0.04`
+- `CROUCH_M` = `0.008`
 
 ---
 

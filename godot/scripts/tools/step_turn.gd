@@ -26,7 +26,7 @@ const OPEN_S: float = 0.50
 const JOIN_S: float = 0.38
 const OPEN_SHARE: float = 0.55      ## how much of the pair's turn the Hips have made when the opening foot lands
 const LIFT_M: float = 0.055         ## the 1 m figure's units
-const CROUCH_M: float = 0.04        ## the pelvis goes this low while it turns: an idle's straight leg has no slack to twist on a planted foot
+const CROUCH_M: float = 0.008        ## the pelvis goes this low while it turns: an idle's straight leg has no slack to twist on a planted foot
 
 
 func _init() -> void:

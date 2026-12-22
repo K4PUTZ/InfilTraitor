@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**367 scripts · 106899 lines total** (under `godot/scripts/`)
+**367 scripts · 106910 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -684,7 +684,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2042 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2053 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 

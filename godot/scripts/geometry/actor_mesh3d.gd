@@ -293,6 +293,7 @@ var _idle_variant_live: bool = true  ## false from any move or pose layer until 
 ## The wall act in progress (2026-12-21): the clip is a held pose at a wall; the figure turns to `facing` (a BASE grid step) and its body slides `shift` GU toward the wall
 ## (`wall_act_for`), so the pose's plane lies on the cell's edge. Empty = no wall act.
 var _wall: Dictionary = {}
+var _wall_stowed: bool = false   ## the carried pistol was put in its holster for a wall act
 ## The cut between two idle acts, eased (Director, 2026-12-21: the jump is very visible): the skeleton as the old act left it, and how far the new one has taken over.
 const ACT_BLEND_S: float = 0.45
 var _blend_from: Array[Quaternion] = []
@@ -714,6 +715,16 @@ func _update_carry(walking: bool) -> void:
 		return
 	if _freeze_idle:
 		return
+	var leaning: bool = _carry_pistol and _carry_seat != null and not walking and not _wall.is_empty() and _idle_variant == String(_wall["clip"])
+	if leaning:   ## a pistol rests in its holster while its owner leans on a wall (the arms of the pose are free: crossed, in a pocket)
+		if _carry.hold != ActorCarryPoseRef.STOWED and _carry.has_hold(ActorCarryPoseRef.STOWED):
+			_carry.go_to(ActorCarryPoseRef.STOWED, CARRY_CHANGE_S)
+		_carry_left = CARRY_STOWED_S.y
+		_wall_stowed = true
+		return
+	if _wall_stowed:
+		_wall_stowed = false
+		_carry_left = 0.0   ## the act is over: the pistol comes out again by the usual turns
 	if walking:
 		if not _carry.hold.begins_with("two_") and _carry.hold != ActorCarryPoseRef.STOWED and not (_carry_pistol and _carry.hold == "one_down"):
 			_carry_next(true)

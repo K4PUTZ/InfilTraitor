@@ -305,6 +305,8 @@ var _burst: ImpactBurst3DRef = null
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
+## A wall is two voxels thick (D16, 1/8 GU each) and centred on its edge: its face is a quarter GU short of the edge, 0.375 GU from the cell's middle.
+const WALL_FACE_GU: float = 0.375
 const WALL_ACT := "wall"   ## the deck's card for a wall pose (`wall_act_for`)
 const IDLE_REFERENCE_FRAME := 90.0   ## the idle frame every pose layer starts from (24 fps)
 ## `FREEZE_IDLE` (the light gate, 2026-11-12): the idle clip holds its first frame, so a capture does not depend on how many frames a
@@ -1734,7 +1736,7 @@ func wall_act_for() -> Dictionary:
 	if not meta.has("distance"):
 		return {}
 	var d_step: Vector2i = pick[1]
-	return {"clip": clip, "facing": pick[2], "wall": d_step, "shift": 0.5 - float(meta["distance"]) * _tripo_units}
+	return {"clip": clip, "facing": pick[2], "wall": d_step, "shift": WALL_FACE_GU - float(meta["distance"]) * _tripo_units}
 
 
 ## `ActorPose.one_shot`, the whole body's: true while it has the body this frame. At its end a held one stays on its last frame; another hands

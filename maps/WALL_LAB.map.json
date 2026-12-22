@@ -1,0 +1,190 @@
+{
+ "format": "infiltraitor-map",
+ "schema_version": 3,
+ "id": "WALL_LAB",
+ "meta": {
+  "title": "Idle Lab",
+  "description": "Eight unarmed guards in a row, both figures, nothing else: the bench for the guards' idle variants (the feet, the poses, the loop). Dev fixture, not a level."
+ },
+ "sections": {
+  "board": {
+   "v": 1,
+   "inner_size": [
+    16,
+    10
+   ],
+   "buffer": 5,
+   "floor_tile": "floor_SE"
+  },
+  "actors": {
+   "v": 1,
+   "agent_start": [
+    2,
+    8
+   ],
+   "guards": [
+    [
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    [
+     [
+      6,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    [
+     [
+      8,
+      3
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    [
+     [
+      9,
+      3
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    [
+     [
+      11,
+      3
+     ],
+     [
+      11,
+      3
+     ]
+    ]
+   ],
+   "bodies": {
+    "1": "pool_guard_male",
+    "2": "pool_biker_female",
+    "3": "pool_biker_male",
+    "4": "pool_biker_female",
+    "5": "pool_corp_male",
+    "6": "pool_soldier_male"
+   }
+  },
+  "legacy_compiler": {
+   "v": 1,
+   "wall_height": 1,
+   "access_points": [],
+   "dividers": [
+    {
+     "cells": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       12,
+       2
+      ],
+      [
+       13,
+       2
+      ]
+     ]
+    }
+   ],
+   "lights": []
+  },
+  "layout": {
+   "v": 1,
+   "objectives": [],
+   "regions": [],
+   "poi": [
+    {
+     "id": "row",
+     "at": [
+      7.0,
+      3.5
+     ],
+     "tags": [
+      "detail"
+     ]
+    }
+   ]
+  },
+  "capture": {
+   "v": 1,
+   "rails": [
+    {
+     "id": "wall_rail",
+     "keys": [
+      {
+       "frame": "detail",
+       "target": "@row",
+       "view": "N",
+       "hold": 1100
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

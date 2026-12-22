@@ -5168,6 +5168,28 @@ func _on_agent_move_finished(_cell: Vector2i) -> void:
 ## Recomputed rather than cached because a pane can break mid-turn: this is called
 ## from `_refresh_tactical_state()`, which already runs after every agent move and
 ## at turn boundaries.
+## The steps (BASE grid, `ActorPose.STEPS`) from `cell` whose edge is a WALL: what an actor may lean on (a glass pane is not one). Empty = no wall to lean on.
+func wall_steps(cell: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var edges: Dictionary = _movement_edge_set()
+	var glass: Dictionary = _edge_registry.glass_edge_keys() if _edge_registry != null else {}
+	for step: Vector2i in ActorPose.STEPS:
+		var key: String = WallEdgeData.edge_key(cell, cell + step)
+		if edges.has(key) and not glass.has(key):
+			out.append(step)
+	return out
+
+
+## Whether a guard or the agent stands on `cell` (the one asking, `who`, does not count): a wall act that talks to a neighbour needs one.
+func cell_occupied_by_other(cell: Vector2i, who: Node) -> bool:
+	if agent != null and agent != who and agent.cell == cell:
+		return true
+	for g in _guards:
+		if is_instance_valid(g) and g != who and g.cell == cell:
+			return true
+	return false
+
+
 func _movement_edge_set() -> Dictionary:
 	if enemy_phase_controller == null:
 		return {}

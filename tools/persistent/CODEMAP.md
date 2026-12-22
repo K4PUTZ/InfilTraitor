@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**367 scripts · 106712 lines total** (under `godot/scripts/`)
+**367 scripts · 106849 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -684,7 +684,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 1928 lines
+`class_name ActorMesh3D` · extends `Node3D` · 1993 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -763,6 +763,7 @@ extends `ConfirmationDialog` · 64 lines
 - `IDLE_COAT_KEY` = `"IdleFix"`
 - `WALK_COAT_KEY` = `"WalkFix"`
 - `RUN_COAT_KEY` = `"RunFix"`
+- `WALL_ACT` = `"wall"`
 - `IDLE_REFERENCE_FRAME` = `90.0`
 - `FALL_GU_S` = `3.0`
 - `CLIMB_GU_S` = `1.5`
@@ -788,6 +789,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func head_offset_px() -> Vector2:`
 - `func chest_global() -> Vector3:`
 - `func eye_position(forward: Vector3) -> Vector3:`
+- `func wall_act_for() -> Dictionary:`
 - `func set_status_tint(color: Color, pulse: float) -> void:`
 
 ---
@@ -2218,7 +2220,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 750 lines
+`class_name TripoFigure` · extends `RefCounted` · 800 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2247,6 +2249,10 @@ extends `Node3D` · 3718 lines
 - `CARRY_HOLDS` = `["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]`
 - `STOW_PLACES` = `["belt", "armpit", "front", "back"]`
 - `STEP_MIN_TRAVEL` = `0.02`
+- `WALL_PREFIX` = `"wall_"`
+- `WALL_IDS` = `["back", "back_foot", "back_pockets", "side", "back_armed", "back_foot_armed", "side_armed"]`
+- `WALL_SECONDS` = `4.0`
+- `WALL_REFERENCE_SECONDS` = `90.0 / 24.0`
 - `POSE_FILE` = `"res://ASSETS/ANIMATIONS/poses/%s/%s.json"`
 - `LIBRARY_NAME` = `&"bank"`
 - `HIPS` = `"Hips"`
@@ -9002,7 +9008,7 @@ extends `Node` · 1022 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10505 lines
+extends `Node2D` · 10527 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9284,6 +9290,8 @@ extends `Node2D` · 10505 lines
 - `func set_camera_zoom(zoom_level: float, via: String = "code") -> void:`
 - `func guard_cell(index: int) -> Variant:`
 - `func centre_camera_on(target: Variant) -> void:`
+- `func wall_steps(cell: Vector2i) -> Array[Vector2i]:`
+- `func cell_occupied_by_other(cell: Vector2i, who: Node) -> bool:`
 - `func opened_edge_keys_full() -> Dictionary:`
 - `func spawn_blast_burst(world_pos: Vector2, ground_2d: Vector2 = ParticleMath.NO_FLOOR) -> void:`
 - `func tick_fuse_fx(key: int, pos_2d: Vector2, floor_2d: Vector2, anchor_3d: Vector3, intensity: float, dt: float) -> void:`

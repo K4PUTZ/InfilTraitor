@@ -83,6 +83,12 @@ const STEP_MIN_TRAVEL: float = 0.02
 ## THE DIRECTOR'S POSE FILE (2026-11-08): a pose posed BY HAND in Blender (`tools/persistent/pose_lab.py`) is `ASSETS/ANIMATIONS/poses/<figure>/<id>.json` and REPLACES the
 ## solved one: {"bones": {Mixamo name without prefix: [x, y, z, w]}, "props": {prop id: {"bone", "pos", "quat", "scale"}}}. Rotations are the bone's LOCAL rotation as Godot reads
 ## it (what `Skeleton3D.get_bone_pose_rotation` answers); a prop's transform is relative to the bone's own frame, applied to the model's scene root.
+## The wall acts (a guard leaning on a wall, 2026-12-21): `ASSETS/ANIMATIONS/poses/<figure>/wall_<id>.json` (`godot/scripts/tools/wall_pose.gd`), each a clip of `WALL_SECONDS` that holds
+## the idle's frame 90 with the pose's bones over it. `_armed` ones leave the arms to the carry layer; the pose's meta `wall` says where the wall's plane is.
+const WALL_PREFIX := "wall_"
+const WALL_IDS: PackedStringArray = ["back", "back_foot", "back_pockets", "side", "back_armed", "back_foot_armed", "side_armed"]
+const WALL_SECONDS: float = 4.0
+const WALL_REFERENCE_SECONDS: float = 90.0 / 24.0
 const POSE_FILE := "res://ASSETS/ANIMATIONS/poses/%s/%s.json"
 ## The props a pose may carry (the model in hand). The default placement is what the pose has until somebody places it by hand. A weapon's model IS its held size, fixed once by the
 ## Director with a figure holding it (2026-11-09; the same proportion goes to `props/<weapon>_prop.json`'s `mesh_size`): the pistol glb has no node transform and measures 0.147 long, 0.070
@@ -683,6 +689,46 @@ static func loop_clip(figure: String, id: String) -> Animation:
 	return footed_clip(figure, id, null, null, true)
 
 
+## The wall act `id` of `figure` as a held clip over `idle`'s frame 90, null when the figure has no such file. Meta `wall`: {axis, distance, side} from the file.
+static func wall_clip(figure: String, id: String, idle: Animation) -> Animation:
+	var path: String = POSE_FILE % [figure, WALL_PREFIX + id]
+	if not FileAccess.file_exists(path):
+		return null
+	var pose: Animation = _pose_from_file(figure, WALL_PREFIX + id, path)
+	if pose == null:
+		return null
+	var errors: Array = []
+	var row: Dictionary = JsonFile.read_object(path, "TripoFigure", errors)
+	var over_rot: Dictionary = {}
+	var over_pos: Dictionary = {}
+	for t in range(pose.get_track_count()):
+		var bone: String = String(pose.track_get_path(t)).get_slice(":", 1)
+		if pose.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+			over_rot[bone] = pose.track_get_key_value(t, 0)
+		elif pose.track_get_type(t) == Animation.TYPE_POSITION_3D:
+			over_pos[bone] = pose.track_get_key_value(t, 0)
+	var clip := Animation.new()
+	clip.length = WALL_SECONDS
+	clip.loop_mode = Animation.LOOP_LINEAR
+	for t in range(idle.get_track_count()):
+		var kind: int = idle.track_get_type(t)
+		if kind != Animation.TYPE_ROTATION_3D and kind != Animation.TYPE_POSITION_3D:
+			continue
+		var bone: String = String(idle.track_get_path(t)).get_slice(":", 1)
+		var track: int = clip.add_track(kind)
+		clip.track_set_path(track, idle.track_get_path(t))
+		if kind == Animation.TYPE_ROTATION_3D:
+			var q: Quaternion = over_rot[bone] if over_rot.has(bone) else idle.rotation_track_interpolate(t, WALL_REFERENCE_SECONDS)
+			clip.rotation_track_insert_key(track, 0.0, q)
+			clip.rotation_track_insert_key(track, WALL_SECONDS, q)
+		else:
+			var p: Vector3 = over_pos[bone] if over_pos.has(bone) else idle.position_track_interpolate(t, WALL_REFERENCE_SECONDS)
+			clip.position_track_insert_key(track, 0.0, p)
+			clip.position_track_insert_key(track, WALL_SECONDS, p)
+	clip.set_meta("wall", row.get("wall", {}))
+	return clip
+
+
 ## The game set of `figure` built from the bank, for a skeleton whose Hips rest at `hips_rest` (what the tool writes): the clips, then the poses.
 static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
@@ -696,6 +742,10 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if variant == null:
 			return null
 		lib.add_animation(id, variant)
+	for id: String in WALL_IDS:
+		var wall: Animation = wall_clip(figure, id, lib.get_animation("idle"))
+		if wall != null:
+			lib.add_animation(WALL_PREFIX + id, wall)
 	for id: String in FOOTED_CLIPS:
 		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
 			var spec: Dictionary = FOOTED_CLIPS[id]

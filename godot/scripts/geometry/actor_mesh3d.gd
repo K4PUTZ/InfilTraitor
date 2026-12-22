@@ -290,6 +290,9 @@ var _last_ground := Vector2(NAN, NAN)
 var _idle_t: float = 0.0             ## the idle clip's own clock
 var _idle_variant: String = ""       ## the idle a guard with empty hands stands in (`TripoFigure.IDLE_VARIANTS`, chosen from its name), "" = the plain idle
 var _idle_variant_live: bool = true  ## false from any move or pose layer until the plain idle's loop wraps: the variant never cuts in over a pose it does not share
+## The wall act in progress (2026-12-21): the clip is a held pose at a wall; the figure turns to `facing` (a BASE grid step) and its body slides `shift` GU toward the wall
+## (`wall_act_for`), so the pose's plane lies on the cell's edge. Empty = no wall act.
+var _wall: Dictionary = {}
 var _idle_deck: IdleActsRef = null   ## a guard's idle acts (`IdleActs`), dealt one per loop; null for the Agent
 var _idle_rng := RandomNumberGenerator.new()   ## its own, seeded from the guard's name: the same guard plays the same sequence every run
 var _idle_phased: bool = false       ## a guard's idle starts at a phase of its own, once (2026-12-20), so a group does not breathe in step
@@ -302,6 +305,7 @@ var _burst: ImpactBurst3DRef = null
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
+const WALL_ACT := "wall"   ## the deck's card for a wall pose (`wall_act_for`)
 const IDLE_REFERENCE_FRAME := 90.0   ## the idle frame every pose layer starts from (24 fps)
 ## `FREEZE_IDLE` (the light gate, 2026-11-12): the idle clip holds its first frame, so a capture does not depend on how many frames a
 ## view change took.
@@ -1452,6 +1456,8 @@ func _sync() -> void:
 	if tapping:
 		want_yaw = yaw_for_direction(turn_dir)
 	var throwing: bool = throwing_now or tapping or aiming
+	if not _wall.is_empty() and _action.ends_with("/" + String(_wall["clip"])):   ## leaning on a wall: the body is turned to it
+		want_yaw = yaw_for_direction(Vector2(_wall["facing"]))
 	if is_nan(_shown_yaw) or not (throwing or _throw_turning_back):   ## outside a throw the facing snaps, as it always did (D47)
 		_shown_yaw = want_yaw
 	var turn: float = wrapf(want_yaw - _shown_yaw, -PI, PI)
@@ -1531,6 +1537,7 @@ static func yaw_for_direction(dir: Vector2) -> float:
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_mute_reveal(_source.one_shot != "")
 	if _source.one_shot != "" and _show_one_shot():
+		_place_for_wall(false)
 		return
 	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
 	if walking and not is_nan(_last_ground.x):
@@ -1588,6 +1595,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_player.play(crouch_clip)
 		_player.seek(_crouch_t, true)
 		_idle_variant_live = false
+		_place_for_wall(false)
 		return
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
 	if walking:
@@ -1649,6 +1657,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 							continue   ## a long gun rides the hands, and the bend drives it into his belly (Director, 2026-12-21): the bend is for pistols and empty hands
 						if _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, variant]):
 							acts.append(variant)
+					if _player.has_animation("%s/%s%s" % [TripoFigureRef.LIBRARY_NAME, TripoFigureRef.WALL_PREFIX, "back"]):
+						acts.append(WALL_ACT)   ## a card that resolves, when dealt, to a wall pose or to nothing (no wall on this cell)
 					_idle_deck = IdleActsRef.new(acts)
 					_idle_variant = _next_idle_act()
 					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
@@ -1664,12 +1674,67 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					_idle_t += get_process_delta_time()
 		t = _idle_t
 	_player.seek(t, true)
+	_place_for_wall(not walking and not _wall.is_empty() and clip.ends_with("/" + String(_wall["clip"])))
+
+
+## Slides the body toward the wall the act leans on (`wall_act_for`), or back to the cell's middle.
+func _place_for_wall(on: bool) -> void:
+	if on:
+		var d: Vector2i = _wall["wall"]
+		_body.position = Vector3(float(d.x), 0.0, float(d.y)) * float(_wall["shift"])
+	else:
+		_body.position = Vector3.ZERO
+		if not _wall.is_empty() and String(_wall["clip"]) != _idle_variant:   ## the act was left (a move, a layer): its pose goes with it
+			_wall = {}
 
 
 ## The next idle act of the guard's deck as a clip name: "" for the plain idle.
 func _next_idle_act() -> String:
+	_wall = {}
 	var act: String = _idle_deck.next(_idle_rng)
+	if act == WALL_ACT:
+		_wall = wall_act_for()
+		if _wall.is_empty():
+			act = _idle_deck.next(_idle_rng)   ## nothing to lean on here: the next card
+			if act == WALL_ACT:
+				return ""
+		else:
+			return String(_wall["clip"])
 	return "" if act == TRIPO_IDLE else act
+
+
+## The wall pose this guard may take where it stands, or {} when it may not (Director, 2026-12-21: any cell with a wall on an edge, none otherwise). Back to the wall, alone or with
+## someone in front; at its side, facing a neighbour along the wall, only when one stands there. Unarmed or with a pistol it may cross its arms or pocket a hand; with a long gun it
+## keeps the stance and holds the gun relaxed (`_armed` poses leave the arms to the carry layer). Returns {clip, facing, shift}.
+func wall_act_for() -> Dictionary:
+	var actor: Node = _source.get_parent() if is_instance_valid(_source) else null
+	var room: Node = _source.room if is_instance_valid(_source) else null
+	if actor == null or room == null or not room.has_method("wall_steps") or not "cell" in actor:
+		return {}
+	var cell: Vector2i = actor.cell
+	var walls: Array[Vector2i] = room.call("wall_steps", cell)
+	if walls.is_empty():
+		return {}
+	var armed: bool = _carry != null and not _carry_pistol
+	var suffix: String = "_armed" if armed else ""
+	var picks: Array = []   ## [pose id, wall step, facing]
+	for d: Vector2i in walls:
+		var n := Vector2i(-d.y, d.x)   ## the neighbour this wall puts on the figure's left when it faces it: facing (d.y, -d.x) has the wall on its right
+		var facing := Vector2i(d.y, -d.x)
+		if bool(room.call("cell_occupied_by_other", cell + facing, actor)):
+			picks.append(["side", d, facing])
+		for id: String in (["back_foot", "back"] if armed else ["back", "back_foot", "back_pockets"]):
+			picks.append([id, d, -d])
+	var pick: Array = picks[_idle_rng.randi() % picks.size()]
+	var clip: String = "%s%s%s" % [TripoFigureRef.WALL_PREFIX, pick[0], suffix]
+	var anim_name: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, clip]
+	if not _player.has_animation(anim_name):
+		return {}
+	var meta: Dictionary = _player.get_animation(anim_name).get_meta("wall", {})
+	if not meta.has("distance"):
+		return {}
+	var d_step: Vector2i = pick[1]
+	return {"clip": clip, "facing": pick[2], "wall": d_step, "shift": 0.5 - float(meta["distance"]) * _tripo_units}
 
 
 ## `ActorPose.one_shot`, the whole body's: true while it has the body this frame. At its end a held one stays on its last frame; another hands

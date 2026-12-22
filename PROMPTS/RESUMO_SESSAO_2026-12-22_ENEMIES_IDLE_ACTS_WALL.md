@@ -18,6 +18,8 @@ in a logical but random order, with feet planted and no jump cuts. Cigarette pos
 | Eased cut between idle acts (`ACT_BLEND_S` 0.45 s: the skeleton as the old act left it is taken over by the new one) | `_capture_blend`, `_apply_blend` | `4ff47a0a` |
 | A pistol rests in its holster during a wall act | `_update_carry` | `341adf5e` |
 
+| Step turns: `turn_right` / `turn_left` for both figures, 180 degrees in 2 s (two pairs of steps, each pair 90: open a step, bring the other foot in); IK with the planted foot fixed on the floor, pelvis sinks 8 mm (below ~6 mm a leg cannot reach), clip ends on the idle's frame 90 turned 180 so the actor can take the new facing with no jump | `godot/scripts/tools/step_turn.gd`, `ASSETS/ANIMATIONS/sequences/<fig>/turn_{right,left}.json` | `70cc62a2`, `8e6e5757` |
+
 ## Rules ruled by the Director (2026-12-21)
 
 - Any GU with at least one wall edge may host a wall act; none = the card is unavailable (it resolves to the next card).
@@ -31,6 +33,12 @@ in a logical but random order, with feet planted and no jump cuts. Cigarette pos
 - No Moto measurement: below the 5 % floor (a held clip per pose, a few bones for half a second).
 
 ## Open
+
+- **NEXT SESSION, MOVEMENT: the step turns are files only** (clip format of the Director's timelines: `frames` of `bones` + `hips_pos`, `turn_deg` in the header). To do, in order:
+  1. The Director's photos of the motion: judge the knees, the arms (rigid), the head (does not lead the turn); the bank's own `turn` clip (3.8 s, stooped, one way) was NOT used.
+  2. Load them into the game set (`TripoFigure.build_library`: a `turn_right` / `turn_left` clip per figure from the JSON, rotation tracks for every idle bone + the Hips position, as `wall_clip` does; regenerate `agent_*.res` with `tripo_game_clips.gd`). A 90 degree turn = the first half (ends joined, at ~1.4 s of the clip).
+  3. Play them: when an act needs a new facing (the wall act: turn in place until the back is to the wall, THEN lean back), play the turn clip with the actor's `_yaw` still the old one, and at its end set the new facing and play the next act (the end frame equals the idle turned by the clip's angle). The same turn serves every character changing direction.
+  4. Also owed: a 90 degree file of its own if the half does not read well; the arms/trunk/head lead; the body's turn to the wall is still an instant snap until step 3.
 
 - The body's TURN to the wall is an instant snap (only the skeleton is blended). The walk's passages keep their own transitions.
 - The side pose was seen only in passing (one guard); a bench with two guards side by side along a wall is owed.

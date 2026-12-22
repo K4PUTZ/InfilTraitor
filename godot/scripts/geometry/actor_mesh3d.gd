@@ -1694,6 +1694,8 @@ func _place_for_wall(on: bool) -> void:
 func _next_idle_act() -> String:
 	_wall = {}
 	var act: String = _idle_deck.next(_idle_rng)
+	if DevFlag.value("IDLE_WALL_POSE") != "":
+		act = WALL_ACT
 	if act == WALL_ACT:
 		_wall = wall_act_for()
 		if _wall.is_empty():
@@ -1727,6 +1729,11 @@ func wall_act_for() -> Dictionary:
 			picks.append(["side", d, facing])
 		for id: String in (["back_foot", "back"] if armed else ["back", "back_foot", "back_pockets"]):
 			picks.append([id, d, -d])
+	var forced: String = DevFlag.value("IDLE_WALL_POSE")
+	if forced != "":   ## the bench: only that pose (the others when this cell cannot take it)
+		var only: Array = picks.filter(func(p: Array) -> bool: return String(p[0]) == forced)
+		if not only.is_empty():
+			picks = only
 	var pick: Array = picks[_idle_rng.randi() % picks.size()]
 	var clip: String = "%s%s%s" % [TripoFigureRef.WALL_PREFIX, pick[0], suffix]
 	var anim_name: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, clip]

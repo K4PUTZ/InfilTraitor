@@ -1,6 +1,29 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-22 (later) — THE QUARTER TURN ON THE SPOT, AND THE WAY TO THE WALL (both figures, in the game).** From the Director's ten photos
+> (`REFERENCES/movement/spin/final/`, on his disk only) and his words: *"Vamos fazer 1/4 de giro (90º), de maneira que o individuo pode repetir essa
+> mesma animação pra dar meia volta (180º), ou ainda dar mais um pra ter 3/4 de giro. [...] os joelhos praticamente não dobram"*, then *"não precisa de
+> dois passos, da pra fazer em um só. Dois seriam a meia volta toda"*. Measured on the photos (the rug as the floor plane): the whole turn is 89.5°,
+> the foot that opens turns 72° while the planted one does not move, the hips follow.
+> **The turn** (`godot/scripts/tools/step_turn.gd`, rebuilt; `sequences/<fig>/turn_{right,left}.json`, now 90° in 1.5 s): the foot on the side of the
+> turn opens, the weight goes onto it, the other closes; it starts and ends on the idle's frame 90, turned about the ACTOR'S middle (0.00000 apart), so
+> repeating it needs nothing. The leg under the weight never bends more than 17°, a foot always stands. The idle's stance is narrower than a man's (the
+> ankles 6 cm of the 1 m figure apart): a foot opened straight onto its new place would land on a quarter of the other shoe, so it lands `OPEN_AT`
+> (about 10 cm of a man further out) and comes in as it goes up on its toes; to the left, the free right foot takes that open place first. The arms and
+> the head have no reference: the head leads, the chest follows, the arms hang back.
+> **The wall poses** (`wall_pose.gd`, solved again): the feet stay in the middle of the GU and the body goes to the wall (*"as pernas vão fazer um
+> pequeno ângulo, mais ou menos do meio da GU até a parede"*): the leg leans 26-28°, 23-24° on the 1.1 bodies, whose wall is nearer in their own metres,
+> so each pose is solved per size (`TripoFigure.WALL_SIZES`). The seat and the shoulder blades are ON the wall by the skin (0.0000); the old poses slid
+> the whole man up to 0.13 GU. The left leg bears, as in the idle, and the right one crosses or puts its sole on the wall.
+> **The way there** (`TripoWallLean`, built from the idle and the pose when the game set is made, no file): the trunk bows, the hips fall back, the seat
+> lands (0.92 s), then the back (1.20 s), then the free foot and the hands; the way back is the same clip backwards. Both balls stay put (0.00003).
+> **In the game** (`WallVisit`, played by `ActorMesh3D`): settle, quarters to the wall, lean, 8-12 s there (he breathes), rise, quarters back. An alarm
+> makes him leave in that order, 1.7 times faster; a step, a blow or a raised weapon takes the body at once. `wall_visit_selftest` walks the whole visit
+> on the real clips. `ActorMesh3D._apply_blend` had never blended the Hips' place (it asked for a bone "Hips" the rig calls `mixamorig_Hips`): fixed.
+> OPEN: the guard's cone stays on his grid facing while the body turns to the wall (a gameplay call); the same quarter for a guard who turns in place on
+> his round (still D47's snap). Record: `PROMPTS/RESUMO_SESSAO_2026-12-22_QUARTER_TURN_WALL_LEAN.md`.
+>
 > ⏭️ **2026-12-04 (17:00) — THE FIRST CLUB SWING, FROM THE RIGHT (male, club 25): a starting timeline for the Director's hand.** His request:
 > from the club idle, a two-hand swing from the right; the left foot a small step forward while both arms and shoulders turn back (the trunk
 > about still), then the whole body turns with the club forward, down and to the left, then back to the idle, the left foot home. No bank clip
@@ -402,7 +425,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 | Walk, open ground | loop | `walk` | loop cut (§5.3) | — | P0 |
 | Run (hurried, chase) | loop | `run`, `flee_01/02` (panic run, guards / civilians) | loop cut; tempo from design | — | P0 |
 | Start / stop a move | enter / exit | — | snap (D47) from idle; author only if the snap reads badly | maybe a stop, judged blind | P2 |
-| Facing change | snap | `turn` (in place) | D47 says snap: `turn` only for an idle actor turning without a step, if ever | — | P2 |
+| Facing change | snap | `turn` (in place) | D47 says snap for a step; standing, our own quarter `turn_right` / `turn_left` (2026-12-22, from the Director's photos; the bank's `turn` is not used) | wired only for a guard's visit to a wall | P2 |
 | Stairs (up / down) | loop | `run_upstairs` | down = ? (reverse plays badly on stairs) | walk up / down stairs, if the maps keep stairs (single plane canon: question 6) | P2 |
 | Step down into a pit / climb out (brief §7a.1) | one-shot each | `jump_down`, `climb` | retime to the depth; threshold open | — until §7a.1's depth rule is set | P2 |
 | Jump a gap | one-shot | `jump` | — | — | P2 |

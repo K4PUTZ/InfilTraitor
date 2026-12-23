@@ -1586,3 +1586,24 @@ figures' pistols, each a forced MISS with its tally. The "seen only after moving
 temporary edit. Not exercised in game: a burst (assault rifle, SMG).
 
 **Open (the prompt's D to G):** the chase run, the pose glossary, the Moto, and their records.
+
+### 12.22 What the guards do while they stand: the idle acts, and the visit to the wall (2026-12-21/22)
+
+**The rules (Director, 2026-12-21).** A guard's idle is dealt from a shuffled deck, every act once before any twice (*"tentando usar o mesmo loop depois
+que os demais ja tiverem sido utilizados"*); the feet planted, no jump cut. Any cell with a wall on an edge may host a wall act, none otherwise. Back to
+the wall: alone or with someone in front. A shoulder on it: only when another character stands in the next cell along the wall. Crossed arms and a hand
+in the pocket: unarmed, or with a pistol, which goes to its holster; a long gun keeps the stance, held low in both hands. The Agent has no wall pose.
+
+**How it goes (Director, 2026-12-22; the motion is `MOVEMENT_MASTER_PLAN`'s top block of that day).** He turns on the spot a quarter at a time until his
+back is to the wall, lets himself fall back onto it (seat, then back), stays 8 to 12 s, comes off the same way and turns back to where he was looking.
+On the alert he leaves at once by the same passages, faster, and takes no new one.
+
+| Piece | Where |
+|---|---|
+| The deck, the `wall` card | `IdleActs`, `ActorMesh3D._deal_idle_act`, `wall_act_for` |
+| The visit, passage by passage | `WallVisit` (`wall_visit_selftest`) |
+| The clips: `turn_*`, `lean_*`, `wall_*` (one set per body size) | `TripoFigure.build_library`, `step_turn.gd`, `wall_pose.gd`, `TripoWallLean` |
+| The bench | `maps/WALL_LAB.map.json`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
+
+**Open.** The cone and what he detects stay on the grid facing while the body leans the other way; his head follows the cone only when it is not behind
+him. Whether a man who leans on a wall should look where he leans is a gameplay call. The cigarette and the other act props wait for this milestone.

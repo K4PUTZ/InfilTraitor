@@ -93,6 +93,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-20_ENEMIES_12_21_RULINGS_SHOT_RESOLVER.md
 - RESUMO_SESSAO_2026-12-22_ENEMIES_IDLE_ACTS_WALL.md
 - RESUMO_SESSAO_2026-12-22_QUARTER_TURN_WALL_LEAN.md
+- RESUMO_SESSAO_2026-12-23_CLUB_JOINS_AND_FALLS.md
 - RESUMO_SESSAO_2026-12-23_CONE_ON_THE_EYES.md
 - RESUMO_SESSAO_2026-12-23_LEAN_SIGHT_HALF_TURN.md
 - RESUMO_SESSAO_2026-12-23_STATE_PASSAGES.md
@@ -114,11 +115,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 ### Version History
 
 <!-- AUTO:BEGIN version_history -->
-- 39e59bee ALPHA BRICK DECALS 0.9.107 - three of six parts built, and every gate that lied got fixed
-- 173f21cd ALPHA MATERIALS MASTERPLAN 0.9.106 - five materials land, the milestone is planned, and half-thickness walls turn out not to exist
-- 2f47876b [W-WEAPON-01/DOCS] Wood at five, the held weapon gets a seam, and the session closes
-- f3731aff ALPHA MOVEMENT FOUNDATION 0.9.104 - the placeholder is gone, he walks, and there is an enemy
-- a04e8c05 ALPHA MOCKUP MODEL FOUNDATION 0.9.103 - the agent stands in the room
+- 8a23548f [ENEMIES-12.16] Pool heads on the Agent's shared body in the game; biker and soldier at 1.1
 <!-- AUTO:END version_history -->
 
 ---

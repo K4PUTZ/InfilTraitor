@@ -1017,6 +1017,13 @@ Not built: the health a weak blow takes and the guard's turn after it (GAMEPLAY)
 would swap the hands of the two-hand grip, so it pops against the hold / lapel draw at both ends; it needs a backhand timeline of its
 own with its coat keys, and a mirrored guard (right arm) on the enemy.
 
+**Joined at both ends, and a fall where there is room (2026-12-23).** The struck man goes into the blow from whatever he was doing and back to it over
+0.25 s (`ActorMesh3D._take_over`): 0.154 GU in one frame at the start and 0.187 after the weak blow, 0.052 and 0.067 now. `swing_at` picks among the falls that
+end least far into what stands round him (`AgentShotController.FALL_REACH`, measured on the clips' last frames): never backwards with a wall behind him, nor
+face down with a wall ahead (that one went 0.6 to 0.9 GU into it). In the open the pick is what it was. Take `club_wall` (WALL_LAB).
+⚠️ **Seen on the takes, not touched:** the blow predates the weapons in the guards' hands (2026-12-18). He lets go of the hold as the club starts, before
+it lands; in the weak blow the gun he still has passes through his face; a man knocked out falls with it in his hand. These are the demands below.
+
 **Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**
 - An enemy may carry something in either hand, the extended front hand included: each enemy type needs its own guard and falls.
 - The more alert patrol with the weapon drawn (a soldier with a rifle, a police officer with a pistol): the blow's animations must
@@ -1629,5 +1636,5 @@ a solid block that starts on the floor and has its face in his own GU, of any ma
 **Open.** The deck deals on the alert too: a suspicious guard bends to scratch his foot, and `look_around` / `standing_relax` add up to 43 degrees to the
 alert's own 60, so a head reaches 100 off the body (measured 2026-12-23; for the ENEMIES milestone). A guard on his round who
 leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
-one goes backward, as meant (`club_ko_front`, §12.16: away from the Agent): with a wall at his back his head ends in it, so that one is not for him there. The cigarette and the other act props wait for
+one goes backward, as meant (`club_ko_front`, §12.16: away from the Agent): with a wall at his back `swing_at` picks another (2026-12-23). The cigarette and the other act props wait for
 this milestone.

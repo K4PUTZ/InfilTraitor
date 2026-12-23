@@ -192,6 +192,22 @@
      "tags": [
       "detail"
      ]
+    },
+    {
+     "id": "club_wall_spot",
+     "at": [
+      4.5,
+      4.0,
+      0.625
+     ],
+     "tags": [
+      "detail"
+     ],
+     "extent": [
+      2.0,
+      1.75,
+      1.25
+     ]
     }
    ]
   },
@@ -219,6 +235,17 @@
        "hold": 1100
       }
      ]
+    },
+    {
+     "id": "club_wall_rail",
+     "keys": [
+      {
+       "frame": "fit",
+       "target": "@club_wall_spot",
+       "view": "N",
+       "hold": 700
+      }
+     ]
     }
    ],
    "takes": [
@@ -244,6 +271,25 @@
      "length": 1100,
      "seed": 1,
      "note": "ENEMIES §12.22 (2026-12-23): two guards lean on the wall, for two of the player's turns and for one, the vision drawn: small and on the floor while they are there. One faces the room, the other the wall, so he makes the half turn both ways."
+    },
+    {
+     "id": "club_wall",
+     "profile": "engine",
+     "rail": "club_wall_rail",
+     "steps": [
+      "walk 9,9",
+      "wait 4.0",
+      "guard_front 1",
+      "draw baseball_bat_i2jcd3w8gh",
+      "wait 2.6",
+      "swing strong",
+      "wait 3.0"
+     ],
+     "at_key": 0,
+     "after_hold": 20,
+     "length": 700,
+     "seed": 1,
+     "note": "ENEMIES §12.16 (2026-12-23): a strong blow from the front at a guard with the wall behind him: he goes down onto a side, never backwards into it. Run with INFILTRAITOR_TRIPO_FIGURE=male."
     }
    ]
   }

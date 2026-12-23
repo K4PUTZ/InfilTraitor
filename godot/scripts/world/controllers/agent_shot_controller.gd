@@ -650,11 +650,39 @@ const SWING_FPS: float = 24.0
 const SWING_IMPACT_FRAME: float = 15.0
 
 
-const SWING_FALLS: int = 6
-const SWING_FRONT_FALLS: int = 3
+## How far each fall ends from the middle of the cell, GU at the figure's own size: ahead of the man struck, behind him, to his left, to his right (the furthest
+## joint on the clip's last frame, 2026-12-23). One entry a fall, in the clips' order.
+const FALL_REACH: Dictionary = {
+	"club_ko_back": [[1.30, 0.11, 0.13, 0.26], [1.25, 0.13, 0.51, 0.17], [1.01, 0.14, 0.13, 0.63], [0.53, 0.06, 0.26, 0.92], [0.50, 0.07, 0.25, 0.89], [0.53, 0.17, 0.04, 0.75]],
+	"club_ko_front": [[0.53, 0.56, 0.06, 0.33], [0.50, 0.09, 0.21, 0.92], [0.54, 0.09, 0.20, 0.95]],
+}
 
 
-## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick (the same blow lands the same way).
+## The falls of `base` (from 1) that end least far into what stands round `cell`, for a man facing `facing`: all of them in the open, never the one backward
+## with a wall behind him, nor face down with a wall ahead.
+func _falls_that_fit(base: String, cell: Vector2i, facing: Vector2i) -> PackedInt32Array:
+	var walls: Dictionary = room._movement_edge_set()
+	var shut: Array[bool] = []
+	for step: Vector2i in [facing, -facing, Vector2i(facing.y, -facing.x), Vector2i(-facing.y, facing.x)]:
+		shut.append(room._blocked_cells.has(cell + step) or walls.has(WallEdgeData.edge_key(cell, cell + step)))
+	var best: float = INF
+	var fits: PackedInt32Array = []
+	var reaches: Array = FALL_REACH[base]
+	for n in range(reaches.size()):
+		var into: float = 0.0
+		for side in range(shut.size()):
+			if shut[side]:
+				into += maxf(0.0, float(reaches[n][side]) - ActorMesh3D.WALL_FACE_GU)
+		if into < best - 0.001:
+			best = into
+			fits.clear()
+		if into <= best + 0.001:
+			fits.append(n + 1)
+	return fits
+
+
+## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick, among the falls there is room for (the same
+## blow lands the same way).
 func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
@@ -671,10 +699,10 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	## Does he face the blow? Then his arm goes up: a weak one lands on it (the Agent swings lower), a strong one goes over it.
 	var facing := Vector2(sin(deg_to_rad(guard.facing_angle_deg)), -cos(deg_to_rad(guard.facing_angle_deg)))
 	var front: bool = facing.dot(Vector2(-d)) > 0.5
-	var falls: int = SWING_FRONT_FALLS if front else SWING_FALLS
-	if fall < 1 or fall > falls:
-		fall = 1 + posmod(guard_index + guard.cell.x * 7 + guard.cell.y * 13, falls)
 	var base: String = "club_ko_front" if front else "club_ko_back"
+	if fall < 1 or fall > (FALL_REACH[base] as Array).size():
+		var fits: PackedInt32Array = _falls_that_fit(base, guard.cell, guard.pose.mesh_state()["step"])
+		fall = fits[posmod(guard_index + guard.cell.x * 7 + guard.cell.y * 13, fits.size())]
 	var clip: String = base if fall == 1 else "%s_%d" % [base, fall]
 	if not strong:
 		clip = "club_hit_front" if front else "club_hit_back"

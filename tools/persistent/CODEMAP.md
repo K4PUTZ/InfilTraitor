@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**372 scripts · 108980 lines total** (under `godot/scripts/`)
+**372 scripts · 109012 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -714,7 +714,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2204 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2208 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -8496,7 +8496,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 689 lines
+`class_name AgentShotController` · 717 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8518,8 +8518,7 @@ extends `Node2D` · 63 lines
 - `AWAY_WAIT_MAX_FRAMES` = `180`
 - `SWING_FPS` = `24.0`
 - `SWING_IMPACT_FRAME` = `15.0`
-- `SWING_FALLS` = `6`
-- `SWING_FRONT_FALLS` = `3`
+- `FALL_REACH` = `{ "club_ko_back": [[1.30, 0.11, 0.13, 0.26], [1.25, 0.13, 0.51, 0.17], [1.01, 0.14, 0.13, 0.63], [0.53, 0.06, 0.26, 0.92], [0.50, 0.07, 0.25, 0.89], [0.53, 0.17, 0.04, 0.75]], "club_ko_front": [[0.53, 0.56, 0.06, 0.33], [0.50, 0.09, 0.21, 0.92], [0.54, 0.09, 0.20, 0.95]], }`
 
 **Public vars**
 - `var room = null`

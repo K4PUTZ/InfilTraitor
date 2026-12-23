@@ -1925,11 +1925,15 @@ func _show_one_shot() -> bool:
 		_source.one_shot = ""
 		return false
 	if clip != _action:
+		if not _taken and _is_idle_act(_action):
+			_take_over()   ## struck in any act, at any moment of it: the clip starts from its own stand
 		_action = clip
 		_player.play(clip)
 	var length: float = _player.current_animation_length
 	_source.one_shot_t += get_process_delta_time()
 	if _source.one_shot_t >= length and not _source.one_shot_held:
+		if _aim_t <= 0.0:
+			_take_over()   ## back to whatever act he was in; a weapon at its grip has its own way on (the swing ends on the grip)
 		_source.one_shot = ""
 		_action = ""
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0

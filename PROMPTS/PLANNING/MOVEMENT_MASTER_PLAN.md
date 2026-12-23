@@ -4,7 +4,7 @@
 > ⏭️ **2026-12-23 (later) — every passage between the basic moves measured and joined, Agent and guards (Director: *"Ficou faltando alguma transição entre os
 > estados?"*, then *"Sim pode seguir"*).** The guards set off and halt on the walk's and the run's authored passages (`StepPace`, one pace for them and the
 > Agent), out of any idle act (`ActorMesh3D._take_over`); the run's loop closes, her kneel starts on today's idle, a move out of half a kneel no longer cuts.
-> Open, for the ENEMIES milestone: the turns on a round (still D47's snap). Next: the club. Record: `PROMPTS/RESUMO_SESSAO_2026-12-23_STATE_PASSAGES.md`.
+> Open, for the ENEMIES milestone: the turns on a round (still D47's snap). Next: the club, its list at the end of the record. Record: `PROMPTS/RESUMO_SESSAO_2026-12-23_STATE_PASSAGES.md`.
 >
 > ⏭️ **2026-12-23 — HALF A TURN AT ONCE (both figures, both sides; the visit to a wall plays it).** The Director, the quarters approved and kept as they
 > are (*"usaremos em esquinas e rondas quadradas"*): *"uma versão de giro com 180º diretamente, aproveitando a mesma animação, com um pouco mais de

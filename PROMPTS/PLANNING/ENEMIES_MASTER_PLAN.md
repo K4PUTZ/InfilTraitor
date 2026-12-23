@@ -1023,6 +1023,14 @@ own with its coat keys, and a mirrored guard (right arm) on the enemy.
   START from that hold. Holstered, at the lapel or slung on the back, the present ones serve as they are.
 - A held item must DROP when a blow to the head knocks him out (at the impact).
 
+**More for the milestone (Director, 2026-12-23):** *"nivel de alerta, formato das rondas, sequencias de eventos/atos, e outras rotinas de conversação, como bater
+papo entre si, ou acender o cigarro."* What is ready or open for each:
+- **Alert levels:** whether detection follows the eyes (three ways, measured: `AI_MASTER_PLAN`, "Should what he detects follow his eyes too?"; proposed: per
+  turn; the trial switch `SIGHT_FROM_EYES` goes once it is decided). Whether the idle acts stop on the alert (§12.22). On the alert the guards act one by one,
+  0.3 s more each since they set off and halt properly: with many of them the enemies' turn grows.
+- **Rounds:** the quarter and half turns are ready and not wired (1.5 s each); the body still faces about in one frame.
+- **Acts and conversations:** the shoulder on the wall, facing a neighbour (§12.22), is the one act for two; the cigarette and the other props are not begun.
+
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).
 - `enemy_segment_labels.py`: the parts labelled per figure by rule and moved into each fitted figure (0.00 mm). Tripo put
@@ -1619,7 +1627,7 @@ a solid block that starts on the floor and has its face in his own GU, of any ma
 | The bench | `maps/WALL_LAB.map.json` (take `wall_turns`), scenario step `guard_lean <guard> <turns>`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
 
 **Open.** The deck deals on the alert too: a suspicious guard bends to scratch his foot, and `look_around` / `standing_relax` add up to 43 degrees to the
-alert's own 60, so a head reaches 100 off the body (measured 2026-12-23; the Director to say whether the acts stop on the alert). A guard on his round who
+alert's own 60, so a head reaches 100 off the body (measured 2026-12-23; for the ENEMIES milestone). A guard on his round who
 leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
-one goes backward (`club_ko_front`; the other two forward): with a wall at his back his head ends in it. The cigarette and the other act props wait for
+one goes backward, as meant (`club_ko_front`, §12.16: away from the Agent): with a wall at his back his head ends in it, so that one is not for him there. The cigarette and the other act props wait for
 this milestone.

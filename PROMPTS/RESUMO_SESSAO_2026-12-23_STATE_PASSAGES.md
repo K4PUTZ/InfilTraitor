@@ -20,6 +20,9 @@ female: idle <-> kneel                 0.18        under 0.06
 
 A foot in stride goes 0.06 a frame walking, 0.10 to 0.13 in the run's stop.
 
+The measure: a node on each figure, on `Skeleton3D.skeleton_updated`, logging the furthest any bone went since the last frame in the skeleton's space, with the clip
+before and after; it lived in the cloud session and is not in the repo.
+
 ## Built
 
 | Piece | Where |
@@ -56,5 +59,11 @@ the old clips. `verify.py` (smoke), on a cloud machine with software Vulkan:
 ## Open
 
 - ENEMIES: the turns on a round (ready, 1.5 s each; the body still faces about in one frame), the idle acts on the alert, detection by the eyes.
-- The club, next: after the weak blow he goes back to the idle in one frame; `club_ko_front` falls backward; the female has no club clips; the blow is no player action.
+- ⏭️ **NEXT SESSION: back to the club** (`ENEMIES_MASTER_PLAN` §12.16; takes `club_hit`, `club_hit_front`). The order was proposed to the Director, who closed the
+  session without ruling on it:
+  1. After the weak blow he goes back to his idle act in one frame (a hand 0.19 GU, measured): `ActorMesh3D._show_one_shot`'s end; `_take_over()` is the tool.
+  2. The backward fall from a strong blow in front (`club_ko_front`) is MEANT, away from the Agent; only with a wall behind him does his head end in it. There
+     `swing_at` should pick another of the three. (Told to the Director first as a defect of the fall; corrected.)
+  3. The female Agent: no swing yet, and no club clips on her set.
+  4. The blow as a player's action: input, AP, what makes it weak or strong. The Director's design first; ruled so far: from behind it always knocks out.
 - Not run: the Moto (a few more lines per moving figure, nowhere near the 5 % rule).

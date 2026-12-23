@@ -1587,23 +1587,37 @@ temporary edit. Not exercised in game: a burst (assault rifle, SMG).
 
 **Open (the prompt's D to G):** the chase run, the pose glossary, the Moto, and their records.
 
-### 12.22 What the guards do while they stand: the idle acts, and the visit to the wall (2026-12-21/22)
+### 12.22 What the guards do while they stand: the idle acts, and the visit to the wall (2026-12-21/23)
 
 **The rules (Director, 2026-12-21).** A guard's idle is dealt from a shuffled deck, every act once before any twice (*"tentando usar o mesmo loop depois
 que os demais ja tiverem sido utilizados"*); the feet planted, no jump cut. Any cell with a wall on an edge may host a wall act, none otherwise. Back to
 the wall: alone or with someone in front. A shoulder on it: only when another character stands in the next cell along the wall. Crossed arms and a hand
 in the pocket: unarmed, or with a pistol, which goes to its holster; a long gun keeps the stance, held low in both hands. The Agent has no wall pose.
 
-**How it goes (Director, 2026-12-22; the motion is `MOVEMENT_MASTER_PLAN`'s top block of that day).** He turns on the spot a quarter at a time until his
-back is to the wall, lets himself fall back onto it (seat, then back), stays 8 to 12 s, comes off the same way and turns back to where he was looking.
-On the alert he leaves at once by the same passages, faster, and takes no new one.
+**How it goes (Director, 2026-12-22; the motion is `MOVEMENT_MASTER_PLAN`'s top blocks of 2026-12-22 and 23).** He turns on the spot, a quarter or half a
+turn at once, until his back is to the wall, lets himself fall back onto it (seat, then back), stays, comes off the same way and turns back to where he
+was looking. An alarm takes him off it by the same passages, faster, and he stays facing the room.
+
+**What he sees from there (Director, 2026-12-23).** *"Quem encosta olha pra onde estiver a cabeça virada. Se está de costas pra parede olha na direção
+oposta. Quando estiverem nessa pose estarão relaxados, então a visão vai ficar pequena, e mais focada no chão, dando oportunidade de passar
+despercebido."* So the lean is a state of the GUARD, no longer an idle act of his figure (until then it came and went by the clock, 8 to 12 s, and
+waiting without spending a turn would have opened the way): decided as the player's turn starts, for 2 or 3 of them at a post, until he walks on on a
+round. The numbers and the rule for whoever reads his sight are in `docs/systems/AI_MASTER_PLAN.md` ("Leaning on a wall he sees little"). The heads look
+at the floor in every pose.
+
+**What holds him (Director, 2026-12-21: any wall; 2026-12-23: not cloth or cardboard).** `EdgeRegistry.holds_who_leans`: a wall, a divider or the side of
+a solid block that starts on the floor and has its face in his own GU, of any material but glass, cloth and cardboard, that no blast has opened. ⚠️ Until
+2026-12-23 it read the blocked EDGES, and a solid block blocks its cell instead, so a wall made of blocks never counted: every interior wall of
+`SEG_TYPICAL`, the sample walls of PLAYGROUND. No guard of either map stops beside a wall today; the bench is `WALL_LAB`.
 
 | Piece | Where |
 |---|---|
-| The deck, the `wall` card | `IdleActs`, `ActorMesh3D._deal_idle_act`, `wall_act_for` |
-| The visit, passage by passage | `WallVisit` (`wall_visit_selftest`) |
-| The clips: `turn_*`, `lean_*`, `wall_*` (one set per body size) | `TripoFigure.build_library`, `step_turn.gd`, `wall_pose.gd`, `TripoWallLean` |
-| The bench | `maps/WALL_LAB.map.json`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
+| The decision, and what he sees | `GuardEnemy.settle` / `lean_on` / `leave_wall`, `TurnController._settle_guards`, `Room.leaning_walls` (`stealth_core_selftest` [6]) |
+| The deck of the other idle acts | `IdleActs`, `ActorMesh3D._deal_idle_act` |
+| The visit, passage by passage | `WallVisit`, `ActorMesh3D._update_visit`; which of the poses it is, is dealt there (`wall_visit_selftest`) |
+| The clips: `turn_*`, `half_turn_*`, `lean_*`, `wall_*` (one set per body size) | `TripoFigure.build_library`, `step_turn.gd`, `wall_pose.gd`, `TripoWallLean` |
+| The bench | `maps/WALL_LAB.map.json` (take `wall_turns`), scenario step `guard_lean <guard> <turns>`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
 
-**Open.** The cone and what he detects stay on the grid facing while the body leans the other way; his head follows the cone only when it is not behind
-him. Whether a man who leans on a wall should look where he leans is a gameplay call. The cigarette and the other act props wait for this milestone.
+**Open.** A guard on his round who leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
+one goes backward (`club_ko_front`; the other two forward): with a wall at his back his head ends in it. The cigarette and the other act props wait for
+this milestone.

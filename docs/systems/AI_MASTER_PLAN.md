@@ -178,6 +178,7 @@ Vector-based, per-tile, color-coded by detection probability (red = high risk �
 | State | Range | FOV | Alpha | Color Mode |
 |-------|-------|-----|-------|-----------|
 | Patrol | 2.8 tiles (40 %) | 70° | 0.40 | Blue (low) → Green (medium) |
+| Patrol, leaning on a wall | 1.75 tiles (25 %), on the floor | 50° | 0.40 | Blue (low) → Green (medium) |
 | Suspicious | 7 tiles | 90° | 0.80 | Yellow (medium) |
 | Search | 7 tiles | 120° | 0.70 | Yellow-Orange (medium-high) |
 | Alert | 7 tiles | 100° | 0.95 | Orange (high) |
@@ -188,6 +189,18 @@ with it: 3 tiles on patrol instead of 8 (`detection_range()`). **He looks about*
 swing 30-60 degrees to each side, and the trunk, the gun, the head and the drawn cone follow. ⚠️ The DETECTED sector does not swing: it stays
 on the way he faces (90 degrees), so a turn's result never depends on the moment; whether it should is GAMEPLAY's. The Director finds the
 alert's cone too big (2026-12-19): its size is worked out again at the GAMEPLAY milestone.
+
+**Leaning on a wall he sees little (Director, 2026-12-23):** *"Quem encosta olha pra onde estiver a cabeça virada. [...] estarão relaxados, então a visão
+vai ficar pequena, e mais focada no chão, dando oportunidade de passar despercebido."* A calm guard with a wall at his side leans on it now and then: one
+card in four of his own deck, asked **as the player's turn starts** (`GuardEnemy.settle`, from `TurnController._settle_guards`) and held until the next, so
+what he sees never depends on the moment and the opening lasts as long as the player thinks. At a post he stays for 2 or 3 of the player's turns, on a
+round until he walks on. While he is there (`lean_step` ≠ ZERO) he looks where the wall has him facing (away from it, or along it at the neighbour), 2
+tiles (`LEAN_REACH`), 60° (`LEAN_FOV_DEG`), half as sure (`LEAN_NOTICE`), and the drawn beam falls on the floor before his feet (`VisionCone3D`,
+`sight_drop()`). ⚠️ **Whoever needs what he sees asks `sight_angle_deg()`, `sight_fov_deg()` and `detection_range()`, never `facing_angle_deg` or
+`fov_degrees`:** those are how he stands when he is off the wall. An alarm or a blow takes him off it facing the room (`leave_wall(true)`); a step, or the
+end of his time, facing where he looked before. What holds him: `EdgeRegistry.holds_who_leans`. Measured in the game, the Agent crossing in front of him
+two tiles away: a guard on his feet is suspicious before the crossing is over (0.10, 0.31, 0.59), one who leans never (0.10, then nothing); three tiles
+away he does not notice at all. The numbers are GAMEPLAY's to tune.
 
 **A guard with a pistol (2026-12-19).** In alert or chase with the agent in sight he raises it to the aim and follows him (`GuardEnemy.aim_cell`); in
 the enemies' turn he then fires one round instead of walking (`EnemyPhaseController.shoot`). The shot is only drawn so far: no damage, no noise
@@ -202,7 +215,7 @@ CHASE he runs (the normal run, the weapon in both hands, at the hip when he stop
 **Redraw contract (DIAG-12, 2026-09-12).** The cone is redrawn only when what it
 draws changed — `GuardEnemy._cone_inputs_changed()` keys on `vision_angle` (beyond
 `CONE_REDRAW_ANGLE_EPS`, 1e-5 rad, because `lerp_angle` never settles), `facing_angle_deg`,
-`cell`, `state` and the LOS data (`_los_revision` plus the dictionary sizes).
+`cell`, `state`, `lean_step` and the LOS data (`_los_revision` plus the dictionary sizes).
 Redrawing every frame cost **~27 ms/frame** on the Moto g04s with nine idle guards
 (`DEVICE_DIAGNOSTICS_MASTER_PLAN` §10.11). ⚠️ **Anything new that the cone draw
 functions read must be added to that key, or the cone freezes on screen while the

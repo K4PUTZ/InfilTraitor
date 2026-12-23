@@ -1065,6 +1065,9 @@ flank is a real risk, just a smaller one.**
 ### 4.2 Cone by guard state
 - **Relaxed / patrolling** — reduced cone (the "relaxed" column above);
   skills and equipment can reduce it further.
+- **Leaning on a wall** (a relaxed guard, now and then; `BUILT`, Director
+  2026-12-23) — small and on the floor in front of him: **the chance to slip
+  past.** He looks where the wall has him facing, not where he looked before.
 - **Tense / alert** — normal cone.
 - **Searching / chasing** — probabilities triple; the cone may expand to
   omnidirectional.

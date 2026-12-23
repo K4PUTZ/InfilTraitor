@@ -1026,14 +1026,26 @@ func scenario_guard_lean(index: int, turns: int) -> bool:
 	return guard.is_leaning()
 
 
-## Scenario step `swing <weak|strong>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).
+## Scenario step `strike <guard>`: the player's strike (the contextual menu's action): the way there, the club out, the blow it comes to.
+func scenario_strike(index: int) -> bool:
+	var shots = room._agent_shot_controller
+	shots.open_menu_for(index)
+	if not shots.trigger():
+		push_error("[Room] scenario_strike: guard #%d cannot be struck from %s this turn" % [index, room.agent.cell])
+		return false
+	while shots.is_firing():
+		await room.get_tree().process_frame
+	return true
+
+
+## Scenario step `swing <weak|strong|disarm>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).
 func scenario_swing(mode: String) -> bool:
 	for i in range(room._guards.size()):
 		var guard = room._guards[i]
 		if is_instance_valid(guard):
 			var d: Vector2i = guard.cell - room.agent.cell
 			if absi(d.x) + absi(d.y) == 1:
-				return await room._agent_shot_controller.swing_at(i, mode != "weak", int(mode.get_slice(":", 1)) if ":" in mode else 0)
+				return await room._agent_shot_controller.swing_at(i, mode.get_slice(":", 0), int(mode.get_slice(":", 1)) if ":" in mode else 0)
 	push_error("[Room] scenario_swing: no guard beside the agent at %s; guards %s" % [room.agent.cell, room._guards.map(func(g) -> Vector2i: return g.cell)])
 	return false
 

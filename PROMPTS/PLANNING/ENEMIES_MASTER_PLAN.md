@@ -1021,14 +1021,27 @@ own with its coat keys, and a mirrored guard (right arm) on the enemy.
 0.25 s (`ActorMesh3D._take_over`): 0.154 GU in one frame at the start and 0.187 after the weak blow, 0.052 and 0.067 now. `swing_at` picks among the falls that
 end least far into what stands round him (`AgentShotController.FALL_REACH`, measured on the clips' last frames): never backwards with a wall behind him, nor
 face down with a wall ahead (that one went 0.6 to 0.9 GU into it). In the open the pick is what it was. Take `club_wall` (WALL_LAB).
-⚠️ **Seen on the takes, not touched:** the blow predates the weapons in the guards' hands (2026-12-18). He lets go of the hold as the club starts, before
-it lands; in the weak blow the gun he still has passes through his face; a man knocked out falls with it in his hand. These are the demands below.
+
+**A guard with his weapon in his hand (2026-12-23).** He keeps his hold under the clip until the club lands (`ActorPose.one_shot_armed`): seeing it come, a
+long gun comes down in front of him in both hands, a pistol stays in the right one and the left arm goes up. After it:
+- **weak:** he sways and still has it;
+- **strong:** it falls beside him, clear of the body;
+- **disarm** (Director: *"uma chance dele acertar o bastão na arma e não no thug, de maneira que ela voa pro lado e ele fica desarmado, sem sofrer dano"*):
+  it flies into the next cell the club's way (or the next one with room), he is unhurt and has nothing to raise or fire (`GuardEnemy.disarmed`).
+`DroppedWeapons3D` draws what fell and remembers it by its cell (`at`, `take`). **Ruled, for GAMEPLAY:** the Agent takes a weapon by crouching on its cell, and
+his equipment is limited, so he chooses something to leave. Not built, only the floor's side of it is ready.
+
+**The player's strike (Director, 2026-12-23):** the contextual menu's action on a guard, with a club chosen. Beside him, the blow; farther, *"gastar 1 AP
+chegando perto antes, ou gastar 2 AP e dar uma corrida antes do strike"*: the walk or the dash and the blow as one action, to his back when it costs no more AP
+(`AgentShotController.strike_approach`). The club comes out on arrival (nobody walks with a weapon in the hand yet), and a turn those AP end ends after the blow.
+**Provisional, GAMEPLAY's to tune:** the blow itself costs no AP, like a shot; from the front it is the weak one, or, with a weapon in his hand, the disarm at
+35 % (`disarm_chance`); from behind it always knocks out. Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`.
 
 **Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**
 - An enemy may carry something in either hand, the extended front hand included: each enemy type needs its own guard and falls.
 - The more alert patrol with the weapon drawn (a soldier with a rifle, a police officer with a pistol): the blow's animations must
   START from that hold. Holstered, at the lapel or slung on the back, the present ones serve as they are.
-- A held item must DROP when a blow to the head knocks him out (at the impact).
+- ✅ A held item must DROP when a blow to the head knocks him out (at the impact): built 2026-12-23, with the hold kept until then.
 
 **More for the milestone (Director, 2026-12-23):** *"nivel de alerta, formato das rondas, sequencias de eventos/atos, e outras rotinas de conversação, como bater
 papo entre si, ou acender o cigarro."* What is ready or open for each:

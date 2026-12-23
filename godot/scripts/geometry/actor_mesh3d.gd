@@ -75,6 +75,7 @@ const TRIPO_BY_FAMILY := {
 const METRES_TO_UNITS: float = 1.0 / 1.6
 ## How long the arms take to leave or take up the casual carry when a one-shot starts or ends.
 const CARRY_EASE_S: float = 0.15
+const CARRY_BRACE_S: float = 0.25   ## a man about to be struck brings his weapon down in front of him, before the club lands (0.58 s)
 ## Standing at ease: how long a hold lasts, with one hand and with both (seconds, drawn between the two), and how long changing it takes; setting off, less.
 const CARRY_ONE_S := Vector2(5.0, 9.0)
 const CARRY_TWO_S := Vector2(3.0, 5.0)
@@ -208,6 +209,8 @@ var _carry_hand: Node3D = null        ## the right hand's grip ...
 var _carry_seat: Node3D = null        ## ... or where a pistol is kept (null: this one is never put away)
 var _carry_alert: String = ""         ## the hold it takes on the alert (`ALERT_HOLDS`)
 var _carry_pistol: bool = false       ## it is a pistol: holds of its own, and it may be put away
+var _struck_gun: Vector3 = Vector3.INF   ## where his weapon was when the club met it (world): the burst's place, not the hand of the clip under the hold
+var _disarmed: bool = false           ## the weapon has left his hand for good (`drop_weapon`): the arms are the clip's
 var _carry_out: int = 0               ## how many more holds a pistol goes through before it is put away
 var _attach_id: String = ""          ## the attachment on its muzzle ("" = none)
 var _attach_def: AttachmentDef = null
@@ -721,13 +724,46 @@ func _carry_next_pistol(walking: bool) -> void:
 	_carry_left = _carry_rng.randf_range(CARRY_ONE_S.x, CARRY_ONE_S.y)
 
 
-## A one-shot (the fall) has the whole body, the arms leaving the weapon's pose in CARRY_EASE_S; the weapon stays in the hand until the aim's own is out.
+## The weapon he carries is in his hand (not in its holster, nor on the floor).
+func armed() -> bool:
+	return _carry != null and not _disarmed and _carry.in_hand
+
+
+func has_clip(id: String) -> bool:
+	return _player != null and _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, id])
+
+
+## The weapon leaves his hand: the node that draws it, where it is, for `DroppedWeapons3D` to take. Null when there is none in it.
+func drop_weapon() -> Node3D:
+	if not armed():
+		return null
+	_disarmed = true
+	if _source.impact_bone == "RightHand":
+		_struck_gun = _carry_gun.global_position
+	_source.one_shot_armed = false
+	if _pistol != null:
+		_pistol.visible = false
+	for found: Node in _carry_gun.find_children("*", "MeshInstance3D", true, false):   ## no longer his: it does not show through walls as he does
+		var mi := found as MeshInstance3D
+		for s in range(mi.get_surface_override_material_count()):
+			var m := mi.get_surface_override_material(s) as ShaderMaterial
+			if m != null:
+				m.next_pass = null
+				_materials.erase(m)
+	return _carry_gun
+
+
+## A one-shot (the fall) has the whole body, the arms leaving the weapon's pose in CARRY_EASE_S, unless he keeps the weapon through it
+## (`ActorPose.one_shot_armed`); the weapon stays in the hand until the aim's own is out.
 func _update_carry(walking: bool) -> void:
 	if _carry == null:
 		return
 	var delta: float = get_process_delta_time()
-	_carry.weight = move_toward(_carry.weight, 1.0 if _source.one_shot == "" else 0.0, delta / CARRY_EASE_S)
+	_carry.weight = move_toward(_carry.weight, 1.0 if not _disarmed and (_source.one_shot == "" or _source.one_shot_armed) else 0.0, delta / CARRY_EASE_S)
 	_carry.active = _carry.weight > 0.0 and not _carry.asleep()
+	if _disarmed:
+		_alert = move_toward(_alert, 0.0, delta / CARRY_ALERT_S)
+		return
 	_carry_gun.visible = _pistol == null or not _pistol.visible
 	var at: Node3D = _carry_hand if _carry.in_hand else _carry_seat
 	if _carry_gun.get_parent() != at:
@@ -735,6 +771,10 @@ func _update_carry(walking: bool) -> void:
 	if not _carry_gun.transform.is_equal_approx(Transform3D.IDENTITY):
 		_carry_gun.transform = _carry_gun.transform.interpolate_with(Transform3D.IDENTITY, minf(delta * CARRY_CLOSE_RATE, 1.0))
 	_alert = move_toward(_alert, 1.0 if _source.alert and _visit == null else 0.0, delta / CARRY_ALERT_S)   ## the stance is for one who faces it: first he comes off the wall
+	if _source.one_shot != "":
+		if _source.one_shot_brace and _carry.in_hand:
+			_carry.go_to("one_down" if _carry_pistol else _carry_alert, CARRY_BRACE_S)   ## a pistol leaves the other arm free to go up
+		return
 	if _source.alert:
 		_carry_out = 1   ## calm again, he does not put it away at once
 		_carry.go_to(_carry_alert, CARRY_ALERT_S)
@@ -879,6 +919,8 @@ func _build_long_raise() -> void:
 
 ## The node the gun in the hands is drawn under, null while there is none to fire: a guard's long gun is the carried one, any other the drawn one.
 func _fire_holder() -> Node3D:
+	if _disarmed:
+		return null
 	if _carry != null and not _carry_pistol:
 		return _carry_gun if _carry.in_hand and _carry_gun.is_visible_in_tree() else null
 	if _pistol == null or not _pistol.visible or not _pistol_holder.is_inside_tree():
@@ -1298,7 +1340,7 @@ func _update_aim(state: Dictionary) -> void:
 		_use_aim_set(kind)
 	var stands_ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
-		and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
+		and not _disarmed and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
 	if weapon_id != _armed_id:
 		_armed_id = weapon_id
 		_armed = wdef != null and wdef.model_path != ""
@@ -1351,7 +1393,7 @@ func _update_aim(state: Dictionary) -> void:
 		var opened: float = smoothstep(0.0, PISTOL_SHOWN_FROM, _aim_t) if _aim_t <= PISTOL_SHOWN_FROM else 1.0 - smoothstep(PISTOL_SHOWN_FROM, DRAW_COAT_CLOSED_AT, _aim_t)
 		_set_coat_shape(_coat_draw_shape, opened)
 	if _pistol != null:
-		_pistol.visible = _aim_t > (PISTOL_SHOWN_FROM if _carry == null else 0.0)
+		_pistol.visible = not _disarmed and _aim_t > (PISTOL_SHOWN_FROM if _carry == null else 0.0)
 		_pistol_holder.transform = _pistol_placement(_aim_t) * _gun_kick()
 
 
@@ -1891,10 +1933,10 @@ func _deal_idle_act() -> void:
 ## 2026-12-21): unarmed or with a pistol he may cross his arms or pocket his hands; with a long gun he keeps the stance and holds the gun relaxed (an `_armed` pose leaves the arms to the
 ## carry layer).
 func _new_visit(lean: Vector2i, side: bool) -> WallVisitRef:
-	var armed: bool = _carry != null and not _carry_pistol
-	var ids: PackedStringArray = ["side"] if side else (["back_foot", "back"] if armed else ["back", "back_foot", "back_pockets"])
+	var long_gun: bool = _carry != null and not _carry_pistol and not _disarmed
+	var ids: PackedStringArray = ["side"] if side else (["back_foot", "back"] if long_gun else ["back", "back_foot", "back_pockets"])
 	var forced: String = DevFlag.value("IDLE_WALL_POSE")   ## the bench: that pose, when he can take it
-	var id: String = (forced if ids.has(forced) else ids[_idle_rng.randi() % ids.size()]) + ("_armed" if armed else "")
+	var id: String = (forced if ids.has(forced) else ids[_idle_rng.randi() % ids.size()]) + ("_armed" if long_gun else "")
 	var solved: bool = false
 	for tall: String in TripoFigureRef.WALL_SIZES[_figure]:   ## solved for a body of this one's size: the wall is as far in GU for all of them, not in their own metres
 		if is_equal_approx(float(TripoFigureRef.WALL_SIZES[_figure][tall]), _family_scale):
@@ -1956,8 +1998,11 @@ func _update_impact() -> void:
 	_source.impact_t += get_process_delta_time()
 	var struck: int = TripoFigureRef.find_bone(_skeleton, _source.impact_bone)
 	var at: Vector3 = (_skeleton.global_transform * _skeleton.get_bone_global_pose(struck if struck >= 0 else _head_bone)).origin
+	if _struck_gun != Vector3.INF:
+		at = _struck_gun
 	if not _burst.show_at(at, _source.impact_t):
 		_source.impact_t = -1.0
+		_struck_gun = Vector3.INF
 
 
 ## The row a move opens on: its gait's, the start replaced by the rise when he is fully crouched.

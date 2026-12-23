@@ -93,6 +93,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-20_ENEMIES_12_21_RULINGS_SHOT_RESOLVER.md
 - RESUMO_SESSAO_2026-12-22_ENEMIES_IDLE_ACTS_WALL.md
 - RESUMO_SESSAO_2026-12-22_QUARTER_TURN_WALL_LEAN.md
+- RESUMO_SESSAO_2026-12-23_CLUB_ARMED_STRIKE.md
 - RESUMO_SESSAO_2026-12-23_CLUB_JOINS_AND_FALLS.md
 - RESUMO_SESSAO_2026-12-23_CONE_ON_THE_EYES.md
 - RESUMO_SESSAO_2026-12-23_LEAN_SIGHT_HALF_TURN.md
@@ -105,8 +106,8 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 265
-- Test scripts: 98
+- GDScript modules: 266
+- Test scripts: 99
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 216

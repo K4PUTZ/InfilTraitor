@@ -260,8 +260,7 @@ func is_launcher() -> bool:
 
 
 ## A melee weapon (MV-6, 2026-12-03: the clubs, M2): its row's `gameplay.class` is "melee". It is drawn on its own timeline to its grip (the
-## timeline's end) and held there; it fires nothing (`delivery` NONE): its attacks, the swings on an adjacent GU and the throw (`WEAPON` D45),
-## are their own animations, not built yet.
+## timeline's end) and held there; it fires nothing (`delivery` NONE): it strikes an adjacent GU (`swing`); the throw (`WEAPON` D45) is not built.
 func is_melee() -> bool:
 	return String(gameplay.get("class", "")) == "melee"
 

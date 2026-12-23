@@ -85,6 +85,10 @@ signal throw_released
 var one_shot: String = ""
 var one_shot_t: float = 0.0
 var one_shot_held: bool = false
+## The arms keep the weapon he carries through that clip (a man struck with it in his hand, 2026-12-23), until it is out of it; and he brings it in front of
+## him, clear of his head (`ActorMesh3D._update_carry`).
+var one_shot_armed: bool = false
+var one_shot_brace: bool = false
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
 ## Where that burst is: the bone the blow landed on.
@@ -150,10 +154,12 @@ func face_direction(dir: Vector2i) -> void:
 		face_step(Vector2i(0, signi(dir.y)))
 
 
-func play_one_shot(id: String, held: bool) -> void:
+func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 	one_shot = id
 	one_shot_t = 0.0
 	one_shot_held = held
+	one_shot_armed = armed
+	one_shot_brace = false
 
 
 func is_crouched() -> bool:

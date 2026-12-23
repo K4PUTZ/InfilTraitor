@@ -96,6 +96,12 @@ var knocked_out: bool = false:
 		if value:
 			leave_wall(true)
 			_aim_at(INVALID_CELL)
+## His weapon was knocked out of his hand (the club, 2026-12-23): he has none to raise or fire. What he does about it is GAMEPLAY's.
+var disarmed: bool = false:
+	set(value):
+		disarmed = value
+		if value:
+			_aim_at(INVALID_CELL)
 var cell: Vector2i = Vector2i.ZERO
 var patrol_route: Array[Vector2i] = []
 var patrol_index: int = 0
@@ -1064,6 +1070,8 @@ func observe_player(player_visible: bool, severity: int, player_cell: Vector2i) 
 func _aim_at(at: Vector2i) -> void:
 	if pose == null or not pose.carry:
 		return
+	if disarmed:
+		at = INVALID_CELL
 	aim_cell = at
 	if at == INVALID_CELL:
 		_long_up = false

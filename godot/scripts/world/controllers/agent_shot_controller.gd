@@ -39,6 +39,7 @@ class_name AgentShotController
 const RubblePresetsRef = preload("res://godot/scripts/systems/destruction/rubble_presets.gd")
 const BlastCalculatorClass = preload("res://godot/scripts/systems/destruction/blast_calculator.gd")
 ## ENEMIES §12.21 A (2026-12-19): the shot's RESOLUTION moved to `ShotResolver` (room's one instance), shared with the guards' turn.
+const DroppedWeaponsRef = preload("res://godot/scripts/geometry/dropped_weapons3d.gd")
 const ShotResolverClass = preload("res://godot/scripts/world/controllers/shot_resolver.gd")
 ## Who fires, in the salt every roll of the Agent's shot keys on (`ShotResolver.salt_for`): his salts are what they always were.
 const SHOOTER_TAG: String = "AGENTSHOT"
@@ -210,6 +211,9 @@ func trigger() -> bool:
 	if _flow != Flow.TARGET:
 		return false
 	_close_flow_menu()
+	if _held_melee():
+		strike_active()
+		return true
 	fire_at_active(_flow_stance)
 	return true
 
@@ -323,7 +327,11 @@ func open_menu_for(index: int) -> void:
 	if _flow == Flow.STANCE:
 		_pending_guard = index   ## the hip's choice is still open: the target waits for it
 		return
-	if _is_drawn():
+	if _held_melee():
+		_open_strike_menu(index)   ## the club comes out when he is there to use it: he does not walk with it in his hand
+		return
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if _is_drawn() and not (row != null and row.is_melee()):   ## a club this Agent has no swing for only comes out: it has nothing to fire
 		_enter_target(_held_stance(), index)
 		return
 	_begin_flow(index)
@@ -356,11 +364,14 @@ func _begin_flow(guard_index: int) -> void:
 		return
 	if row != null and row.is_melee():
 		## MV-6 (2026-12-03): a club comes out to its grip, the end of its own draw (no `hip` marker: the hip stance is the end), and is held
-		## there. It fires nothing: its swings and its throw (`WEAPON` D45) are not built, so it opens no target and no stance menu.
+		## there. It fires nothing: its target is a guard within a strike's reach (2026-12-23), the nearest one; its throw (`WEAPON` D45) is not built.
 		if not _is_drawn():
 			agent.set_shot_stance(STANCE_HIP)
 		agent.set_grip(GRIP_AIMED)
 		_flow = Flow.IDLE
+		var near: int = _nearest_to_strike() if _held_melee() else -1
+		if near >= 0:
+			_open_strike_menu(near)
 		return
 	var stances: String = _shot_stance_for(Registries.get_weapon_registry().get_weapon(_weapon_id))
 	if not _is_drawn() and stances != "":
@@ -681,12 +692,18 @@ func _falls_that_fit(base: String, cell: Vector2i, facing: Vector2i) -> PackedIn
 	return fits
 
 
+## What a blow does: `weak` he sways and stays up; `strong` he goes down unconscious; `disarm` the club meets the weapon in his hand, not him: it flies to
+## the side and he is unhurt and unarmed (Director, 2026-12-23).
+const BLOW_WEAK := "weak"
+const BLOW_STRONG := "strong"
+const BLOW_DISARM := "disarm"
+
 ## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick, among the falls there is room for (the same
-## blow lands the same way).
-func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
+## blow lands the same way). A weapon in his hand stays in it until the club lands, and through a weak blow; knocked out he drops it.
+func swing_at(guard_index: int, blow: String, fall: int = 0) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
-	if row == null or not row.is_melee() or String(row.swing) == "" or not _is_drawn() or not _valid_guard(guard_index):
+	if not _held_melee() or not _is_drawn() or not _valid_guard(guard_index):
 		push_error("[AgentShotController] swing_at: needs a club with a swing held at its grip and a guard (weapon '%s', guard %d)" % [_weapon_id, guard_index])
 		return false
 	var guard = room._guards[guard_index]
@@ -694,11 +711,19 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	if absi(d.x) + absi(d.y) != 1:
 		push_error("[AgentShotController] swing_at: guard %d is not beside the agent (%s from %s)" % [guard_index, guard.cell, agent.cell])
 		return false
+	var figure: ActorMesh3D = guard.pose.figure()
+	var armed: bool = figure != null and figure.armed()
+	if blow == BLOW_DISARM and not armed:
+		push_error("[AgentShotController] swing_at: guard %d has no weapon in his hand to strike" % guard_index)
+		return false
+	if _flow == Flow.TARGET:
+		_close_flow_menu()
+		cancel_active()
 	_turn_to(guard)
 	guard.leave_wall(true)   ## struck where he leaned, he faces as the wall had him facing
 	## Does he face the blow? Then his arm goes up: a weak one lands on it (the Agent swings lower), a strong one goes over it.
-	var facing := Vector2(sin(deg_to_rad(guard.facing_angle_deg)), -cos(deg_to_rad(guard.facing_angle_deg)))
-	var front: bool = facing.dot(Vector2(-d)) > 0.5
+	var strong: bool = blow == BLOW_STRONG
+	var front: bool = _faces(guard, -d)
 	var base: String = "club_ko_front" if front else "club_ko_back"
 	if fall < 1 or fall > (FALL_REACH[base] as Array).size():
 		var fits: PackedInt32Array = _falls_that_fit(base, guard.cell, guard.pose.mesh_state()["step"])
@@ -707,11 +732,183 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 	if not strong:
 		clip = "club_hit_front" if front else "club_hit_back"
 	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
-	guard.pose.play_one_shot(clip, strong)
-	guard.pose.impact_bone = "LeftForeArm" if front and not strong else "Head"
+	guard.pose.play_one_shot(clip, strong, armed)
+	guard.pose.one_shot_brace = front   ## he sees it coming
+	guard.pose.impact_bone = "RightHand" if blow == BLOW_DISARM else ("LeftForeArm" if front and not strong else "Head")
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
 	await room.get_tree().create_timer(impact_s).timeout
+	if not is_instance_valid(guard):
+		return false
 	guard.pose.impact_t = 0.0
+	guard.pose.one_shot_brace = true
+	if armed and blow != BLOW_WEAK:
+		_drop_weapon_of(guard, d, FALL_REACH[base][fall - 1] if strong else [])
 	guard.knocked_out = strong
 	await room.get_tree().create_timer(0.85).timeout
 	return true
+
+
+## Whether `guard` faces the grid direction `d`.
+func _faces(guard, d: Vector2i) -> bool:
+	return Vector2(sin(deg_to_rad(guard.facing_angle_deg)), -cos(deg_to_rad(guard.facing_angle_deg))).dot(Vector2(d)) > 0.5
+
+
+## The weapon in the guard's hand goes to the floor. Knocked out, clear of the body (`reach`, its fall's row of `FALL_REACH`), along the side it falls least
+## to; struck out of his hand (no `reach`), into the next cell the club's way (`d`, the blow's direction, swung from the Agent's right to his left), or the
+## next one there is room in.
+func _drop_weapon_of(guard, d: Vector2i, reach: Array) -> void:
+	var figure: ActorMesh3D = guard.pose.figure()
+	var board: Node3D = room.board3d()
+	var gun: Node3D = figure.drop_weapon() if figure != null and board != null else null
+	if gun == null:
+		return
+	guard.disarmed = true
+	var struck: bool = reach.is_empty()
+	var left := Vector2i(d.y, -d.x)
+	var walls: Dictionary = room._movement_edge_set()
+	var cell: Vector2i = guard.cell
+	var aside: Vector2 = Vector2.ZERO
+	var along: Vector2i = Vector2i.ZERO
+	if not struck:
+		along = guard.pose.mesh_state()["step"]
+		var his_left := Vector2i(along.y, -along.x)
+		var on_left: bool = float(reach[2]) <= float(reach[3])
+		aside = Vector2(his_left if on_left else -his_left) * minf(minf(float(reach[2]), float(reach[3])) + DROP_CLEAR_GU, DROP_MOST_GU)
+	else:
+		for step: Vector2i in [left, d, -left]:
+			var to: Vector2i = guard.cell + step
+			if room.has_ground_cell(to) and not room._blocked_cells.has(to) and not walls.has(WallEdgeData.edge_key(guard.cell, to)) \
+					and not room.cell_occupied_by_other(to, guard):
+				cell = to
+				break
+	var at: Vector3 = figure.position
+	DroppedWeaponsRef.of(board).drop(gun, guard.pose.weapon_id, cell,
+		Vector3(at.x + cell.x - guard.cell.x + aside.x, 0.0, at.z + cell.y - guard.cell.y + aside.y), Vector3(along.x, 0.0, along.y))
+
+
+const DROP_CLEAR_GU: float = 0.2   ## a gun let go lands this far beyond the furthest joint of the body
+const DROP_MOST_GU: float = 0.42   ## and never out of its owner's cell
+
+
+## ── THE PLAYER'S STRIKE (Director, 2026-12-23: *"O jogador dá o golpe através do menu contextual 'strike'. Ele pode gastar 1 AP chegando perto antes, ou
+## gastar 2 AP e dar uma corrida antes do strike"*) ──
+## A click on a guard with a club chosen opens it: beside him, the blow; farther, the walk (1 AP) or the dash (2 AP) to him and then the blow, as one action.
+## Only the way there costs AP, what any move costs; the blow itself costs what a shot does, nothing before GAMEPLAY (`DESIGN` §3.1).
+## From behind it always knocks out (Director, 2026-12-13); from the front it is the weak one, or, with a weapon in his hand, may strike that instead.
+var disarm_chance: float = 0.35   ## GAMEPLAY's to tune
+
+
+## The weapon chosen is a club this Agent has a swing for.
+func _held_melee() -> bool:
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if row == null or not row.is_melee() or String(row.swing) == "":
+		return false
+	var agent = room.agent
+	var figure: ActorMesh3D = agent.pose.figure() if agent != null and is_instance_valid(agent) and agent.pose != null else null
+	return figure != null and figure.has_clip(row.swing)
+
+
+## Where he strikes guard `index` from and what getting there costs: {"cell", "ap"}, the fewest AP first, then his back, then the shortest way. {} when he
+## cannot this turn, or there is nothing to strike: the man is down, or his figure has no clip for the blow.
+func strike_approach(index: int) -> Dictionary:
+	if not _valid_guard(index):
+		return {}
+	var guard = room._guards[index]
+	var figure: ActorMesh3D = guard.pose.figure() if guard.pose != null else null
+	if guard.knocked_out or not guard.is_visible_in_tree() or figure == null or not figure.has_clip("club_hit_front"):
+		return {}
+	var walls: Dictionary = room._movement_edge_set()
+	var best: Dictionary = {}
+	var best_rank: Array = []
+	for step: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var cell: Vector2i = guard.cell + step
+		if walls.has(WallEdgeData.edge_key(cell, guard.cell)):
+			continue
+		if cell == room.agent.cell:
+			return {"cell": cell, "ap": 0}
+		if not room.movement_overlay.is_reachable(cell) or room.cell_occupied_by_other(cell, guard):
+			continue
+		var ap: int = room.movement_overlay.get_ap_cost(cell)
+		var rank: Array = [ap, 0 if _faces(guard, -step) else 1, room.movement_overlay.get_cost(cell)]
+		if ap > 0 and (best.is_empty() or rank < best_rank):
+			best = {"cell": cell, "ap": ap}
+			best_rank = rank
+	return best
+
+
+func _nearest_to_strike() -> int:
+	var best: int = -1
+	var best_d: float = INF
+	for i in range(room._guards.size()):
+		if strike_approach(i).is_empty():
+			continue
+		var away: float = Vector2(room._guards[i].cell - room.agent.cell).length()
+		if away < best_d:
+			best_d = away
+			best = i
+	return best
+
+
+func _open_strike_menu(index: int) -> void:
+	var approach: Dictionary = strike_approach(index)
+	_close_flow_menu()
+	cancel_active()
+	if approach.is_empty() or room.agent.is_moving:
+		print_debug("[AGENT-SHOT] guard %d is out of a strike's reach" % index)
+		return
+	_active_guard_index = index
+	_flow_stance = STANCE_HIP
+	_flow = Flow.TARGET
+	var key: String = ["ui.context_menu.strike", "ui.context_menu.strike_walk", "ui.context_menu.strike_run"][mini(int(approach["ap"]), 2)]
+	room._context_menu.open_at(_top_screen_pos(room._guards[index]), MENU_GAP_ABOVE_PX, key, strike_active)
+
+
+## The menu's action on the marked guard: there, the club out, the blow. The turn that the way there ends by itself ends after the blow.
+func strike_active() -> void:
+	var index: int = _active_guard_index
+	var approach: Dictionary = strike_approach(index)
+	if _flow == Flow.FIRING or approach.is_empty():
+		cancel_active()
+		return
+	_flow = Flow.FIRING
+	var end_after: bool = false
+	if int(approach["ap"]) > 0:
+		if not room._selection_controller.try_move_to(approach["cell"]):
+			cancel_active()
+			return
+		end_after = room._pending_auto_end_turn
+		room._pending_auto_end_turn = false
+		await room.agent.move_finished
+	_lock_input(true)
+	await _strike(index)
+	_lock_input(false)
+	cancel_active()
+	if end_after:
+		room.turn_manager.end_turn()
+
+
+## No other move and no end of turn while the blow plays.
+func _lock_input(on: bool) -> void:
+	room._actor_end_pause_active = on
+	room._turn_controller._actor_end_pause_active = on
+
+
+func _strike(index: int) -> void:
+	var agent = room.agent
+	if not _valid_guard(index) or absi(room._guards[index].cell.x - agent.cell.x) + absi(room._guards[index].cell.y - agent.cell.y) != 1:
+		push_warning("[AgentShotController] strike: guard %d is no longer beside the agent" % index)
+		return
+	var guard = room._guards[index]
+	agent.set_shot_stance(STANCE_HIP)
+	agent.set_grip(GRIP_AIMED)
+	_turn_to(guard)
+	if not await _reach_stance(agent, STANCE_HIP) or not is_instance_valid(guard):
+		return
+	await swing_at(index, _roll_blow(guard))
+
+
+func _roll_blow(guard) -> String:
+	if not _faces(guard, room.agent.cell - guard.cell):
+		return BLOW_STRONG
+	var figure: ActorMesh3D = guard.pose.figure()
+	return BLOW_DISARM if figure != null and figure.armed() and randf() < disarm_chance else BLOW_WEAK

@@ -11,6 +11,8 @@
 ##  5. GuardEnemy's FSM: escalation only, the timers, tick_state's de-escalation, hearing.
 ##  6. A guard who leans on a wall (2026-12-23): he looks where it has him facing, two tiles, half as sure; it is decided
 ##     and held by the turn; an alarm leaves him facing the room, whole; a step or the end of it, as he was.
+##  7. His eyes (2026-12-23): read off the head as it is posed, every layer on it included; the drawn beam starts at them and goes
+##     where they look in the same frame, ends on the walls and comes down to the floor with them. What he detects does not.
 ##
 ## Run: python3 tools/persistent/run_selftests.py --only stealth_core (a SCENE selftest: `TurnController` reads the
 ## `Telemetry` autoload, which only a scene run registers).
@@ -44,6 +46,12 @@ class ExposureStub:
 		return mult
 
 
+## The board as the beam asks for it: a hundred 2D units to a cell.
+class BoardStub extends Node3D:
+	func ground_point(point_2d: Vector2) -> Vector3:
+		return Vector3(point_2d.x / 100.0, 0.0, point_2d.y / 100.0)
+
+
 class AudioGuard:
 	var cell: Vector2i = Vector2i.ZERO
 
@@ -70,6 +78,8 @@ func _ready() -> void:
 	_apply_tic_result()
 	_fsm()
 	_lean()
+	await _eyes()
+	_beam()
 	if _failures == 0:
 		print("\n[SUCCESS] STEALTH-CORE SELFTEST PASS — all checks")
 		get_tree().quit(0)
@@ -303,3 +313,115 @@ func _lean() -> void:
 			_check(turns > 24 and turns < 72 and sides > 0 and sides < turns and not log_line.contains("?"), "of 120 turns at his post he leans %d, %d of them on a shoulder, to whoever stands beside him" % [turns, sides])
 		h.free()
 	_check(again[0] == again[1], "the same guard, the same habits, every run")
+
+
+func _eyes() -> void:
+	print("[7] His eyes, and the beam that leaves them")
+	var bones := Skeleton3D.new()
+	add_child(bones)
+	bones.add_bone("Hips")
+	var head: int = bones.add_bone("Head")
+	bones.set_bone_parent(head, 0)
+	var rest := Transform3D(Basis.from_euler(Vector3(0.4, -1.1, 0.7)), Vector3(0.0, 1.5, 0.0))   ## a head bone's own axes are nobody's front
+	bones.set_bone_rest(head, rest)
+	bones.reset_bone_poses()
+	var turn := ActorHeadTurn3D.new()
+	turn.bones = PackedInt32Array([head])
+	bones.add_child(turn)
+	var figure := ActorMesh3D.new()   ## outside the tree: only its reading of the head is asked for
+	figure.set("_skeleton", bones)
+	figure.set("_head_bone", head)
+	figure.set("_face_in_head", rest.basis.inverse())
+	figure.follow_eyes()
+	var told: Array[int] = [0]
+	figure.eyes_moved.connect(func() -> void: told[0] += 1)
+	for case: Array in [[0.0, 0.0], [40.0, 0.0], [0.0, 25.0], [-70.0, 50.0]]:   ## the turn of the layer, the nod of the clip, degrees
+		bones.set_bone_pose_rotation(head, (Basis(Vector3.RIGHT, deg_to_rad(case[1])) * rest.basis).get_rotation_quaternion())
+		turn.yaw = deg_to_rad(case[0])
+		told[0] = 0
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var off: float = absf(wrapf(rad_to_deg(figure.eyes_yaw) - (180.0 - float(case[0])), -180.0, 180.0))   ## the figure's front is +Z, south
+		_check(told[0] > 0 and off < 0.01 and absf(rad_to_deg(figure.eyes_down) - float(case[1])) < 0.01, "head turned %+.0f and nodding %.0f: his eyes are there (%.0f, %.0f down)" % [case[0], case[1], rad_to_deg(figure.eyes_yaw), rad_to_deg(figure.eyes_down)])
+	figure.free()
+	bones.queue_free()
+
+
+## The beam as its mesh stands: `eye`, the bearing of its middle (degrees), its width, the far edge of its top and the middle of that.
+func _shape(cone: VisionCone3D) -> Dictionary:
+	var v: PackedVector3Array = cone.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var pieces: int = floori((v.size() - 6) / 12.0)
+	var far := PackedVector3Array([v[1]])
+	for i: int in range(pieces):
+		far.append(v[i * 12 + 2])
+	var first: float = rad_to_deg(atan2(far[0].x - v[0].x, v[0].z - far[0].z))
+	var width: float = fposmod(rad_to_deg(atan2(far[pieces].x - v[0].x, v[0].z - far[pieces].z)) - first, 360.0)
+	return {"eye": v[0], "bearing": wrapf(first + width * 0.5, -180.0, 180.0), "width": width, "far": far, "mid": far[floori(far.size() / 2.0)]}
+
+
+func _beam() -> void:
+	var board := BoardStub.new()
+	add_child(board)
+	var g: GuardEnemy = _posted()
+	add_child(g)
+	g.position = Vector2(550.0, 550.0)
+	g.pose = ActorPose.new()
+	var figure := ActorMesh3D.new()
+	g.pose.set_meta("figure3d", figure)
+	var cone := VisionCone3D.new()
+	board.add_child(cone)
+	cone.setup(board, g)
+	var look: Callable = func(degrees: float, down: float, seconds: float) -> Dictionary:
+		figure.eyes_at = Vector3(5.6, 0.9, 5.45)
+		figure.eyes_yaw = deg_to_rad(degrees)
+		figure.eyes_down = deg_to_rad(down)
+		cone._process(seconds)
+		figure.eyes_moved.emit()
+		return _shape(cone) if cone.mesh != null else {}
+	_check((look.call(0.0, 0.0, 0.1) as Dictionary).is_empty(), "no beam outside the dev vision")
+	g.dev_vision = true
+	var here := Vector3(5.5, 0.0, 5.5)
+	var calm: Vector2 = g.beam_size(false)
+	for degrees: float in [0.0, 170.0, -90.0, 33.3]:
+		var now: Dictionary = look.call(degrees, 0.0, 0.016)
+		_check((now["eye"] as Vector3).is_equal_approx(figure.eyes_at) and absf(wrapf(float(now["bearing"]) - degrees, -180.0, 180.0)) < 0.01 and absf(float(now["width"]) - calm.y) < 0.01,
+			"his eyes jump to %.0f: the beam is there in that frame, from them" % degrees)
+	var level: Dictionary = look.call(0.0, 0.0, 0.016)
+	var mid: Vector3 = level["mid"]
+	_check(absf(here.z - mid.z - calm.x) < 0.02 and _near(mid.y, 0.9), "level: at the height of his eyes, %.1f tiles from where he stands" % calm.x)
+	var floor_size: Vector2 = g.beam_size(true)
+	var low: Dictionary = look.call(0.0, 24.0, 0.016)
+	mid = low["mid"]
+	_check(absf(here.z - mid.z - floor_size.x) < 0.02 and mid.y < 0.03 and absf(float(low["width"]) - floor_size.y) < 0.01, "his eyes on the floor: it lies there, %.1f tiles away" % floor_size.x)
+	mid = (look.call(0.0, 80.0, 0.016) as Dictionary)["mid"]
+	_check(figure.eyes_at.distance_to(Vector3(mid.x, 0.9, mid.z)) < 0.2, "at his own feet: it falls at them")
+	## a wall on the north edge of his cell, and a solid cell to the east
+	g.set_los_data({Vector2i(7, 5): true}, {WallEdgeData.edge_key(Vector2i(5, 5), Vector2i(5, 4)): true, WallEdgeData.edge_key(Vector2i(6, 5), Vector2i(6, 4)): true, WallEdgeData.edge_key(Vector2i(4, 5), Vector2i(4, 4)): true})
+	var from := Vector2(5.5, 5.5)
+	_check(_near(g.clear_to(from, 0.0), 0.5) and absf(g.clear_to(from, deg_to_rad(60.0)) - 1.0) < 0.001 and _near(g.clear_to(from, deg_to_rad(90.0)), 1.5) and _near(g.clear_to(from, PI), float(GuardEnemy.CONE_RANGE)),
+		"the view ends on the wall (0.5 ahead, 1.0 at 60 degrees), on the block (1.5), and nowhere behind him")
+	var past: float = 0.0
+	for point: Vector3 in (look.call(20.0, 0.0, 0.016) as Dictionary)["far"]:
+		past = maxf(past, 5.0 - point.z)
+	_check(past < 0.12, "facing the wall askew, the far edge lies along it (%.2f past)" % past)
+	## an alarm opens it, not at once
+	g.set_los_data({}, {})
+	g._enter_state(GuardEnemy.STATE_ALERT)
+	var opening: float = float((look.call(0.0, 0.0, 0.05) as Dictionary)["width"])
+	for i: int in range(40):
+		look.call(0.0, 0.0, 0.05)
+	var open: Dictionary = look.call(0.0, 15.0, 0.05)
+	mid = open["mid"]
+	_check(opening > calm.y + 1.0 and opening < g.beam_size(false).y - 1.0 and absf(float(open["width"]) - g.beam_size(false).y) < 0.1 and mid.y > 0.85, "on the alert it opens in a moment, and stays level with his head down")
+	## what he detects
+	_check(_near(g.sight_angle_deg(), g.facing_angle_deg), "what he detects is the way he faces, wherever his eyes are")
+	GuardEnemy.SIGHT_FROM_EYES = true
+	figure.eyes_yaw = deg_to_rad(120.0)
+	_check(_near(g.sight_angle_deg(), 120.0), "the trial switch: his eyes")
+	figure.eyes_yaw = NAN
+	_check(_near(g.sight_angle_deg(), g.facing_angle_deg), "and the way he faces while nobody draws him")
+	GuardEnemy.SIGHT_FROM_EYES = false
+	board.free()
+	g.pose.free()
+	figure.free()
+	g.free()

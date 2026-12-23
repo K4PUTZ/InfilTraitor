@@ -3660,7 +3660,7 @@ func _attach_actor_billboards(board: Node3D = null) -> void:
 			figure.queue_free()
 			continue
 		source.set_meta("figure3d", figure)
-		if actor.has_signal("vision_smooth_ready"):
+		if actor is GuardEnemy:
 			var cone: MeshInstance3D = VisionCone3DClass.new()
 			live.add_child(cone)
 			cone.setup(live, actor)

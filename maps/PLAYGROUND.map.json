@@ -3057,7 +3057,8 @@
           "profile": "engine",
           "rail": "vision_beam_rail",
           "steps": [
-            "place_guard 5 28,12",
+            "view_mode dev",
+            "place_guard 5 @vision_beam_spot",
             "guard_face 5 90",
             "wait 2.0",
             "guard_face 5 180",

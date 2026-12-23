@@ -9,10 +9,6 @@ signal step_finished(cell: Vector2i)
 signal move_finished(cell: Vector2i)
 
 ## Emitted in _enter_state() at the right moments
-## RENDER3D R3D-4c — the smooth vision cone's polygon (guard-local 2D points, one colour each), handed to the `VisionCone3D` that
-## draws it. This guard computes it (LOS cuts, fov, range, the fade at the rim): ONE authority. R3D-RETIRE-2D: it is computed
-## here on request (`_cone_dirty`), no longer inside a 2D node's `_draw()`, so it does not depend on a canvas item being visible.
-signal vision_smooth_ready(points: PackedVector2Array, colors: PackedColorArray)
 signal whistled(origin_cell: Vector2i, last_known: Vector2i)
 signal radioed(origin_cell: Vector2i, last_known: Vector2i)
 
@@ -30,8 +26,6 @@ const FOV_DISTANCE_CURVE: Array[float] = [
 ## Lateral multiplier by distance to the cone's central axis (in tiles)
 ## offset 0 = center column, offset 1 = ±1 column, offset 2 = ±2 columns
 const FOV_LATERAL_FALLOFF: Array[float] = [1.0, 0.50, 0.10]
-
-const COLOR_VISION_SMOOTH := Color(1.0, 0.9, 0.2, 0.5)
 
 const VISION_RANGE := 6
 ## THE CONE'S REACH (Director, 2026-12-19): whole on the alert, whatever the state, RELAXED_REACH of it on a calm patrol. What he detects shrinks with it.
@@ -61,26 +55,18 @@ var enemy_id: String = ""
 ## The dev-vision per-tile cone: a ground canvas on the 3D board (see `set_board3d()`), redrawn when `_tiles_dirty` and the guard is visible.
 var _tiles_ground: GroundCanvas3D = null
 var _tiles_dirty: bool = true
-## Set by every trigger that used to `queue_redraw()` the smooth cone; `_flush_cone()` computes and publishes it once, while the
-## guard is visible (a fogged guard's cone is not worked out).
-var _cone_dirty: bool = true
 
-## PERF-DEV (2026-09-12) — the cone is redrawn only when what it draws changed.
-## `_process()` used to `queue_redraw()` this guard and both cone nodes EVERY
-## frame, and `_compute_vision_smooth()` casts 33 rays through `can_see_cell()` each
-## time — ~130 LOS walks per guard per frame on a board where nothing moves. On
-## the Moto g04s the idle frame was measured process-bound (TIME_PROCESS ~42 ms
-## against render gpu 19 ms), so a per-frame GDScript cost is exactly what paces
-## it. `CONE_REDRAW_ALWAYS=1` restores the old per-frame redraw for the A/B.
-## 1e-5 rad, not 1e-3: `vision_angle` converges asymptotically (`lerp_angle`), so
-## the drawn cone lags the live angle by up to this much. Measured 2026-09-12 on a
-## same-map capture: at 1e-3 the rim differed by up to 123 levels on ~2 000 px
-## against ~450 px between two runs of the OLD path. 1e-5 is ~0.004 px at a
-## 400 px rim, and only lengthens the redraw tail after a turn by a few dozen frames.
-const CONE_REDRAW_ANGLE_EPS: float = 0.00001
+## How far the view is open around him, a line a degree (`clear_to`): each is followed the first time it is asked for and kept until he or what blocks the view moves, so a look to the side
+## costs only the lines it uncovers. -1 = not asked yet.
+var _clear := PackedFloat32Array()
+var _clear_from := Vector2.INF
+var _clear_los := Vector3i(-1, -1, -1)
+
+## PERF-DEV (2026-09-12) — the tiles of the cone are redrawn only when what they draw changed: a per-frame redraw paced
+## the Moto's idle frame. `CONE_REDRAW_ALWAYS=1` restores it for the A/B.
+const CONE_REDRAW_ANGLE_DEG: float = 1.0
 var _cone_redraw_always: bool = false
-var _cone_drawn_angle: float = INF
-var _cone_drawn_facing: float = INF
+var _cone_drawn_sight: float = INF
 var _cone_drawn_cell: Vector2i = Vector2i(-99999, -99999)
 var _cone_drawn_state: String = ""
 var _cone_drawn_lean: Vector2i = Vector2i.ZERO
@@ -134,15 +120,13 @@ var body_angle: float   = 0.0
 var vision_angle: float = 0.0
 const TURN_SPEED := 4.0
 ## ON THE ALERT he LOOKS ABOUT (Director, 2026-12-19): his eyes go from side to side of the way he faces, this far (degrees), stay this long (seconds)
-## and cross at this speed; his trunk, his gun, his head and his cone follow them (`vision_angle`). What he DETECTS does not swing: it is the sector
-## he faces (`evaluate_detection`), so a turn's result never depends on the moment.
+## and cross at this speed; his trunk, his gun and his head follow them (`vision_angle`), and the drawn beam follows his head (`VisionCone3D`). What he DETECTS does not swing: it is the
+## sector he faces (`sight_angle_deg`), so a turn's result never depends on the moment.
 const LOOK_REACH_DEG := Vector2(30.0, 60.0)
 const LOOK_STAY_S := Vector2(0.5, 1.3)
 const LOOK_RAD_S: float = 1.7
-## While he looks about the cone is worked out again only past this angle (radians), wider while his eyes cross: a cone is ~3 ms of the Moto's frame
-## (AI_MASTER_PLAN, the redraw contract), and `VisionCone3D` eases between the two.
-const LOOK_REDRAW_EPS: float = 0.015
-const LOOK_CROSSING_EPS: float = 0.1
+## A trial for the Director (2026-12-23), off: what he detects follows his eyes as they are at that moment, not the way he faces.
+static var SIGHT_FROM_EYES: bool = DevFlag.on("SIGHT_FROM_EYES")
 ## LEANING ON A WALL (Director, 2026-12-21, and its eyes, 2026-12-23: *"Quem encosta olha pra onde estiver a cabeça virada. [...] estarão relaxados, então a visão vai ficar pequena, e mais
 ## focada no chão, dando oportunidade de passar despercebido"*). It is decided as the player's turn starts (`settle`) and holds all through it, so what he sees never depends on
 ## the moment and the opening lasts as long as the player thinks. `lean_step`: the BASE grid step the wall has him facing, ZERO = he does not lean. `lean_side`: a shoulder on it,
@@ -231,7 +215,6 @@ func set_dev_vision(enabled: bool) -> void:
 	_update_debug_label()
 	queue_redraw()
 	_tiles_dirty = true
-	_cone_dirty = true
 
 
 func set_los_data(blocked_cells: Dictionary, blocked_edges: Dictionary, room_size: Vector2i = Vector2i.ZERO, shadow_tiles: Dictionary = {}) -> void:
@@ -263,7 +246,6 @@ func _build_search_queue(origin: Vector2i, blocked_cells: Dictionary, room_size:
 	## Shuffle for a non-deterministic sweep
 	_search_queue.shuffle()
 	_tiles_dirty = true
-	_cone_dirty = true
 
 
 func _ready() -> void:
@@ -281,7 +263,6 @@ func _rotate_towards(current: float, target: float, speed: float, delta: float) 
 
 
 func _process(delta: float) -> void:
-	_flush_cone()
 	_flush_tiles()
 	_update_detection_label()
 	var _fs0: int = Time.get_ticks_usec() if FrameSplit.enabled else 0
@@ -323,7 +304,7 @@ func _process(delta: float) -> void:
 	if not is_nan(visiting):
 		target_vision = visiting   ## on his way to a wall, on it, or on his way back: he looks where his body is turned
 	elif is_leaning():
-		target_vision = deg_to_rad(sight_angle_deg())
+		target_vision = atan2(float(lean_step.x), float(-lean_step.y))
 	if aim_cell != INVALID_CELL or attention.active():
 		var grid_delta: Vector2i = (aim_cell if aim_cell != INVALID_CELL else attention.target_cell) - cell
 		if grid_delta != Vector2i.ZERO:
@@ -334,11 +315,8 @@ func _process(delta: float) -> void:
 	else:
 		vision_angle = _rotate_towards(vision_angle, target_vision, TURN_SPEED * 1.35, delta)
 
-	## THE HEAD LAYER, driven by the angle that was ALREADY here. `vision_angle`
-	## is the guard's real line of sight — it is what `_get_cone_tiles()` tests
-	## detection against — so pointing the baked head at it makes the art show the
-	## thing the simulation is doing, rather than a second animation that merely
-	## agrees with it most of the time.
+	## THE HEAD LAYER, driven by the angle that was ALREADY here: `vision_angle` is where he turns his head to. What his head
+	## then does, the clip's own part included, is read back off the drawn figure by the beam (`VisionCone3D`).
 	##
 	## It is passed as a GRID angle, and `ActorPose` keeps it in grid space all
 	## the way to the frame index. CONE-ANGLE-01 was exactly this conversion done
@@ -353,11 +331,10 @@ func _process(delta: float) -> void:
 	if not _cone_redraw_always and not _cone_inputs_changed():
 		return
 	_tiles_dirty = true
-	_cone_dirty = true
 	queue_redraw()
 
 
-## Where his eyes are now, off the way he faces (radians). Straight ahead at ease, in a chase (he knows where the agent is), over his sights and in a
+## Where he wants to look now, off the way he faces (radians). Straight ahead at ease, in a chase (he knows where the agent is), over his sights and in a
 ## frozen capture.
 func _look_about(delta: float) -> float:
 	var looking: bool = state != STATE_PATROL and state != STATE_CHASE and aim_cell == INVALID_CELL and not knocked_out and not FREEZE_TURN
@@ -374,24 +351,26 @@ func _look_about(delta: float) -> float:
 	return _look
 
 
-## Everything `_draw()`, `_compute_vision_smooth()` and `_draw_vision_tiles_body()` read
+## Everything `_draw()` and `_draw_vision_tiles_body()` read
 ## that can change frame to frame. Explicit redraw requests elsewhere (dev vision,
 ## state entry, search queue) still call `queue_redraw()` themselves.
 func _cone_inputs_changed() -> bool:
-	var los_key := Vector3i(_los_revision, _los_blocked_cells.size(), _los_blocked_edges.size())
-	var eps: float = CONE_REDRAW_ANGLE_EPS if is_zero_approx(_look) else (LOOK_REDRAW_EPS if is_equal_approx(_look, _look_to) else LOOK_CROSSING_EPS)
-	if absf(angle_difference(_cone_drawn_angle, vision_angle)) <= eps \
-			and _cone_drawn_facing == facing_angle_deg \
+	var los_key: Vector3i = _los_key()
+	var sight: float = sight_angle_deg()
+	if absf(wrapf(sight - _cone_drawn_sight, -180.0, 180.0)) < CONE_REDRAW_ANGLE_DEG \
 			and _cone_drawn_cell == cell and _cone_drawn_state == state \
 			and _cone_drawn_lean == lean_step and _cone_drawn_los == los_key:
 		return false
-	_cone_drawn_angle = vision_angle
-	_cone_drawn_facing = facing_angle_deg
+	_cone_drawn_sight = sight
 	_cone_drawn_cell = cell
 	_cone_drawn_state = state
 	_cone_drawn_lean = lean_step
 	_cone_drawn_los = los_key
 	return true
+
+
+func _los_key() -> Vector3i:
+	return Vector3i(_los_revision, _los_blocked_cells.size(), _los_blocked_edges.size())
 
 
 func setup(
@@ -459,6 +438,8 @@ func detection_range() -> int:
 
 ## The middle of the sector he detects in (a grid angle, degrees): the way he faces, or the way a wall has him facing.
 func sight_angle_deg() -> float:
+	if SIGHT_FROM_EYES and pose != null and pose.figure() != null and not is_nan(pose.figure().eyes_yaw):
+		return rad_to_deg(pose.figure().eyes_yaw)
 	return rad_to_deg(atan2(float(lean_step.x), float(-lean_step.y))) if is_leaning() else facing_angle_deg
 
 
@@ -528,12 +509,6 @@ func _lean_changed() -> void:
 		pose.lean_step = lean_step
 		pose.lean_side = lean_side
 	_tiles_dirty = true
-	_cone_dirty = true
-
-
-## How far the drawn cone looks at the floor instead of ahead, 0..1 (`VisionCone3D`).
-func sight_drop() -> float:
-	return 1.0 if is_leaning() else 0.0
 
 
 func evaluate_detection(
@@ -695,7 +670,6 @@ func _step_next() -> void:
 	step_finished.emit(next_cell)
 	queue_redraw()
 	_tiles_dirty = true
-	_cone_dirty = true
 	_step_next()
 
 
@@ -790,7 +764,6 @@ func _update_facing_from_angle() -> void:
 	_sync_sprite_facing()  ## FACING-SYNC-01 — see _sync_sprite_facing()
 	queue_redraw()
 	_tiles_dirty = true
-	_cone_dirty = true
 
 
 ## Converts detection probability into a cone color (red → green)
@@ -807,8 +780,14 @@ static func _prob_to_color(prob: float, alpha_mult: float = 1.0) -> Color:
 ## The visual cone is intentionally smaller than the real detection cone:
 ## the player sees less than the guard perceives, creating a margin of hidden risk. `range` is in tiles, the rim half a tile short of it.
 func _get_cone_visual_params() -> Dictionary:
-	if is_leaning():
-		return {"range": CONE_RANGE * LEAN_REACH, "fov": LEAN_FOV_DEG - 10.0, "alpha": 0.4, "prob_mult": 0.55 * LEAN_NOTICE}
+	return _cone_params_on_a_wall() if is_leaning() else _cone_params_by_state()
+
+
+func _cone_params_on_a_wall() -> Dictionary:
+	return {"range": CONE_RANGE * LEAN_REACH, "fov": LEAN_FOV_DEG - 10.0, "alpha": 0.4, "prob_mult": 0.55 * LEAN_NOTICE}
+
+
+func _cone_params_by_state() -> Dictionary:
 	match state:
 		STATE_PATROL:
 			return {"range": CONE_RANGE * RELAXED_REACH, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
@@ -987,7 +966,6 @@ func _enter_state(new_state: String) -> void:
 
 	queue_redraw()
 	_tiles_dirty = true
-	_cone_dirty = true
 
 
 func receive_alert(known_cell: Vector2i, target_state: String) -> void:
@@ -1013,7 +991,6 @@ func receive_alert(known_cell: Vector2i, target_state: String) -> void:
 		attention.focus(known_cell, 0.9, 0.5)
 
 		_tiles_dirty = true
-		_cone_dirty = true
 		_update_debug_label()
 
 
@@ -1146,7 +1123,6 @@ func hear_noise(noise_tile: Vector2i, perceived_intensity: float) -> void:
 	if dev_vision:
 		queue_redraw()
 		_tiles_dirty = true
-		_cone_dirty = true
 
 
 func tick_state() -> void:
@@ -1320,17 +1296,12 @@ func _flush_tiles() -> void:
 
 
 func _draw_vision_tiles_body() -> void:
-	## Vision cone colored by probability — tile-by-tile (MUL blending)
+	## Vision cone colored by probability — tile-by-tile (MUL blending). The tiles are the RULE, the sector he detects in (`sight_angle_deg`, a grid
+	## angle: CONE-ANGLE-01); where his eyes are at this moment is the beam's (`VisionCone3D`).
 	var params: Dictionary = _get_cone_visual_params()
-	## CONE-ANGLE-01: no `+ 90.0`. `vision_angle` is a grid angle and
-	## _get_cone_tiles() reads grid angles — the offset made this overlay paint a
-	## cone a quarter-turn away from the tiles the guard can actually see, since
-	## the real detection call passes no facing at all and falls back to
-	## `facing_angle_deg`. The dev overlay was contradicting the gameplay.
-	var visual_facing_deg := wrapf(rad_to_deg(vision_angle), 0.0, 360.0)
 
 	var alpha_mult: float = params["alpha"]
-	var cone_tiles  := _get_cone_tiles(roundi(float(params["range"])), sight_fov_deg(), visual_facing_deg)
+	var cone_tiles  := _get_cone_tiles(roundi(float(params["range"])), sight_fov_deg(), wrapf(sight_angle_deg(), 0.0, 360.0))
 
 	## Dimensions of the full isometric diamond (256px horizontal base)
 	var hw := 128.0   ## horizontal half-width
@@ -1357,76 +1328,45 @@ func _draw_vision_tiles_body() -> void:
 		_tiles_ground.draw_colored_polygon(diamond, color)
 
 
-## Computes and publishes the smooth cone when something asked for it (`_cone_dirty`) and the guard is visible. A fogged guard keeps
-## the request until he shows, as a canvas item kept its redraw until it was shown.
-func _flush_cone() -> void:
-	if not _cone_dirty or not is_visible_in_tree():
-		return
-	_cone_dirty = false
-	var _fs0: int = Time.get_ticks_usec() if FrameSplit.enabled else 0
-	_compute_vision_smooth()
-	if FrameSplit.enabled:
-		FrameSplit.add("guard cone smooth", Time.get_ticks_usec() - _fs0)
+## How far the view is open from a point (in tiles, a cell being the square from its number to the next) along a grid angle (radians), in tiles, `CONE_RANGE` at most: to the wall or the
+## blocked cell the line runs into. The drawn beam is cut with it; the rule asks the same walls cell by cell (`can_see_cell`).
+func clear_to(from: Vector2, angle: float) -> float:
+	if _clear_from != from or _clear_los != _los_key():
+		_clear_from = from
+		_clear_los = _los_key()
+		_clear.resize(360)
+		_clear.fill(-1.0)
+	var degree: int = posmod(roundi(rad_to_deg(angle)), 360)
+	if _clear[degree] < 0.0:
+		_clear[degree] = _line_open(from, Vector2.UP.rotated(deg_to_rad(float(degree))))
+	return _clear[degree]
 
 
-func _compute_vision_smooth() -> void:
-	var params: Dictionary = _get_cone_visual_params()
-	var v_fov: float  = params["fov"]
-	var visual_facing_deg := wrapf(rad_to_deg(vision_angle), 0.0, 360.0)  ## CONE-ANGLE-01
-
-	var points := PackedVector2Array()
-	var colors  := PackedColorArray()
-
-	points.append(Vector2.ZERO)
-	colors.append(COLOR_VISION_SMOOTH)
-
-	var full: float = (float(CONE_RANGE) - 0.5) * (float(params["range"]) / float(CONE_RANGE))   ## to the rim, in tiles
-	var steps := 32   ## smoother than 24
-	var half_fov := v_fov / 2.0
-
-	for i in range(steps + 1):
-		var t: float = float(i) / float(steps)
-		## Grid angle: -half_fov to +half_fov
-		var grid_ang_deg: float = visual_facing_deg + lerp(-half_fov, half_fov, t)
-		var grid_ang_rad: float = deg_to_rad(grid_ang_deg)
-
-		## Grid direction: 0=North uses atan2(dx, -dy), so:
-		## dx = sin(grid_ang_rad)
-		## dy = -cos(grid_ang_rad)
-		var gdx := sin(grid_ang_rad)
-		var gdy := -cos(grid_ang_rad)
-
-		## Check LOS along this ray — use the nearest blocked tile
-		var hw := 128.0
-		var hh := 64.0
-		var effective_range := 0.0
-
-		## Compute v_range in pixels for this specific direction
-		var max_iso_vec := Vector2((gdx - gdy) * full * hw, (gdx + gdy) * full * hh)
-		var max_dist := max_iso_vec.length()
-		effective_range = max_dist
-
-		for step in range(1, ceili(full + 0.5)):
-			var check_cell := cell + Vector2i(roundi(gdx * step), roundi(gdy * step))
-			if not can_see_cell(check_cell, _los_blocked_cells, _los_blocked_edges):
-				## Cut the visual range on this ray: stop at the edge (0.5 tiles away)
-				var cut_iso_vec := Vector2((gdx - gdy) * (float(step) - 0.5) * hw, (gdx + gdy) * (float(step) - 0.5) * hh)
-				effective_range = minf(cut_iso_vec.length(), max_dist)
-				break
-
-		var iso_dir := Vector2(gdx - gdy, (gdx + gdy) * 0.5).normalized()
-		points.append(iso_dir * effective_range)
-
-		var edge_color := COLOR_VISION_SMOOTH
-		edge_color.a = 0.0
-		colors.append(edge_color)
-
-	vision_smooth_ready.emit(points, colors)
+## Follows the line from cell to cell, over each edge it crosses.
+func _line_open(from: Vector2, way: Vector2) -> float:
+	var at := Vector2i(from.floor())
+	var step := Vector2i(1 if way.x > 0.0 else -1, 1 if way.y > 0.0 else -1)
+	var per_cell: Vector2 = Vector2(1.0 / maxf(absf(way.x), 0.000001), 1.0 / maxf(absf(way.y), 0.000001))
+	var into: Vector2 = from - Vector2(at)
+	var to_x: float = (1.0 - into.x if step.x > 0 else into.x) * per_cell.x
+	var to_y: float = (1.0 - into.y if step.y > 0 else into.y) * per_cell.y
+	while minf(to_x, to_y) < float(CONE_RANGE):
+		var gone: float = minf(to_x, to_y)
+		var next: Vector2i = at + (Vector2i(step.x, 0) if to_x < to_y else Vector2i(0, step.y))
+		if _los_blocked_cells.has(next) or _is_edge_blocked(at, next, _los_blocked_edges):
+			return gone
+		if to_x < to_y:
+			to_x += per_cell.x
+		else:
+			to_y += per_cell.y
+		at = next
+	return float(CONE_RANGE)
 
 
-## Asks the smooth cone to compute again, for a consumer that attaches after the last redraw.
-func refresh_vision_smooth() -> void:
-	_cone_dirty = true
+## The drawn beam's reach to its rim, in tiles, and its width, degrees: with his eyes up, what his state gives him, or with his eyes on the floor before him.
+func beam_size(on_the_floor: bool) -> Vector2:
+	var params: Dictionary = _cone_params_on_a_wall() if on_the_floor else _cone_params_by_state()
+	return Vector2(float(params["range"]) * (float(CONE_RANGE) - 0.5) / float(CONE_RANGE), float(params["fov"]))
 
 
 ## CHARACTER Part 7 — the enemy is the SAME figure in another faction's palette.

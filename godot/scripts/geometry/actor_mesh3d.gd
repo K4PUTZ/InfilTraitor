@@ -171,6 +171,15 @@ var _alert: float = 0.0                 ## how far into the alert stance the fig
 var _action: String = ""
 var _skeleton: Skeleton3D = null
 var _head_bone: int = -1
+## HIS EYES, read off the head as it is DRAWN (the clip and every layer on it) at the moment the skeleton is posed, so what hangs from them is never a frame behind (the vision beam; Director,
+## 2026-12-23: *"dar um peg no cone [...] pra ele ficar vinculado diretamente aos olhos"*). Read only once somebody asks (`follow_eyes`), and only while he is drawn. `eyes_at`: where they are,
+## in the world, INF until then; `eyes_yaw`: the way they look, a grid angle in radians as `GuardEnemy.vision_angle`, NAN until then; `eyes_down`: how far below the level, radians.
+signal eyes_moved
+var eyes_at := Vector3.INF
+var eyes_yaw: float = NAN
+var eyes_down: float = 0.0
+const EYES_BEARING_MIN: float = 0.2   ## looking straight down (or up) they have no bearing: below this much of it they keep the last
+var _face_in_head := Basis.IDENTITY   ## the face in the head bone's own axes: +Z the way it looks, +Y the crown
 var _stand_y: float = NAN            ## the height the feet rest at now (eased toward `Board3DLive.stand_height`)
 var _yaw: float = 0.0                ## the body's yaw toward its grid facing (the head's clamp is relative to it)
 var _front_yaw: float = 0.0          ## added to `_yaw` on the model (`TripoFigure.FRONT_YAW`: its front is +Z)
@@ -492,6 +501,8 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	TripoFigureRef.hide_pieces(_body, false)
 	_skeleton = skeletons[0] as Skeleton3D
 	_head_bone = TripoFigureRef.find_bone(_skeleton, "Head")
+	if _head_bone >= 0:
+		_face_in_head = _skeleton.get_bone_global_rest(_head_bone).basis.orthonormalized().inverse()   ## at rest the figure looks level along its front, +Z
 	_lib = lib
 	_rig_key = "%s/%x" % [figure, hash(_skeleton.get_concatenated_bone_names())]
 	_coat = TripoFigureRef.coat_of(_body)
@@ -1452,6 +1463,8 @@ func _sync() -> void:
 	visible = parent == null or (parent is CanvasItem and (parent as CanvasItem).is_visible_in_tree())
 	if not visible:
 		_unseen = true
+		eyes_at = Vector3.INF
+		eyes_yaw = NAN
 		return
 	## The pose node sits at its actor's origin, so the actor's 2D position IS where the feet are.
 	position = _board.call("ground_point", (parent as Node2D).global_position)
@@ -1551,16 +1564,23 @@ func chest_global() -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(chest).origin if chest >= 0 else Vector3.INF
 
 
-## Where this figure's EYES are, in world space, or `Vector3.INF` when the rig has no head bone (the vision beam starts
-## here). Read from the posed head, so a crouch, a fall and every body's own height move it. `forward` is the direction
-## the head looks, flat on the ground.
-func eye_position(forward: Vector3) -> Vector3:
-	if _skeleton == null or _head_bone < 0:
-		return Vector3.INF
-	var to_world: Transform3D = _skeleton.global_transform
-	var head: Vector3 = to_world * _skeleton.get_bone_global_pose(_head_bone).origin
-	## The head bone sits at the base of the skull: the eyes are a little above it and at the front of the face.
-	return head + Vector3.UP * EYE_ABOVE_HEAD_BONE + forward * EYE_AHEAD_OF_HEAD_BONE
+## From now on his eyes are read (`eyes_at`, `eyes_yaw`, `eyes_down`, `eyes_moved`).
+func follow_eyes() -> void:
+	if _skeleton != null and _head_bone >= 0 and not _skeleton.skeleton_updated.is_connected(_read_eyes):
+		_skeleton.skeleton_updated.connect(_read_eyes)
+
+
+## The skeleton has just been posed, every modifier on it included (only here: right after, Godot puts the unmodified pose back).
+func _read_eyes() -> void:
+	if not visible:
+		return
+	var head: Transform3D = _skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone)
+	var face: Basis = head.basis.orthonormalized() * _face_in_head
+	eyes_at = head.origin + face.y * EYE_ABOVE_HEAD_BONE + face.z * EYE_AHEAD_OF_HEAD_BONE   ## the bone sits at the base of the skull
+	if is_nan(eyes_yaw) or Vector2(face.z.x, face.z.z).length() > EYES_BEARING_MIN:
+		eyes_yaw = atan2(face.z.x, -face.z.z)
+	eyes_down = -asin(clampf(face.z.y, -1.0, 1.0))
+	eyes_moved.emit()
 
 
 ## The yaw that turns the rig's front (its local -Z: the toes and the knee pole) toward a BASE grid direction. Grid x is

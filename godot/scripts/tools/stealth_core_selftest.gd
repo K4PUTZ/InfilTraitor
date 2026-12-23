@@ -9,6 +9,8 @@
 ##  4. TurnController._apply_tic_result: gain x 0.4 when seen, the per-state decay when not, the noise bonus, the three
 ##     thresholds and the alert meter (gain 45 of 100, capped, the alarm at the cap).
 ##  5. GuardEnemy's FSM: escalation only, the timers, tick_state's de-escalation, hearing.
+##  6. A guard who leans on a wall (2026-12-23): he looks where it has him facing, two tiles, half as sure; it is decided
+##     and held by the turn; an alarm leaves him facing the room, whole; a step or the end of it, as he was.
 ##
 ## Run: python3 tools/persistent/run_selftests.py --only stealth_core (a SCENE selftest: `TurnController` reads the
 ## `Telemetry` autoload, which only a scene run registers).
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_tic()
 	_apply_tic_result()
 	_fsm()
+	_lean()
 	if _failures == 0:
 		print("\n[SUCCESS] STEALTH-CORE SELFTEST PASS — all checks")
 		get_tree().quit(0)
@@ -229,3 +232,74 @@ func _fsm() -> void:
 	_check(l.state == GuardEnemy.STATE_SUSPICIOUS and l.state_timer == 3 and l.last_known_agent_cell == Vector2i(4, 4),
 		"a loud noise (0.6): SUSPICIOUS, timer 3, and the guard knows where")
 	l.free()
+
+
+## What `guard` would notice at `cell`, 0 when it is out of his sight.
+func _notices(guard: GuardEnemy, cell: Vector2i) -> float:
+	var seen: Dictionary = guard.evaluate_detection(cell)
+	return float(seen.get("final_prob", 0.0)) if bool(seen["visible"]) else 0.0
+
+
+## A guard at his post, (5, 5), who faces north, a wall there.
+func _posted() -> GuardEnemy:
+	var g := GuardEnemy.new()
+	g.setup(Vector2.ZERO, "guard_1", [Vector2i(5, 5), Vector2i(5, 5)] as Array[Vector2i])
+	return g
+
+
+func _lean() -> void:
+	print("[6] Leaning on a wall")
+	var north: Array[Vector2i] = [Vector2i.UP]
+	var none: Array[Vector2i] = []
+	var alone: Callable = func(_cell: Vector2i) -> bool: return false
+	var g: GuardEnemy = _posted()
+	var sure: float = _notices(g, Vector2i(5, 3))
+	_check(sure > 0.0 and _notices(g, Vector2i(5, 2)) > 0.0 and _notices(g, Vector2i(5, 7)) == 0.0, "on his feet: three tiles the way he faces, nothing behind")
+	g.lean_on(north, alone, 2)
+	_check(g.is_leaning() and g.lean_step == Vector2i.DOWN and g.facing == Vector2i.UP, "his back on the wall: it has him facing away from it, and he keeps in mind where he was looking")
+	_check(_near(_notices(g, Vector2i(5, 7)), sure * g.LEAN_NOTICE), "two tiles in front of him, %.2f as sure" % g.LEAN_NOTICE)
+	_check(_notices(g, Vector2i(5, 6)) > 0.0 and _notices(g, Vector2i(5, 8)) == 0.0 and _notices(g, Vector2i(6, 6)) == 0.0 and _notices(g, Vector2i(5, 3)) == 0.0,
+		"not the third, not beside them, and nothing where he was looking")
+	g._do_idle_behavior()
+	g.settle(north, alone)
+	_check(g.is_leaning() and g.facing == Vector2i.UP, "the player's next turn: there still")
+	g.settle(north, alone)
+	_check(not g.is_leaning() and g.facing == Vector2i.UP and _near(_notices(g, Vector2i(5, 3)), sure), "and after the two he was given, on his feet, facing where he was")
+	g.lean_on(north, alone, 3)
+	g._enter_state(GuardEnemy.STATE_SUSPICIOUS)
+	_check(not g.is_leaning() and g.facing == Vector2i.DOWN and _near(g.facing_angle_deg, 180.0) and _notices(g, Vector2i(5, 11)) > 0.0, "alarmed: off the wall, facing the room with all his sight")
+	for turn in range(20):
+		g.settle(north, alone)
+	_check(not g.is_leaning(), "and none leans while something worries him")
+	g.free()
+	var gone: GuardEnemy = _posted()
+	gone.lean_on(north, alone, 3)
+	gone.settle(none, alone)
+	_check(not gone.is_leaning(), "the wall is gone: he is off it")
+	for turn in range(20):
+		gone.settle(none, alone)
+	_check(not gone.is_leaning(), "and none leans where there is no wall")
+	gone.knocked_out = false
+	gone.lean_on(north, alone, 3)
+	gone.knocked_out = true
+	_check(not gone.is_leaning() and gone.facing == Vector2i.DOWN, "knocked out where he leaned: he falls as the wall had him facing")
+	gone.free()
+	## how often he does it by himself, and that a neighbour is who a shoulder on the wall is for
+	var again: Array = []
+	for run in range(2):
+		var h: GuardEnemy = _posted()
+		var turns: int = 0
+		var sides: int = 0
+		var log_line: String = ""
+		for turn in range(120):
+			h.settle(north, func(cell: Vector2i) -> bool: return cell == Vector2i(4, 5))
+			turns += 1 if h.is_leaning() else 0
+			sides += 1 if h.lean_side else 0
+			log_line += "s" if h.lean_side else ("b" if h.is_leaning() else ".")
+			if h.lean_side and h.lean_step != Vector2i.LEFT:
+				log_line += "?"
+		again.append(log_line)
+		if run == 0:
+			_check(turns > 24 and turns < 72 and sides > 0 and sides < turns and not log_line.contains("?"), "of 120 turns at his post he leans %d, %d of them on a shoulder, to whoever stands beside him" % [turns, sides])
+		h.free()
+	_check(again[0] == again[1], "the same guard, the same habits, every run")

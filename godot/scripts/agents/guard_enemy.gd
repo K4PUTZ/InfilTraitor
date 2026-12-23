@@ -83,6 +83,7 @@ var _cone_drawn_angle: float = INF
 var _cone_drawn_facing: float = INF
 var _cone_drawn_cell: Vector2i = Vector2i(-99999, -99999)
 var _cone_drawn_state: String = ""
+var _cone_drawn_lean: Vector2i = Vector2i.ZERO
 var _cone_drawn_los: Vector3i = Vector3i(-1, -1, -1)
 ## Bumped by `set_los_data()`. The dictionary SIZES ride along in the key too, in
 ## case a caller mutates the same dictionaries in place instead of passing new ones.
@@ -107,6 +108,7 @@ var knocked_out: bool = false:
 	set(value):
 		knocked_out = value
 		if value:
+			leave_wall(true)
 			_aim_at(INVALID_CELL)
 var cell: Vector2i = Vector2i.ZERO
 var patrol_route: Array[Vector2i] = []
@@ -141,6 +143,24 @@ const LOOK_RAD_S: float = 1.7
 ## (AI_MASTER_PLAN, the redraw contract), and `VisionCone3D` eases between the two.
 const LOOK_REDRAW_EPS: float = 0.015
 const LOOK_CROSSING_EPS: float = 0.1
+## LEANING ON A WALL (Director, 2026-12-21, and its eyes, 2026-12-23: *"Quem encosta olha pra onde estiver a cabeça virada. [...] estarão relaxados, então a visão vai ficar pequena, e mais
+## focada no chão, dando oportunidade de passar despercebido"*). It is decided as the player's turn starts (`settle`) and holds all through it, so what he sees never depends on
+## the moment and the opening lasts as long as the player thinks. `lean_step`: the BASE grid step the wall has him facing, ZERO = he does not lean. `lean_side`: a shoulder on it,
+## to whoever stands beside him, else his back. The figure goes there and comes back by itself (`ActorMesh3D`, `WallVisit`).
+var lean_step: Vector2i = Vector2i.ZERO
+var lean_side: bool = false
+var _lean_wall: Vector2i = Vector2i.ZERO   ## the step to the wall he leans on
+var _lean_turns: int = 0
+## How often: one card of `LEAN_DECK` in so many of the player's turns (`IdleActs`: every card once before any twice). How long: a guard at his post stays for `LEAN_TURNS` of them; one on
+## his round, until he walks on. GAMEPLAY's to tune, with the three below.
+const LEAN_CARD := "lean"
+var LEAN_DECK: PackedStringArray = [LEAN_CARD, "stand", "stand_2", "stand_3"]
+var LEAN_TURNS := Vector2i(2, 3)
+var LEAN_REACH: float = 0.25       ## of the whole reach (2 tiles of 8), where a calm patrol has `RELAXED_REACH` (3)
+var LEAN_FOV_DEG: float = 60.0     ## and the sector, where a guard on his feet has `fov_degrees`
+var LEAN_NOTICE: float = 0.5       ## his eyes are on the floor: what he would notice there, he notices this much of
+var _habits: IdleActs = null
+var _habit_rng := RandomNumberGenerator.new()   ## its own, as `_look_rng`: the same guard has the same habits in every run
 var _look: float = 0.0
 var _look_to: float = 0.0
 var _look_stay: float = 0.0
@@ -299,6 +319,11 @@ func _process(delta: float) -> void:
 	if pose != null:
 		pose.alert = state != STATE_PATROL and not knocked_out
 	var target_vision := body_angle + _look_about(delta)
+	var visiting: float = pose.figure().visit_heading() if pose != null and pose.figure() != null else NAN
+	if not is_nan(visiting):
+		target_vision = visiting   ## on his way to a wall, on it, or on his way back: he looks where his body is turned
+	elif is_leaning():
+		target_vision = deg_to_rad(sight_angle_deg())
 	if aim_cell != INVALID_CELL or attention.active():
 		var grid_delta: Vector2i = (aim_cell if aim_cell != INVALID_CELL else attention.target_cell) - cell
 		if grid_delta != Vector2i.ZERO:
@@ -358,12 +383,13 @@ func _cone_inputs_changed() -> bool:
 	if absf(angle_difference(_cone_drawn_angle, vision_angle)) <= eps \
 			and _cone_drawn_facing == facing_angle_deg \
 			and _cone_drawn_cell == cell and _cone_drawn_state == state \
-			and _cone_drawn_los == los_key:
+			and _cone_drawn_lean == lean_step and _cone_drawn_los == los_key:
 		return false
 	_cone_drawn_angle = vision_angle
 	_cone_drawn_facing = facing_angle_deg
 	_cone_drawn_cell = cell
 	_cone_drawn_state = state
+	_cone_drawn_lean = lean_step
 	_cone_drawn_los = los_key
 	return true
 
@@ -377,6 +403,7 @@ func setup(
 	visual_offset = offset
 	enemy_id = id
 	_look_rng.seed = hash(id)
+	_habit_rng.seed = hash(id + "_habits")
 	patrol_route = route.duplicate()
 	if patrol_route.is_empty():
 		patrol_route = [Vector2i.ZERO]
@@ -416,15 +443,97 @@ func reset_to_route_start() -> void:
 	patrol_index = 0
 	cell = patrol_route[patrol_index]
 	position = _cell_to_world(cell)
+	leave_wall(false)
 	_aim_at(INVALID_CELL)
 	_set_facing_from_route()
 	_update_facing_angle()
 	queue_redraw()
 
 
-## How far he detects now, in tiles: all of `fov_range` on the alert, RELAXED_REACH of it at ease.
+## How far he detects now, in tiles: all of `fov_range` on the alert, RELAXED_REACH of it at ease, LEAN_REACH while he leans on a wall.
 func detection_range() -> int:
+	if is_leaning():
+		return roundi(float(fov_range) * LEAN_REACH)
 	return fov_range if state != STATE_PATROL else roundi(float(fov_range) * RELAXED_REACH)
+
+
+## The middle of the sector he detects in (a grid angle, degrees): the way he faces, or the way a wall has him facing.
+func sight_angle_deg() -> float:
+	return rad_to_deg(atan2(float(lean_step.x), float(-lean_step.y))) if is_leaning() else facing_angle_deg
+
+
+func sight_fov_deg() -> float:
+	return LEAN_FOV_DEG if is_leaning() else fov_degrees
+
+
+func is_leaning() -> bool:
+	return lean_step != Vector2i.ZERO
+
+
+## What he does with himself while the player thinks, asked as each of the player's turns starts: a calm guard with a wall at his side (`walls`: the steps to those that would hold him,
+## `Room.leaning_walls`) leans on it now and then. `taken`: whether somebody stands on a cell, for the shoulder on the wall is for talking to him.
+func settle(walls: Array[Vector2i], taken: Callable) -> void:
+	if is_leaning():
+		_lean_turns -= 1
+		if _lean_turns <= 0 or not walls.has(_lean_wall) or lean_side and not bool(taken.call(cell + lean_step)):
+			leave_wall(false)
+		return
+	if state != STATE_PATROL or knocked_out or walls.is_empty() or DevFlag.on("FREEZE_IDLE"):
+		return
+	if _habits == null:
+		_habits = IdleActs.new(LEAN_DECK)
+	if _habits.next(_habit_rng) == LEAN_CARD or DevFlag.value("IDLE_WALL_POSE") != "":
+		lean_on(walls, taken, _habit_rng.randi_range(LEAN_TURNS.x, LEAN_TURNS.y))
+
+
+## He leans on one of `walls` for `turns` of the player's: his back on it, or, now and then when somebody stands beside him along it, a shoulder, facing him.
+func lean_on(walls: Array[Vector2i], taken: Callable, turns: int) -> void:
+	var picks: Array = []   ## [the step to the wall, the step he faces, a shoulder on it]
+	for wall: Vector2i in walls:
+		picks.append([wall, -wall, false])
+		picks.append([wall, -wall, false])
+		var along := Vector2i(wall.y, -wall.x)   ## with the wall on his right
+		if bool(taken.call(cell + along)):
+			picks.append([wall, along, true])
+	var forced: String = DevFlag.value("IDLE_WALL_POSE")
+	if forced != "":   ## the bench: that pose, when this cell can take it
+		var only: Array = picks.filter(func(p: Array) -> bool: return bool(p[2]) == (forced == "side"))
+		picks = only if not only.is_empty() else picks
+	if picks.is_empty():
+		return
+	var pick: Array = picks[_habit_rng.randi() % picks.size()]
+	_lean_wall = pick[0]
+	lean_step = pick[1]
+	lean_side = pick[2]
+	_lean_turns = turns
+	_lean_changed()
+
+
+## He comes off the wall. `as_he_faces`: something took him from it (an alarm, a blow) and he stays the way it had him facing; else he turns back to where he was looking.
+func leave_wall(as_he_faces: bool) -> void:
+	if not is_leaning():
+		return
+	if as_he_faces:
+		facing = lean_step
+	lean_step = Vector2i.ZERO
+	lean_side = false
+	_lean_turns = 0
+	if as_he_faces:
+		_update_facing_angle()
+	_lean_changed()
+
+
+func _lean_changed() -> void:
+	if pose != null:
+		pose.lean_step = lean_step
+		pose.lean_side = lean_side
+	_tiles_dirty = true
+	_cone_dirty = true
+
+
+## How far the drawn cone looks at the floor instead of ahead, 0..1 (`VisionCone3D`).
+func sight_drop() -> float:
+	return 1.0 if is_leaning() else 0.0
 
 
 func evaluate_detection(
@@ -446,8 +555,8 @@ func evaluate_detection(
 		return {"visible": false, "severity": 0}
 
 	var to_target_angle := rad_to_deg(atan2(float(delta.x), float(-delta.y)))
-	var angle_diff := wrapf(to_target_angle - facing_angle_deg, -180.0, 180.0)
-	var half_fov := fov_degrees / 2.0
+	var angle_diff := wrapf(to_target_angle - sight_angle_deg(), -180.0, 180.0)
+	var half_fov := sight_fov_deg() / 2.0
 	if absf(angle_diff) > half_fov:
 		return {"visible": false, "severity": 0}
 
@@ -466,6 +575,8 @@ func evaluate_detection(
 	var lateral_mult := FOV_LATERAL_FALLOFF[lateral_idx]
 
 	var final_prob := base_prob * lateral_mult
+	if is_leaning():
+		final_prob *= LEAN_NOTICE
 
 	## Shadows
 	if _shadow_tiles.has(player_cell):
@@ -568,6 +679,7 @@ func _step_next() -> void:
 		queue_redraw()
 		return
 
+	leave_wall(false)
 	var next_cell: Vector2i = _path_queue.pop_front()
 	var previous_cell: Vector2i = cell
 	cell = next_cell
@@ -695,6 +807,8 @@ static func _prob_to_color(prob: float, alpha_mult: float = 1.0) -> Color:
 ## The visual cone is intentionally smaller than the real detection cone:
 ## the player sees less than the guard perceives, creating a margin of hidden risk. `range` is in tiles, the rim half a tile short of it.
 func _get_cone_visual_params() -> Dictionary:
+	if is_leaning():
+		return {"range": CONE_RANGE * LEAN_REACH, "fov": LEAN_FOV_DEG - 10.0, "alpha": 0.4, "prob_mult": 0.55 * LEAN_NOTICE}
 	match state:
 		STATE_PATROL:
 			return {"range": CONE_RANGE * RELAXED_REACH, "fov": 70.0, "alpha": 0.4, "prob_mult": 0.55}
@@ -715,7 +829,7 @@ func _get_cone_tiles(p_range: int = -1, p_fov: float = -1, p_facing_deg: float =
 	var params       := _get_cone_visual_params()
 	var vis_range: int   = p_range if p_range > 0 else roundi(float(params["range"]))
 	var vis_fov: float   = p_fov if p_fov > 0 else float(params["fov"])
-	var vis_facing: float = p_facing_deg if p_facing_deg >= 0 else facing_angle_deg
+	var vis_facing: float = p_facing_deg if p_facing_deg >= 0 else sight_angle_deg()
 
 	var prob_mult: float = params["prob_mult"]
 	var half_fov := vis_fov / 2.0
@@ -858,6 +972,7 @@ func can_see_cell(target_cell: Vector2i, blocked_cells: Dictionary, blocked_edge
 func _enter_state(new_state: String) -> void:
 	state = new_state
 	if new_state != STATE_PATROL:
+		leave_wall(true)
 		idle_turns_remaining = 0
 		_is_rotating = false
 
@@ -1066,7 +1181,7 @@ func tick_state() -> void:
 
 
 func _do_idle_behavior() -> void:
-	if state != STATE_PATROL:
+	if state != STATE_PATROL or is_leaning():
 		return
 
 	## If already rotating, advance 45° toward the destination
@@ -1215,7 +1330,7 @@ func _draw_vision_tiles_body() -> void:
 	var visual_facing_deg := wrapf(rad_to_deg(vision_angle), 0.0, 360.0)
 
 	var alpha_mult: float = params["alpha"]
-	var cone_tiles  := _get_cone_tiles(roundi(float(params["range"])), fov_degrees, visual_facing_deg)
+	var cone_tiles  := _get_cone_tiles(roundi(float(params["range"])), sight_fov_deg(), visual_facing_deg)
 
 	## Dimensions of the full isometric diamond (256px horizontal base)
 	var hw := 128.0   ## horizontal half-width
@@ -1360,6 +1475,7 @@ func attach_pose(p_room: Node) -> bool:
 		return false
 	pose = s
 	pose.face_direction(facing)
+	_lean_changed()
 	return true
 
 
@@ -1413,9 +1529,9 @@ func set_board3d(board: Node3D) -> void:
 func _update_detection_label() -> void:
 	if not is_instance_valid(_detection_label) or not is_instance_valid(_board):
 		return
-	var show: bool = dev_vision and detection > 0.0 and is_visible_in_tree()
-	_detection_label.visible = show
-	if not show:
+	var shown: bool = dev_vision and detection > 0.0 and is_visible_in_tree()
+	_detection_label.visible = shown
+	if not shown:
 		return
 	var fill: Color
 	if detection <= 0.35:

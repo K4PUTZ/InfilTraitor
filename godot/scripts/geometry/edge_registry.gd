@@ -123,6 +123,14 @@ func glass_edge_keys() -> Dictionary:
 	return out
 
 
+## Whether an actor in `gu` may lean on what stands between it and `beyond` (Director, 2026-12-21: any wall; 2026-12-23: not cloth or cardboard, which stop a body and hold nobody up;
+## never glass): a wall, a divider or the side of a solid block, that starts on the floor and has its face in `gu` itself, where the poses have it (`ActorMesh3D.WALL_FACE_GU`; a one-layer
+## wall may stand on the far side of the edge).
+func holds_who_leans(gu: Vector2i, beyond: Vector2i) -> bool:
+	var edge: Edge = get_edge(Edge.between(gu, beyond).id)
+	return edge != null and edge.start_storey == 0 and edge.occupies_cell(gu) and not GlassMaterials.is_glass(edge.material) and not SoftSheetPresets.has(edge.material)
+
+
 ## GLASS G-D16 / V-C — the glass edges a ROUND STOPS AT, keyed like the above,
 ## value = pane_id. INDESTRUCTIBLE members only (the control-interface screens):
 ## *"trinca mas o tiro para"*.

@@ -4,7 +4,7 @@
  "id": "WALL_LAB",
  "meta": {
   "title": "Wall Lab",
-  "description": "Six guards in a row along a wall, both figures, three with a pistol (it goes to the holster and leaves the hands free) and three with a long gun: the bench for the guards' visit to a wall (the quarter turns, the lean, the way back). Dev fixture, not a level."
+  "description": "Six guards in a row along a wall, both figures, three with a pistol (it goes to the holster and leaves the hands free) and three with a long gun: the bench for the guards' visit to a wall (the turns on the spot, a quarter and a half, the lean, the way back) and for what they see from there. Dev fixture, not a level."
  },
  "sections": {
   "board": {
@@ -219,6 +219,31 @@
        "hold": 1100
       }
      ]
+    }
+   ],
+   "takes": [
+    {
+     "id": "wall_turns",
+     "profile": "engine",
+     "rail": "wall_close",
+     "steps": [
+      "view_mode dev",
+      "guard_face 3 180",
+      "guard_face 4 0",
+      "wait 1.5",
+      "guard_lean 3 2",
+      "guard_lean 4 1",
+      "wait 7.0",
+      "end_turn",
+      "wait 5.0",
+      "end_turn",
+      "wait 5.0"
+     ],
+     "at_key": 0,
+     "after_hold": 20,
+     "length": 1100,
+     "seed": 1,
+     "note": "ENEMIES §12.22 (2026-12-23): two guards lean on the wall, for two of the player's turns and for one, the vision drawn: small and on the floor while they are there. One faces the room, the other the wall, so he makes the half turn both ways."
     }
    ]
   }

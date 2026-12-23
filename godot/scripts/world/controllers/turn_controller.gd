@@ -143,12 +143,27 @@ func _on_player_turn_started() -> void:
 		return
 	# Dummy call to update vision data
 	_update_guard_los_data()
+	_settle_guards()
 	if _peek_active:
 		_peek_timer -= 1
 		if _peek_timer <= 0:
 			_peek_active = false
 			if _fow_controller != null:
 				_fow_controller.reset_peek_reveals()
+
+
+## What each guard does with himself while the player thinks (`GuardEnemy.settle`: a wall at his side is there to lean on).
+func _settle_guards() -> void:
+	if room == null or not room.has_method("leaning_walls"):
+		return
+	var cells: Array[Vector2i] = []
+	for guard in _guards:
+		if is_instance_valid(guard):
+			cells.append(guard.cell)
+	var walls: Dictionary = room.leaning_walls(cells)
+	for guard in _guards:
+		if is_instance_valid(guard):
+			guard.settle(walls[guard.cell], room.cell_occupied_by_other.bind(guard))
 
 
 func _on_enemy_phase_started() -> void:

@@ -114,7 +114,9 @@ const CLIP_FILE := "res://ASSETS/ANIMATIONS/sequences/%s/%s.json"
 ## THE STOPS (2026-11-14): run -> idle, one per foot (`pose_lab.py`'s `run_stop_new`). A footed clip names the clip it LEAVES too ("prev", at its frame
 ## "prev_frame" of 24 fps) when it starts from one: its Hips are matched to that clip at the first frame as to the next at the last, the difference spread
 ## across. "next_frame" overrides the JSON's `run_frame` (a stop hands over to the idle's frame 90, the frame every idle passage is authored on).
-const TURN_CLIPS: PackedStringArray = ["turn_right", "turn_left"]   ## a quarter on the spot, a small step of each foot (`step_turn.gd`), its angle in the meta `turn_deg`
+## Turns on the spot, a small step of each foot (`step_turn.gd`), the angle in the meta `turn_deg`: a quarter (corners, square rounds) and half a turn at once, the feet wider and with more
+## intent (to go back the way he came; Director, 2026-12-23).
+const TURN_CLIPS: PackedStringArray = ["turn_right", "turn_left", "half_turn_right", "half_turn_left"]
 const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},

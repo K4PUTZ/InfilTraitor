@@ -971,6 +971,7 @@ func scenario_guard_back(index: String) -> bool:
 		push_error("[Room] scenario_guard_back: no guard #%s or no agent" % index)
 		return false
 	var guard = room._guards[i]
+	guard.leave_wall(false)
 	var d: Vector2i = guard.cell - room.agent.cell
 	guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
 	guard.pose.face_direction(d)
@@ -994,6 +995,7 @@ func scenario_guard_face(index: int, degrees: float) -> bool:
 		push_error("[Room] scenario_guard_face: no guard #%d" % index)
 		return false
 	var guard = room._guards[index]
+	guard.leave_wall(false)
 	guard.facing_angle_deg = wrapf(degrees, 0.0, 360.0)
 	var rad: float = deg_to_rad(degrees)
 	guard.pose.face_direction(Vector2i(roundi(sin(rad)), roundi(-cos(rad))))
@@ -1007,6 +1009,21 @@ func scenario_guard_state(index: int, state_name: String) -> bool:
 		return false
 	room._guards[index]._enter_state(state_name)
 	return true
+
+
+## Scenario step `guard_lean <i> <turns>`: guard <i> leans on a wall of his cell for so many of the player's turns (`GuardEnemy.lean_on`), or, at 0, comes off it.
+func scenario_guard_lean(index: int, turns: int) -> bool:
+	if index < 0 or index >= room._guards.size() or not is_instance_valid(room._guards[index]):
+		push_error("[Room] scenario_guard_lean: no guard #%d" % index)
+		return false
+	var guard = room._guards[index]
+	if turns <= 0:
+		guard.leave_wall(false)
+		return true
+	guard.lean_on(room.leaning_walls([guard.cell] as Array[Vector2i])[guard.cell], room.cell_occupied_by_other.bind(guard), turns)
+	if not guard.is_leaning():
+		push_error("[Room] scenario_guard_lean: guard #%d has no wall to lean on at %s" % [index, guard.cell])
+	return guard.is_leaning()
 
 
 ## Scenario step `swing <weak|strong>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).

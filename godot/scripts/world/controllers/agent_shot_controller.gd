@@ -667,6 +667,7 @@ func swing_at(guard_index: int, strong: bool, fall: int = 0) -> bool:
 		push_error("[AgentShotController] swing_at: guard %d is not beside the agent (%s from %s)" % [guard_index, guard.cell, agent.cell])
 		return false
 	_turn_to(guard)
+	guard.leave_wall(true)   ## struck where he leaned, he faces as the wall had him facing
 	## Does he face the blow? Then his arm goes up: a weak one lands on it (the Agent swings lower), a strong one goes over it.
 	var facing := Vector2(sin(deg_to_rad(guard.facing_angle_deg)), -cos(deg_to_rad(guard.facing_angle_deg)))
 	var front: bool = facing.dot(Vector2(-d)) > 0.5

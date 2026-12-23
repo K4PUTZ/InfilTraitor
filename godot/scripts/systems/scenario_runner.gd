@@ -113,7 +113,7 @@ const ARITY: Dictionary = {
 	"framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1,
 	"mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0,
 	"probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1,
-	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
+	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
 	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2,
 	"skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1,
 }
@@ -293,6 +293,11 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 				return "guard_state takes a guard index >= 0 and patrol, suspicious, alert, chase or search"
 			step["index"] = int(arg)
 			step["state"] = tokens[2]
+		"guard_lean":
+			if not arg.is_valid_int() or int(arg) < 0 or not tokens[2].is_valid_int() or int(tokens[2]) < 0:
+				return "guard_lean takes a guard index >= 0 and a number of turns (0: off the wall)"
+			step["index"] = int(arg)
+			step["turns"] = int(tokens[2])
 		"place_guard":
 			if not arg.is_valid_int() or int(arg) < 0:
 				return "place_guard takes a guard index >= 0 and a cell x,y"
@@ -602,6 +607,9 @@ func _execute(room: Node, step: Dictionary) -> bool:
 		"guard_state":
 			if not bool(steps.call("scenario_guard_state", int(step["index"]), str(step["state"]))):
 				return _fail(step, "guard_state failed")
+		"guard_lean":
+			if not bool(steps.call("scenario_guard_lean", int(step["index"]), int(step["turns"]))):
+				return _fail(step, "guard_lean failed")
 		"place_guard":
 			if not steps.has_method("scenario_place_guard"):
 				return _fail(step, "ScenarioSteps has no scenario_place_guard()")

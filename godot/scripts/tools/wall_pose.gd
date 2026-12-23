@@ -26,16 +26,17 @@ const THUG_BODIES: Dictionary = {"male": "_pool_biker_male", "female": "_pool_bi
 
 ## Lengths are the 1 m figure's, angles degrees. `hips`: the pelvis tucked under (tipped back against the chest), turned to the left, its left side up. `leg`: how straight the leg that bears is (1 = as the idle's). `free`: what
 ## the other foot does: "stand" (flat where it is), "cross" (in front of the other leg, on its toes: `foot` its ball from the other ankle, `turn` and `heel` its own), "sole" (flat on the wall
-## behind, `foot` its height). `arms`: crossed / pockets / none (left to the carry layer that holds the weapon relaxed). `look`: the head, down and to the left.
+## behind, `foot` its height). `arms`: crossed / pockets / none (left to the carry layer that holds the weapon relaxed). `look`: the head, down and to the left: he is at ease, his eyes on the
+## floor in front of him (Director, 2026-12-23; `GuardEnemy.LEAN_REACH`).
 const POSES: Dictionary = {
-	"back": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "crossed", "look": Vector2(4.0, 0.0)},
-	"back_foot": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "crossed", "look": Vector2(2.0, 0.0)},
-	"back_pockets": {"wall": "back", "hips": Vector3(7.0, 0.0, 0.0), "leg": 0.996, "free": "stand", "arms": "pockets", "look": Vector2(5.0, 0.0)},
-	"side": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "pockets", "look": Vector2(3.0, 0.0)},
+	"back": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "crossed", "look": Vector2(18.0, 0.0)},
+	"back_foot": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "crossed", "look": Vector2(16.0, 0.0)},
+	"back_pockets": {"wall": "back", "hips": Vector3(7.0, 0.0, 0.0), "leg": 0.996, "free": "stand", "arms": "pockets", "look": Vector2(20.0, 0.0)},
+	"side": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "pockets", "look": Vector2(12.0, 0.0)},
 	## For whoever carries a long gun (Director, 2026-12-21): the same stance, the arms left to the carry layer.
-	"back_armed": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(4.0, 0.0)},
-	"back_foot_armed": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "none", "look": Vector2(2.0, 0.0)},
-	"side_armed": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(3.0, 0.0)},
+	"back_armed": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(18.0, 0.0)},
+	"back_foot_armed": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "none", "look": Vector2(16.0, 0.0)},
+	"side_armed": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(12.0, 0.0)},
 }
 const SOLE_TO_ANKLE: float = 0.068
 const CARRIED := "carry_shotgun_sawed_off_two_low"   ## the hold both figures have

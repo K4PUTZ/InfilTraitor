@@ -5168,15 +5168,26 @@ func _on_agent_move_finished(_cell: Vector2i) -> void:
 ## Recomputed rather than cached because a pane can break mid-turn: this is called
 ## from `_refresh_tactical_state()`, which already runs after every agent move and
 ## at turn boundaries.
-## The steps (BASE grid, `ActorPose.STEPS`) from `cell` whose edge is a WALL: what an actor may lean on (a glass pane is not one). Empty = no wall to lean on.
-func wall_steps(cell: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var edges: Dictionary = _movement_edge_set()
-	var glass: Dictionary = _edge_registry.glass_edge_keys() if _edge_registry != null else {}
-	for step: Vector2i in ActorPose.STEPS:
-		var key: String = WallEdgeData.edge_key(cell, cell + step)
-		if edges.has(key) and not glass.has(key):
-			out.append(step)
+func _movement_edge_set() -> Dictionary:
+	if enemy_phase_controller == null:
+		return {}
+	if _edge_registry == null:
+		return enemy_phase_controller.build_blocked_edge_set(_current_blocked_edges)
+	return enemy_phase_controller.build_movement_edge_set(
+		_current_blocked_edges, _edge_registry.glass_edge_keys(), _edge_registry)
+
+
+## The steps (BASE grid, `ActorPose.STEPS`) from each of `cells` to a wall an actor may lean on (`EdgeRegistry.holds_who_leans`) that no blast has opened. {cell: Array[Vector2i]}, empty =
+## nothing to lean on there.
+func leaning_walls(cells: Array[Vector2i]) -> Dictionary:
+	var opened: Dictionary = _blast_opened_edge_keys()
+	var out: Dictionary = {}
+	for cell: Vector2i in cells:
+		var steps: Array[Vector2i] = []
+		for step: Vector2i in ActorPose.STEPS:
+			if _edge_registry != null and _edge_registry.holds_who_leans(cell, cell + step) and not opened.has(WallEdgeData.edge_key(cell, cell + step)):
+				steps.append(step)
+		out[cell] = steps
 	return out
 
 
@@ -5188,15 +5199,6 @@ func cell_occupied_by_other(cell: Vector2i, who: Node) -> bool:
 		if is_instance_valid(g) and g != who and g.cell == cell:
 			return true
 	return false
-
-
-func _movement_edge_set() -> Dictionary:
-	if enemy_phase_controller == null:
-		return {}
-	if _edge_registry == null:
-		return enemy_phase_controller.build_blocked_edge_set(_current_blocked_edges)
-	return enemy_phase_controller.build_movement_edge_set(
-		_current_blocked_edges, _edge_registry.glass_edge_keys(), _edge_registry)
 
 
 ## Every wall edge a blast has OPENED to a passage — a pane the round shattered, a

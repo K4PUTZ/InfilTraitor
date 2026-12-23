@@ -3,7 +3,8 @@
 ## grenade aim dome's LEDs). Until then it was a fan painted on the floor (RENDER3D R3D-4c).
 ##
 ## THE SHAPE: a flat top at eye height running forward, a lower face sloping from the eyes to the floor at the reach, and the
-## far end between them. It is depth-tested: walls cover it.
+## far end between them. It is depth-tested: walls cover it. A guard who leans on a wall looks at the floor (`GuardEnemy.sight_drop`):
+## the top comes down to it at the reach, the lower face nearer his feet, and the far end is the patch between the two.
 ##
 ## ONE AUTHORITY, appearance only. The reach, the field of view and the line-of-sight cuts are the guard's own polygon
 ## (`GuardEnemy._compute_vision_smooth`, published through `vision_smooth_ready`), so the states that already widen and
@@ -18,6 +19,8 @@ const GROUND_LIFT := 0.02
 const FALLBACK_EYE_HEIGHT := 0.9
 ## How fast the beam moves to a new reach and width (per second, exponential): ~0.35 s to open up on an alert.
 const EASE_RATE := 9.0
+## With his eyes on the floor: where the patch begins, as a share of the reach.
+const FLOOR_NEAR := 0.35
 ## How much each face shows.
 const TOP_SHOW := 0.8
 const BOTTOM_SHOW := 1.0
@@ -32,6 +35,7 @@ var _mesh: ArrayMesh = null
 ## The rim, guard-local 2D: what the guard published, and what is drawn (easing toward it).
 var _target := PackedVector2Array()
 var _shown := PackedVector2Array()
+var _drop: float = 0.0        ## how far his eyes are on the floor, easing toward the guard's
 var _built_eye := Vector3.INF
 var _built_origin := Vector2.INF
 
@@ -77,6 +81,10 @@ func _process(delta: float) -> void:
 				continue
 			_shown[i] = _target[i] if _shown[i].distance_to(_target[i]) < 0.5 else _shown[i].lerp(_target[i], k)
 			moved = true
+	var drop: float = _guard.call("sight_drop")
+	if not is_equal_approx(_drop, drop):
+		_drop = move_toward(lerpf(_drop, drop, 1.0 - exp(-EASE_RATE * delta)), drop, 0.001)
+		moved = true
 	var eye: Vector3 = _eye()
 	if moved or eye.distance_squared_to(_built_eye) > 0.000001 or _guard.global_position != _built_origin:
 		_build(eye)
@@ -109,15 +117,17 @@ func _build(eye: Vector3) -> void:
 	var level := PackedVector3Array()
 	for p: Vector2 in _shown:
 		var ground: Vector3 = (_board.call("ground_point", _built_origin + p) as Vector3) + Vector3.UP * GROUND_LIFT
+		level.append(Vector3(ground.x, lerpf(eye.y, ground.y, _drop), ground.z))
+		if _drop > 0.0:
+			ground = (_board.call("ground_point", _built_origin + p * lerpf(1.0, FLOOR_NEAR, _drop)) as Vector3) + Vector3.UP * GROUND_LIFT
 		foot.append(ground)
-		level.append(Vector3(ground.x, eye.y, ground.z))
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var shows := PackedVector2Array()
-	var add := func(v: Vector3, along: float, across: float, show: float, plane: int) -> void:
+	var add := func(v: Vector3, along: float, across: float, shown: float, plane: int) -> void:
 		vertices.append(v)
 		uvs.append(Vector2(along, across))
-		shows.append(Vector2(show, float(plane)))
+		shows.append(Vector2(shown, float(plane)))
 	for i: int in range(count - 1):
 		var a: float = float(i) / float(count - 1)
 		var b: float = float(i + 1) / float(count - 1)

@@ -64,6 +64,10 @@ var carry: bool = false
 ## A carried weapon is held ready, a long gun at the hip, a pistol in both hands pointing at the floor ahead, and the trunk turns with the eyes (a guard
 ## on the alert, 2026-12-19).
 var alert: bool = false
+## Leaning on a wall (a guard, `GuardEnemy.lean_step`): the BASE grid step he faces there, ZERO = he does not; `lean_side`: a shoulder on it, facing whoever stands beside him, else his
+## back. The mesh takes him there and brings him back (`WallVisit`).
+var lean_step: Vector2i = Vector2i.ZERO
+var lean_side: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)
@@ -156,19 +160,19 @@ func is_crouched() -> bool:
 	return _posture == "crouch"
 
 
-func set_posture_name(name: String) -> void:
-	if not POSTURES.has(name):
-		_warn_once("posture:" + name, "[ActorPose] no posture '%s' in the live rig — keeping '%s'" % [name, _posture])
+func set_posture_name(id: String) -> void:
+	if not POSTURES.has(id):
+		_warn_once("posture:" + id, "[ActorPose] no posture '%s' in the live rig — keeping '%s'" % [id, _posture])
 		return
-	_posture = name
+	_posture = id
 
 
-func set_grip(name: String) -> void:
-	if not GRIPS.has(name):
-		_warn_once("grip:" + name, "[ActorPose] no '%s' grip in the live rig — keeping '%s'. Add it to p2_grip_spike.GRIPS and re-run r3d_live_rig_export.py."
-			% [name, grip if grip != "" else "lowered"])
+func set_grip(id: String) -> void:
+	if not GRIPS.has(id):
+		_warn_once("grip:" + id, "[ActorPose] no '%s' grip in the live rig — keeping '%s'. Add it to p2_grip_spike.GRIPS and re-run r3d_live_rig_export.py."
+			% [id, grip if grip != "" else "lowered"])
 		return
-	grip = name
+	grip = id
 
 
 ## The long gun's shot stance (`SHOT_STANCES`: "hip" or "aimed"); an unknown one is refused loudly and the stance kept.
@@ -182,8 +186,8 @@ func set_shot_stance(stance: String) -> bool:
 
 ## Nothing to load any more: every grip the rig has is resident with it. Kept for the callers that warm a grip ahead of
 ## the click that shows it (W-LOAD-02).
-func preload_grip(name: String) -> bool:
-	return GRIPS.has(name)
+func preload_grip(id: String) -> bool:
+	return GRIPS.has(id)
 
 
 ## W-WEAPON-01 / HERITAGE T2 W1 — the HELD weapon, by its id (`weapons/<id>.json`). The rig holds it with the grip its
@@ -255,9 +259,9 @@ func figure() -> ActorMesh3D:
 ## Where the head is above the feet, in 2D canvas pixels on the N lattice: the live rig's head bone, asked of the mesh
 ## that draws this figure. ZERO when no mesh draws it (a headless selftest); the agent then falls back to HEAD_OFFSET.
 func head_offset_px() -> Vector2:
-	var figure: Variant = get_meta("figure3d") if has_meta("figure3d") else null
-	if figure != null and is_instance_valid(figure) and (figure as Object).has_method("head_offset_px"):
-		return (figure as Object).call("head_offset_px")
+	var drawn: Variant = get_meta("figure3d") if has_meta("figure3d") else null
+	if drawn != null and is_instance_valid(drawn) and (drawn as Object).has_method("head_offset_px"):
+		return (drawn as Object).call("head_offset_px")
 	return Vector2.ZERO
 
 
@@ -312,6 +316,8 @@ func mesh_state() -> Dictionary:
 		"turn_dir": turn_aim_dir,
 		"shot_dir": shot_aim_dir,
 		"launch": launch_elevation,
+		"lean": lean_step,
+		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}
 

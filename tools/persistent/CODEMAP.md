@@ -8,18 +8,18 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**368 scripts · 107148 lines total** (under `godot/scripts/`)
+**371 scripts · 108348 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, tripo_figure.gd, tripo_pose_kit.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
-- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd
+- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
 - **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
@@ -684,7 +684,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2053 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2142 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -735,6 +735,7 @@ extends `ConfirmationDialog` · 64 lines
 - `ActorAimPoseRef` = `preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")`
 - `ActorCarryPoseRef` = `preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")`
 - `IdleActsRef` = `preload("res://godot/scripts/geometry/idle_acts.gd")`
+- `WallVisitRef` = `preload("res://godot/scripts/geometry/wall_visit.gd")`
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `AIM_STOPS` = `[["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]`
@@ -764,8 +765,13 @@ extends `ConfirmationDialog` · 64 lines
 - `WALK_COAT_KEY` = `"WalkFix"`
 - `RUN_COAT_KEY` = `"RunFix"`
 - `ACT_BLEND_S` = `0.45`
+- `TAKEN_BLEND_S` = `0.25`
 - `WALL_FACE_GU` = `0.375`
 - `WALL_ACT` = `"wall"`
+- `WALL_LOOPS` = `Vector2i(2, 3)`
+- `WALL_LONG_GUN_HOLD` = `"two_low"`
+- `VISIT_HEAD_FROM_BODY_DEG` = `110.0`
+- `VISIT_HEAD_RAD_S` = `2.6`
 - `IDLE_REFERENCE_FRAME` = `90.0`
 - `FALL_GU_S` = `3.0`
 - `CLIMB_GU_S` = `1.5`
@@ -2222,7 +2228,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 800 lines
+`class_name TripoFigure` · extends `RefCounted` · 842 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2231,6 +2237,7 @@ extends `Node3D` · 3718 lines
 **Constants / tuning**
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `TripoWallLeanRef` = `preload("res://godot/scripts/geometry/tripo_wall_lean.gd")`
 - `FIGURES` = `["female", "male"]`
 - `UNDRESSED_PIECES` = `["Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Body_Hair", "Icosphere"]`
 - `DRESSED_ONLY_PIECES` = `["Outfit_Coat", "Outfit_Hat", "Body_Hair_Hat", "Outfit_Shirt_Coated", "Outfit_Trousers_Coated", "Outfit_Belt_Coated"]`
@@ -2252,14 +2259,17 @@ extends `Node3D` · 3718 lines
 - `STOW_PLACES` = `["belt", "armpit", "front", "back"]`
 - `STEP_MIN_TRAVEL` = `0.02`
 - `WALL_PREFIX` = `"wall_"`
+- `LEAN_PREFIX` = `"lean_"`
 - `WALL_IDS` = `["back", "back_foot", "back_pockets", "side", "back_armed", "back_foot_armed", "side_armed"]`
 - `WALL_SECONDS` = `4.0`
+- `WALL_SIZES` = `{"female": {"": 1.0}, "male": {"": 1.0, "_tall": 1.1}}`
 - `WALL_REFERENCE_SECONDS` = `90.0 / 24.0`
 - `POSE_FILE` = `"res://ASSETS/ANIMATIONS/poses/%s/%s.json"`
 - `LIBRARY_NAME` = `&"bank"`
 - `HIPS` = `"Hips"`
 - `TRAVEL_META` = `&"travel_m"`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
+- `TURN_CLIPS` = `["turn_right", "turn_left"]`
 - `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]`
 - `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, }`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
@@ -2268,7 +2278,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_pose_kit.gd`
 
-`class_name TripoPoseKit` · extends `RefCounted` · 206 lines
+`class_name TripoPoseKit` · extends `RefCounted` · 334 lines
 
 `godot/scripts/geometry/tripo_pose_kit.gd`
 
@@ -2277,6 +2287,38 @@ extends `Node3D` · 3718 lines
 **Constants / tuning**
 - `SIDES` = `["Right", "Left"]`
 - `MIXAMO_PREFIXES` = `["mixamorig:", "mixamorig_", ""]`
+
+---
+
+### `tripo_wall_lean.gd`
+
+`class_name TripoWallLean` · extends `RefCounted` · 352 lines
+
+`godot/scripts/geometry/tripo_wall_lean.gd`
+
+> TripoWallLean — the way a standing figure goes to the wall it is about to lean on (MOVEMENT, 2026-12-22), from the Director's words: *"ele dobre um pouco o tronco pra frente, solta o peso do quadril ir pra trás, e inclina até bater a bunda e logo em seguida as costas na parede"*. The feet stay where they stand, in the middle of the GU: only the hips travel. Built in code from two poses, the idle's frame 90 and the wall pose (`poses/<fig>/wall_<id>.json`, a pose of the Director's hand included), when the game set is made (`TripoFigure.build_library`), so there is no file of it: move the pose and the way there moves with it. The way back is this clip played BACKWARDS. THE BACK: the trunk bows, the hips go back faster and faster as high as the leg that bears lets them, the seat meets the wall (`touch`), the trunk rolls up onto it (`settle`), and only then the free foot and the arms take their places. The seat's point (`wall.seat`, in the Hips' own frame) stays ON the wall while the pelvis rolls. THE SIDE: the right foot takes the weight, the body tips over it to the shoulder's touch, the left foot crosses.
+
+**Constants / tuning**
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `FPS` = `24.0`
+- `REFERENCE_S` = `90.0 / 24.0`
+- `BACK` = `{ "touch": 0.92, "settle": 1.20, "flat": [0.04, 0.42], "free": [1.20, 1.82], "arms": [0.70, 1.66], "length": 1.875, "hips": [[0.0, 0.0], [0.52, 11.0], [0.92, 7.0], [1.20, 0.0]], "chest": [[0.0, 0.0], [0.56, 21.0], [0.92, 17.0], [1.20, 0.0]], "head": [[0.0, 0.0], [0.40, -7.0], [0.92, -9.0], [1.18, 0.0], [1.29, -5.0], [1.58, 0.0]], }`
+- `SIDE` = `{ "touch": 0.98, "settle": 0.98, "flat": [0.02, 0.34], "free": [0.92, 1.50], "arms": [0.34, 1.26], "length": 1.625, "hips": [[0.0, 0.0], [0.50, 2.0], [0.98, 0.0]], "chest": [[0.0, 0.0], [0.50, 4.0], [0.98, 0.0]], "head": [[0.0, 0.0], [0.50, 3.0], [0.98, 0.0]], }`
+- `SPINE_SHARE` = `{"Spine": 0.3, "Spine1": 0.35, "Spine2": 0.35}`
+- `HEAD_SHARE` = `{"Neck": 0.45, "Head": 0.55}`
+- `HANG` = `0.8`
+- `AHEAD_DEG` = `13.0`
+- `STRAIGHTEST` = `0.9992`
+- `STEP_UP` = `0.046`
+- `STEP_OUT` = `0.050`
+- `SOLE_UP` = `0.030`
+- `HANDS_CROSSED` = `Vector3(0.0, 0.0, 0.075)`
+- `HANDS_POCKET` = `Vector3(0.045, 0.030, 0.050)`
+- `ELBOWS_ASIDE` = `1.1`
+- `BREATH` = `[[0.0, 0.0], [0.38, 1.0], [0.44, 1.0], [0.90, 0.0], [1.0, 0.0]]`
+- `BREATH_KEYS` = `16`
+- `BREATH_CHEST_DEG` = `0.9`
+- `BREATH_SHOULDERS_DEG` = `1.4`
 
 ---
 
@@ -2487,6 +2529,34 @@ extends `Node3D` · 3718 lines
 - `func increment_dirty() -> void:`
 - `func decrement_dirty() -> void:`
 - `func clear_all_dirty() -> void:`
+
+---
+
+### `wall_visit.gd`
+
+`class_name WallVisit` · extends `RefCounted` · 135 lines
+
+`godot/scripts/geometry/wall_visit.gd`
+
+> WallVisit — a guard's visit to a wall, passage after passage (MOVEMENT, 2026-12-22, the Director's photos and words): he stands into the idle's stance, turns a quarter at a time until the wall is where his pose wants it, leans, stays, comes off it by the same way and turns back to where he was looking. No jump anywhere: every passage starts and ends on the idle's frame 90, and a quarter turned is a quarter of the body's own yaw from the next frame on. It knows clips by name and by how long they last, nothing of skeletons or rooms: `step()` once a frame, then `clip` at `t` with the body turned by `yaw`. The owner (`ActorMesh3D`) plays it, and drops it when something else takes the body.
+
+**Constants / tuning**
+- `IDLE` = `"idle"`
+- `TURN_CLIPS` = `{1: "turn_left", -1: "turn_right"}`
+- `IDLE_T` = `90.0 / 24.0`
+- `HURRY` = `1.7`
+
+**Public vars**
+- `var stage: Stage = Stage.SETTLE`
+- `var clip: String = IDLE`
+- `var t: float = IDLE_T`
+- `var yaw: float = 0.0`
+
+**Public API**
+- `func begin_leaning(left: float) -> void:`
+- `func hurry() -> void:`
+- `func has_hands() -> bool:`
+- `func step(delta: float) -> void:`
 
 ---
 
@@ -7746,11 +7816,11 @@ extends `Node` · 231 lines
 
 ### `step_turn.gd`
 
-extends `SceneTree` · 238 lines
+extends `SceneTree` · 410 lines
 
 `godot/scripts/tools/step_turn.gd`
 
-> step_turn — a figure turning on the spot in small steps (MOVEMENT, 2026-12-22): open a step toward the turn, bring the other foot in, open again, bring it in again. `turn_right` and `turn_left`, 180 degrees each, one file per figure (`sequences/<fig>/turn_<side>.json`, the clip format of the Director's timelines); the first half of the clip IS a 90 degree turn (it ends on a joined stance), so the game plays a half or the whole. The Hips turn about the vertical through the pelvis; a planted foot stays at ONE point of the floor (so it turns the other way against the body), and the foot that steps travels around the pelvis on an arc, lifted, to where the idle's stance would be at the new yaw. Everything else is the IDLE's frame 90 (the frame every pose layer is made on), so the clip ends on that stance turned by 180 degrees: the actor takes the new facing, plays the idle, and nothing jumps. The legs are solved with `TripoPoseKit.reach`; the arms and the trunk ride the Hips. Godot --headless --path . --script godot/scripts/tools/step_turn.gd                        writes the files Godot --path . --script godot/scripts/tools/step_turn.gd -- --sheet <png> [--dry] [--figure male] [--side right]
+> step_turn — a figure turning a QUARTER on the spot with one small step of each foot (MOVEMENT, 2026-12-22, rebuilt from the Director's ten photos). `turn_right` and `turn_left`, 90 degrees each, one file per figure (`sequences/<fig>/turn_<side>.json`, the clip format of the Director's timelines). Played twice it is the half turn, three times the three quarters: the clip starts and ends on the idle's frame 90 (the frame every pose layer is made on), turned by `turn_deg` about the ACTOR'S OWN middle, so whoever plays it takes the new facing at its end and nothing jumps. What the photos show and this does: the weight is on one foot; the other, the one on the side of the turn, opens, turning at the hip and at the ankle about the vertical; the weight goes onto it; the first foot closes. The knees hardly bend, the planted foot does not turn. The rig's idle stands closer than a man does (its ankles are 6 cm of the 1 m figure apart), so a foot opened straight onto its new place would land on the other shoe (a quarter of its sole): it lands `OPEN_AT`, clear of it, and comes in as it lets the weight go again, up onto its toes the way the idle holds it. To the LEFT the free foot is on the far side of the turn: it takes that open place first, and the weight, and the left foot opens. A foot is one place of its ball on the floor, a turn and a raised heel; the legs are solved from the hips to the ankles (`TripoPoseKit.solve_leg`), the knee looking between the foot and the hips; the hips ride as high as the straighter leg lets them. The head leads, then the chest, then the hips; the arms are the idle's and hang back a little. Godot --headless --path . --script godot/scripts/tools/step_turn.gd                        writes the files and prints the checks Godot --path . --script godot/scripts/tools/step_turn.gd -- --sheet <png> [--dry] [--figure male] [--side right]
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
@@ -7760,14 +7830,18 @@ extends `SceneTree` · 238 lines
 - `IDLE_T` = `90.0 / 24.0`
 - `FPS` = `24.0`
 - `FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/turn_%s.json"`
-- `QUARTER_DEG` = `90.0`
-- `PAIRS` = `2`
-- `SETTLE_S` = `0.12`
-- `OPEN_S` = `0.50`
-- `JOIN_S` = `0.38`
-- `OPEN_SHARE` = `0.55`
-- `LIFT_M` = `0.055`
-- `CROUCH_M` = `0.008`
+- `TURN_DEG` = `{"right": -90.0, "left": 90.0}`
+- `LENGTH_S` = `1.5`
+- `OPEN_AT` = `{"male": Vector3(0.010, -0.082, -90.0), "female": Vector3(0.010, -0.090, -90.0)}`
+- `OPEN_AROUND` = `0.016`
+- `OVER_LEFT` = `0.012`
+- `OVER_OPEN` = `0.022`
+- `KNEE_WITH_FOOT` = `0.7`
+- `HEIGHT_FRAMES` = `3`
+- `PLAN` = `{ "right": { "head": [0.00, 1.04], "chest": [0.05, 1.22], "hips": [0.10, 1.36], "weight": [[0.0, "start"], [0.28, "left"], [0.80, "open"], [0.94, "open"], [1.44, "end"]], "steps": [ {"foot": "Right", "spot": "open", "from": 0.06, "to": 0.52, "lift": 0.010, "heel": 0.0, "peel": 0.0}, {"foot": "Left", "spot": "end", "from": 0.74, "to": 1.14, "lift": 0.008, "heel": 8.0, "peel": 0.20}, {"foot": "Right", "spot": "end", "from": 1.14, "to": 1.50, "lift": 0.004, "heel": 0.0, "peel": 0.0}, ], "lean": [[0.0, 0.0], [0.32, -1.6], [0.62, 0.0], [0.96, 1.6], [1.30, 0.0], [1.5, 0.0]], }, "left": { "head": [0.00, 1.08], "chest": [0.12, 1.28], "hips": [0.22, 1.44], "weight": [[0.0, "start"], [0.08, "start"], [0.50, "open"], [0.74, "open"], [1.20, "left"], [1.48, "end"]], "steps": [ {"foot": "Right", "spot": "open", "from": 0.00, "to": 0.34, "lift": 0.005, "heel": 0.0, "peel": 0.0}, {"foot": "Left", "spot": "end", "from": 0.52, "to": 0.92, "lift": 0.010, "heel": 8.0, "peel": 0.18}, {"foot": "Right", "spot": "end", "from": 1.08, "to": 1.50, "lift": 0.008, "heel": 8.0, "peel": 0.16}, ], "lean": [[0.0, 0.0], [0.24, -0.6], [0.60, 1.6], [0.94, 0.0], [1.22, -1.6], [1.5, 0.0]], }, }`
+- `CHEST_SHARE` = `{"Spine": 0.3, "Spine1": 0.35, "Spine2": 0.35}`
+- `HEAD_SHARE` = `{"Neck": 0.45, "Head": 0.55}`
+- `ARM_LAG_S` = `0.05`
 
 ---
 
@@ -8049,11 +8123,11 @@ extends `SceneTree` · 428 lines
 
 ### `wall_pose.gd`
 
-extends `SceneTree` · 382 lines
+extends `SceneTree` · 486 lines
 
 `godot/scripts/tools/wall_pose.gd`
 
-> wall_pose — the poses against a wall (ENEMIES / MOVEMENT, 2026-12-21): a guard leaning on it, and the Agent standing flat to it. The wall is on an edge of the GU the actor stands in. THE BACK poses (`"wall": "back"`) face away from it: alone or with someone in front. THE SIDE poses (`"wall": "side"`) have a shoulder on it and the body turned along it, to the neighbour in the next GU: two people talking. Director's references (2026-12-21): back with arms crossed and one foot flat on the wall; back with arms crossed and the legs crossed; one shoulder on it, hands in the pockets, legs crossed. A lean is the WHOLE body tipped about its feet (the feet stay where the idle has them, the pelvis goes back toward the wall: `hips_pos`), the trunk then straightened a part of the way (`keep`) so the pelvis AND the shoulder blades are the contact. Everything is the IDLE's frame 90 (the frame every pose layer is made on) with a few bones turned in world axes about their own joints, the arms solved (`TripoPoseKit.solve_arm`) from where the wrists go, a foot put where it goes (`TripoPoseKit.reach`). The wall's plane is READ off the posed body (the furthest back, or to the side, any part of it goes, plus its thickness: `THICKNESS`) and stored in the pose's meta `wall`: whoever stands the actor on a cell puts that plane on the GU's edge. Written as pose files (`poses/<fig>/wall_<id>.json`) unless `--dry`; a file with `"hand": true` is the Director's and is never written over. Godot --headless --path . --script godot/scripts/tools/wall_pose.gd                      writes the files Godot --path . --script godot/scripts/tools/wall_pose.gd -- --sheet <png> [--dry] [--figure male] [--only back_foot] draws each pose from the game's four views and a fifth, the PROFILE with the wall's plane drawn (is the back on it?)
+> wall_pose — the poses against a wall (ENEMIES / MOVEMENT, 2026-12-21; rebuilt 2026-12-22 on the Director's words): a guard leaning on it. The wall is on an edge of the GU the actor stands in, and he stands in the MIDDLE of it: *"as pernas vão fazer um pequeno ângulo, mais ou menos do meio da GU até a parede"*. So the wall is where it is (`ActorMesh3D.WALL_FACE_GU` from the actor's middle, in the figure's own metres for its size: `TripoFigure.WALL_SIZES`), the feet stay where the idle has them, and the body goes to the wall. THE BACK poses (`"wall": "back"`): the seat AND the shoulder blades on it, alone or with someone in front. THE SIDE poses (`"wall": "side"`): a shoulder on it and the body turned along it, to the neighbour in the next GU: two people talking. Director's references (2026-12-21): back with arms crossed and one foot flat on the wall; back with arms crossed and the legs crossed; one shoulder on it, hands in the pockets, legs crossed. Everything starts from the IDLE's frame 90 (the frame every pose layer is made on). The hips are turned as the row says, the trunk bends until the SKIN of the clothed body (`BodySkin`, the one body all the thugs of the figure wear) touches the wall at both places, the hips go down as far as the leg that bears lets them, the legs are solved to the feet (`TripoPoseKit.solve_leg`) and the arms to where the wrists go (`TripoPoseKit.solve_arm`). The left leg bears, as in the idle; the right one, free, stays, crosses in front or puts its sole on the wall. Written as pose files (`poses/<fig>/wall_<id>.json`) unless `--dry`, the meta `wall` with them: {axis, distance, side, size, seat}, `seat` the point of the Hips that is on the wall (their own frame): `TripoWallLean` makes the way there. A file with `"hand": true` is the Director's and is never written over. Godot --headless --path . --script godot/scripts/tools/wall_pose.gd                      writes the files and prints what touches the wall Godot --path . --script godot/scripts/tools/wall_pose.gd -- --sheet <png> [--dry] [--figure male] [--only back_foot] draws each pose from the game's four views and a fifth, the PROFILE with the wall's plane drawn (is the back on it?)
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
@@ -8061,11 +8135,33 @@ extends `SceneTree` · 382 lines
 - `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
 - `IDLE_T` = `90.0 / 24.0`
 - `THUG_BODIES` = `{"male": "_pool_biker_male", "female": "_pool_biker_female"}`
-- `SOLE_TO_ANKLE` = `0.07`
-- `BACK_BONES` = `["Hips", "Spine", "Spine2", "Head"]`
-- `SHOULDER_BESIDE` = `0.075`
-- `POSES` = `{ "back": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "crossed", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "crossed", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "back_pockets": {"thug": true, "wall": "back", "tilt": 13.0, "keep": 0.35, "arms": "pockets", "trunk": {"Head": Vector3(0, 12, 0)}}, "side": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "pockets", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, ## For whoever carries a long gun (Director, 2026-12-21): the same stance, the arms left to the carry layer that holds the weapon relaxed. "back_armed": {"thug": true, "wall": "back", "tilt": 14.0, "keep": 0.35, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, "back_foot_armed": {"thug": true, "wall": "back", "tilt": 9.0, "keep": 0.35, "arms": "none", "foot": "Right", "trunk": {"Head": Vector3(0, -32, 0)}}, "side_armed": {"thug": true, "wall": "side", "side": "Right", "tilt": 12.0, "keep": 0.30, "arms": "none", "cross": "Left", "trunk": {"Head": Vector3(0, 0, 0)}}, }`
-- `TRUNK_ORDER` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
+- `POSES` = `{ "back": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "crossed", "look": Vector2(4.0, 0.0)}, "back_foot": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "crossed", "look": Vector2(2.0, 0.0)}, "back_pockets": {"wall": "back", "hips": Vector3(7.0, 0.0, 0.0), "leg": 0.996, "free": "stand", "arms": "pockets", "look": Vector2(5.0, 0.0)}, "side": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "pockets", "look": Vector2(3.0, 0.0)}, ## For whoever carries a long gun (Director, 2026-12-21): the same stance, the arms left to the carry layer. "back_armed": {"wall": "back", "hips": Vector3(6.0, 6.0, 0.0), "leg": 0.985, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(4.0, 0.0)}, "back_foot_armed": {"wall": "back", "hips": Vector3(5.0, 0.0, 0.0), "leg": 0.998, "free": "sole", "foot": Vector2(-0.01, 0.24), "turn": -24.0, "arms": "none", "look": Vector2(2.0, 0.0)}, "side_armed": {"wall": "side", "hips": Vector3(2.0, 0.0, 0.0), "leg": 0.997, "free": "cross", "foot": Vector2(0.060, 0.062), "turn": 38.0, "heel": 34.0, "arms": "none", "look": Vector2(3.0, 0.0)}, }`
+- `SOLE_TO_ANKLE` = `0.068`
+- `CARRIED` = `"carry_shotgun_sawed_off_two_low"`
+- `SPINE_SHARE` = `{"Spine": 0.3, "Spine1": 0.35, "Spine2": 0.35}`
+- `SIDE_FOLLOWS` = `Vector2(0.75, 0.6)`
+- `HIPS_ROUNDS` = `10`
+- `BEND_ROUNDS` = `24`
+
+---
+
+### `wall_visit_selftest.gd`
+
+extends `SceneTree` · 178 lines
+
+`godot/scripts/tools/wall_visit_selftest.gd`
+
+> WallVisit selftest: the order of a guard's visit to the wall and its yaw, how he leaves it when alarmed, and, on the game set itself, that the clips it chains hold together: the turns are exact quarters about the actor's middle, a foot always stands still, the feet do not move while the hips go to the wall, the wall is where the board has it for every body, and nothing jumps from one passage to the next (`TripoFigure` turn_*, lean_*, wall_*). That the skin ends ON the wall is `wall_pose.gd`'s own check, when it solves a pose.
+
+**Constants / tuning**
+- `Visit` = `preload("res://godot/scripts/geometry/wall_visit.gd")`
+- `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `Mesh3D` = `preload("res://godot/scripts/geometry/actor_mesh3d.gd")`
+- `DT` = `1.0 / 60.0`
+- `SECONDS` = `{"turn_right": 1.5, "turn_left": 1.5, "lean_x": 1.8, "wall_x": 4.0}`
+- `STILL` = `0.0008`
+- `JUMP` = `0.030`
 
 ---
 

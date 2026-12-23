@@ -120,6 +120,7 @@ const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
 const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
 const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
+const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
@@ -290,12 +291,16 @@ var _last_ground := Vector2(NAN, NAN)
 var _idle_t: float = 0.0             ## the idle clip's own clock
 var _idle_variant: String = ""       ## the idle a guard with empty hands stands in (`TripoFigure.IDLE_VARIANTS`, chosen from its name), "" = the plain idle
 var _idle_variant_live: bool = true  ## false from any move or pose layer until the plain idle's loop wraps: the variant never cuts in over a pose it does not share
-## The wall act in progress (2026-12-21): the clip is a held pose at a wall; the figure turns to `facing` (a BASE grid step) and its body slides `shift` GU toward the wall
-## (`wall_act_for`), so the pose's plane lies on the cell's edge. Empty = no wall act.
-var _wall: Dictionary = {}
-var _wall_stowed: bool = false   ## the carried pistol was put in its holster for a wall act
+## The visit to the wall in progress (`WallVisit`, 2026-12-22): it turns the body on the spot, leans it, and brings it back; null = none. `_visit_facing` is the yaw it set out from: turned
+## to another, the figure has other business. `_visit_new`: its first frame, blended in from the act before it.
+var _visit: WallVisitRef = null
+var _visit_facing: float = 0.0
+var _visit_new: bool = false
+var _visit_hands: bool = false   ## the weapon was put where the visit wants it (a pistol in its holster, a long gun low in both hands)
+var _visit_left: bool = false    ## he was taken from it half way: the blend out of it goes on under whatever took him
 ## The cut between two idle acts, eased (Director, 2026-12-21: the jump is very visible): the skeleton as the old act left it, and how far the new one has taken over.
 const ACT_BLEND_S: float = 0.45
+const TAKEN_BLEND_S: float = 0.25   ## out of a visit to the wall that something cut short
 var _blend_from: Array[Quaternion] = []
 var _blend_hips: Vector3 = Vector3.ZERO
 var _blend_t: float = 1.0
@@ -314,6 +319,13 @@ var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAM
 ## A wall is two voxels thick (D16, 1/8 GU each) and centred on its edge: its face is a quarter GU short of the edge, 0.375 GU from the cell's middle.
 const WALL_FACE_GU: float = 0.375
 const WALL_ACT := "wall"   ## the deck's card for a wall pose (`wall_act_for`)
+const WALL_LOOPS := Vector2i(2, 3)          ## he leans for this many passes of the held clip (`TripoFigure.WALL_SECONDS` each)
+const WALL_LONG_GUN_HOLD := "two_low"       ## how a long gun is held against a wall: a barrel on the shoulder would go through it
+## The head during a visit follows the cone only when it is not behind him, and never faster than this: a quarter turned is a quarter the cone jumps against the body.
+const VISIT_HEAD_FROM_BODY_DEG: float = 110.0
+const VISIT_HEAD_RAD_S: float = 2.6
+var _head_yaw: float = 0.0
+var _head_eased: bool = false
 const IDLE_REFERENCE_FRAME := 90.0   ## the idle frame every pose layer starts from (24 fps)
 ## `FREEZE_IDLE` (the light gate, 2026-11-12): the idle clip holds its first frame, so a capture does not depend on how many frames a
 ## view change took.
@@ -505,10 +517,10 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 				names.append_array((row["rise"]["start_morphs"] as Dictionary).keys())
 			for side: String in row["stops"]:
 				names.append_array((row["stops"][side]["morphs"] as Dictionary).keys())
-		for name: String in names:
-			var idx: int = _coat.find_blend_shape_by_name(name)
+		for key: String in names:
+			var idx: int = _coat.find_blend_shape_by_name(key)
 			if idx >= 0:
-				_coat_keys[name] = idx   ## a passage key the coat lacks (an empty one never shaped) plays without it
+				_coat_keys[key] = idx   ## a passage key the coat lacks (an empty one never shaped) plays without it
 	if players.is_empty():   ## a model with no clip of its own (the pool's bodies) is imported without one
 		players.append(AnimationPlayer.new())
 		_body.add_child(players[0])
@@ -708,23 +720,23 @@ func _update_carry(walking: bool) -> void:
 		_carry_gun.reparent(at)   ## where it is in the world, then it closes on its new place
 	if not _carry_gun.transform.is_equal_approx(Transform3D.IDENTITY):
 		_carry_gun.transform = _carry_gun.transform.interpolate_with(Transform3D.IDENTITY, minf(delta * CARRY_CLOSE_RATE, 1.0))
-	_alert = move_toward(_alert, 1.0 if _source.alert else 0.0, delta / CARRY_ALERT_S)
+	_alert = move_toward(_alert, 1.0 if _source.alert and _visit == null else 0.0, delta / CARRY_ALERT_S)   ## the stance is for one who faces it: first he comes off the wall
 	if _source.alert:
 		_carry_out = 1   ## calm again, he does not put it away at once
 		_carry.go_to(_carry_alert, CARRY_ALERT_S)
 		return
 	if _freeze_idle:
 		return
-	var leaning: bool = _carry_pistol and _carry_seat != null and not walking and not _wall.is_empty() and _idle_variant == String(_wall["clip"])
-	if leaning:   ## a pistol rests in its holster while its owner leans on a wall (the arms of the pose are free: crossed, in a pocket)
-		if _carry.hold != ActorCarryPoseRef.STOWED and _carry.has_hold(ActorCarryPoseRef.STOWED):
-			_carry.go_to(ActorCarryPoseRef.STOWED, CARRY_CHANGE_S)
-		_carry_left = CARRY_STOWED_S.y
-		_wall_stowed = true
+	if _visit != null and _visit.has_hands() and (not _carry_pistol or _carry_seat != null):
+		## a pistol rests in its holster while its owner leans on a wall (the arms of the pose are free: crossed, in a pocket); a long gun stays low in both hands
+		var hold: String = ActorCarryPoseRef.STOWED if _carry_pistol else WALL_LONG_GUN_HOLD
+		if _carry.hold != hold and _carry.has_hold(hold):
+			_carry.go_to(hold, CARRY_CHANGE_S)
+		_visit_hands = true
 		return
-	if _wall_stowed:
-		_wall_stowed = false
-		_carry_left = 0.0   ## the act is over: the pistol comes out again by the usual turns
+	if _visit_hands:
+		_visit_hands = false
+		_carry_left = 0.0   ## he is off the wall: the usual turns again
 	if walking:
 		if not _carry.hold.begins_with("two_") and _carry.hold != ActorCarryPoseRef.STOWED and not (_carry_pistol and _carry.hold == "one_down"):
 			_carry_next(true)
@@ -734,22 +746,22 @@ func _update_carry(walking: bool) -> void:
 		_carry_next()
 
 
-## The stops of the timeline `name` as `ActorAimPose3D` reads them, from the game set's poses. [] (said) when the set lacks one.
-func _stops_of(seq: AimSequenceRef, name: String) -> Array:
+## The stops of the timeline named `timeline` as `ActorAimPose3D` reads them, from the game set's poses. [] (said) when the set lacks one.
+func _stops_of(seq: AimSequenceRef, timeline: String) -> Array:
 	var stops: Array = []
 	for stop: Dictionary in seq.stops:
 		var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
 		if not _lib.has_animation(pose_id):
-			push_warning("[ActorMesh3D] the %s game set has no '%s': this figure does without '%s' (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id, name])
+			push_warning("[ActorMesh3D] the %s game set has no '%s': this figure does without '%s' (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id, timeline])
 			return []
 		stops.append([float(stop["weight"]), _lib.get_animation(pose_id), bool(stop["passing"])])
 	return stops
 
 
-## A path layer along `stops` on this skeleton (a plain one unless it is handed in), the timeline `name`'s; null (said by the layer) when the poses do not
+## A path layer along `stops` on this skeleton (a plain one unless it is handed in), named after its `timeline`; null (said by the layer) when the poses do not
 ## fit the rig.
-func _path_layer(stops: Array, name: String, after: Node = null, layer: ActorAimPoseRef = ActorAimPoseRef.new()) -> ActorAimPoseRef:
-	if not layer.load_shared(_skeleton, stops, "%s/%s" % [_rig_key, name]):
+func _path_layer(stops: Array, timeline: String, after: Node = null, layer: ActorAimPoseRef = ActorAimPoseRef.new()) -> ActorAimPoseRef:
+	if not layer.load_shared(_skeleton, stops, "%s/%s" % [_rig_key, timeline]):
 		layer.free()
 		return null
 	_add_arm_layer(layer, after)
@@ -1026,10 +1038,10 @@ func _update_throw(state: Dictionary) -> void:
 			_throw_grenade_holder.transform = xf
 		if _throw_grenade.visible and _throw_grenade_holder.is_inside_tree():
 			_throw_last_hand = _throw_grenade_holder.global_position
-	for name: String in _throw_morphs:
-		if _throw_w <= 0.0 and _coat_keys.has(name):
+	for key: String in _throw_morphs:
+		if _throw_w <= 0.0 and _coat_keys.has(key):
 			continue   ## outside the throw a shared key (IdleFix) is `_update_run_coat`'s
-		_set_coat_shape(int(_throw_morphs[name]), float((here.get("morphs", {}) as Dictionary).get(name, 0.0)))
+		_set_coat_shape(int(_throw_morphs[key]), float((here.get("morphs", {}) as Dictionary).get(key, 0.0)))
 
 
 ## Where the thrown grenade leaves: the last place it was in the hand (global), INF when this figure has thrown nothing yet with a timeline.
@@ -1270,7 +1282,7 @@ func _update_aim(state: Dictionary) -> void:
 	var kind: String = _set_key_for(wdef, String(state["weapon"]), posture_kind)
 	if _aim_t <= 0.0 and kind != _aim_kind and not _aim_set(kind).is_empty():   ## the gun is away: the family's and the posture's own layer takes over
 		_use_aim_set(kind)
-	var ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
+	var stands_ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
 		and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
 	if weapon_id != _armed_id:
@@ -1282,7 +1294,7 @@ func _update_aim(state: Dictionary) -> void:
 	var stow: bool = bool(state.get("stow", false))   ## the actor is about to do something else: the gun goes away now (`ActorPose.stow_weapon`)
 	if stow:
 		_shot_hold = 0.0
-	var want: bool = not stow and ready and _armed and (String(state["grip"]) == "_aimed" or _shot_hold > 0.0)
+	var want: bool = not stow and stands_ready and _armed and (String(state["grip"]) == "_aimed" or _shot_hold > 0.0)
 	_stance = String(state.get("stance", "aimed"))
 	_wanted = want
 	_aim_target = 0.0
@@ -1456,8 +1468,10 @@ func _sync() -> void:
 	var step: Vector2i = state["step"]
 	if step != Vector2i.ZERO:
 		_yaw = yaw_for_direction(Vector2(step))
+	if _visit != null:
+		_step_visit(state)
 	## The throw turns the whole body in place to the aimed cell (Director 2026-11-12) and back to the grid facing after, at `THROW_TURN_RAD_S`.
-	var want_yaw: float = _yaw
+	var want_yaw: float = _yaw + (_visit.yaw if _visit != null else 0.0)
 	var aim_dir: Vector2 = state.get("throw_dir", Vector2.ZERO)
 	var throwing_now: bool = _throwing() or String(state["throw"]) != ""
 	if aim_dir != Vector2.ZERO and throwing_now:
@@ -1474,8 +1488,6 @@ func _sync() -> void:
 	if tapping:
 		want_yaw = yaw_for_direction(turn_dir)
 	var throwing: bool = throwing_now or tapping or aiming
-	if not _wall.is_empty() and _action.ends_with("/" + String(_wall["clip"])):   ## leaning on a wall: the body is turned to it
-		want_yaw = yaw_for_direction(Vector2(_wall["facing"]))
 	if is_nan(_shown_yaw) or not (throwing or _throw_turning_back):   ## outside a throw the facing snaps, as it always did (D47)
 		_shown_yaw = want_yaw
 	var turn: float = wrapf(want_yaw - _shown_yaw, -PI, PI)
@@ -1494,12 +1506,14 @@ func _sync() -> void:
 	if _head != null:
 		var head: float = float(state["head"])
 		var head_yaw: float = 0.0
+		var behind_him: bool = false   ## the cone, for a figure that has turned its back to it
 		if not is_nan(head) and String(state["posture"]) != "prone":
 			## A grid angle: 0 = North (0, -1), +90 = East (1, 0), the guard's `vision_angle` convention.
 			var rad: float = deg_to_rad(head)
 			var want: float = yaw_for_direction(Vector2(sin(rad), -cos(rad)))
 			var limit: float = deg_to_rad(ActorPose.HEAD_YAW_LIMIT_DEG)
 			head_yaw = wrapf(want - body_yaw, -PI, PI)
+			behind_him = absf(head_yaw) > deg_to_rad(VISIT_HEAD_FROM_BODY_DEG)
 			if _trunk != null:
 				var most: float = deg_to_rad(ALERT_TRUNK_LIMIT_DEG)
 				var trunk_yaw: float = clampf(head_yaw * ALERT_TRUNK_SHARE, -most, most) * smoothstep(0.0, 1.0, _alert) * _carry.weight
@@ -1507,8 +1521,14 @@ func _sync() -> void:
 				_trunk.active = not is_zero_approx(trunk_yaw)
 				head_yaw -= trunk_yaw
 			head_yaw = clampf(head_yaw, -limit, limit)
-		_head.set("yaw", head_yaw)
-		_head.active = not is_zero_approx(head_yaw)
+		if _visit != null:
+			_head_eased = true
+			if behind_him or _visit.stage != WallVisitRef.Stage.HOLD:
+				head_yaw = 0.0   ## the passages lead with the head themselves
+		_head_yaw = move_toward(_head_yaw, head_yaw, VISIT_HEAD_RAD_S * get_process_delta_time()) if _head_eased else head_yaw
+		_head_eased = _head_eased and (_visit != null or not is_equal_approx(_head_yaw, head_yaw))
+		_head.set("yaw", _head_yaw)
+		_head.active = not is_zero_approx(_head_yaw)
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,
@@ -1555,7 +1575,7 @@ static func yaw_for_direction(dir: Vector2) -> float:
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_mute_reveal(_source.one_shot != "")
 	if _source.one_shot != "" and _show_one_shot():
-		_place_for_wall(false)
+		_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
 		return
 	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
 	if walking and not is_nan(_last_ground.x):
@@ -1613,12 +1633,17 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_player.play(crouch_clip)
 		_player.seek(_crouch_t, true)
 		_idle_variant_live = false
-		_place_for_wall(false)
+		if _blend_t < 1.0:
+			_apply_blend()
 		return
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
 	if walking:
 		_idle_variant_live = false
-		_blend_t = 1.0
+		if not _visit_left:
+			_blend_t = 1.0
+	if _visit != null:
+		_show_visit()
+		return
 	var idle_name: String = _idle_variant if (not walking and _idle_variant != "" and _idle_variant_live) else TRIPO_IDLE
 	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, move_name if walking else idle_name]
 	if clip != _action:
@@ -1639,8 +1664,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	else:
 		## The pose layers (aim, draw, throw) all start from the idle's frame 90 (Director 2026-11-13: 145 was farthest from the legs but its stance is crooked
 		## on the female): the moment one is asked for, the idle CUTS to it and holds, no blend, no wait.
-		var layered: bool = _aim_t > 0.0 or _throwing() or String(state["throw"]) != "" \
-			or (_armed and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing" and not _aim_set(_aim_key(String(state["weapon"]), "standing")).is_empty())
+		var layered: bool = _pose_layer_up(state)
 		if layered and _aim != null and _hold_clip != "" and _aim_t >= 1.0 and _aim_target >= 1.0:
 			## a melee row at its grip (2026-12-04): its idle loop plays, from its first frame (the grip itself), the layer standing aside
 			var hold: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _hold_clip]
@@ -1681,14 +1705,21 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					if _player.has_animation("%s/%s%s" % [TripoFigureRef.LIBRARY_NAME, TripoFigureRef.WALL_PREFIX, "back"]):
 						acts.append(WALL_ACT)   ## a card that resolves, when dealt, to a wall pose or to nothing (no wall on this cell)
 					_idle_deck = IdleActsRef.new(acts)
-					_idle_variant = _next_idle_act()
-					_idle_t = float(h / 7 % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
+					var phase: float = float(floori(h / 7.0) % 1000) / 1000.0   ## from the name: the same guard, the same phase, every run
+					_deal_idle_act()
+					_idle_t = phase * length
+					if _visit != null:   ## the map opens on him leaning already
+						_visit_new = false
+						_visit.begin_leaning(phase * TripoFigureRef.WALL_SECONDS)
+						_shown_yaw = _yaw + _visit.yaw
+						_body.rotation.y = _shown_yaw + _front_yaw
+						_show_visit()
+						return
 			if not _freeze_idle:
 				if _idle_t + get_process_delta_time() >= length:
 					_idle_variant_live = true   ## the plain idle ran its loop out: a variant may take over from its start
 					if _idle_deck != null:
-						_idle_variant = _next_idle_act()   ## the loop ran out: the deck deals the next act (every one once before any twice)
-						_idle_t = 0.0
+						_deal_idle_act()   ## the loop ran out: the deck deals the next act (every one once before any twice)
 					else:
 						_idle_t = fposmod(_idle_t + get_process_delta_time(), length)
 				else:
@@ -1697,13 +1728,64 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_player.seek(t, true)
 	if _blend_t < 1.0:
 		_apply_blend()
-	_place_for_wall(not walking and not _wall.is_empty() and clip.ends_with("/" + String(_wall["clip"])))
 
 
-## Whether a clip (`library/name`) is one of the idle acts: the plain idle, a bank variant, a wall pose.
+## Whether an arm layer (the aim, the throw) has the standing body, or is about to: they all start from the idle's frame 90.
+func _pose_layer_up(state: Dictionary) -> bool:
+	return _aim_t > 0.0 or _throwing() or String(state["throw"]) != "" \
+		or (_armed and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing" and not _aim_set(_aim_key(String(state["weapon"]), "standing")).is_empty())
+
+
+## One frame of the visit to the wall. Anything that wants the body takes it (a step, a blow, a crouch, a weapon raised, another facing); an alarm makes him leave, in his own order.
+func _step_visit(state: Dictionary) -> void:
+	if _source.one_shot != "":
+		_drop_visit(false)   ## a blow lands where it lands: no blend, the clip is played from the facing the grid has
+		return
+	if float(state["walk"]) >= 0.0 or String(state["posture"]) != "standing" or not is_equal_approx(_yaw, _visit_facing) or _pose_layer_up(state):
+		_drop_visit(true)
+		return
+	if _source.alert:
+		_visit.hurry()
+	if not _freeze_idle and not _visit_new:
+		_visit.step(get_process_delta_time())
+	if _visit.stage == WallVisitRef.Stage.DONE:
+		## back in the idle's stance, facing where he did: the skeleton is put in it as THIS facing has it (the turn's last frame has it turned), and the next act comes in over it
+		_visit = null
+		_action = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE]
+		_player.play(_action)
+		_player.seek(IDLE_REFERENCE_FRAME / 24.0, true)
+		_deal_idle_act()
+		_capture_blend()
+
+
+## He is taken from the wall half way. `softly`: the body turns to its facing at the throw's pace and the skeleton goes over to what comes next.
+func _drop_visit(softly: bool) -> void:
+	_visit = null
+	_idle_variant = ""
+	_idle_t = IDLE_REFERENCE_FRAME / 24.0
+	if softly:
+		_throw_turning_back = true
+		_capture_blend()
+		_visit_left = true
+
+
+func _show_visit() -> void:
+	if _visit_new:   ## over the act before it, as that one left the skeleton
+		_visit_new = false
+		_capture_blend()
+	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _visit.clip]
+	if clip != _action:
+		_action = clip
+		_player.play(clip)
+	_player.seek(_visit.t, true)
+	if _blend_t < 1.0:
+		_apply_blend()
+
+
+## Whether a clip (`library/name`) is one of the idle acts: the plain idle or a bank variant (a visit to the wall blends itself in and out).
 func _is_idle_act(clip: String) -> bool:
 	var id: String = clip.get_slice("/", 1)
-	return id == TRIPO_IDLE or TripoFigureRef.IDLE_VARIANTS.has(id) or id.begins_with(TripoFigureRef.WALL_PREFIX)
+	return id == TRIPO_IDLE or TripoFigureRef.IDLE_VARIANTS.has(id)
 
 
 ## The skeleton as it stands, the start of an eased cut to the act that is about to play.
@@ -1711,56 +1793,66 @@ func _capture_blend() -> void:
 	_blend_from.clear()
 	for i in range(_skeleton.get_bone_count()):
 		_blend_from.append(_skeleton.get_bone_pose_rotation(i))
-	var hips: int = _skeleton.find_bone("Hips")
+	var hips: int = TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)
 	_blend_hips = _skeleton.get_bone_pose_position(hips) if hips >= 0 else Vector3.ZERO
 	_blend_t = 0.0
 
 
+func _end_blend() -> void:
+	_blend_t = 1.0
+	_visit_left = false
+
+
 ## The new act's pose (just sought) taken over from the old one's by `ACT_BLEND_S`, bone by bone.
 func _apply_blend() -> void:
-	_blend_t = minf(_blend_t + get_process_delta_time() / ACT_BLEND_S, 1.0)
-	var w: float = smoothstep(0.0, 1.0, _blend_t)
-	if _blend_from.size() != _skeleton.get_bone_count():
-		_blend_t = 1.0
+	_blend_t += get_process_delta_time() / (TAKEN_BLEND_S if _visit_left else ACT_BLEND_S)
+	if _blend_t >= 1.0 or _blend_from.size() != _skeleton.get_bone_count():
+		_end_blend()
 		return
+	var w: float = smoothstep(0.0, 1.0, _blend_t)
 	for i in range(_blend_from.size()):
 		_skeleton.set_bone_pose_rotation(i, _blend_from[i].slerp(_skeleton.get_bone_pose_rotation(i), w))
-	var hips: int = _skeleton.find_bone("Hips")
+	var hips: int = TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)
 	if hips >= 0:
 		_skeleton.set_bone_pose_position(hips, _blend_hips.lerp(_skeleton.get_bone_pose_position(hips), w))
 
 
-## Slides the body toward the wall the act leans on (`wall_act_for`), or back to the cell's middle.
-func _place_for_wall(on: bool) -> void:
-	if on:
-		var d: Vector2i = _wall["wall"]
-		_body.position = Vector3(float(d.x), 0.0, float(d.y)) * float(_wall["shift"])
-	else:
-		_body.position = Vector3.ZERO
-		if not _wall.is_empty() and String(_wall["clip"]) != _idle_variant:   ## the act was left (a move, a layer): its pose goes with it
-			_wall = {}
-
-
-## The next idle act of the guard's deck as a clip name: "" for the plain idle.
-func _next_idle_act() -> String:
-	_wall = {}
+## The next idle act of the guard's deck, from its start: a clip (`_idle_variant`, "" for the plain idle), or a visit to the wall (`_visit`).
+func _deal_idle_act() -> void:
+	_idle_t = 0.0
+	_idle_variant = ""
 	var act: String = _idle_deck.next(_idle_rng)
 	if DevFlag.value("IDLE_WALL_POSE") != "":
 		act = WALL_ACT
 	if act == WALL_ACT:
-		_wall = wall_act_for()
-		if _wall.is_empty():
-			act = _idle_deck.next(_idle_rng)   ## nothing to lean on here: the next card
-			if act == WALL_ACT:
-				return ""
-		else:
-			return String(_wall["clip"])
-	return "" if act == TRIPO_IDLE else act
+		_visit = null if _source.alert else _new_visit()
+		if _visit != null:
+			_visit_facing = _yaw
+			_visit_new = true
+			return
+		act = _idle_deck.next(_idle_rng)   ## nothing to lean on here: the next card
+	_idle_variant = "" if act == TRIPO_IDLE or act == WALL_ACT else act
+
+
+## The visit to the wall pose `wall_act_for` picks, or null.
+func _new_visit() -> WallVisitRef:
+	var act: Dictionary = wall_act_for()
+	if act.is_empty():
+		return null
+	var turn: float = wrapf(yaw_for_direction(Vector2(act["facing"])) - _yaw, -PI, PI)
+	var seconds: Dictionary = {}
+	for clip: String in [act["held"], act["lean"], TripoFigureRef.TURN_CLIPS[0], TripoFigureRef.TURN_CLIPS[1]]:
+		var anim_name: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, clip]
+		if not _player.has_animation(anim_name):
+			push_warning("[ActorMesh3D] the %s game set has no '%s': no visit to the wall (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, clip])
+			return null
+		seconds[clip] = _player.get_animation(anim_name).length
+	return WallVisitRef.new(act["held"], act["lean"], seconds, roundi(turn / (PI * 0.5)), ACT_BLEND_S, float(_idle_rng.randi_range(WALL_LOOPS.x, WALL_LOOPS.y)) * float(seconds[act["held"]]))
 
 
 ## The wall pose this guard may take where it stands, or {} when it may not (Director, 2026-12-21: any cell with a wall on an edge, none otherwise). Back to the wall, alone or with
 ## someone in front; at its side, facing a neighbour along the wall, only when one stands there. Unarmed or with a pistol it may cross its arms or pocket a hand; with a long gun it
-## keeps the stance and holds the gun relaxed (`_armed` poses leave the arms to the carry layer). Returns {clip, facing, shift}.
+## keeps the stance and holds the gun relaxed (`_armed` poses leave the arms to the carry layer). Returns {held, lean, facing}: the pose's two clips and the BASE grid step it faces.
 func wall_act_for() -> Dictionary:
 	var actor: Node = _source.get_parent() if is_instance_valid(_source) else null
 	var room: Node = _source.room if is_instance_valid(_source) else null
@@ -1772,29 +1864,26 @@ func wall_act_for() -> Dictionary:
 		return {}
 	var armed: bool = _carry != null and not _carry_pistol
 	var suffix: String = "_armed" if armed else ""
-	var picks: Array = []   ## [pose id, wall step, facing]
+	var picks: Array = []   ## [pose id, facing]
 	for d: Vector2i in walls:
-		var n := Vector2i(-d.y, d.x)   ## the neighbour this wall puts on the figure's left when it faces it: facing (d.y, -d.x) has the wall on its right
-		var facing := Vector2i(d.y, -d.x)
+		var facing := Vector2i(d.y, -d.x)   ## along the wall, with it on the right
 		if bool(room.call("cell_occupied_by_other", cell + facing, actor)):
-			picks.append(["side", d, facing])
+			picks.append(["side", facing])
 		for id: String in (["back_foot", "back"] if armed else ["back", "back_foot", "back_pockets"]):
-			picks.append([id, d, -d])
+			picks.append([id, -d])
 	var forced: String = DevFlag.value("IDLE_WALL_POSE")
 	if forced != "":   ## the bench: only that pose (the others when this cell cannot take it)
 		var only: Array = picks.filter(func(p: Array) -> bool: return String(p[0]) == forced)
 		if not only.is_empty():
 			picks = only
 	var pick: Array = picks[_idle_rng.randi() % picks.size()]
-	var clip: String = "%s%s%s" % [TripoFigureRef.WALL_PREFIX, pick[0], suffix]
-	var anim_name: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, clip]
-	if not _player.has_animation(anim_name):
-		return {}
-	var meta: Dictionary = _player.get_animation(anim_name).get_meta("wall", {})
-	if not meta.has("distance"):
-		return {}
-	var d_step: Vector2i = pick[1]
-	return {"clip": clip, "facing": pick[2], "wall": d_step, "shift": WALL_FACE_GU - float(meta["distance"]) * _tripo_units}
+	var sizes: Dictionary = TripoFigureRef.WALL_SIZES[_figure]
+	for tall: String in sizes:   ## the pose solved for a body of this one's size: the wall is as far in GU for all of them, not in their own metres
+		if is_equal_approx(float(sizes[tall]), _family_scale):
+			var id: String = "%s%s%s" % [pick[0], suffix, tall]
+			return {"held": TripoFigureRef.WALL_PREFIX + id, "lean": TripoFigureRef.LEAN_PREFIX + id, "facing": pick[1]}
+	push_error("[ActorMesh3D] no wall pose is solved for a %s of size %.2f (`TripoFigure.WALL_SIZES`)" % [_figure, _family_scale])
+	return {}
 
 
 ## `ActorPose.one_shot`, the whole body's: true while it has the body this frame. At its end a held one stays on its last frame; another hands
@@ -1893,20 +1982,20 @@ func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
 	elif stop_t >= 0.0:
 		passage = _gait["stops"][_stop_side]["morphs"]
 		frame = stop_t * float(_gait["stops"][_stop_side]["fps"])
-	for name: String in _coat_keys:
+	for key: String in _coat_keys:
 		var v: float = 0.0
-		if (_start_t >= 0.0 or stop_t >= 0.0 or _crouch_t >= 0.0) and passage.has(name):
-			var vals: PackedFloat32Array = passage[name]
+		if (_start_t >= 0.0 or stop_t >= 0.0 or _crouch_t >= 0.0) and passage.has(key):
+			var vals: PackedFloat32Array = passage[key]
 			var a: int = clampi(int(floor(frame)), 0, vals.size() - 1)
 			var b: int = mini(a + 1, vals.size() - 1)
 			v = lerpf(vals[a], vals[b], clampf(frame - float(a), 0.0, 1.0))
-		elif name == RUN_COAT_KEY and dash:
+		elif key == RUN_COAT_KEY and dash:
 			v = 1.0
-		elif name == WALK_COAT_KEY and walking and not dash:
+		elif key == WALK_COAT_KEY and walking and not dash:
 			v = 1.0
-		elif name == IDLE_COAT_KEY and not walking:
+		elif key == IDLE_COAT_KEY and not walking:
 			v = 1.0 - _aim_t   ## a throw's timeline takes it over while it plays (`_update_throw`)
-		_set_coat_shape(int(_coat_keys[name]), v)
+		_set_coat_shape(int(_coat_keys[key]), v)
 
 
 ## One blend shape of the coat, written only when it changes (about thirty keys a frame were written over with what they already held).

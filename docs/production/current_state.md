@@ -92,6 +92,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-20_ENEMIES_12_21_C_B_D.md
 - RESUMO_SESSAO_2026-12-20_ENEMIES_12_21_RULINGS_SHOT_RESOLVER.md
 - RESUMO_SESSAO_2026-12-22_ENEMIES_IDLE_ACTS_WALL.md
+- RESUMO_SESSAO_2026-12-22_QUARTER_TURN_WALL_LEAN.md
 - THROW_STUDY_2026-11-12.md
 <!-- AUTO:END pending_prompts -->
 
@@ -100,8 +101,8 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 262
-- Test scripts: 97
+- GDScript modules: 264
+- Test scripts: 98
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 216

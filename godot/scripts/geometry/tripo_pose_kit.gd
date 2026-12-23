@@ -102,6 +102,134 @@ static func triad(local_axis: Vector3, local_normal: Vector3, world_axis: Vector
 	return Basis(wa, wn, wa.cross(wn)) * Basis(la, ln, la.cross(ln)).inverse()
 
 
+## Turns `bone` (and what hangs from it) by `turn`, a rotation in skeleton space about the bone's own joint. `rots` (bone -> local rotation) is changed in place.
+static func turn_bone(skeleton: Skeleton3D, rots: Dictionary, bone: int, turn: Basis) -> void:
+	var parent: int = skeleton.get_bone_parent(bone)
+	var g_parent: Basis = bone_global(skeleton, parent, rots, {}).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
+	var local: Quaternion = rots.get(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+	rots[bone] = ((g_parent.transposed() * turn * g_parent).get_rotation_quaternion() * local).normalized()
+
+
+## One leg, the way `solve_arm` does an arm: the ankle goes to `ankle`, the foot takes `foot` (skeleton space, as `bone_global` gives them), the knee bends toward `pole`. Unlike `reach`,
+## which carries the old twist along, the thigh and the shin are turned so that the hinge of the knee, read off `ref`, lies across the new bend: a knee that is told where to look looks
+## there. With `ref`'s own ankle, foot and `knee_heading` it gives back `ref`. False, and `rots` untouched, when the ankle is out of the leg's reach.
+static func solve_leg(skeleton: Skeleton3D, side: String, ref: Dictionary, rots: Dictionary, ankle: Vector3, foot: Basis, pole: Vector3) -> bool:
+	var thigh: int = find_bone(skeleton, side + "UpLeg")
+	var shin: int = find_bone(skeleton, side + "Leg")
+	var foot_bone: int = find_bone(skeleton, side + "Foot")
+	var cache: Dictionary = {}
+	var r_thigh: Transform3D = bone_global(skeleton, thigh, ref, cache)
+	var r_shin: Transform3D = bone_global(skeleton, shin, ref, cache)
+	var hinge: Vector3 = (r_shin.origin - r_thigh.origin).cross(bone_global(skeleton, foot_bone, ref, cache).origin - r_shin.origin).normalized()
+	var to_knee: Vector3 = skeleton.get_bone_rest(shin).origin        ## the knee in the thigh's frame
+	var to_ankle: Vector3 = skeleton.get_bone_rest(foot_bone).origin   ## the ankle in the shin's
+	var upper: float = to_knee.length()
+	var lower: float = to_ankle.length()
+	var g_pelvis: Transform3D = bone_global(skeleton, skeleton.get_bone_parent(thigh), rots, {})
+	var hip: Vector3 = g_pelvis * skeleton.get_bone_rest(thigh).origin
+	var far: float = hip.distance_to(ankle)
+	if far >= upper + lower or far <= absf(upper - lower):
+		return false
+	var axis: Vector3 = (ankle - hip) / far
+	var along: float = (upper * upper + far * far - lower * lower) / (2.0 * far)
+	var out: Vector3 = (pole - axis * pole.dot(axis)).normalized()
+	var knee: Vector3 = hip + axis * along + out * sqrt(maxf(upper * upper - along * along, 0.0))
+	var across: Vector3 = (knee - hip).cross(ankle - knee).normalized()
+	var g_thigh: Basis = triad(to_knee, r_thigh.basis.orthonormalized().transposed() * hinge, knee - hip, across)
+	var g_shin: Basis = triad(to_ankle, r_shin.basis.orthonormalized().transposed() * hinge, ankle - knee, across)
+	rots[thigh] = (g_pelvis.basis.orthonormalized().transposed() * g_thigh).get_rotation_quaternion()
+	rots[shin] = (g_thigh.transposed() * g_shin).get_rotation_quaternion()
+	rots[foot_bone] = (g_shin.transposed() * foot.orthonormalized()).get_rotation_quaternion()
+	return true
+
+
+## A foot as the authoring tools move it: its orientation and its toes' in the pose `idle` and in the rest pose (where the soles lie flat on the floor), where its ball is (the toes' joint,
+## with the Hips `offset` from their rest), the ball in the foot's own frame, the level axis the heel rises about, and where the knee looks.
+static func foot_frame(skeleton: Skeleton3D, side: String, idle: Dictionary, offset: Vector3) -> Dictionary:
+	var foot: int = find_bone(skeleton, side + "Foot")
+	var toe: int = find_bone(skeleton, side + "ToeBase")
+	var g_foot: Transform3D = bone_global(skeleton, foot, idle, {})
+	var g_toe: Transform3D = bone_global(skeleton, toe, idle, {})
+	var r_foot: Transform3D = bone_global(skeleton, foot, {}, {})
+	var r_toe: Transform3D = bone_global(skeleton, toe, {}, {})
+	var along: Vector3 = r_toe.origin - r_foot.origin
+	return {
+		"foot": foot, "toe": toe, "ball": g_toe.origin + offset, "flat_y": r_toe.origin.y, "rest_heading": atan2(along.x, along.z), "to_ball": skeleton.get_bone_rest(toe).origin,
+		"idle": g_foot.basis.get_rotation_quaternion(), "idle_toe": g_toe.basis.get_rotation_quaternion(),
+		"rest": r_foot.basis.get_rotation_quaternion(), "rest_toe": r_toe.basis.get_rotation_quaternion(),
+		"across": Vector3(along.z, 0.0, -along.x).normalized(), "knee": knee_heading(skeleton, side, idle),
+	}
+
+
+## That foot with its ball at `ball`, turned by `turn` (radians about the vertical), `flat` of the way from the idle's own shape (0) to the sole flat on the floor (1), its heel raised by
+## `heel` (radians) while the toes stay down: {ankle, basis, toe}, skeleton space.
+static func foot_at(foot: Dictionary, ball: Vector3, turn: float, flat: float, heel: float) -> Dictionary:
+	var yaw := Basis(Vector3.UP, turn)
+	var basis: Basis = yaw * Basis(foot["across"] as Vector3, heel) * Basis((foot["idle"] as Quaternion).slerp(foot["rest"] as Quaternion, flat))
+	var toe: Basis = yaw * Basis((foot["idle_toe"] as Quaternion).slerp(foot["rest_toe"] as Quaternion, flat))
+	return {"ankle": ball - basis * (foot["to_ball"] as Vector3), "basis": basis, "toe": toe}
+
+
+## Where `side`'s knee looks under `rots`: the heading (radians about +Y, 0 = the front) of the level direction that, as a pole, bends the leg the way it is bent.
+static func knee_heading(skeleton: Skeleton3D, side: String, rots: Dictionary) -> float:
+	var cache: Dictionary = {}
+	var hip: Vector3 = bone_global(skeleton, find_bone(skeleton, side + "UpLeg"), rots, cache).origin
+	var knee: Vector3 = bone_global(skeleton, find_bone(skeleton, side + "Leg"), rots, cache).origin
+	var axis: Vector3 = (bone_global(skeleton, find_bone(skeleton, side + "Foot"), rots, cache).origin - hip).normalized()
+	var out: Vector3 = (knee - hip) - axis * (knee - hip).dot(axis)
+	out -= axis * (out.y / axis.y)
+	return atan2(out.x, out.z)
+
+
+## The value at `t` of the smooth line through `keys` ([[time, value], ...] in time order, the value a float, a Vector2 or a Vector3), still before the first and after the last. It never
+## overshoots a key (Fritsch-Carlson slopes, a component at a time): a key that is a turning point is where the motion rests, any other is passed at speed.
+static func curve(keys: Array, t: float) -> Variant:
+	var n: int = keys.size()
+	if t <= float(keys[0][0]):
+		return keys[0][1]
+	if t >= float(keys[n - 1][0]):
+		return keys[n - 1][1]
+	var i: int = 0
+	while t > float(keys[i + 1][0]):
+		i += 1
+	var h: float = float(keys[i + 1][0]) - float(keys[i][0])
+	var u: float = (t - float(keys[i][0])) / h
+	var a: Variant = keys[i][1]
+	var b: Variant = keys[i + 1][1]
+	if a is Vector2:
+		return Vector2(_hermite(keys, i, u, h, 0), _hermite(keys, i, u, h, 1))
+	if a is Vector3:
+		return Vector3(_hermite(keys, i, u, h, 0), _hermite(keys, i, u, h, 1), _hermite(keys, i, u, h, 2))
+	return _hermite(keys, i, u, h, -1) if b != a else a
+
+
+static func _hermite(keys: Array, i: int, u: float, h: float, part: int) -> float:
+	var a: float = _part(keys[i][1], part)
+	var b: float = _part(keys[i + 1][1], part)
+	var u2: float = u * u
+	var u3: float = u2 * u
+	return a * (2.0 * u3 - 3.0 * u2 + 1.0) + b * (3.0 * u2 - 2.0 * u3) + h * (_slope(keys, i, part) * (u3 - 2.0 * u2 + u) + _slope(keys, i + 1, part) * (u3 - u2))
+
+
+static func _part(value: Variant, part: int) -> float:
+	return float(value) if part < 0 else float(value[part])
+
+
+## The slope of the line at key `i`: the harmonic mean of the two sides', 0 at the ends and wherever the line turns back.
+static func _slope(keys: Array, i: int, part: int) -> float:
+	if i == 0 or i == keys.size() - 1:
+		return 0.0
+	var h0: float = float(keys[i][0]) - float(keys[i - 1][0])
+	var h1: float = float(keys[i + 1][0]) - float(keys[i][0])
+	var d0: float = (_part(keys[i][1], part) - _part(keys[i - 1][1], part)) / h0
+	var d1: float = (_part(keys[i + 1][1], part) - _part(keys[i][1], part)) / h1
+	if d0 * d1 <= 0.0:
+		return 0.0
+	var w0: float = 2.0 * h1 + h0
+	var w1: float = h1 + 2.0 * h0
+	return (w0 + w1) / (w0 / d0 + w1 / d1)
+
+
 ## One arm. `idle_rots` is the pose the layer sits on (chest, clavicle and the idle arm for the twist reference); `target` the wrist's place and `hand` the hand's
 ## global orientation, both skeleton space; `pole` the direction the elbow bends toward. Returns {"Arm", "ForeArm", "Hand"} -> local Quaternion, or {} (loud).
 static func solve_arm(skeleton: Skeleton3D, side: String, idle_rots: Dictionary, target: Vector3, hand: Basis, pole: Vector3) -> Dictionary:
@@ -127,10 +255,10 @@ static func solve_arm(skeleton: Skeleton3D, side: String, idle_rots: Dictionary,
 	var n_arm: Vector3 = g_arm0.basis.orthonormalized().transposed() * n0
 	var n_fore: Vector3 = g_fore0.basis.orthonormalized().transposed() * n0
 	var to_target: Vector3 = target - shoulder
-	var reach: float = clampf(to_target.length(), absf(l1 - l2) + 0.002, l1 + l2 - 0.002)
+	var span: float = clampf(to_target.length(), absf(l1 - l2) + 0.002, l1 + l2 - 0.002)
 	var d: Vector3 = to_target.normalized()
-	var wrist: Vector3 = shoulder + d * reach
-	var cos_a: float = clampf((l1 * l1 + reach * reach - l2 * l2) / (2.0 * l1 * reach), -1.0, 1.0)
+	var wrist: Vector3 = shoulder + d * span
+	var cos_a: float = clampf((l1 * l1 + span * span - l2 * l2) / (2.0 * l1 * span), -1.0, 1.0)
 	var sin_a: float = sqrt(maxf(0.0, 1.0 - cos_a * cos_a))
 	var side_dir: Vector3 = (pole - d * pole.dot(d)).normalized()
 	var elbow: Vector3 = shoulder + (d * cos_a + side_dir * sin_a) * l1
@@ -141,7 +269,7 @@ static func solve_arm(skeleton: Skeleton3D, side: String, idle_rots: Dictionary,
 		"Arm": (g_clav.transposed() * g_arm).get_rotation_quaternion(),
 		"ForeArm": (g_arm.transposed() * g_fore).get_rotation_quaternion(),
 		"Hand": (g_fore.transposed() * hand.orthonormalized()).get_rotation_quaternion(),
-		"reach": reach, "wanted": to_target.length(),
+		"reach": span, "wanted": to_target.length(),
 	}
 
 

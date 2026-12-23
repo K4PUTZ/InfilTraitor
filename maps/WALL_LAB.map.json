@@ -3,8 +3,8 @@
  "schema_version": 3,
  "id": "WALL_LAB",
  "meta": {
-  "title": "Idle Lab",
-  "description": "Eight unarmed guards in a row, both figures, nothing else: the bench for the guards' idle variants (the feet, the poses, the loop). Dev fixture, not a level."
+  "title": "Wall Lab",
+  "description": "Six guards in a row along a wall, both figures, three with a pistol (it goes to the holster and leaves the hands free) and three with a long gun: the bench for the guards' visit to a wall (the quarter turns, the lean, the way back). Dev fixture, not a level."
  },
  "sections": {
   "board": {
@@ -91,6 +91,11 @@
     "4": "pool_biker_female",
     "5": "pool_corp_male",
     "6": "pool_soldier_male"
+   },
+   "weapons": {
+    "1": "pistol_service",
+    "3": "pistol_tactical",
+    "4": "pistol_compact"
    }
   },
   "legacy_compiler": {
@@ -156,7 +161,27 @@
   "layout": {
    "v": 1,
    "objectives": [],
-   "regions": [],
+   "regions": [
+    {
+     "id": "pair",
+     "box": {
+      "min": [
+       7,
+       3,
+       0
+      ],
+      "max": [
+       10,
+       4,
+       1
+      ]
+     },
+     "tags": [
+      "detail"
+     ],
+     "note": "MOVEMENT (2026-12-22): two guards side by side, both with a pistol, so with their hands free, for the visit to the wall seen close"
+    }
+   ],
    "poi": [
     {
      "id": "row",
@@ -179,6 +204,17 @@
       {
        "frame": "detail",
        "target": "@row",
+       "view": "N",
+       "hold": 1100
+      }
+     ]
+    },
+    {
+     "id": "wall_close",
+     "keys": [
+      {
+       "frame": "close",
+       "target": "@pair",
        "view": "N",
        "hold": 1100
       }

@@ -19,6 +19,7 @@ extends RefCounted
 
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
+const TripoWallLeanRef = preload("res://godot/scripts/geometry/tripo_wall_lean.gd")
 
 const FIGURES: PackedStringArray = ["female", "male"]
 ## the pieces tripo_dress leaves BESIDE their masked variants (the undressed ones): the dressed set hides them
@@ -86,8 +87,12 @@ const STEP_MIN_TRAVEL: float = 0.02
 ## The wall acts (a guard leaning on a wall, 2026-12-21): `ASSETS/ANIMATIONS/poses/<figure>/wall_<id>.json` (`godot/scripts/tools/wall_pose.gd`), each a clip of `WALL_SECONDS` that holds
 ## the idle's frame 90 with the pose's bones over it. `_armed` ones leave the arms to the carry layer; the pose's meta `wall` says where the wall's plane is.
 const WALL_PREFIX := "wall_"
+const LEAN_PREFIX := "lean_"   ## the way there from the idle, built from the two (`TripoWallLean`); backwards, the way back
 const WALL_IDS: PackedStringArray = ["back", "back_foot", "back_pockets", "side", "back_armed", "back_foot_armed", "side_armed"]
 const WALL_SECONDS: float = 4.0
+## The wall stands at one distance of the GU, and how many of the 1 m figure's metres that is depends on the body's size (`ActorMesh3D.TRIPO_BY_FAMILY`, `scale`): a wall act is solved
+## once for each size its figure comes in. The suffix of the act's name -> the size.
+const WALL_SIZES: Dictionary = {"female": {"": 1.0}, "male": {"": 1.0, "_tall": 1.1}}
 const WALL_REFERENCE_SECONDS: float = 90.0 / 24.0
 const POSE_FILE := "res://ASSETS/ANIMATIONS/poses/%s/%s.json"
 ## The props a pose may carry (the model in hand). The default placement is what the pose has until somebody places it by hand. A weapon's model IS its held size, fixed once by the
@@ -109,6 +114,7 @@ const CLIP_FILE := "res://ASSETS/ANIMATIONS/sequences/%s/%s.json"
 ## THE STOPS (2026-11-14): run -> idle, one per foot (`pose_lab.py`'s `run_stop_new`). A footed clip names the clip it LEAVES too ("prev", at its frame
 ## "prev_frame" of 24 fps) when it starts from one: its Hips are matched to that clip at the first frame as to the next at the last, the difference spread
 ## across. "next_frame" overrides the JSON's `run_frame` (a stop hands over to the idle's frame 90, the frame every idle passage is authored on).
+const TURN_CLIPS: PackedStringArray = ["turn_right", "turn_left"]   ## a quarter on the spot, a small step of each foot (`step_turn.gd`), its angle in the meta `turn_deg`
 const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
@@ -426,7 +432,7 @@ static func held_prop_scale(prop: String) -> float:
 
 
 ## A pose read from the Director's JSON (see `POSE_FILE`). Every bone is checked against the rig and a bad row is said loudly with its path; null when nothing usable is in it.
-static func _pose_from_file(figure: String, id: String, path: String) -> Animation:
+static func _pose_from_file(figure: String, _id: String, path: String) -> Animation:
 	var errors: Array = []
 	var row: Dictionary = JsonFile.read_object(path, "TripoFigure", errors)
 	var rig := _rig(figure)
@@ -689,6 +695,17 @@ static func loop_clip(figure: String, id: String) -> Animation:
 	return footed_clip(figure, id, null, null, true)
 
 
+## A turn on the spot, played once: it starts and ends on the idle's frame 90, the end turned by the meta `turn_deg` about the actor's middle. Null (loud) when it cannot be built.
+static func turn_clip(figure: String, id: String) -> Animation:
+	var clip: Animation = loop_clip(figure, id)
+	if clip == null:
+		return null
+	clip.loop_mode = Animation.LOOP_NONE
+	var errors: Array = []
+	clip.set_meta("turn_deg", float(JsonFile.read_object(CLIP_FILE % [figure, id], "TripoFigure", errors).get("turn_deg", 0.0)))
+	return clip
+
+
 ## The wall act `id` of `figure` as a held clip over `idle`'s frame 90, null when the figure has no such file. Meta `wall`: {axis, distance, side} from the file.
 static func wall_clip(figure: String, id: String, idle: Animation) -> Animation:
 	var path: String = POSE_FILE % [figure, WALL_PREFIX + id]
@@ -729,6 +746,19 @@ static func wall_clip(figure: String, id: String, idle: Animation) -> Animation:
 	return clip
 
 
+## The way from the standing idle to the wall act `held` (`wall_clip`'s), its last frame that pose (`TripoWallLean`); played backwards it is the way back. Null (loud) when it cannot be built.
+## `held` gets its breath with it.
+static func lean_clip(figure: String, id: String, idle: Animation, held: Animation) -> Animation:
+	var rig := _rig(figure)
+	if rig.is_empty():
+		return null
+	var clip: Animation = TripoWallLeanRef.passage(rig["skeleton"] as Skeleton3D, idle, held, held.get_meta("wall", {}), "%s %s" % [figure, id])
+	if clip != null:
+		TripoWallLeanRef.breathe(rig["skeleton"] as Skeleton3D, held)
+	(rig["holder"] as Node).free()
+	return clip
+
+
 ## The game set of `figure` built from the bank, for a skeleton whose Hips rest at `hips_rest` (what the tool writes): the clips, then the poses.
 static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
@@ -742,10 +772,22 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if variant == null:
 			return null
 		lib.add_animation(id, variant)
-	for id: String in WALL_IDS:
-		var wall: Animation = wall_clip(figure, id, lib.get_animation("idle"))
-		if wall != null:
-			lib.add_animation(WALL_PREFIX + id, wall)
+	for suffix: String in WALL_SIZES[figure]:
+		for id: String in WALL_IDS:
+			var wall: Animation = wall_clip(figure, id + suffix, lib.get_animation("idle"))
+			if wall == null:
+				continue
+			var lean: Animation = lean_clip(figure, id + suffix, lib.get_animation("idle"), wall)
+			if lean == null:
+				return null
+			lib.add_animation(WALL_PREFIX + id + suffix, wall)
+			lib.add_animation(LEAN_PREFIX + id + suffix, lean)
+	for id: String in TURN_CLIPS:
+		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
+			var turn: Animation = turn_clip(figure, id)
+			if turn == null:
+				return null
+			lib.add_animation(id, turn)
 	for id: String in FOOTED_CLIPS:
 		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
 			var spec: Dictionary = FOOTED_CLIPS[id]

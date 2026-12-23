@@ -333,9 +333,9 @@ func play_throw_release() -> bool:
 ## DRAWN, and the sprite already owns the "which bake am I showing" question
 ## (frame_family, posture, dev vision all live there). Duplicating it here would
 ## make two answers to that question possible.
-func set_grip(name: String) -> void:
+func set_grip(grip: String) -> void:
 	if pose != null:
-		pose.set_grip(name)
+		pose.set_grip(grip)
 
 
 ## How far above the floor that origin is, in pixels. The ballistic arc needs it
@@ -481,7 +481,9 @@ func move_along_path(path: Array[Vector2i], dash: bool = false) -> void:
 	move_started.emit(path[0], path.back())
 	_path_queue = path.duplicate()
 	_path_queue.pop_front()  ## already at path[0] — skip it
-	_start_profile = _dash_start_profile()
+	_start_profile = StepPace.opening(pose, dash, _step_seconds())
+	if pose != null and pose.figure() != null:
+		pose.stop_side = pose.figure().stop_side_for(pose.dash_len, dash)
 	_step_next()
 
 
@@ -506,42 +508,8 @@ func _weapon_away() -> void:
 			return
 
 
-## The run's START (MOVEMENT 2026-11-14): a dash from standing does not leave at full speed. The figure's authored start (`ActorPose.dash_start`: the
-## ground its body covers, frame by frame, the support foot planted) drives the first step instead of the linear tween; it is played `rate` times
-## faster than authored so it ends at this dash's own speed, then the step goes on linearly. {} = no start (none authored, or longer than one GU).
+## The authored start the move opens on, {} once its first cell is under way (`StepPace.opening`).
 var _start_profile: Dictionary = {}
-
-
-## A walk opens on the walk's own start the same way (`ActorPose.walk_start`), at the walk's step.
-func _dash_start_profile() -> Dictionary:
-	var start: Dictionary = {} if pose == null else (pose.dash_start if _dashing else pose.walk_start)
-	if pose != null and pose.is_crouched():
-		var rise: Dictionary = pose.dash_rise if _dashing else pose.walk_rise
-		if not rise.is_empty():
-			start = rise   ## a move from the crouch rises into the gait (`ActorMesh3D` makes the same choice)
-	if start.is_empty():
-		return {}
-	var dist: PackedFloat32Array = start["dist"]
-	var fps: float = float(start["fps"])
-	var n: int = dist.size()
-	if n < 2 or dist[n - 1] >= 1.0:
-		push_warning("[Agent] the run's start covers %.2f GU: not used (it must end inside the first GU)" % (dist[n - 1] if n > 0 else 0.0))
-		return {}
-	var v_end: float = (dist[n - 1] - dist[n - 2]) * fps   ## GU a second, authored
-	var rate: float = (1.0 / _step_seconds()) / v_end if v_end > 0.0 else 1.0
-	pose.dash_rate = rate
-	return {"dist": dist, "fps": fps * rate, "seconds": float(n - 1) / (fps * rate)}
-
-
-## Ground covered `t` seconds into the first step of a started dash (GU).
-func _start_distance(profile: Dictionary, t: float) -> float:
-	var dist: PackedFloat32Array = profile["dist"]
-	var seconds: float = float(profile["seconds"])
-	if t >= seconds:
-		return dist[dist.size() - 1] + (t - seconds) / _step_seconds()
-	var f: float = t * float(profile["fps"])
-	var a: int = int(floor(f))
-	return lerpf(dist[a], dist[mini(a + 1, dist.size() - 1)], f - float(a))
 
 
 func _step_next() -> void:
@@ -576,67 +544,21 @@ func _step_next() -> void:
 	## step would make the feet speed up and stall inside every single tile while
 	## the body glided. Linear per tile, chained end to end, is one constant-speed
 	## walk across the whole path — which is what a walk cycle assumes.
+	##
+	## The first and the last cell follow the figure's authored start and stop instead (`StepPace`). The ground covered IS the cycle phase, set alongside
+	## the position rather than accumulated: nothing to drift over a long path.
+	var from: Vector2 = position
+	var to: Vector2 = _cell_to_world(next_cell)
+	var pace: StepPace = StepPace.cell(pose, _dashing, _step_seconds(), _start_profile, _path_queue.is_empty())
+	_start_profile = {}
 	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_LINEAR)
-	tween.set_parallel(true)
-	if not _start_profile.is_empty():
-		## the dash's first step from standing: the authored start's own pace, then linear to the end of the GU (see `_dash_start_profile`)
-		var from: Vector2 = position
-		var to: Vector2 = _cell_to_world(next_cell)
-		var profile: Dictionary = _start_profile
-		var seconds: float = float(profile["seconds"]) + (1.0 - _start_distance(profile, float(profile["seconds"]))) * _step_seconds()
-		_walk_progress = 0.0
-		tween.tween_method(func(t: float) -> void:
-			var s: float = clampf(_start_distance(profile, t), 0.0, 1.0)
-			position = from.lerp(to, s)
-			_walk_progress = s, 0.0, seconds, seconds)
-		_start_profile = {}
-		tween.chain().tween_callback(func() -> void:
-			step_finished.emit(next_cell)
-			queue_redraw()
-			_step_next()
-		)
-		return
-	var stops: Dictionary = {} if pose == null else (pose.dash_stop if _dashing else pose.walk_stop)
-	if _path_queue.is_empty() and stops.has(pose.stop_side):
-		## the move's last step: linear to where the stop starts, then the authored stop's own pace to rest on the cell's centre (see `_stop_distance`)
-		var stop: Dictionary = stops[pose.stop_side]
-		var step_s: float = _step_seconds()
-		var sdist: PackedFloat32Array = stop["dist"]
-		var n: int = sdist.size()
-		var reach: float = sdist[n - 1]
-		var v0: float = (sdist[1] - sdist[0]) * float(stop["fps"])   ## GU a second, authored, at the contact
-		if n >= 2 and reach < 1.0 and v0 > 0.0:
-			var rate: float = (1.0 / step_s) / v0
-			var t_lin: float = (1.0 - reach) * step_s
-			var clip_s: float = float(n - 1) / float(stop["fps"])
-			var from_s: Vector2 = position
-			var to_s: Vector2 = _cell_to_world(next_cell)
-			_walk_progress = 0.0
-			tween.tween_method(func(t: float) -> void:
-				var s: float
-				if t < t_lin:
-					s = t / step_s
-				else:
-					var tc: float = minf((t - t_lin) * rate, clip_s)
-					pose.stop_t = tc
-					s = (1.0 - reach) + _stop_distance(sdist, float(stop["fps"]), tc)
-				position = from_s.lerp(to_s, clampf(s, 0.0, 1.0))
-				_walk_progress = clampf(s, 0.0, 0.999), 0.0, t_lin + clip_s / rate, t_lin + clip_s / rate)
-			tween.chain().tween_callback(func() -> void:
-				step_finished.emit(next_cell)
-				queue_redraw()
-				_step_next()
-			)
-			return
-		push_warning("[Agent] the %s stop covers %.2f GU: not used (it must end inside the last GU)" % [pose.stop_side, reach])
-	tween.tween_property(self, "position", _cell_to_world(next_cell), dash_step_duration if _dashing else step_duration)
-	## One walk cycle per GU (p3_walk_export.py derives it from stride vs GU), so
-	## the step's own progress IS the cycle phase, tweened alongside the position
-	## rather than accumulated — nothing to drift over a long path.
-	_walk_progress = 0.0
-	tween.tween_property(self, "_walk_progress", 1.0, dash_step_duration if _dashing else step_duration)
-	tween.chain().tween_callback(func() -> void:
+	tween.tween_method(func(t: float) -> void:
+		var s: float = pace.ground_at(t)
+		if pose != null:
+			pose.stop_t = pace.stop_at(t)
+		position = from.lerp(to, s)
+		_walk_progress = minf(s, 0.999), 0.0, pace.seconds, pace.seconds)
+	tween.tween_callback(func() -> void:
 		step_finished.emit(next_cell)
 		queue_redraw()
 		_step_next()
@@ -646,13 +568,6 @@ func _step_next() -> void:
 ## One GU's time at the move's pace: a dash's step or a walk's.
 func _step_seconds() -> float:
 	return dash_step_duration if _dashing else step_duration
-
-
-## Ground covered `tc` clip seconds into a stop (GU, from its contact).
-func _stop_distance(dist: PackedFloat32Array, fps: float, tc: float) -> float:
-	var f: float = tc * fps
-	var a: int = clampi(int(floor(f)), 0, dist.size() - 1)
-	return lerpf(dist[a], dist[mini(a + 1, dist.size() - 1)], clampf(f - float(a), 0.0, 1.0))
 
 
 func _cell_to_world(map_cell: Vector2i) -> Vector2:

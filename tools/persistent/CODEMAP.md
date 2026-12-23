@@ -8,11 +8,11 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**371 scripts · 108826 lines total** (under `godot/scripts/`)
+**372 scripts · 108980 lines total** (under `godot/scripts/`)
 
 ## Index
 
-- **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd
+- **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
 - **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
@@ -111,7 +111,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 704 lines
+`class_name Agent` · extends `Node2D` · 619 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -167,7 +167,7 @@
 - `func play_throw_raise() -> bool:`
 - `func play_throw_cancel() -> bool:`
 - `func play_throw_release() -> bool:`
-- `func set_grip(name: String) -> void:`
+- `func set_grip(grip: String) -> void:`
 - `func throw_launch_height() -> float:`
 - `func setup(offset: Vector2, start_cell: Vector2i) -> void:`
 - `func attach_pose(p_room: Node) -> bool:`
@@ -205,7 +205,7 @@
 
 ### `guard_enemy.gd`
 
-`class_name GuardEnemy` · extends `Node2D` · 1514 lines
+`class_name GuardEnemy` · extends `Node2D` · 1530 lines
 
 `godot/scripts/agents/guard_enemy.gd`
 
@@ -321,6 +321,23 @@
 - `func beam_size(on_the_floor: bool) -> Vector2:`
 - `func attach_pose(p_room: Node) -> bool:`
 - `func set_board3d(board: Node3D) -> void:`
+
+---
+
+### `step_pace.gd`
+
+`class_name StepPace` · extends `RefCounted` · 85 lines
+
+`godot/scripts/agents/step_pace.gd`
+
+> StepPace — how an actor covers one GU of a move, second by second: the figure's authored START on the move's first cell (`ActorPose.walk_start`, `dash_start`, or the rise from the crouch), its authored STOP on the last (`walk_stop`, `dash_stop`), an even pace in between. One for the Agent and the guards (2026-12-23: until then a guard set off and halted in one frame). The passages are ground covered per frame with the planted foot still, so the actor follows them instead of a constant speed; each is played at the rate that makes it meet the move's own pace. A move of one cell may hold both. What does not fit is left out, and `ActorMesh3D` eases the cut.
+
+**Public vars**
+- `var seconds: float = 0.0`
+
+**Public API**
+- `func ground_at(t: float) -> float:`
+- `func stop_at(t: float) -> float:`
 
 ---
 
@@ -697,7 +714,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2161 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2204 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -787,6 +804,8 @@ extends `ConfirmationDialog` · 64 lines
 - `WALL_LONG_GUN_HOLD` = `"two_low"`
 - `VISIT_HEAD_FROM_BODY_DEG` = `110.0`
 - `VISIT_HEAD_RAD_S` = `2.6`
+- `HEAD_RAD_S` = `8.0`
+- `TRUNK_RAD_S` = `4.0`
 - `IDLE_REFERENCE_FRAME` = `90.0`
 - `FALL_GU_S` = `3.0`
 - `CLIMB_GU_S` = `1.5`
@@ -816,6 +835,8 @@ extends `ConfirmationDialog` · 64 lines
 - `func chest_global() -> Vector3:`
 - `func follow_eyes() -> void:`
 - `func visit_heading() -> float:`
+- `func fully_crouched() -> bool:`
+- `func stop_side_for(length: float, dash: bool) -> String:`
 - `func set_status_tint(color: Color, pulse: float) -> void:`
 
 ---
@@ -2247,7 +2268,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 844 lines
+`class_name TripoFigure` · extends `RefCounted` · 864 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2287,10 +2308,11 @@ extends `Node3D` · 3718 lines
 - `LIBRARY_NAME` = `&"bank"`
 - `HIPS` = `"Hips"`
 - `TRAVEL_META` = `&"travel_m"`
+- `LOOP_CLOSE_S` = `{"run": 1.0 / 30.0}`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
 - `TURN_CLIPS` = `["turn_right", "turn_left", "half_turn_right", "half_turn_left"]`
 - `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]`
-- `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, }`
+- `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, }`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
 
 ---
@@ -7927,7 +7949,7 @@ extends `SceneTree` · 390 lines
 
 ### `tripo_figure_selftest.gd`
 
-extends `SceneTree` · 283 lines
+extends `SceneTree` · 358 lines
 
 `godot/scripts/tools/tripo_figure_selftest.gd`
 

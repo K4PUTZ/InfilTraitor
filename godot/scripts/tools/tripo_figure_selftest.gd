@@ -74,8 +74,10 @@ func _test_figure(figure: String) -> void:
 			undressed_shown.append(piece)
 	_check(undressed_shown.is_empty() and shown.has("Outfit_Coat") and shown.has("Outfit_Shirt_Coated"), "%s: the dressed set hides the undressed pieces (%s shown)" % [figure, shown])
 	var hips_rest: Vector3 = skeleton.get_bone_rest(TripoFigureRef.find_bone(skeleton, TripoFigureRef.HIPS)).origin
-	body.free()
 	var lib: AnimationLibrary = TripoFigureRef.library(figure)
+	if lib != null:
+		_test_joins(figure, lib, skeleton)
+	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])
 	if lib == null:
 		return
@@ -90,6 +92,7 @@ func _test_figure(figure: String) -> void:
 			continue
 		_test_pose(figure, pose_id, lib)
 	_test_aim_layer(figure, lib)
+	_test_pace(figure, lib)
 	_test_pose_file(figure)
 
 
@@ -281,3 +284,75 @@ func _test_clip(figure: String, id: String, lib: AnimationLibrary, hips_rest: Ve
 			worst = maxf(worst, (anim.track_get_key_value(track, k) as Vector3).distance_to(fresh.track_get_key_value(fresh_track, k)))
 	_check(worst < MATCH_MAX_M and fresh.get_track_count() == anim.get_track_count() and absf(fresh.length - anim.length) < 0.0001,
 		"%s %s: the game set matches the bank decoded now (worst Hips key %.6f m)" % [figure, id, worst])
+
+
+## Where every joint is at `t` seconds of `anim` (the 1 m figure's metres).
+func _joints(skeleton: Skeleton3D, anim: Animation, t: float) -> PackedVector3Array:
+	var turns: Dictionary = {}
+	for track in range(anim.get_track_count()):
+		if anim.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			turns[skeleton.find_bone(String(anim.track_get_path(track)).get_slice(":", 1))] = anim.rotation_track_interpolate(track, t)
+	var hips: int = TripoFigureRef.find_bone(skeleton, TripoFigureRef.HIPS)
+	var at: Array[Transform3D] = []
+	var out := PackedVector3Array()
+	for bone in range(skeleton.get_bone_count()):
+		var rest: Transform3D = skeleton.get_bone_rest(bone)
+		var origin: Vector3 = anim.position_track_interpolate(_hips_track(anim), t) if bone == hips else rest.origin
+		var local := Transform3D(Basis(turns[bone] as Quaternion) if turns.has(bone) else rest.basis, origin)
+		var parent: int = skeleton.get_bone_parent(bone)
+		at.append(at[parent] * local if parent >= 0 else local)
+		out.append(at[bone].origin)
+	return out
+
+
+func _furthest(a: PackedVector3Array, b: PackedVector3Array) -> float:
+	var most: float = 0.0
+	for i in range(a.size()):
+		most = maxf(most, a[i].distance_to(b[i]))
+	return most
+
+
+## The joins of the basic moves (2026-12-23): a loop's last frame is its first, and a passage starts on the frame it leaves.
+func _test_joins(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
+	for id: String in ["idle", "walk", "run"]:
+		var loop: Animation = lib.get_animation(id)
+		var gap: float = _furthest(_joints(skeleton, loop, loop.length), _joints(skeleton, loop, 0.0))
+		_check(gap < 0.005, "%s %s: the loop closes (%.4f m)" % [figure, id, gap])
+	var idle: PackedVector3Array = _joints(skeleton, lib.get_animation("idle"), 90.0 / 24.0)
+	for id: String in ["crouch", "walk_start", "run_start"]:
+		var off: float = _furthest(_joints(skeleton, lib.get_animation(id), 0.0), idle)
+		_check(off < 0.04, "%s %s: it starts on the idle's frame 90 (%.4f m)" % [figure, id, off])
+	for id: String in ["walk_stop", "run_stop_l", "run_stop_r"]:
+		var stop: Animation = lib.get_animation(id)
+		var off: float = _furthest(_joints(skeleton, stop, stop.length), idle)
+		_check(off < 0.005, "%s %s: it ends there (%.4f m)" % [figure, id, off])
+
+
+func _passage(lib: AnimationLibrary, id: String) -> Dictionary:
+	var dist := PackedFloat32Array()
+	for d: float in lib.get_animation(id).get_meta(&"start_travel"):
+		dist.append(d * TripoFigureRef.WORLD_SCALE)
+	return {"fps": 24.0, "dist": dist}
+
+
+## One cell of a move, second by second (`StepPace`), for the Agent and the guards alike.
+func _test_pace(figure: String, lib: AnimationLibrary) -> void:
+	var pose := ActorPose.new()
+	pose.walk_start = _passage(lib, "walk_start")
+	pose.walk_stop = {"l": _passage(lib, "walk_stop")}
+	pose.dash_start = _passage(lib, "run_start")
+	pose.dash_stop = {"r": _passage(lib, "run_stop_r")}
+	for case: Array in [["one cell of a walk", false, 0.56, true, true, true], ["a walk's middle", false, 0.56, false, false, false], ["a run's first", true, 0.32, true, false, false],
+			["a run's last", true, 0.32, false, true, true], ["one cell of a run", true, 0.32, true, true, false]]:
+		pose.stop_side = ("r" if case[1] else "l") if case[5] else ""
+		var pace: StepPace = StepPace.cell(pose, case[1], case[2], StepPace.opening(pose, case[1], case[2]) if case[3] else {}, case[4])
+		var back: float = 0.0
+		var most: float = 0.0
+		var n: int = ceili(pace.seconds * 240.0)
+		for i in range(n):
+			var step: float = pace.ground_at(pace.seconds * (i + 1) / n) - pace.ground_at(pace.seconds * i / n)
+			back = minf(back, step)
+			most = maxf(most, step * n / pace.seconds)
+		_check(is_zero_approx(pace.ground_at(0.0)) and absf(pace.ground_at(pace.seconds) - 1.0) < 0.001 and back > -0.002 and most < 1.0 / float(case[2]) * 1.15 and (pace.stop_at(pace.seconds) > 0.0) == bool(case[5]),
+			"%s, %s: 0 to 1 GU in %.2f s, never faster than its pace (%.2f of %.2f GU/s)%s" % [figure, case[0], pace.seconds, most, 1.0 / float(case[2]), ", on its stop" if case[5] else ""])
+	pose.free()

@@ -633,6 +633,10 @@ func move_to_cell_animated(
 	move_along_path(path)
 
 
+## The authored start the move opens on, {} once its first cell is under way (`StepPace.opening`).
+var _start_profile: Dictionary = {}
+
+
 func move_along_path(path: Array[Vector2i]) -> void:
 	if path.size() < 2:
 		return
@@ -641,7 +645,12 @@ func move_along_path(path: Array[Vector2i]) -> void:
 	_path_queue = path.duplicate()
 	_path_queue.pop_front()
 	if pose != null:
-		pose.set_dash(state == STATE_CHASE)   ## a CHASE move runs; `stop_walking()` ends it
+		var dash: bool = state == STATE_CHASE   ## a CHASE move runs; `stop_walking()` ends it
+		pose.set_dash(dash)
+		pose.dash_len = float(path.size() - 1)
+		_start_profile = StepPace.opening(pose, dash, _get_step_duration())
+		if pose.figure() != null:
+			pose.stop_side = pose.figure().stop_side_for(pose.dash_len, dash)
 	_step_next()
 
 
@@ -661,11 +670,18 @@ func _step_next() -> void:
 	facing = _snap_to_8dir(next_cell - previous_cell)
 	_update_facing_angle()
 	_update_debug_label()
+	## An even pace, as the agent's: an eased step would halt the legs at every cell. The first and the last follow the figure's start and stop (`StepPace`).
+	var from: Vector2 = position
+	var to: Vector2 = _cell_to_world(next_cell)
+	var pace: StepPace = StepPace.cell(pose, state == STATE_CHASE, _get_step_duration(), _start_profile, _path_queue.is_empty())
+	_start_profile = {}
 	var tween := create_tween()
-	## An even pace, as the agent's: an eased step would halt the legs at every cell.
-	tween.tween_property(self, "position", _cell_to_world(next_cell), _get_step_duration())
-	if pose != null:
-		tween.parallel().tween_method(pose.set_walk_phase, 0.0, 0.999, _get_step_duration())
+	tween.tween_method(func(t: float) -> void:
+		var s: float = pace.ground_at(t)
+		position = from.lerp(to, s)
+		if pose != null:
+			pose.stop_t = pace.stop_at(t)
+			pose.set_walk_phase(minf(s, 0.999)), 0.0, pace.seconds, pace.seconds)
 	await tween.finished
 	step_finished.emit(next_cell)
 	queue_redraw()

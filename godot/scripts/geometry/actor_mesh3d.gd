@@ -308,10 +308,10 @@ var _visit_new: bool = false
 var _visit_refused: bool = false
 var _unseen: bool = true   ## not drawn last frame (the map opens, the fog lifts): whoever leans is found leaning
 var _visit_hands: bool = false   ## the weapon was put where the visit wants it (a pistol in its holster, a long gun low in both hands)
-var _visit_left: bool = false    ## he was taken from it half way: the blend out of it goes on under whatever took him
+var _taken: bool = false    ## what he was doing was taken from him half way (`_take_over`): the blend out of it goes on under whatever took him, a move included
 ## The cut between two idle acts, eased (Director, 2026-12-21: the jump is very visible): the skeleton as the old act left it, and how far the new one has taken over.
 const ACT_BLEND_S: float = 0.45
-const TAKEN_BLEND_S: float = 0.25   ## out of a visit to the wall that something cut short
+const TAKEN_BLEND_S: float = 0.25   ## out of what a move or a visit cut short
 var _blend_from: Array[Quaternion] = []
 var _blend_hips: Vector3 = Vector3.ZERO
 var _blend_t: float = 1.0
@@ -333,6 +333,9 @@ const WALL_LONG_GUN_HOLD := "two_low"       ## how a long gun is held against a 
 ## The head during a visit follows the cone only when it is not behind him, and never faster than this: a quarter turned is a quarter the cone jumps against the body.
 const VISIT_HEAD_FROM_BODY_DEG: float = 110.0
 const VISIT_HEAD_RAD_S: float = 2.6
+const HEAD_RAD_S: float = 8.0    ## the most the head turns on the body, and the trunk under it: a body that faces about at once (D47) would wring them over in one frame
+const TRUNK_RAD_S: float = 4.0
+var _trunk_yaw: float = 0.0
 var _head_yaw: float = 0.0
 var _head_eased: bool = false
 const IDLE_REFERENCE_FRAME := 90.0   ## the idle frame every pose layer starts from (24 fps)
@@ -1530,15 +1533,16 @@ func _sync() -> void:
 			if _trunk != null:
 				var most: float = deg_to_rad(ALERT_TRUNK_LIMIT_DEG)
 				var trunk_yaw: float = clampf(head_yaw * ALERT_TRUNK_SHARE, -most, most) * smoothstep(0.0, 1.0, _alert) * _carry.weight
-				_trunk.set("yaw", trunk_yaw)
-				_trunk.active = not is_zero_approx(trunk_yaw)
-				head_yaw -= trunk_yaw
+				_trunk_yaw = trunk_yaw if _freeze_idle else move_toward(_trunk_yaw, trunk_yaw, TRUNK_RAD_S * get_process_delta_time())
+				_trunk.set("yaw", _trunk_yaw)
+				_trunk.active = not is_zero_approx(_trunk_yaw)
+				head_yaw -= _trunk_yaw
 			head_yaw = clampf(head_yaw, -limit, limit)
 		if _visit != null:
 			_head_eased = true
 			if behind_him or _visit.stage != WallVisitRef.Stage.HOLD:
 				head_yaw = 0.0   ## the passages lead with the head themselves
-		_head_yaw = move_toward(_head_yaw, head_yaw, VISIT_HEAD_RAD_S * get_process_delta_time()) if _head_eased else head_yaw
+		_head_yaw = move_toward(_head_yaw, head_yaw, (VISIT_HEAD_RAD_S if _head_eased else HEAD_RAD_S) * get_process_delta_time()) if not _freeze_idle else head_yaw
 		_head_eased = _head_eased and (_visit != null or not is_equal_approx(_head_yaw, head_yaw))
 		_head.set("yaw", _head_yaw)
 		_head.active = not is_zero_approx(_head_yaw)
@@ -1595,7 +1599,7 @@ static func yaw_for_direction(dir: Vector2) -> float:
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_mute_reveal(_source.one_shot != "")
 	if _source.one_shot != "" and _show_one_shot():
-		if _visit_left:
+		if _taken:
 			_apply_blend()   ## struck where he leaned: over from the wall
 		else:
 			_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
@@ -1606,14 +1610,13 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_last_ground = ground
 	## A move from standing opens on its gait's authored start; it hands over to the gait's clip on the start's last frame, its phase set to that frame.
 	if walking and not _was_walking:
-		_gait = _gaits.get("run" if dash else "walk", {})
-		if not _gait.is_empty() and not (_gait["rise"] as Dictionary).is_empty() and not _crouch.is_empty() \
-				and _crouch_t >= float(_crouch["len"]) - 0.001 and float(state.get("dash_rate", 0.0)) > 0.0:
-			_gait = _gait.duplicate()   ## fully crouched: the start is the rise (the row's own start fields replaced by it)
-			_gait.merge(_gait["rise"], true)
+		_gait = _gait_row(dash, float(state.get("dash_rate", 0.0)))
 		_walked = 0.0
 		_start_t = 0.0 if not _gait.is_empty() and float(_gait["start_len"]) > 0.0 and float(state.get("dash_rate", 0.0)) > 0.0 else -1.0
 		_plan_stop(float(state.get("dash_len", 0.0)), _start_t >= 0.0, dash)
+		var at_rest: bool = _action == "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE] and absf(_idle_t - IDLE_REFERENCE_FRAME / 24.0) < 0.1
+		if _start_t < 0.0 or not (at_rest or _rising()):
+			_take_over()   ## the start is authored on the idle's frame 90: out of any other moment of it, an idle act, half a kneel, or with no start at all
 	elif not walking:
 		_gait = {}
 		_start_t = -1.0
@@ -1622,6 +1625,9 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var stop_t: float = float(state.get("stop_t", -1.0)) if walking and _stop_side != "" else -1.0
 	if _was_stopping and not walking:
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0   ## the stop ends on the idle's frame 90: the idle carries on from there
+	elif _was_walking and not walking:
+		_idle_t = IDLE_REFERENCE_FRAME / 24.0
+		_take_over()   ## a move too short for its stop (a run of one or two GU)
 	_was_stopping = stop_t >= 0.0
 	_was_walking = walking
 	if _start_t >= 0.0:
@@ -1646,7 +1652,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_crouch_t = -1.0
 			_idle_t = IDLE_REFERENCE_FRAME / 24.0
 	elif _crouch_t >= 0.0:
-		_crouch_t = -1.0   ## a move ordered while crouched or rising cuts to it (no crouch -> walk passage yet)
+		_crouch_t = -1.0   ## the move opens on its rise when fully crouched, over the half kneel otherwise
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0
 	_update_run_coat(dash, walking, stop_t)
 	if _crouch_t >= 0.0:
@@ -1662,7 +1668,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
 	if walking:
 		_idle_variant_live = false
-		if not _visit_left:
+		if not _taken:
 			_blend_t = 1.0
 	if _visit != null:
 		_show_visit()
@@ -1793,8 +1799,7 @@ func _drop_visit() -> void:
 	_idle_variant = ""
 	_idle_t = IDLE_REFERENCE_FRAME / 24.0
 	_throw_turning_back = true
-	_capture_blend()
-	_visit_left = true
+	_take_over()
 
 
 ## Where his body faces while he visits a wall, the turn in progress included (a grid angle, radians, as `GuardEnemy.vision_angle`); NAN when he does not.
@@ -1831,14 +1836,20 @@ func _capture_blend() -> void:
 	_blend_t = 0.0
 
 
+## What he was doing is taken from him where it stands: the skeleton goes over from there to what comes next, a move included, in `TAKEN_BLEND_S`.
+func _take_over() -> void:
+	_capture_blend()
+	_taken = true
+
+
 func _end_blend() -> void:
 	_blend_t = 1.0
-	_visit_left = false
+	_taken = false
 
 
 ## The new act's pose (just sought) taken over from the old one's by `ACT_BLEND_S`, bone by bone.
 func _apply_blend() -> void:
-	_blend_t += get_process_delta_time() / (TAKEN_BLEND_S if _visit_left else ACT_BLEND_S)
+	_blend_t += get_process_delta_time() / (TAKEN_BLEND_S if _taken else ACT_BLEND_S)
 	if _blend_t >= 1.0 or _blend_from.size() != _skeleton.get_bone_count():
 		_end_blend()
 		return
@@ -1945,26 +1956,60 @@ func _update_impact() -> void:
 		_source.impact_t = -1.0
 
 
-## Which stop this move ends on, and how much its gait's stride is evened for it (see `GAIT_PASSAGES`). `length`: the move, GU; `started`: it opens on
-## the authored start (whose ground and handoff phase come before the gait's own).
+## The row a move opens on: its gait's, the start replaced by the rise when he is fully crouched.
+func _gait_row(dash: bool, rate: float) -> Dictionary:
+	var row: Dictionary = _gaits.get("run" if dash else "walk", {})
+	if not row.is_empty() and not (row["rise"] as Dictionary).is_empty() and fully_crouched() and rate > 0.0:
+		row = row.duplicate()
+		row.merge(row["rise"], true)
+	return row
+
+
+func fully_crouched() -> bool:
+	return not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]) - 0.001
+
+
+## Whether the start in progress is a rise from the crouch.
+func _rising() -> bool:
+	return RISE_CLIPS.values().has(String(_gait.get("start_clip", "")))
+
+
+## The foot a move of `length` GU ordered now would stop on ("" = no stop: too short), for the actor to pace its last cell; the mesh plans the same on the move's
+## first frame (`_plan_stop`).
+func stop_side_for(length: float, dash: bool) -> String:
+	var row: Dictionary = _gait_row(dash, _source.dash_rate)
+	return "" if row.is_empty() else String(_stop_for(row, length, float(row["start_len"]) > 0.0 and _source.dash_rate > 0.0)[0])
+
+
+## Which stop this move ends on, and how much its gait's stride is evened for it (see `GAIT_PASSAGES`).
 func _plan_stop(length: float, started: bool, dash: bool) -> void:
-	_phase_k = 1.0
-	_stop_side = ""
+	var plan: Array = _stop_for(_gait, length, started)
+	_stop_side = plan[0]
+	_phase_k = plan[1]
 	if _source != null:
-		_source.stop_side = ""
-	var stops: Dictionary = _gait.get("stops", {})
+		_source.stop_side = _stop_side
+	if _source == null or _source.frame_family == "":   ## the Agent's: a round of guards would fill the log
+		print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_figure, "dash" if dash else "walk", length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
+
+
+## [the foot, the stride's factor] for a move of `length` GU on the gait `row`; `started`: it opens on the authored start (whose ground and handoff phase come
+## before the gait's own).
+func _stop_for(row: Dictionary, length: float, started: bool) -> Array:
+	var side_best: String = ""
+	var k_best: float = 1.0
+	var stops: Dictionary = row.get("stops", {})
 	if stops.is_empty() or length <= 0.0:
-		return
-	var g_len: float = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _gait["clip"]]).length
-	var g_pass: float = float(_gait["pass"])
+		return [side_best, k_best]
+	var g_len: float = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, row["clip"]]).length
+	var g_pass: float = float(row["pass"])
 	if g_len <= 0.0:
-		return
+		return [side_best, k_best]
 	var start_ground: float = 0.0
 	var phase0: float = 0.0
 	if started:
-		var sd: PackedFloat32Array = (_gait["start_dist"] as Dictionary).get("dist", PackedFloat32Array())
+		var sd: PackedFloat32Array = (row["start_dist"] as Dictionary).get("dist", PackedFloat32Array())
 		start_ground = sd[sd.size() - 1] if sd.size() > 0 else 0.0
-		phase0 = float(_gait["start_handoff"]) / g_len
+		phase0 = float(row["start_handoff"]) / g_len
 	var best: float = INF
 	for side: String in stops:
 		var ground: float = length - float(stops[side]["reach"]) - start_ground
@@ -1972,7 +2017,7 @@ func _plan_stop(length: float, started: bool, dash: bool) -> void:
 			continue
 		var phase: float = phase0 + ground / g_pass
 		for loop in range(int(ceil(phase)) + 2):
-			for contact: Array in _gait["contacts"]:
+			for contact: Array in row["contacts"]:
 				if String(contact[1]) != side:
 					continue
 				var c: float = float(loop) + float(contact[0]) / 24.0 / g_len
@@ -1982,11 +2027,9 @@ func _plan_stop(length: float, started: bool, dash: bool) -> void:
 				if k < PHASE_K_RANGE.x or k > PHASE_K_RANGE.y or absf(k - 1.0) >= best:
 					continue
 				best = absf(k - 1.0)
-				_phase_k = k
-				_stop_side = side
-	if _source != null:
-		_source.stop_side = _stop_side
-	print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_figure, "dash" if dash else "walk", length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
+				k_best = k
+				side_best = side
+	return [side_best, k_best]
 
 
 ## The coat keys of a move: the passage's own per frame (a start or a stop), else the gait's corrective key held (none while standing but the idle's).

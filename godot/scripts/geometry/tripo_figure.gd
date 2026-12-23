@@ -106,6 +106,9 @@ const HIPS := "Hips"
 ## The idle's arms open 6 degrees away from the body (Director 2026-11-12: the hands went through the coat's skirt) are IN THE BANK'S idle clip since
 ## 2026-11-14 (`tools/asset_generation/tripo/glb_open_arms.py`; Director: "tirar isso do código, é uma bela armadilha"): no build-time layer.
 const TRAVEL_META := &"travel_m"
+## Loops the bank holds without their last frame, and how long it is (2026-12-23): the run's stride is 0.636 s and its two came in 1.25 s, so every pass jumped
+## ahead by a frame of the clip.
+const LOOP_CLOSE_S: Dictionary = {"run": 1.0 / 30.0}
 ## FOOTED CLIPS (MOVEMENT, 2026-11-14): passages authored on a timeline whose feet stay planted (the run's start: `pose_lab.py run_start_new`), read back
 ## frame by frame as Blender evaluates them (`tripo_pose_lab.clip_out`: the IK legs included) into `CLIP_FILE`. The clip plays in place; the ground the
 ## body covers is its meta `start_travel` (figure metres per frame, along the front), which the actor follows instead of a constant speed; it ends on the
@@ -126,7 +129,8 @@ const FOOTED_CLIPS: Dictionary = {
 	"walk_start": {"next": "walk"},
 	"walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90},
 	## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on)
-	"crouch": {"prev": "idle", "prev_frame": 90, "hold": true},
+	## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was)
+	"crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true},
 	## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev)
 	"crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"},
 	"crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"},
@@ -280,6 +284,12 @@ static func bank_clip(figure: String, id: String, hips_rest: Vector3) -> Animati
 		var off: Vector3 = offsets[k] - drift * along
 		anim.track_set_key_value(hips_track, k, Vector3(hips_rest.x + off.x - first.x, hips_rest.y + off.y, hips_rest.z + off.z - first.z))
 	anim.set_meta(TRAVEL_META, drift.length())
+	if LOOP_CLOSE_S.has(id):   ## its first pose again, that much later
+		var whole: float = anim.length + float(LOOP_CLOSE_S[id])
+		for t in range(anim.get_track_count()):
+			anim.track_insert_key(t, whole, anim.track_get_key_value(t, 0))
+		anim.set_meta(TRAVEL_META, drift.length() * whole / anim.length)
+		anim.length = whole
 	return anim
 
 
@@ -653,6 +663,13 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 			push_error("[TripoFigure] %s: the clip it leaves has no Hips track" % path)
 			return null
 		delta0 = (prev_hips as Vector3) - JsonFile.vector3((frames[0] as Dictionary).get("hips_pos"), Vector3.ZERO, "%s hips_pos" % path, errors)
+	var meets: Dictionary = {}   ## bone -> the turn from the timeline's first frame to the clip it leaves
+	if bool(spec.get("meet", false)):
+		for t in range(prev_clip.get_track_count()):
+			var joint: String = String(prev_clip.track_get_path(t)).get_slice(":", 1).trim_prefix(hips_name.trim_suffix(HIPS))
+			var first: Array = ((frames[0] as Dictionary).get("bones", {}) as Dictionary).get(joint, [])
+			if prev_clip.track_get_type(t) == Animation.TYPE_ROTATION_3D and first.size() == 4:
+				meets[joint] = prev_clip.rotation_track_interpolate(t, float(spec.get("prev_frame", 0)) / fps) * Quaternion(float(first[0]), float(first[1]), float(first[2]), float(first[3])).normalized().inverse()
 	var anim := Animation.new()
 	anim.length = float(n - 1) / fps
 	anim.loop_mode = Animation.LOOP_LINEAR if looped else Animation.LOOP_NONE
@@ -672,7 +689,10 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 				anim.track_set_path(idx, NodePath("%s:%s%s" % [skel_path, hips_name.trim_suffix(HIPS), bone]))
 				tracks[bone] = idx
 			var q: Array = bones[bone]
-			anim.rotation_track_insert_key(int(tracks[bone]), t, Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized())
+			var turn := Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized()
+			if meets.has(bone):
+				turn = Quaternion.IDENTITY.slerp(meets[bone], 1.0 - smoothstep(0.0, 1.0, u)) * turn
+			anim.rotation_track_insert_key(int(tracks[bone]), t, turn)
 		var hips: Vector3 = JsonFile.vector3(fr.get("hips_pos"), Vector3.ZERO, "%s hips_pos" % path, errors) + delta * u + delta0 * (1.0 - u)
 		anim.position_track_insert_key(hips_track, t, hips)
 		var moved: Vector3 = JsonFile.vector3(fr.get("travel"), Vector3.ZERO, "%s travel" % path, errors)

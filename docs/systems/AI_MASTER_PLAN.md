@@ -190,7 +190,7 @@ swings 30-60 degrees to each side, the trunk, the gun and the head with him; the
 swing: it stays on the way he faces (90 degrees), so a turn's result never depends on the moment. The Director finds the
 alert's cone too big (2026-12-19): its size is worked out again at the GAMEPLAY milestone.
 
-**Should what he detects follow his eyes too? Asked of the Director, 2026-12-23** (his words: *"dar um peg no cone (e na detecção em si) pra ele ficar
+**Should what he detects follow his eyes too? Left by the Director for the ENEMIES milestone, 2026-12-23**, with the alert levels, the rounds and the conversations (his words: *"dar um peg no cone (e na detecção em si) pra ele ficar
 vinculado diretamente aos olhos"*; the cone is done). Tied to the eyes of the MOMENT it is one switch, off: `INFILTRAITOR_SIGHT_FROM_EYES=1`. Nothing
 on the player's side counts time, so waiting is free, and that opens a hole. Measured in the game: the same step, five tiles in front of a suspicious
 guard, taken after 1, 2, ... 8 seconds of waiting, is seen 8 times of 8 today and 4 of 8 with the switch. On the alert whoever stands straight ahead of

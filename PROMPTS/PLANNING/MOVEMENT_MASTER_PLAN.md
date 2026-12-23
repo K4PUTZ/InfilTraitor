@@ -1,6 +1,11 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-23 (later) — every passage between the basic moves measured and joined, Agent and guards (Director: *"Ficou faltando alguma transição entre os
+> estados?"*, then *"Sim pode seguir"*).** The guards set off and halt on the walk's and the run's authored passages (`StepPace`, one pace for them and the
+> Agent), out of any idle act (`ActorMesh3D._take_over`); the run's loop closes, her kneel starts on today's idle, a move out of half a kneel no longer cuts.
+> Open, for the ENEMIES milestone: the turns on a round (still D47's snap). Next: the club. Record: `PROMPTS/RESUMO_SESSAO_2026-12-23_STATE_PASSAGES.md`.
+>
 > ⏭️ **2026-12-23 — HALF A TURN AT ONCE (both figures, both sides; the visit to a wall plays it).** The Director, the quarters approved and kept as they
 > are (*"usaremos em esquinas e rondas quadradas"*): *"uma versão de giro com 180º diretamente, aproveitando a mesma animação, com um pouco mais de
 > abertura nos pés, fazendo o giro pra trás com mais intenção. [...] A de 180 só para dar meia volta, especialmente durante rondas."* `half_turn_right` /
@@ -436,7 +441,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 |---|---|---|---|---|---|
 | Walk, open ground | loop | `walk` | loop cut (§5.3) | — | P0 |
 | Run (hurried, chase) | loop | `run`, `flee_01/02` (panic run, guards / civilians) | loop cut; tempo from design | — | P0 |
-| Start / stop a move | enter / exit | — | snap (D47) from idle; author only if the snap reads badly | maybe a stop, judged blind | P2 |
+| Start / stop a move | enter / exit | — | authored for the walk and the run, Agent and guards (2026-11-14, 2026-12-23) | — | done |
 | Facing change | snap | `turn` (in place) | D47 says snap for a step; standing, our own quarter `turn_right` / `turn_left` (2026-12-22, from the Director's photos; corners, square rounds) and half a turn at once `half_turn_right` / `half_turn_left` (2026-12-23; to go back the way he came); the bank's `turn` is not used | wired only for a guard's visit to a wall; the rounds are next | P2 |
 | Stairs (up / down) | loop | `run_upstairs` | down = ? (reverse plays badly on stairs) | walk up / down stairs, if the maps keep stairs (single plane canon: question 6) | P2 |
 | Step down into a pit / climb out (brief §7a.1) | one-shot each | `jump_down`, `climb` | retime to the depth; threshold open | — until §7a.1's depth rule is set | P2 |
@@ -745,8 +750,8 @@ pose stills are agreed before a generation is spent.
 | Move | What is in the game | Record |
 |---|---|---|
 | Idle | the loop; its frame 90 is where every pose layer starts and ends | 2026-11-13 |
-| Walk | 0.56 s / GU, phased by the ground; an authored start and stop | 2026-11-05, 2026-11-14 |
-| Run (the dash) | 0.32 s / GU; an authored start, two stops (one per foot), the stride evened so the stop lands on the cell | 2026-11-14 |
+| Walk | 0.56 s / GU, phased by the ground; an authored start and stop, both within a move of one cell (0.86 s); the guards too since 2026-12-23 (`StepPace`) | 2026-11-05, 2026-11-14, 2026-12-23 |
+| Run (the dash, the chase) | 0.32 s / GU; an authored start, two stops (one per foot), the stride evened so the stop lands on the cell; under 3 GU no stop fits and the cut is eased over 0.25 s | 2026-11-14, 2026-12-23 |
 | Turn | on the first tap, toward the destination; standing and kneeling | 2026-11-14, 2026-11-16 |
 | Crouch | the kneel (16 frames, held); standing up is the crouch backwards | 2026-11-15 |
 | Crouch → walk, crouch → run | the rise, chosen by the gait | 2026-11-15, 2026-11-16 |

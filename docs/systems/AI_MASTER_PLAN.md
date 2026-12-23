@@ -185,18 +185,27 @@ Vector-based, per-tile, color-coded by detection probability (red = high risk �
 | Chase | 7 tiles | 110° | 1.00 | Red (highest) |
 
 **The reach (Director, 2026-12-19): whole on the alert, 40 % of it on a calm patrol** (`CONE_RANGE`, `RELAXED_REACH`). What he detects shrinks
-with it: 3 tiles on patrol instead of 8 (`detection_range()`). **He looks about** while suspicious, alert or searching (`_look_about`): the eyes
-swing 30-60 degrees to each side, and the trunk, the gun, the head and the drawn cone follow. ⚠️ The DETECTED sector does not swing: it stays
-on the way he faces (90 degrees), so a turn's result never depends on the moment; whether it should is GAMEPLAY's. The Director finds the
+with it: 3 tiles on patrol instead of 8 (`detection_range()`). **He looks about** while suspicious, alert or searching (`_look_about`): he
+swings 30-60 degrees to each side, the trunk, the gun and the head with him; the drawn beam is his eyes (below). ⚠️ The DETECTED sector does not
+swing: it stays on the way he faces (90 degrees), so a turn's result never depends on the moment. The Director finds the
 alert's cone too big (2026-12-19): its size is worked out again at the GAMEPLAY milestone.
+
+**Should what he detects follow his eyes too? Asked of the Director, 2026-12-23** (his words: *"dar um peg no cone (e na detecção em si) pra ele ficar
+vinculado diretamente aos olhos"*; the cone is done). Tied to the eyes of the MOMENT it is one switch, off: `INFILTRAITOR_SIGHT_FROM_EYES=1`. Nothing
+on the player's side counts time, so waiting is free, and that opens a hole. Measured in the game: the same step, five tiles in front of a suspicious
+guard, taken after 1, 2, ... 8 seconds of waiting, is seen 8 times of 8 today and 4 of 8 with the switch. On the alert whoever stands straight ahead of
+him is out of his eyes 30 % of the time and a gap of a whole step opens after 1 to 2 s; a calm guard's eyes stay on him 95 to 100 % of it, so the worried
+guard would be the easier one to pass. Proposed instead: **per turn, as the lean**: he picks where to look as the player's turn starts and holds it, so
+head, beam and detection are one, and another look costs a turn. Its price: heads stop sweeping while the player thinks, and the calm acts that turn the
+head must last the turn or leave the player's.
 
 **Leaning on a wall he sees little (Director, 2026-12-23):** *"Quem encosta olha pra onde estiver a cabeça virada. [...] estarão relaxados, então a visão
 vai ficar pequena, e mais focada no chão, dando oportunidade de passar despercebido."* A calm guard with a wall at his side leans on it now and then: one
 card in four of his own deck, asked **as the player's turn starts** (`GuardEnemy.settle`, from `TurnController._settle_guards`) and held until the next, so
 what he sees never depends on the moment and the opening lasts as long as the player thinks. At a post he stays for 2 or 3 of the player's turns, on a
 round until he walks on. While he is there (`lean_step` ≠ ZERO) he looks where the wall has him facing (away from it, or along it at the neighbour), 2
-tiles (`LEAN_REACH`), 60° (`LEAN_FOV_DEG`), half as sure (`LEAN_NOTICE`), and the drawn beam falls on the floor before his feet (`VisionCone3D`,
-`sight_drop()`). ⚠️ **Whoever needs what he sees asks `sight_angle_deg()`, `sight_fov_deg()` and `detection_range()`, never `facing_angle_deg` or
+tiles (`LEAN_REACH`), 60° (`LEAN_FOV_DEG`), half as sure (`LEAN_NOTICE`), and his head is bowed, so the drawn beam falls on the floor before his
+feet. ⚠️ **Whoever needs what he sees asks `sight_angle_deg()`, `sight_fov_deg()` and `detection_range()`, never `facing_angle_deg` or
 `fov_degrees`:** those are how he stands when he is off the wall. An alarm or a blow takes him off it facing the room (`leave_wall(true)`); a step, or the
 end of his time, facing where he looked before. What holds him: `EdgeRegistry.holds_who_leans`. Measured in the game, the Agent crossing in front of him
 two tiles away: a guard on his feet is suspicious before the crossing is over (0.10, 0.31, 0.59), one who leans never (0.10, then nothing); three tiles
@@ -212,24 +221,29 @@ situation: with the agent in sight at its start he stands, raises and fires; see
 close and is raised to fire on the next turn when far, and a pistol fires in the turn it goes up. A long gun rises only in his own turn. In
 CHASE he runs (the normal run, the weapon in both hands, at the hip when he stops).
 
-**Redraw contract (DIAG-12, 2026-09-12).** The cone is redrawn only when what it
-draws changed — `GuardEnemy._cone_inputs_changed()` keys on `vision_angle` (beyond
-`CONE_REDRAW_ANGLE_EPS`, 1e-5 rad, because `lerp_angle` never settles), `facing_angle_deg`,
-`cell`, `state`, `lean_step` and the LOS data (`_los_revision` plus the dictionary sizes).
-Redrawing every frame cost **~27 ms/frame** on the Moto g04s with nine idle guards
-(`DEVICE_DIAGNOSTICS_MASTER_PLAN` §10.11). ⚠️ **Anything new that the cone draw
-functions read must be added to that key, or the cone freezes on screen while the
-simulation moves on.** Explicit redraw requests (dev vision, state entry, search
-queue) still call `queue_redraw()` directly. `INFILTRAITOR_CONE_REDRAW_ALWAYS=1`
-restores the per-frame path for comparison.
+**What the dev vision draws, and when.** Two things that may disagree, on purpose. The TILES are the rule: the sector he detects in, coloured by how
+sure he is of each (`_draw_vision_tiles_body`, on `sight_angle_deg()`). The BEAM is his eyes. The tiles are redrawn only when what they draw changed
+(`GuardEnemy._cone_inputs_changed()`: the sector's angle, `cell`, `state`, `lean_step`, the LOS data). ⚠️ **Anything new the tiles read must be added to
+that key, or they freeze on screen while the simulation moves on.** The contract is DIAG-12's (2026-09-12): redrawing it all every frame cost ~27 ms on
+the Moto g04s with nine idle guards. `INFILTRAITOR_CONE_REDRAW_ALWAYS=1` restores that for comparison. The beam is worked out every frame, and only while
+the dev vision is on: outside it no line of sight is followed to draw anything.
 
-**What the player sees (2026-12-14, the Director): a beam from the eyes.** `VisionCone3D` draws a translucent volume that leaves
-the guard's eyes (`ActorMesh3D.eye_position`): a flat top at eye height, a lower face down to the floor at the end of the reach,
-the sides and the far end. No contour lines; each plane has its own shade (yellow top, amber lower face, two oranges at the
-sides, reddish end); a panel of 3 x 3 px LED symbols that change every cycle of its curtain (`vision_beam3d.gdshader`). The
-shape, reach, FOV and line-of-sight cuts are still the guard's own polygon (`vision_smooth_ready`), so the state's range and
-FOV widen it (eased). **Appearance only: detection is unchanged.** Approved for now ("por enquanto é isso"). Take:
-`capture.py --map PLAYGROUND --take vision_beam`. Owed: its frame cost on the Moto (a large transparent overdraw, unmeasured).
+**The beam leaves his eyes (Director, 2026-12-14) and is pegged to them (2026-12-23:** *"o giro do cone de visão está um pouco atrasado em relação à
+cabeça"***).** `VisionCone3D` starts where the eyes are and goes where they look, the nod included, in the same frame, with nothing eased in between. They
+are read off the head as it is DRAWN, the clip and every layer on it (`ActorMesh3D.follow_eyes()`, `eyes_moved`, `eyes_at`, `eyes_yaw`, `eyes_down`).
+⚠️ That exists only inside `Skeleton3D.skeleton_updated`: Godot puts the unmodified pose back right after, so a head read from `_process` lacks what the
+layers turned it by. `vision_angle` is no longer where he looks: it is where he turns his head TO.
+
+- **The shape:** a flat top at eye height, a lower face down to the floor at the end of the reach, the sides and the far end. No contour lines; each plane
+  has its own shade (yellow top, amber lower face, two oranges at the sides, reddish end); a panel of 3 x 3 px LED symbols that change every cycle of its
+  curtain (`vision_beam3d.gdshader`).
+- **Down and up:** from 8 to 18 degrees down the top comes down to the floor and the size closes to a leaning guard's (`GuardEnemy.beam_size`); steeper, it
+  ends where he looks, at his feet if need be; above the level it goes up with him. On the alert it stays level: he runs and aims with his head down.
+- **The walls:** it ends where the line meets the wall or the solid cell (`GuardEnemy.clear_to`), no longer at the nearest half tile. The rule still asks
+  cell by cell (`can_see_cell`).
+- What is eased is the reach and the width when the state changes. Appearance only: detection does not read it.
+
+Takes: `capture.py --map PLAYGROUND --take vision_beam`, `--map WALL_LAB --take wall_turns`. Tests: `stealth_core_selftest` [7].
 
 ---
 

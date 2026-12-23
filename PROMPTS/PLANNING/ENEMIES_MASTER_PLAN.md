@@ -1603,7 +1603,7 @@ oposta. Quando estiverem nessa pose estarão relaxados, então a visão vai fica
 despercebido."* So the lean is a state of the GUARD, no longer an idle act of his figure (until then it came and went by the clock, 8 to 12 s, and
 waiting without spending a turn would have opened the way): decided as the player's turn starts, for 2 or 3 of them at a post, until he walks on on a
 round. The numbers and the rule for whoever reads his sight are in `docs/systems/AI_MASTER_PLAN.md` ("Leaning on a wall he sees little"). The heads look
-at the floor in every pose.
+at the floor in every pose, and the drawn beam is pegged to the eyes, there and everywhere (2026-12-23, the same document).
 
 **What holds him (Director, 2026-12-21: any wall; 2026-12-23: not cloth or cardboard).** `EdgeRegistry.holds_who_leans`: a wall, a divider or the side of
 a solid block that starts on the floor and has its face in his own GU, of any material but glass, cloth and cardboard, that no blast has opened. ⚠️ Until
@@ -1618,6 +1618,8 @@ a solid block that starts on the floor and has its face in his own GU, of any ma
 | The clips: `turn_*`, `half_turn_*`, `lean_*`, `wall_*` (one set per body size) | `TripoFigure.build_library`, `step_turn.gd`, `wall_pose.gd`, `TripoWallLean` |
 | The bench | `maps/WALL_LAB.map.json` (take `wall_turns`), scenario step `guard_lean <guard> <turns>`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
 
-**Open.** A guard on his round who leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
+**Open.** The deck deals on the alert too: a suspicious guard bends to scratch his foot, and `look_around` / `standing_relax` add up to 43 degrees to the
+alert's own 60, so a head reaches 100 off the body (measured 2026-12-23; the Director to say whether the acts stop on the alert). A guard on his round who
+leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
 one goes backward (`club_ko_front`; the other two forward): with a wall at his back his head ends in it. The cigarette and the other act props wait for
 this milestone.

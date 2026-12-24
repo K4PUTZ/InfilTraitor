@@ -856,6 +856,8 @@ func scenario_walk_agent(cell: Vector2i) -> bool:
 	if room.agent == null or room._selection_controller == null:
 		push_error("[Room] scenario_walk_agent: no agent or no selection controller")
 		return false
+	if room.agent.is_moving:
+		await room.agent.move_finished   ## the step before may still be on its way (the turn on the spot takes its time)
 	if room._selection_controller.try_move_to(cell):
 		return true
 	var reachable: bool = room.movement_overlay != null and room.movement_overlay.is_reachable(cell)

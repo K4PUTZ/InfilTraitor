@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**376 scripts · 109749 lines total** (under `godot/scripts/`)
+**376 scripts · 109890 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 362 lines
+`class_name ActorPose` · extends `Node` · 385 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -53,6 +53,8 @@
 **Public vars**
 - `var throw_aim_dir: Vector2 = Vector2.ZERO`
 - `var turn_aim_dir: Vector2 = Vector2.ZERO`
+- `var turn_clip: String = ""`
+- `var turn_t: float = 0.0`
 - `var shot_aim_dir: Vector2 = Vector2.ZERO`
 - `var launch_elevation: float = NAN`
 - `var frame_family: String = ""`
@@ -91,6 +93,9 @@
 **Public API**
 - `func setup(p_room: Node) -> bool:`
 - `func face_step(step: Vector2i) -> void:`
+- `func wants_the_body() -> bool:`
+- `func facing_step() -> Vector2i:`
+- `func quarters_to(step: Vector2i) -> int:`
 - `func face_direction(dir: Vector2i) -> void:`
 - `func play_one_shot(id: String, held: bool, armed: bool = false) -> void:`
 - `func is_crouched() -> bool:`
@@ -116,7 +121,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 624 lines
+`class_name Agent` · extends `Node2D` · 670 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -126,6 +131,7 @@
 - `signal move_finished(cell: Vector2i)`
 
 **Constants / tuning**
+- `TurnClips` = `preload("res://godot/scripts/geometry/wall_visit.gd").TURN_CLIPS`
 - `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
 - `POSTURE_CHANGE_AP` = `1`
 - `POSTURE_DETECTION_MULT` = `{ Posture.STANDING:  1.00, Posture.CROUCHING: 0.55, Posture.PRONE:     0.20, }`
@@ -156,6 +162,7 @@
 - `var cover_state: CoverType = CoverType.NONE`
 - `var cover_direction: Vector2i = Vector2i.ZERO`
 - `var step_duration: float = 0.56`
+- `var turn_rate: float = 1.5`
 
 **Public API**
 - `func throw_origin() -> Vector2:`
@@ -183,6 +190,7 @@
 - `func on_perspective_changed() -> void:`
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false) -> void:`
+- `func turn_to(step: Vector2i, in_hand: bool = false) -> void:`
 - `func set_board3d(board: Node3D) -> void:`
 
 ---
@@ -723,7 +731,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2339 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2384 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -839,11 +847,13 @@ extends `ConfirmationDialog` · 64 lines
 **Public API**
 - `func setup_actor(board: Node3D, source: ActorPose) -> bool:`
 - `func armed() -> bool:`
+- `func clip_seconds(id: String) -> float:`
 - `func has_clip(id: String) -> bool:`
 - `func drop_weapon() -> Node3D:`
 - `func throw_release_global() -> Vector3:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
 - `func weapon_out() -> bool:`
+- `func weapon_drawn() -> bool:`
 - `func weapon_at_stance() -> bool:`
 - `func shot_ready() -> bool:`
 - `func facing_aim() -> bool:`
@@ -8588,7 +8598,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 944 lines
+`class_name AgentShotController` · 961 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8851,7 +8861,7 @@ extends `RefCounted` · 404 lines
 
 ### `scenario_steps.gd`
 
-extends `Node` · 1066 lines
+extends `Node` · 1068 lines
 
 `godot/scripts/world/controllers/scenario_steps.gd`
 
@@ -8926,7 +8936,7 @@ extends `Node` · 1066 lines
 
 ### `selection_controller.gd`
 
-`class_name SelectionController` · 108 lines
+`class_name SelectionController` · 116 lines
 
 `godot/scripts/world/controllers/selection_controller.gd`
 

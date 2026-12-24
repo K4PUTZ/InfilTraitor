@@ -618,7 +618,7 @@ func _execute(room: Node, step: Dictionary) -> bool:
 		"walk":
 			if not steps.has_method("scenario_walk_agent"):
 				return _fail(step, "ScenarioSteps has no scenario_walk_agent()")
-			if not bool(steps.call("scenario_walk_agent", step["cell"])):
+			if not bool(await steps.call("scenario_walk_agent", step["cell"])):
 				return _fail(step, "the agent did not start walking (see the error above)")
 		"turn":
 			if not steps.has_method("scenario_turn_agent"):

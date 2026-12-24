@@ -3142,6 +3142,43 @@
           "note": "ENEMIES §12.16 (2026-12-23): the player's strike from the contextual menu: the club out, the run with it in his hands, the blow, 2 AP."
         },
         {
+          "id": "club_strike_turn",
+          "profile": "engine",
+          "rail": "club_strike_rail",
+          "steps": [
+            "turn 36,14",
+            "wait 1.5",
+            "place_guard 6 27,14",
+            "guard_back 6",
+            "weapon baseball_bat_i2jcd3w8gh",
+            "strike 6",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 860,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-24): the same with the guard behind him: half a turn on the spot with the club in his hands, then the run."
+        },
+        {
+          "id": "agent_turns",
+          "profile": "engine",
+          "rail": "agent_walk_rail",
+          "steps": [
+            "turn 32,17",
+            "wait 1.6",
+            "walk 32,16",
+            "wait 1.5",
+            "walk 32,14",
+            "wait 2.5"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 640,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-24): the turns on the spot: the first tap's quarter, the walk south, half a turn, the walk back."
+        },
+        {
           "id": "club_super",
           "profile": "engine",
           "rail": "club_hit_rail",

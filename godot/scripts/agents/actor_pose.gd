@@ -35,6 +35,9 @@ var throw_aim_dir: Vector2 = Vector2.ZERO
 ## The first tap on a destination turns the idle figure toward it (any angle, like the throw's aim); the next `face_step` (the move
 ## starting) clears it and the body keeps turning to the step's facing from where it is. ZERO = no turn asked.
 var turn_aim_dir: Vector2 = Vector2.ZERO
+## The turn on the spot in progress (`Agent.turn_to`): the clip that steps round ("" = none) and how far into it he is. The facing changes when it is over.
+var turn_clip: String = ""
+var turn_t: float = 0.0
 ## The shot's target (MOVEMENT §11.6 step 3, Director 2026-11-23: at the shot's second stage the figure turns horizontally to whoever is aimed
 ## at): the grid direction to it (target cell - own cell), set by `AgentShotController` while the weapon is out at it; the mesh turns the whole
 ## body to it in place, at the throw's pace, and back to the grid facing when it is cleared (the weapon put away, or the next step of a move).
@@ -146,6 +149,24 @@ func face_step(step: Vector2i) -> void:
 	_facing_step = step
 	turn_aim_dir = Vector2.ZERO
 	shot_aim_dir = Vector2.ZERO
+
+
+## Something else asks for the standing body: a throw, a shot, a weapon coming out, a blow, another posture. A turn on the spot gives way to it.
+func wants_the_body() -> bool:
+	return _throw_seq != "" or one_shot != "" or shot_aim_dir != Vector2.ZERO or _posture != "standing" or (grip == "_aimed" and not grip_moves)
+
+
+func facing_step() -> Vector2i:
+	return _facing_step
+
+
+## Quarters from his facing to `step`, the shortest way, + to his left; half a turn is -2 (`WallVisit.TURN_CLIPS`).
+func quarters_to(step: Vector2i) -> int:
+	if step == _facing_step:
+		return 0
+	if step == -_facing_step:
+		return -2
+	return 1 if step == Vector2i(_facing_step.y, -_facing_step.x) else -1
 
 
 ## An arbitrary direction, reduced to the nearest of D44's four: the guards snap to eight and a diagonal has no facing
@@ -327,6 +348,8 @@ func mesh_state() -> Dictionary:
 		"throw_reversed": _throw_reversed,
 		"throw_dir": throw_aim_dir,
 		"turn_dir": turn_aim_dir,
+		"turn_clip": turn_clip,
+		"turn_t": turn_t,
 		"shot_dir": shot_aim_dir,
 		"launch": launch_elevation,
 		"lean": lean_step,

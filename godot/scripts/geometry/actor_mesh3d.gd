@@ -337,6 +337,8 @@ var _grip_arms: ActorAimPoseRef = null   ## the arms at the held club's grip ove
 var _grip_kind: String = ""
 var _grip_trunk: HeadTurnRef = null     ## and the trunk turned with them, as the grip's stance has it: the club over his right shoulder, not before his face
 var _grip_yaw: float = 0.0
+var _grip_turn: float = 0.0            ## 0-1, how much of the trunk's turn is in: it comes as the stance under it goes
+var _turn_shown: String = ""           ## the turn on the spot in progress (`_show_turn`)
 var _trail: SwingTrail3DRef = null       ## the streak of a special blow
 var _trail_on: bool = false
 var _club_ends: Array[Vector3] = []      ## the held club's head and middle, in its holder's space
@@ -740,6 +742,10 @@ func _carry_next_pistol(walking: bool) -> void:
 ## The weapon he carries is in his hand (not in its holster, nor on the floor).
 func armed() -> bool:
 	return _carry != null and not _disarmed and _carry.in_hand
+
+
+func clip_seconds(id: String) -> float:
+	return _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, id]).length
 
 
 func has_clip(id: String) -> bool:
@@ -1381,7 +1387,7 @@ func _update_aim(state: Dictionary) -> void:
 	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
 	_aim.active = _aim_t > 0.0
-	_update_grip_arms(in_hand and float(state["walk"]) >= 0.0, dt)
+	_update_grip_arms(in_hand and (float(state["walk"]) >= 0.0 or String(state["turn_clip"]) != ""), dt)
 	if _recoil != null:
 		_recoil.active = _recoil.busy()
 	if _aim_t <= 0.0 and _aim_at_rest:
@@ -1431,11 +1437,12 @@ func _update_grip_arms(moving: bool, dt: float) -> void:
 		return
 	if moving:
 		_aim.released = true   ## the clip has the body: the whole-body path stands aside
-	_grip_arms.weight = move_toward(_grip_arms.weight, 1.0 if moving else 0.0, dt / GRIP_ARMS_S)
+	_grip_arms.weight = 1.0 if moving else move_toward(_grip_arms.weight, 0.0, dt / GRIP_ARMS_S)   ## at once: they are there already, and the club must not leave them
+	_grip_turn = move_toward(_grip_turn, 1.0 if moving else 0.0, dt / TAKEN_BLEND_S)
 	_grip_arms.active = _grip_arms.weight > 0.0
-	_grip_yaw = deg_to_rad(GRIP_TRUNK_DEG) * smoothstep(0.0, 1.0, _grip_arms.weight)
+	_grip_yaw = deg_to_rad(GRIP_TRUNK_DEG) * smoothstep(0.0, 1.0, _grip_turn)
 	_grip_trunk.set("yaw", _grip_yaw)
-	_grip_trunk.active = _grip_arms.active
+	_grip_trunk.active = _grip_turn > 0.0
 
 
 ## `pose` with the arms' tracks alone (shoulders to fingertips).
@@ -1486,6 +1493,11 @@ func weapon_out() -> bool:
 ## MOVEMENT §11.6 step 3: whether the held weapon is at the stance its shot is fired from (the long gun's hip, or the end of its draw), so the shot
 ## waits for it (`AgentShotController`). True when the figure is not drawing anything (no aim layer, a row with no model, a posture with no draw):
 ## there is nothing to wait for.
+## The weapon is out, at the end of its draw (`weapon_at_stance` also says yes while the draw has yet to begin).
+func weapon_drawn() -> bool:
+	return _aim != null and _aim_target >= 1.0 and _aim_t >= 1.0
+
+
 func weapon_at_stance() -> bool:
 	return _aim == null or _aim_target <= 0.0 or absf(_aim_t - _aim_target) <= 1e-4
 
@@ -1727,6 +1739,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		else:
 			_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
 		return
+	if _show_turn(state):
+		return
 	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
 	if walking and not is_nan(_last_ground.x):
 		_walked += ground.distance_to(_last_ground) * (_phase_k if _start_t < 0.0 else 1.0)
@@ -1865,6 +1879,37 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_player.seek(t, true)
 	if _blend_t < 1.0:
 		_apply_blend()
+
+
+## A turn on the spot (`Agent.turn_to`), a frame of it; false when there is none. Its first and last frames are the idle's frame 90: a move that follows opens from
+## there, and the facing has gone over to where the last frame has him. Taken half way by something else, the body goes on to its facing at the throw's pace.
+func _show_turn(state: Dictionary) -> bool:
+	var id: String = state["turn_clip"]
+	if id == "":
+		if _turn_shown != "":
+			var over: bool = float(state["turn_t"]) >= clip_seconds(_turn_shown)
+			_turn_shown = ""
+			_idle_t = IDLE_REFERENCE_FRAME / 24.0
+			if over:
+				_action = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE]
+				_player.play(_action)
+				_player.seek(_idle_t, true)
+			else:
+				_throw_turning_back = true
+				_take_over()
+		return false
+	var clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, id]
+	if _turn_shown == "" and not (_action == "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE] and absf(_idle_t - IDLE_REFERENCE_FRAME / 24.0) < 0.1):
+		_take_over()
+	_turn_shown = id
+	_idle_variant_live = false
+	if clip != _action:
+		_action = clip
+		_player.play(clip)
+	_player.seek(minf(float(state["turn_t"]), clip_seconds(id)), true)
+	if _blend_t < 1.0:
+		_apply_blend()
+	return true
 
 
 ## Whether an arm layer (the aim, the throw) has the standing body, or is about to: they all start from the idle's frame 90.

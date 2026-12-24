@@ -60,11 +60,19 @@ func handle_tile_click(cell: Vector2i) -> void:
 	room._update_selected_preview()
 
 
-## The first tap turns the idle agent toward the chosen cell (the second tap's move clears it, `ActorPose.face_step`).
+## The first tap turns the idle agent, on his feet, to where the way to the chosen cell sets out (one he cannot reach: toward it); the second tap's move
+## opens from there.
 func _turn_toward(cell: Vector2i) -> void:
 	if room.agent.is_moving or cell == room.agent.cell or room.agent.pose == null:
 		return
-	room.agent.pose.turn_aim_dir = Vector2(cell - room.agent.cell)
+	var way: Vector2i = cell - room.agent.cell
+	var step := Vector2i(signi(way.x), 0) if absi(way.x) >= absi(way.y) else Vector2i(0, signi(way.y))
+	if room.movement_overlay.is_reachable(cell):
+		var path: Array[Vector2i] = room.movement_overlay.build_path_to(cell)
+		if path.size() >= 2:
+			step = path[1] - path[0]
+	if not room.agent.pose.wants_the_body():
+		room.agent.turn_to(step)
 
 
 ## Attempt to move agent to target cell.

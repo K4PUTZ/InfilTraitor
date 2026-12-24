@@ -909,11 +909,12 @@ func _lock_input(on: bool) -> void:
 func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	var agent = room.agent
 	var guard = room._guards[index]
+	var was_out: bool = _is_drawn()
 	agent.set_shot_stance(STANCE_HIP)
+	if int(approach["way"]) == 0 and not was_out:
+		await agent.turn_to(guard.cell - agent.cell)   ## to him first, on his feet, then the club out
 	agent.set_grip(GRIP_AIMED)
-	if int(approach["way"]) == 0:
-		_turn_to(guard)
-	if not await _reach_stance(agent, STANCE_HIP) or not is_instance_valid(guard):
+	if not await _club_out(agent) or not is_instance_valid(guard):
 		return
 	if int(approach["way"]) > 0:
 		_lock_input(false)   ## `try_move_to` refuses a locked room; he moves from here on, which locks it too
@@ -923,10 +924,13 @@ func _strike(index: int, approach: Dictionary, special: bool) -> void:
 		_lock_input(true)
 		room._pending_auto_end_turn = false   ## the turn waits for the blow
 		await agent.move_finished
-		if not is_instance_valid(guard) or not await _reach_stance(agent, STANCE_HIP) or not is_instance_valid(guard):
+		if not is_instance_valid(guard) or not await _club_out(agent) or not is_instance_valid(guard):
 			return
 	if absi(guard.cell.x - agent.cell.x) + absi(guard.cell.y - agent.cell.y) != 1:
 		push_warning("[AgentShotController] strike: guard %d is no longer beside the agent" % index)
+		return
+	await agent.turn_to(guard.cell - agent.cell, true)
+	if not is_instance_valid(guard) or not await _club_out(agent) or not is_instance_valid(guard):
 		return
 	room.turn_manager.consume_ap(SUPER_AP if special else int(approach["ap"]) - int(approach["way"]))
 	var figure: ActorMesh3D = guard.pose.figure()
@@ -935,6 +939,19 @@ func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	var kills: bool = special and not guard.heavy and randf() < super_kill_chance
 	if await swing_at(index, blow, 0, special) and is_instance_valid(guard):
 		guard.killed = kills
+
+
+## Waits until the club is at its grip, the draw over.
+func _club_out(agent) -> bool:
+	for _frame in range(STANCE_WAIT_MAX_FRAMES):
+		await room.get_tree().process_frame
+		if not is_instance_valid(room) or not is_instance_valid(agent):
+			return false
+		var figure: ActorMesh3D = agent.pose.figure()
+		if figure == null or figure.weapon_drawn():
+			return true
+	push_warning("[AgentShotController] the club did not reach its grip in %d frames: the strike goes anyway" % STANCE_WAIT_MAX_FRAMES)
+	return true
 
 
 ## What the strike comes to: `undetected` by him; `heavy`, one of the bigger enemies; `shows_weapon`, he faces the blow with a weapon in his hand; the rolls 0-1.

@@ -1,5 +1,6 @@
 extends Node2D
 class_name Agent
+const TurnClips: Dictionary = preload("res://godot/scripts/geometry/wall_visit.gd").TURN_CLIPS
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
 ## The playable agent: owns its grid cell, converts cell → world position, and
 ## animates step-by-step.
@@ -476,6 +477,9 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 		pose.shot_aim_dir = Vector2.ZERO
 	if not in_hand:
 		await _weapon_away()
+	await turn_to(path[1] - path[0], in_hand)
+	if pose != null:
+		pose.grip_moves = in_hand
 	_dashing = dash
 	if pose != null:
 		pose.set_dash(dash)
@@ -489,6 +493,48 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 	if pose != null and pose.figure() != null:
 		pose.stop_side = pose.figure().stop_side_for(pose.dash_len, dash)
 	_step_next()
+
+
+## He turns on the spot, a step of each foot, to face the grid direction `step` (Director, 2026-12-24: the quarter and the half turn before he sets off). Asked
+## again while he turns, he goes on to the newest direction. A crouched figure, or one without the clips, snaps (D47). `in_hand`: with the club at its grip.
+var turn_rate: float = 1.5   ## how much faster than authored (1.5 s a turn): the player waits for it
+var _turn_goal: Vector2i = Vector2i.ZERO
+var _turning: bool = false
+
+
+func turn_to(step: Vector2i, in_hand: bool = false) -> void:
+	if pose == null or absi(step.x) + absi(step.y) != 1:
+		return
+	_turn_goal = step
+	if _turning:
+		while _turning:
+			await get_tree().process_frame
+		return
+	_turning = true
+	pose.turn_aim_dir = Vector2.ZERO
+	while pose.facing_step() != _turn_goal:
+		var figure: ActorMesh3D = pose.figure()
+		var clip: String = TurnClips[pose.quarters_to(_turn_goal)]
+		if figure == null or pose.is_crouched() or not figure.has_clip(clip):
+			pose.face_step(_turn_goal)
+			break
+		var to: Vector2i = _turn_goal
+		pose.shot_aim_dir = Vector2.ZERO
+		var length: float = figure.clip_seconds(clip)
+		pose.grip_moves = in_hand
+		pose.turn_t = 0.0
+		pose.turn_clip = clip
+		while pose.turn_t < length and not pose.wants_the_body():
+			await get_tree().process_frame
+			pose.turn_t += get_process_delta_time() * turn_rate
+		var aimed_at: Vector2 = pose.shot_aim_dir   ## a shot that took him half way keeps its target
+		pose.turn_clip = ""
+		pose.grip_moves = false
+		pose.face_step(to)
+		pose.shot_aim_dir = aimed_at
+		if pose.turn_t < length:
+			break
+	_turning = false
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): there is no

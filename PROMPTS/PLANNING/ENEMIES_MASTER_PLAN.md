@@ -1055,6 +1055,8 @@ papo entre si, ou acender o cigarro."* What is ready or open for each:
   0.3 s more each since they set off and halt properly: with many of them the enemies' turn grows.
 - **Rounds:** the quarter and half turns are ready and not wired (1.5 s each); the body still faces about in one frame.
 - **Acts and conversations:** the shoulder on the wall, facing a neighbour (§12.22), is the one act for two; the cigarette and the other props are not begun.
+- **The dead man (Director, 2026-12-24; not to be built now):** *"O inimigo morto vai ter sangue na cabeça e em baixo dele surge uma poça vermelha."* It is what
+  tells him from a man knocked out. The mark to read is `GuardEnemy.killed`, which only the super strike sets today; blood on a body is `ACTOR` D6's too.
 
 **Built 2026-12-05, biker_female in the game (the other three wait for his templates).** The Director ruled the painting
 mode by asking for the best quality (a hybrid: the drawing projected inside each piece, the rest filled from inside it).

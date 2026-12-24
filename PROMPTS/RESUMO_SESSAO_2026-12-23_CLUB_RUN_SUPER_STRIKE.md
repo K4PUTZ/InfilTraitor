@@ -20,7 +20,8 @@ super strike from two cells          refused
 ## Open
 
 - GAMEPLAY's numbers: `knockout_chance`, `disarm_chance`, `super_kill_chance`; the health a weak blow takes; what the struck or disarmed guard does next.
-- No enemy is a bigger one (`GuardEnemy.heavy`); nothing shows that a man is dead and not unconscious (`GuardEnemy.killed`), and no run counts it.
+- No enemy is a bigger one (`GuardEnemy.heavy`); nothing shows that a man is dead and not unconscious (`GuardEnemy.killed`; how it will: `ENEMIES` §12.16),
+  and no run counts it.
 - The other clubs and the female have no swing; the female thug has no reaction.
 - The checkpoint keeps neither the men down nor the weapons on the floor.
 - The Moto was not measured: one short ribbon and one arm layer more on one figure, far from the 5 % rule.

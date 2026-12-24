@@ -621,7 +621,8 @@ officers, the common pool, the counter units and the machines (30 named characte
 Agent's body and the coat with every other piece his own; each enemy carries one main weapon in sight (in the hand, slung, held
 casually) plus a few secondary ones. Next: the Director's call on how the pool is built (the plan's §9), then the first slice, the
 opening every route shares (`COSMETICS_MASTER_PLAN` §8.5). Kept for it by the Director (2026-12-23): the alert levels, the shape of the
-rounds, the sequences of acts, the conversations and the cigarette (the plan's §12.16, "More for the milestone").
+rounds, the sequences of acts, the conversations and the cigarette (the plan's §12.16, "More for the milestone"); 2026-12-24: the falls made
+more natural, and a dead man's blood and red pool (the same section).
 
 ---
 

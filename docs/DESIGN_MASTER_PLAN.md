@@ -1418,7 +1418,8 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
 - **Undetected, the strike always knocks him out.** Seen, or with the guard on the alert, it may or may not (40 %, provisional). When it does not and he faces it
   with a weapon in his hand, the club may meet the weapon (35 %, provisional): it flies to the side and he is unarmed and unhurt.
 - **The super strike always brings him down, the bigger enemies too,** whom the common one never does. It may KILL a common one (25 %, provisional), which spoils
-  a non-lethal run (§2.6): the menu says so before he chooses it. No enemy on the maps is a bigger one yet; a man killed lies as one knocked out does.
+  a non-lethal run (§2.6): the menu says so before he chooses it. No enemy on the maps is a bigger one yet. A man killed has blood on his head and a red pool under him
+  (Director, 2026-12-24): the ENEMIES milestone's (`ENEMIES_MASTER_PLAN` §12.16); until then he lies as one knocked out does.
 - The special blows are told by their colour: purple, to begin with.
 - A weapon on the floor is taken by crouching on its cell, giving up something carried (not built: GAMEPLAY).
 
@@ -1438,7 +1439,7 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
   nothing else is taken meanwhile, the end of the turn included.
 - He turns on his feet, a quarter or half way round; the rest of the way to a target off those four is his trunk's, on planted feet. Kneeling he goes round
   in place, as before.
-- Built so, not ruled: an enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
+- An enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
 
 ---
 

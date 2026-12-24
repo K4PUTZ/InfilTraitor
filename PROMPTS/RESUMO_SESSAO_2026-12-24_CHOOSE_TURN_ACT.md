@@ -54,4 +54,8 @@ Films: takes `grenade_turns`, `club_choices`, `gun_turns` (the last two `--shape
 - `smg` has no model (H2): the second press of 3 after a boot leaves his hands empty.
 - GDScript warnings from before today in files touched today: `room.gd` 37, `scenario_steps.gd` 2, `scenario_runner.gd` 1, `grenade_controller.gd` 1. Only the editor shows
   them; headless, an `override.cfg` with `[debug]` and `gdscript/warnings/<name>=2` for each makes `--check-only --script <file>` print them as errors.
-- **Asked and not answered yet:** the run with the club on his shoulder, as it looks; how a dead man should look different from an unconscious one.
+
+## Answered the same day (the Director: *"está tudo aprovado"*)
+
+- The choices, the turns and the waits as built, and the run with the club on his shoulder as it looks.
+- A dead man has blood on his head and a red pool under him. Not now: the ENEMIES milestone's (`ENEMIES` §12.16).

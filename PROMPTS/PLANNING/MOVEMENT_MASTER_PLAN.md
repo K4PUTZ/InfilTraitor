@@ -856,7 +856,7 @@ forward, **M1** throws with one hand (the throwing axe too, `ITEMS` §2.3). Afte
 | **B4** | Crouched beside cover (`DESIGN` §8.2's half cover, behind a low object) | to make | from the kneel: in, hold, out; the RISE OVER the top and back |
 | **B5** | Standing at a corner (M3) | to make | in, hold, out; the lean around the corner |
 | **B6** | Crouched at a corner | to make | the same, from the kneel |
-| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | **PLANNED, later** (Director, 2026-11-17: §11.6 step 10) | gaits of its own, at least a stealth run with the weapon; NOT the gun fixed in the hand of today's walk and run (tried and rejected the same day). Until then the convention of §11.6 step 10: the weapon goes away before any move. **One exception built 2026-12-23, waiting for the Director's eye: a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
+| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | **PLANNED, later** (Director, 2026-11-17: §11.6 step 10) | gaits of its own, at least a stealth run with the weapon; NOT the gun fixed in the hand of today's walk and run (tried and rejected the same day). Until then the convention of §11.6 step 10: the weapon goes away before any move. **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
 | **B8** | Prone | **SUSPENDED** (§11.1) | — |
 
 What lies where:

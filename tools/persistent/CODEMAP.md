@@ -8,18 +8,18 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**376 scripts · 109890 lines total** (under `godot/scripts/`)
+**378 scripts · 110483 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
-- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd
+- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
 - **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 385 lines
+`class_name ActorPose` · extends `Node` · 413 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -51,10 +51,12 @@
 - `SHOT_STANCES` = `["hip", "aimed"]`
 
 **Public vars**
+- `var steps_round: bool = false`
 - `var throw_aim_dir: Vector2 = Vector2.ZERO`
 - `var turn_aim_dir: Vector2 = Vector2.ZERO`
 - `var turn_clip: String = ""`
 - `var turn_t: float = 0.0`
+- `var turn_step: Vector2i = Vector2i.ZERO`
 - `var shot_aim_dir: Vector2 = Vector2.ZERO`
 - `var launch_elevation: float = NAN`
 - `var frame_family: String = ""`
@@ -93,12 +95,14 @@
 **Public API**
 - `func setup(p_room: Node) -> bool:`
 - `func face_step(step: Vector2i) -> void:`
+- `func turned_to(step: Vector2i) -> void:`
 - `func wants_the_body() -> bool:`
 - `func facing_step() -> Vector2i:`
 - `func quarters_to(step: Vector2i) -> int:`
 - `func face_direction(dir: Vector2i) -> void:`
 - `func play_one_shot(id: String, held: bool, armed: bool = false) -> void:`
 - `func is_crouched() -> bool:`
+- `func is_standing() -> bool:`
 - `func set_posture_name(id: String) -> void:`
 - `func set_grip(id: String) -> void:`
 - `func set_shot_stance(stance: String) -> bool:`
@@ -114,6 +118,7 @@
 - `func figure() -> ActorMesh3D:`
 - `func head_offset_px() -> Vector2:`
 - `func play_throw(sequence: String, seconds: float, hold: bool = false, reversed_playback: bool = false) -> bool:`
+- `func is_throwing() -> bool:`
 - `func stop_throw() -> void:`
 - `func mesh_state() -> Dictionary:`
 
@@ -121,7 +126,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 670 lines
+`class_name Agent` · extends `Node2D` · 704 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -131,7 +136,6 @@
 - `signal move_finished(cell: Vector2i)`
 
 **Constants / tuning**
-- `TurnClips` = `preload("res://godot/scripts/geometry/wall_visit.gd").TURN_CLIPS`
 - `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
 - `POSTURE_CHANGE_AP` = `1`
 - `POSTURE_DETECTION_MULT` = `{ Posture.STANDING:  1.00, Posture.CROUCHING: 0.55, Posture.PRONE:     0.20, }`
@@ -173,6 +177,7 @@
 - `func set_shot_stance(stance: String) -> bool:`
 - `func weapon_at_stance() -> bool:`
 - `func facing_aim() -> bool:`
+- `func arms_ready() -> bool:`
 - `func weapon_out() -> bool:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
 - `func muzzle_origin() -> Vector2:`
@@ -190,7 +195,10 @@
 - `func on_perspective_changed() -> void:`
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false) -> void:`
-- `func turn_to(step: Vector2i, in_hand: bool = false) -> void:`
+- `func turn_to(step: Vector2i) -> void:`
+- `func turn_toward(dir: Vector2i) -> void:`
+- `func faces() -> Vector2i:`
+- `func frame_seconds() -> float:`
 - `func set_board3d(board: Node3D) -> void:`
 
 ---
@@ -731,7 +739,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2384 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2442 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -794,6 +802,7 @@ extends `ConfirmationDialog` · 64 lines
 - `IdleActsRef` = `preload("res://godot/scripts/geometry/idle_acts.gd")`
 - `WallVisitRef` = `preload("res://godot/scripts/geometry/wall_visit.gd")`
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
+- `ActorTurnStanceRef` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `AIM_STOPS` = `[["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]`
 - `AIM_RAISE_S` = `0.36`
@@ -812,6 +821,9 @@ extends `ConfirmationDialog` · 64 lines
 - `EJECT_BACK_M` = `0.2`
 - `THROW_TURN_RAD_S` = `TAU`
 - `AIM_FACING_EPS_RAD` = `0.0087`
+- `AIM_TRUNK_MOST_RAD` = `PI * 0.25 + 0.01`
+- `AIM_TRUNK_RATE` = `12.0`
+- `AIM_TRUNK_RAD_S` = `PI * 1.25`
 - `SOURCE_MATERIAL_META` = `&"source_material"`
 - `EYES_BEARING_MIN` = `0.2`
 - `DRAW_CROUCH` = `"draw_crouch_pistol"`
@@ -855,6 +867,8 @@ extends `ConfirmationDialog` · 64 lines
 - `func weapon_out() -> bool:`
 - `func weapon_drawn() -> bool:`
 - `func weapon_at_stance() -> bool:`
+- `func arms_busy() -> bool:`
+- `func turn_clip_for(quarters: int) -> String:`
 - `func shot_ready() -> bool:`
 - `func facing_aim() -> bool:`
 - `func fire_kick() -> bool:`
@@ -915,6 +929,34 @@ extends `ConfirmationDialog` · 64 lines
 - `func busy() -> bool:`
 - `func envelope_now() -> float:`
 - `func apply_to(skeleton: Skeleton3D, e: float) -> void:`
+
+---
+
+### `actor_turn_stance3d.gd`
+
+extends `SkeletonModifier3D` · 171 lines
+
+`godot/scripts/geometry/actor_turn_stance3d.gd`
+
+> ActorTurnStance3D — the turn on the spot (`step_turn.gd`'s clips) of a figure that HOLDS something up: a gun at the hip or at the eye, a grenade ready to be thrown (Director, 2026-12-24). The clips step round from the idle's stand, and a stance is another one: the thrower stands side-on with a foot well ahead, the pistol's right foot is back. So the clip says what is DONE, not where: how far the hips and the chest have come round by now, and how much of its way each foot has gone. The stance does the same from where it stands, a foot planted for as long as the clip's is. It starts as the stance and ends as the stance turned, whichever that is, so a pose moved in Blender needs nothing here. What he aims at is seldom on one of the four ways he may face (D44): the rest of it, an eighth of a turn at most, is the body's own, on planted feet (`aim`). A `SkeletonModifier3D` right after the layers that hold the pose (children of a skeleton run in order). No `class_name`: a headless run reads a new one only after the editor has rescanned, so the user preloads this file.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `SIDES` = `["Left", "Right"]`
+- `LEG` = `["UpLeg", "Leg", "Foot", "ToeBase"]`
+- `TRUNK` = `["Spine", "Spine1", "Spine2"]`
+- `FPS` = `24.0`
+- `LEG_REACH` = `0.998`
+
+**Public vars**
+- `var closer: float = 0.4`
+- `var hips_aim: float = 0.4`
+- `var clip: Animation = null`
+- `var t: float = 0.0`
+- `var aim: float = 0.0`
+
+**Public API**
+- `func apply_to(skeleton: Skeleton3D) -> void:`
 
 ---
 
@@ -5753,15 +5795,15 @@ extends `Node` · 144 lines
 
 ### `scenario_runner.gd`
 
-extends `Node` · 857 lines
+extends `Node` · 874 lines
 
 `godot/scripts/systems/scenario_runner.gd`
 
-> ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
+> ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) click <left|right> <x,y>             the mouse button pressed and let go over a cell, through the game's own input, as a player's key <action>                         the key bound to an input action (`ui_grenade_mode`, `ui_weapon_pistol`, `ui_accept`), pressed the same way actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
 
 **Constants / tuning**
-- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
-- `CELL_TOKENS` = `{"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "decal_wall": [2], "occ_bench": [1, 2]}`
+- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
+- `CELL_TOKENS` = `{"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "click": [2], "decal_wall": [2], "occ_bench": [1, 2]}`
 - `FRAME_MODES` = `["wide", "detail", "close", "fit"]`
 - `VIEWS` = `["N", "E", "S", "W"]`
 - `ActorViabilityBenchRef` = `preload("res://godot/scripts/debug/actor_viability_bench.gd")`
@@ -6149,7 +6191,7 @@ extends `Node` · 172 lines
 
 ### `actor_decisions_selftest.gd`
 
-extends `SceneTree` · 154 lines
+extends `SceneTree` · 162 lines
 
 `godot/scripts/tools/actor_decisions_selftest.gd`
 
@@ -8093,6 +8135,29 @@ extends `SceneTree` · 115 lines
 
 ---
 
+### `turn_stance_selftest.gd`
+
+extends `SceneTree` · 142 lines
+
+`godot/scripts/tools/turn_stance_selftest.gd`
+
+> ActorTurnStance3D selftest, on the game set itself: whatever he holds up (a grenade ready, a gun at the hip or at the eye), a turn on the spot starts as that stance and ends as it turned about his own middle, a planted foot stays where it is, nothing jumps and the hips stay up; and an aim off the way he faces turns the hands by just that much, on feet that do not move.
+
+**Constants / tuning**
+- `Turn` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
+- `Layer` = `preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")`
+- `Seq` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `HELD` = `[ ["throw_overhand", "cocked", ["turn_right", "turn_left", "half_turn_left"]], ["draw_pistol", "", ["turn_right", "turn_left", "half_turn_right"]], ["draw_shotgun", "hip", ["turn_right", "turn_left", "half_turn_right"]], ["draw_shotgun", "", ["turn_left"]], ]`
+- `DT` = `1.5 / 60.0`
+- `MET` = `0.0005`
+- `STILL` = `0.0008`
+- `JUMP` = `0.060`
+- `SINK` = `0.015`
+
+---
+
 ### `vent_emitter_selftest.gd`
 
 extends `SceneTree` · 65 lines
@@ -8598,7 +8663,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 961 lines
+`class_name AgentShotController` · 992 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8617,8 +8682,7 @@ extends `Node2D` · 63 lines
 - `GRIP_LOWERED` = `""`
 - `STANCE_HIP` = `"hip"`
 - `STANCE_AIMED` = `"aimed"`
-- `STANCE_WAIT_MAX_FRAMES` = `180`
-- `AWAY_WAIT_MAX_FRAMES` = `180`
+- `READY_WAIT_MAX_S` = `5.0`
 - `SWING_FPS` = `24.0`
 - `SWING_IMPACT_FRAME` = `15.0`
 - `FALL_REACH` = `{ "club_ko_back": [[1.30, 0.11, 0.13, 0.26], [1.25, 0.13, 0.51, 0.17], [1.01, 0.14, 0.13, 0.63], [0.53, 0.06, 0.26, 0.92], [0.50, 0.07, 0.25, 0.89], [0.53, 0.17, 0.04, 0.75]], "club_ko_front": [[0.53, 0.56, 0.06, 0.33], [0.50, 0.09, 0.21, 0.92], [0.54, 0.09, 0.20, 0.95]], }`
@@ -8639,6 +8703,7 @@ extends `Node2D` · 63 lines
 **Public API**
 - `func select_or_cycle(weapon_id: String) -> void:`
 - `func choose_weapon(weapon_id: String) -> void:`
+- `func arrived() -> bool:`
 - `func put_away() -> void:`
 - `func held_launcher() -> bool:`
 - `func is_targeting() -> bool:`
@@ -8722,7 +8787,7 @@ extends `Node` · 251 lines
 
 ### `grenade_controller.gd`
 
-`class_name GrenadeController` · 1969 lines
+`class_name GrenadeController` · 2024 lines
 
 `godot/scripts/world/controllers/grenade_controller.gd`
 
@@ -8734,11 +8799,13 @@ extends `Node` · 251 lines
 - `GrenadePropClass` = `preload("res://godot/scripts/overlays/grenade_prop.gd")`
 - `DetonationPlanBuilderClass` = `preload("res://godot/scripts/systems/destruction/detonation_plan_builder.gd")`
 - `DetonationPresenterClass` = `preload("res://godot/scripts/systems/destruction/detonation_presenter.gd")`
-- `DEFAULT_TARGET_OFFSET` = `Vector2i(3, 0)`
+- `NO_CELL` = `Vector2i(-1, -1)`
+- `DEFAULT_TARGET_AHEAD` = `3`
 - `THROW_PROFILE_ENV` = `"INFILTRAITOR_THROW_PROFILE"`
 - `MENU_GAP_ABOVE_PX` = `30.0`
 - `BOMB_ID` = `GrenadePropClass.BOMB_ID`
 - `FUSE_AIM_INTENSITY` = `0.3`
+- `FACING_WAIT_MAX_S` = `5.0`
 - `THROW_CLEARANCE_PX` = `30.0`
 - `SLOW_STEP_MS` = `30.0`
 - `PERSIST_BUDGET_CHECK` = `64`
@@ -8776,7 +8843,9 @@ extends `Node` · 251 lines
 - `func fuse_fx_fade(grenade: Dictionary, seconds: float) -> void:`
 - `func fuse_fx_tick(dt: float) -> void:`
 - `func enter_grenade_mode() -> void:`
+- `func hover_target() -> void:`
 - `func handle_targeting_click(cell: Vector2i) -> bool:`
+- `func choose_target(cell: Vector2i) -> void:`
 - `func execute_grenade_throw() -> void:`
 - `func launcher_held() -> bool:`
 - `func launcher_arc_tick() -> void:`
@@ -8861,7 +8930,7 @@ extends `RefCounted` · 404 lines
 
 ### `scenario_steps.gd`
 
-extends `Node` · 1068 lines
+extends `Node` · 1094 lines
 
 `godot/scripts/world/controllers/scenario_steps.gd`
 
@@ -8916,6 +8985,8 @@ extends `Node` · 1068 lines
 - `func scenario_place_guard(index: int, cell: Vector2i) -> bool:`
 - `func scenario_walk_agent(cell: Vector2i) -> bool:`
 - `func scenario_turn_agent(cell: Vector2i) -> void:`
+- `func scenario_click(button: String, cell: Vector2i) -> void:`
+- `func scenario_key(action: String) -> bool:`
 - `func scenario_agent_posture(name: String) -> bool:`
 - `func scenario_new_turn() -> bool:`
 - `func scenario_end_turn() -> bool:`
@@ -8936,7 +9007,7 @@ extends `Node` · 1068 lines
 
 ### `selection_controller.gd`
 
-`class_name SelectionController` · 116 lines
+`class_name SelectionController` · 122 lines
 
 `godot/scripts/world/controllers/selection_controller.gd`
 
@@ -8950,6 +9021,8 @@ extends `Node` · 1068 lines
 - `func is_selectable_cell(cell: Vector2i) -> bool:`
 - `func set_selected_cell(cell: Vector2i) -> void:`
 - `func handle_tile_click(cell: Vector2i) -> void:`
+- `func select_cell(cell: Vector2i) -> void:`
+- `func turn_agent_toward(cell: Vector2i) -> void:`
 - `func try_move_to(cell: Vector2i, in_hand: bool = false) -> bool:`
 - `func handle_move_click(cell: Vector2i) -> void:`
 
@@ -9298,7 +9371,7 @@ extends `Node` · 1068 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10529 lines
+extends `Node2D` · 10546 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9562,6 +9635,8 @@ extends `Node2D` · 10529 lines
 - `func glass_base_key(grid_pos: Vector2i, level: int) -> String:`
 - `func load_map(new_map_id: String, new_seed: int = 0) -> void:`
 - `func view_direction() -> String:`
+- `func set_agent_acting(on: bool) -> void:`
+- `func is_agent_acting() -> bool:`
 - `func set_framing(framing: String, via: String = "code") -> void:`
 - `func board3d() -> Node:`
 - `func toggle_layout_overlay(rail_id: String = "") -> void:`

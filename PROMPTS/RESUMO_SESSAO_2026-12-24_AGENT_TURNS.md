@@ -19,9 +19,10 @@ the female, walk off and back         not measured               0.113 (the walk
 Takes `agent_turns`, `club_strike`, `club_strike_turn`.
 
 - **Found on the way:** `weapon_at_stance()` says yes before a draw has begun, so the strike set off under its own draw and put the club away while gliding. The strike asks
-  `weapon_drawn()` now. The shot still asks the first one; not seen to go wrong there, not looked for either.
+  `weapon_drawn()` now. The shot still asks the first one; not seen to go wrong there, not looked for either. (Closed the same night: `weapon_at_stance()` itself says no until the
+  draw has begun, `RESUMO_SESSAO_2026-12-24_CHOOSE_TURN_ACT.md`.)
 
 ## Open
 
-- ⏰ To test: the turn while a grenade is aimed (`MOVEMENT`). ⏰ To revisit: the falls (`ENEMIES` §12.16). Both the Director's.
-- The turn's clip settles for about 0.4 s before the run leaves it.
+- ⏰ To revisit: the falls (`ENEMIES` §12.16), the Director's. (The turn while a grenade is aimed: built the same night, `RESUMO_SESSAO_2026-12-24_CHOOSE_TURN_ACT.md`.)
+- The turn's clip settles for about 0.4 s before the run leaves it. (Right as it is: *"O ritmo está bom"*, the Director, the same night.)

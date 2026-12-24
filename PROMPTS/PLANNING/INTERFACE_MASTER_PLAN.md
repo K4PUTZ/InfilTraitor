@@ -310,6 +310,12 @@ as HUD buttons (*"Vão haver botões no HUD, mas por enquanto ficamos com o menu
 context menu over the agent, and the trigger of stage 2 is the menu over the marked enemy. The engine side for them already exists
 (`AgentShotController.choose_weapon` / `choose_stance` / `trigger` / `is_targeting`); the HUD facade still needs its signals.
 
+**2026-12-24 — every order is a choice, then an action, and the figure answers both (`DESIGN_MASTER_PLAN` §8.10).** The bar's rows and any other way to choose go
+through the calls the keys and the mouse use, which turn him and bring the weapon out: `AgentShotController.choose_weapon` / `open_menu_for`,
+`GrenadeController.choose_target`, `SelectionController.select_cell`. A choice while he walks waits (`AgentShotController.arrived`); while he does what he was told
+nothing is taken (`Room.set_agent_acting`). On a desktop the grenade is aimed as on a phone: the dome follows the cursor until a first click chooses the cell, and
+the second throws. A phone still has no way to choose a weapon or an enemy (a tap picks a cell; the keys and the right button do the rest): this part's.
+
 **⚠️ Engine side — NOT built yet, and JAMES must not build it** (he may not touch
 `room.gd`; `.README_WORKSPACE.md`): the HUD facade needs, from CLAUDE on `main`,
 (a) a signal or method per action the bar raises, wired in `room.gd` to the existing

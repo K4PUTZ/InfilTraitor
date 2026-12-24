@@ -1036,10 +1036,11 @@ long gun comes down in front of him in both hands, a pistol stays in the right o
 his equipment is limited, so he chooses something to leave. Not built, only the floor's side of it is ready.
 
 **The player's strike (Director, 2026-12-23; its rules are `DESIGN` §8.9):** the contextual menu's action on a guard, with a club chosen
-(`AgentShotController.strike_active`). The club comes out first and goes with him, over his right shoulder: the run's own legs, the arms and the trunk of the
-grip (`ActorPose.grip_moves`, `ActorMesh3D._update_grip_arms`). He goes to the guard's back when it costs no more AP. A turn left with no AP ends after the blow.
+(`AgentShotController.strike_active`). Choosing the guard turns the Agent and brings the club out (2026-12-24, `DESIGN` §8.10); the action sends him off with it
+over his right shoulder: the run's own legs, the arms and the trunk of the grip (`ActorPose.grip_moves`, `ActorMesh3D._update_grip_arms`). He goes to the guard's
+back when it costs no more AP. A turn left with no AP ends after the blow.
 The SUPER STRIKE leaves a purple streak along the club's way (`SwingTrail3D`) and its burst is purple, the colour of the special blows to begin with.
-Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`, `club_super`.
+Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`, `club_super`, `club_choices` (with the mouse, the menus in sight).
 
 **Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**
 - An enemy may carry something in either hand, the extended front hand included: each enemy type needs its own guard and falls.

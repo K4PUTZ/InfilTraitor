@@ -3175,6 +3175,21 @@ func _on_hud_end_turn_requested() -> void:
 	turn_manager.end_turn()
 
 
+## The agent is doing what he was told (a strike, a shot, a throw: the turn to it included), and does it to the end: no other move, choice or end of turn
+## until it is off.
+var _agent_acting: bool = false
+
+
+func set_agent_acting(on: bool) -> void:
+	_agent_acting = on
+	_actor_end_pause_active = on
+	_turn_controller._actor_end_pause_active = on
+
+
+func is_agent_acting() -> bool:
+	return _agent_acting
+
+
 func _on_menu_load_requested() -> void:
 	if not SaveState.load_from_file(self):
 		push_error("[Room] the menu's Load failed; see the [SaveState] line above")
@@ -8183,7 +8198,7 @@ func _is_selectable_cell(cell: Vector2i) -> bool:
 func _set_selected_cell(cell: Vector2i) -> void:
 	if _selection_controller == null:
 		return
-	_selection_controller.set_selected_cell(cell)
+	_selection_controller.select_cell(cell)
 	_selected_cell = _selection_controller.selected_cell
 
 
@@ -9665,7 +9680,7 @@ func _input(event: InputEvent) -> void:
 
 			## T-GRENADE: Update grenade targeting display when hover changes
 			if _grenade_controller != null and _grenade_controller.is_in_targeting_mode():
-				_grenade_controller._update_grenade_targeting_display()
+				_grenade_controller.hover_target()
 
 			## UI-01: Update selection and path preview on hover
 			if _is_selectable_cell(_hovered_cell):
@@ -10432,7 +10447,7 @@ func is_grenade_targeting() -> bool:
 ## forgotten by a second caller.
 func _on_weapon_select_requested(weapon_id: String) -> void:
 	## PERF-F7: the grenade's fire is still resolving — see is_resolving_action().
-	if is_resolving_action():
+	if is_resolving_action() or is_agent_acting():
 		return
 	if _agent_shot_controller != null:
 		_agent_shot_controller.select_or_cycle(weapon_id)
@@ -10447,11 +10462,13 @@ func _on_attachment_cycle_requested() -> void:
 
 func _on_grenade_mode_requested() -> void:
 	## PERF-F7: the grenade's fire is still resolving — see is_resolving_action().
-	if is_resolving_action():
+	if is_resolving_action() or is_agent_acting():
 		return
 	## The grenade is another item: a weapon still out after a shot goes back into the coat first (the shot's fourth stage, Director
 	## 2026-11-23); the throw's raise waits for it (`ActorMesh3D`).
 	if _agent_shot_controller != null:
+		if not await _agent_shot_controller.arrived():
+			return
 		_agent_shot_controller.put_away()
 	if _grenade_controller != null:
 		_grenade_controller.enter_grenade_mode()

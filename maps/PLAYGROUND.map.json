@@ -1102,6 +1102,28 @@
           ]
         },
         {
+          "id": "club_choices_rail",
+          "keys": [
+            {
+              "frame": "fit",
+              "target": "@club_choices_spot",
+              "view": "S",
+              "hold": 1000
+            }
+          ]
+        },
+        {
+          "id": "gun_turns_rail",
+          "keys": [
+            {
+              "frame": "fit",
+              "target": "@gun_turns_spot",
+              "view": "S",
+              "hold": 1100
+            }
+          ]
+        },
+        {
           "id": "agent_long_slow_rail",
           "keys": [
             {
@@ -1433,7 +1455,7 @@
           "after_hold": 20,
           "length": 420,
           "seed": 1,
-          "note": "MOVEMENT 2026-11-12: the Agent raises the grenade (the Director's throw_overhand timeline), turns in place to one aimed cell then another, throws: the grenade leaves the hand at the release frame."
+          "note": "MOVEMENT 2026-11-12: the Agent raises the grenade (the Director's throw_overhand timeline), turns to one aimed cell then another (on his feet since 2026-12-24), throws: the grenade leaves the hand at the release frame."
         },
         {
           "id": "agent_idle",
@@ -2338,7 +2360,7 @@
           "after_hold": 20,
           "length": 1020,
           "seed": 1,
-          "note": "MOVEMENT §11.6 step 3 / WEAPON D43 (Director, 2026-11-23): the shot in stages, the menus in sight (profile ui). Guards 4 and 6 are put beside the agent (left, right) so every target is in frame. 1: the shotgun drawn with its key (`draw`) stops at the hip, the menu over the agent asks hip or aim; the hip chosen. 2: the nearest marked (guard 4), then 5 and 6: the figure turns in place to each. 3: the hip shot at 6; 4: the gun stays at the hip. The same weapon again: the hip's choice again, the aim chosen (up to the shoulder, the nearest marked), the aimed shot, the gun stays at the shoulder; then a walk puts it away first. Run with INFILTRAITOR_TRIPO_FIGURE=male|female, --shape landscape."
+          "note": "MOVEMENT §11.6 step 3 / WEAPON D43 (Director, 2026-11-23): the shot in stages, the menus in sight (profile ui). Guards 4 and 6 are put beside the agent (left, right) so every target is in frame. 1: the shotgun drawn with its key (`draw`) stops at the hip, the menu over the agent asks hip or aim; the hip chosen. 2: the nearest marked (guard 4), then 5 and 6: the figure turns to each (on its feet since 2026-12-24). 3: the hip shot at 6; 4: the gun stays at the hip. The same weapon again: the hip's choice again, the aim chosen (up to the shoulder, the nearest marked), the aimed shot, the gun stays at the shoulder; then a walk puts it away first. Run with INFILTRAITOR_TRIPO_FIGURE=male|female, --shape landscape."
         },
         {
           "id": "h1_family",
@@ -3179,6 +3201,77 @@
           "note": "MOVEMENT (2026-12-24): the turns on the spot: the first tap's quarter, the walk south, half a turn, the walk back."
         },
         {
+          "id": "grenade_turns",
+          "profile": "engine",
+          "rail": "agent_throw_rail",
+          "steps": [
+            "key ui_grenade_mode",
+            "wait 0.8",
+            "click right 28,13",
+            "wait 1.7",
+            "click right 33,18",
+            "wait 1.7",
+            "click right 36,12",
+            "click right 36,12",
+            "wait 4.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 640,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-24): the grenade aimed with the mouse: the first click on a cell turns him to it on his feet, the grenade ready in his raised hand; the last two clicks are quick ones, on a third cell: he goes all the way round, then throws."
+        },
+        {
+          "id": "gun_turns",
+          "profile": "ui",
+          "rail": "gun_turns_rail",
+          "steps": [
+            "place_guard 5 29,14",
+            "place_guard 4 33,17",
+            "key ui_weapon_pistol",
+            "wait 2.4",
+            "click right 33,17",
+            "wait 1.6",
+            "key ui_weapon_shotgun",
+            "wait 3.4",
+            "stance hip",
+            "wait 0.6",
+            "click right 29,14",
+            "click right 29,14",
+            "wait 2.6",
+            "click left 32,12",
+            "wait 1.2",
+            "click right 32,12",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1100,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-24): what each choice does: the pistol's key brings it out and marks the nearest enemy; another enemy clicked, he turns with it in his hands; the shotgun's key, the pistol goes back and it comes out, the enemy still marked; two quick clicks on the first enemy, he turns and only then fires; a cell clicked, he turns to it; the move puts the gun away. Run with --shape landscape."
+        },
+        {
+          "id": "club_choices",
+          "profile": "ui",
+          "rail": "club_choices_rail",
+          "steps": [
+            "turn 36,14",
+            "wait 1.4",
+            "place_guard 6 27,14",
+            "guard_back 6",
+            "weapon baseball_bat_i2jcd3w8gh",
+            "click right 27,14",
+            "wait 3.2",
+            "trigger",
+            "wait 1.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 760,
+          "seed": 1,
+          "note": "ENEMIES \u00a712.16 / MOVEMENT (2026-12-24): the enemy clicked with the club put away: he turns to him and draws it, the menu open over the man; the menu's action sends him running. Run with --shape landscape."
+        },
+        {
           "id": "club_super",
           "profile": "engine",
           "rail": "club_hit_rail",
@@ -3319,6 +3412,22 @@
           "id": "club_strike_spot",
           "at": [24.5, 9.5, 0.625],
           "extent": [4.0, 1.75, 1.25],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "club_choices_spot",
+          "at": [25.25, 9.5, 1.0],
+          "extent": [4.5, 1.0, 2.0],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "gun_turns_spot",
+          "at": [27.25, 10.25, 1.0],
+          "extent": [3.625, 3.625, 2.25],
           "tags": [
             "detail"
           ]

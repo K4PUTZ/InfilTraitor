@@ -1,6 +1,5 @@
 extends Node2D
 class_name Agent
-const TurnClips: Dictionary = preload("res://godot/scripts/geometry/wall_visit.gd").TURN_CLIPS
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
 ## The playable agent: owns its grid cell, converts cell → world position, and
 ## animates step-by-step.
@@ -264,6 +263,12 @@ func facing_aim() -> bool:
 	return true
 
 
+## Whether his arms are where they were going (`ActorMesh3D.arms_busy()`): a throw waits for its raise. True when the figure draws nothing.
+func arms_ready() -> bool:
+	var figure: ActorMesh3D = pose.figure() if pose != null else null
+	return figure == null or not figure.arms_busy()
+
+
 ## Whether the figure still shows a weapon: raised, held after a shot, or on its way back into the coat (`ActorMesh3D.weapon_out()`). False
 ## when the figure draws nothing.
 func weapon_out() -> bool:
@@ -396,6 +401,7 @@ func attach_pose(p_room: Node) -> bool:
 		s.queue_free()
 		return false
 	pose = s
+	pose.steps_round = true
 	pose.set_posture_name(POSTURE_SPRITE_NAME[posture])
 	return true
 
@@ -475,9 +481,10 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 		if not in_hand:
 			pose.set_grip("")
 		pose.shot_aim_dir = Vector2.ZERO
+	_turn_goal = path[1] - path[0]   ## a turn still to begin is to the way he goes now
 	if not in_hand:
 		await _weapon_away()
-	await turn_to(path[1] - path[0], in_hand)
+	await turn_to(path[1] - path[0])
 	if pose != null:
 		pose.grip_moves = in_hand
 	_dashing = dash
@@ -495,14 +502,18 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 	_step_next()
 
 
-## He turns on the spot, a step of each foot, to face the grid direction `step` (Director, 2026-12-24: the quarter and the half turn before he sets off). Asked
-## again while he turns, he goes on to the newest direction. A crouched figure, or one without the clips, snaps (D47). `in_hand`: with the club at its grip.
-var turn_rate: float = 1.5   ## how much faster than authored (1.5 s a turn): the player waits for it
+## THE TURN GOES WITH THE CHOICE (Director, 2026-12-24: *"o giro dispara conforme ele for selecionando o que vai fazer"*): a cell to go to
+## (`SelectionController`), an enemy (`AgentShotController`), where a grenade lands (`GrenadeController`). What comes of the choice waits for it.
+##
+## He turns on the spot, a step of each foot, to face the grid direction `step`, with whatever he holds up held up. Asked again while he turns, he goes on to
+## the newest direction. His arms are over with what they are at first (a draw, a raise, a weapon on its way back), as they wait for a turn. Kneeling, he goes
+## round in place; a figure without the clips snaps (D47).
+var turn_rate: float = 1.5   ## how much faster than authored (1.5 s a turn): the player waits for it (Director, 2026-12-24: *"o ritmo está bom"*)
 var _turn_goal: Vector2i = Vector2i.ZERO
 var _turning: bool = false
 
 
-func turn_to(step: Vector2i, in_hand: bool = false) -> void:
+func turn_to(step: Vector2i) -> void:
 	if pose == null or absi(step.x) + absi(step.y) != 1:
 		return
 	_turn_goal = step
@@ -512,29 +523,51 @@ func turn_to(step: Vector2i, in_hand: bool = false) -> void:
 		return
 	_turning = true
 	pose.turn_aim_dir = Vector2.ZERO
+	var waited: float = 0.0
 	while pose.facing_step() != _turn_goal:
 		var figure: ActorMesh3D = pose.figure()
-		var clip: String = TurnClips[pose.quarters_to(_turn_goal)]
-		if figure == null or pose.is_crouched() or not figure.has_clip(clip):
-			pose.face_step(_turn_goal)
+		var clip: String = figure.turn_clip_for(pose.quarters_to(_turn_goal)) if figure != null and pose.is_standing() else ""
+		if clip == "":
+			pose.turned_to(_turn_goal)
+			if pose.is_crouched() and pose.shot_aim_dir == Vector2.ZERO:
+				pose.turn_aim_dir = Vector2(_turn_goal)
 			break
-		var to: Vector2i = _turn_goal
-		pose.shot_aim_dir = Vector2.ZERO
+		if figure.arms_busy():
+			if waited < STOW_WAIT_MAX_S:
+				await get_tree().process_frame
+				waited += frame_seconds()
+				continue
+			push_warning("[Agent] his arms were still busy after %.1f s: he turns anyway" % STOW_WAIT_MAX_S)
 		var length: float = figure.clip_seconds(clip)
-		pose.grip_moves = in_hand
+		pose.turn_step = _turn_goal
 		pose.turn_t = 0.0
 		pose.turn_clip = clip
 		while pose.turn_t < length and not pose.wants_the_body():
 			await get_tree().process_frame
-			pose.turn_t += get_process_delta_time() * turn_rate
-		var aimed_at: Vector2 = pose.shot_aim_dir   ## a shot that took him half way keeps its target
+			pose.turn_t += frame_seconds() * turn_rate
 		pose.turn_clip = ""
-		pose.grip_moves = false
-		pose.face_step(to)
-		pose.shot_aim_dir = aimed_at
+		pose.turned_to(pose.turn_step)
 		if pose.turn_t < length:
 			break
+		waited = 0.0
 	_turning = false
+
+
+## Toward `dir`, any grid direction (what he aims at less where he is): on his feet to the nearest of the four ways he may face; the rest is his trunk's
+## (`ActorPose.steps_round`).
+func turn_toward(dir: Vector2i) -> void:
+	if pose != null and dir != Vector2i.ZERO:
+		turn_to(ActorPose.step_toward(dir, faces()))
+
+
+## The way he faces, or is about to.
+func faces() -> Vector2i:
+	return _turn_goal if _turning else pose.facing_step()
+
+
+## This frame's time, none while the game is paused (`process_frame` comes all the same).
+func frame_seconds() -> float:
+	return 0.0 if get_tree().paused else get_process_delta_time()
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): there is no
@@ -553,7 +586,8 @@ func _weapon_away() -> void:
 			push_warning("[Agent] the weapon was still out after %.1f s: the move leaves anyway" % STOW_WAIT_MAX_S)
 			return
 		await get_tree().process_frame
-		waited += get_process_delta_time()
+		if pose.turn_clip == "":   ## a turn in progress is over first
+			waited += frame_seconds()
 		if not is_instance_valid(figure):
 			return
 

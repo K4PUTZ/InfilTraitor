@@ -794,6 +794,7 @@ func scenario_throw(index: int, target: Vector2i) -> bool:
 	room._grenade_controller._targeting_mode = true
 	room._grenade_controller._targeting_grenade_index = index
 	room._grenade_controller._targeting_target_gu = target
+	room._grenade_controller._chosen_gu = target   ## thrown as he stands, unless an `aim` turned him
 	room._grenade_controller.execute_grenade_throw()
 	return true
 
@@ -870,7 +871,32 @@ func scenario_walk_agent(cell: Vector2i) -> bool:
 func scenario_turn_agent(cell: Vector2i) -> void:
 	if room._selection_controller != null:
 		room._selection_controller.set_selected_cell(cell)
-		room._selection_controller._turn_toward(cell)
+		room._selection_controller.turn_agent_toward(cell)
+
+
+## The scenario's `click <left|right> <x,y>`: the button pressed and let go over the cell through the viewport, so the HUD, the menu and `Room._unhandled_input`
+## take it as they take a player's.
+func scenario_click(button: String, cell: Vector2i) -> void:
+	var at: Vector2 = room.board3d().cell_screen_center(cell)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT if button == "left" else MOUSE_BUTTON_RIGHT
+		event.position = at
+		event.global_position = at
+		event.pressed = pressed
+		room.get_viewport().push_input(event, true)
+
+
+## The scenario's `key <action>`: the first key bound to the input action, pressed.
+func scenario_key(action: String) -> bool:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var press := event.duplicate() as InputEventKey
+			press.pressed = true
+			room.get_viewport().push_input(press, true)
+			return true
+	push_error("[Room] scenario_key: no key is bound to '%s'" % action)
+	return false
 
 
 ## MOVEMENT 2026-11-15 — `posture standing|crouch|prone`: the agent takes that posture as the Z / X keys would (its AP spent the same way).
@@ -938,7 +964,7 @@ func scenario_aim(cell: Vector2i) -> bool:
 	if not room._grenade_controller.is_in_targeting_mode():
 		push_error("[Room] scenario_aim: targeting did not open")
 		return false
-	room._grenade_controller._set_targeting_target(cell)
+	room._grenade_controller.choose_target(cell)
 	return true
 
 

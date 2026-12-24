@@ -29,18 +29,21 @@ const THROW_RELEASE := "release"
 ## keys, half way through the sequence.
 const THROW_RELEASE_FRACTION: float = 0.5
 const HEAD_YAW_LIMIT_DEG := 60.0
+## He turns on his feet (the Agent, Director 2026-12-24): a quarter or half way round by `Agent.turn_to`, and the rest of the way to what he aims at by his
+## trunk, his feet planted. Where it is off (a guard), or kneeling, there are no such steps: the whole body goes round in place.
+var steps_round: bool = false
 ## MOVEMENT 2026-11-12 (the throw's flow, `THROW_STUDY` §5.1): the grid direction the grenade is aimed at (target cell - own cell, BASE grid), set by the grenade's aim
-## while the raise is held; the mesh turns the whole body to it in place. ZERO = none.
+## while the raise is held; the mesh points the throw at it. ZERO = none.
 var throw_aim_dir: Vector2 = Vector2.ZERO
-## The first tap on a destination turns the idle figure toward it (any angle, like the throw's aim); the next `face_step` (the move
-## starting) clears it and the body keeps turning to the step's facing from where it is. ZERO = no turn asked.
+## Kneeling, the first tap on a destination turns the figure toward it in place; the next `face_step` (the move starting) clears it and the body keeps
+## turning to the step's facing from where it is. ZERO = no turn asked.
 var turn_aim_dir: Vector2 = Vector2.ZERO
-## The turn on the spot in progress (`Agent.turn_to`): the clip that steps round ("" = none) and how far into it he is. The facing changes when it is over.
+## The turn on the spot in progress (`Agent.turn_to`): the clip that steps round ("" = none), how far into it he is, and the facing it ends in, his from then on.
 var turn_clip: String = ""
 var turn_t: float = 0.0
-## The shot's target (MOVEMENT §11.6 step 3, Director 2026-11-23: at the shot's second stage the figure turns horizontally to whoever is aimed
-## at): the grid direction to it (target cell - own cell), set by `AgentShotController` while the weapon is out at it; the mesh turns the whole
-## body to it in place, at the throw's pace, and back to the grid facing when it is cleared (the weapon put away, or the next step of a move).
+var turn_step: Vector2i = Vector2i.ZERO
+## The shot's target (MOVEMENT §11.6 step 3, Director 2026-11-23): the grid direction to it (target cell - own cell), set by `AgentShotController` while the
+## weapon is out at it; the mesh points the weapon at it (`steps_round`), and lets go when it is cleared (the weapon put away, or the next step of a move).
 ## ZERO = none.
 var shot_aim_dir: Vector2 = Vector2.ZERO
 ## A grenade launcher's arc (MV-6, 2026-11-29): the launch angle above the horizontal (radians) while its target is aimed, set by
@@ -151,13 +154,28 @@ func face_step(step: Vector2i) -> void:
 	shot_aim_dir = Vector2.ZERO
 
 
-## Something else asks for the standing body: a throw, a shot, a weapon coming out, a blow, another posture. A turn on the spot gives way to it.
+## The end of a turn on the spot: the facing alone, what he aims at stays.
+func turned_to(step: Vector2i) -> void:
+	if STEPS.has(step):
+		_facing_step = step
+
+
+## A blow takes the standing body whole: a turn on the spot gives way to it. A throw or a weapon he holds goes round with him, and another posture waits.
 func wants_the_body() -> bool:
-	return _throw_seq != "" or one_shot != "" or shot_aim_dir != Vector2.ZERO or _posture != "standing" or (grip == "_aimed" and not grip_moves)
+	return one_shot != ""
 
 
 func facing_step() -> Vector2i:
 	return _facing_step
+
+
+## Which of the four (D44) to face to look along `dir`: the nearest; exactly between two, the shorter turn for one facing `from`.
+static func step_toward(dir: Vector2i, from: Vector2i) -> Vector2i:
+	var along_x := Vector2i(signi(dir.x), 0)
+	var along_y := Vector2i(0, signi(dir.y))
+	if absi(dir.x) == absi(dir.y):
+		return along_y if along_y == from or along_x == -from else along_x
+	return along_x if absi(dir.x) > absi(dir.y) else along_y
 
 
 ## Quarters from his facing to `step`, the shortest way, + to his left; half a turn is -2 (`WallVisit.TURN_CLIPS`).
@@ -191,6 +209,10 @@ func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 
 func is_crouched() -> bool:
 	return _posture == "crouch"
+
+
+func is_standing() -> bool:
+	return _posture == "standing"
 
 
 func set_posture_name(id: String) -> void:
@@ -314,6 +336,11 @@ func play_throw(sequence: String, seconds: float, hold: bool = false, reversed_p
 	return true
 
 
+## A throw's sequence is on (its raise held for the aim included).
+func is_throwing() -> bool:
+	return _throw_seq != ""
+
+
 func stop_throw() -> void:
 	_throw_seq = ""
 	_throw_hold = false
@@ -350,6 +377,7 @@ func mesh_state() -> Dictionary:
 		"turn_dir": turn_aim_dir,
 		"turn_clip": turn_clip,
 		"turn_t": turn_t,
+		"turn_step": turn_step,
 		"shot_dir": shot_aim_dir,
 		"launch": launch_elevation,
 		"lean": lean_step,

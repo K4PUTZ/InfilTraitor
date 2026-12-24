@@ -1381,8 +1381,8 @@ the player: **1.** the weapon chosen comes out; a long gun standing stops at the
 raises it to the aim (one AP more); a pistol and a long gun kneeling go straight to the aim. A sniper rifle stops at the hip too, its hip
 shot missing even more (the Director's amendment of 2026-11-25, built 2026-12-01; `WEAPON_MASTER_PLAN` D43). The lightning gun fires from
 the hip alone and its odds do not depend on the aim (2026-12-01). **2.** The aim mode above: the
-nearest enemy first, any other one chosen, and at this stage the figure turns horizontally to the target, at the hip as at the aim, while
-the player weighs the odds. **3.** The shot, from the hip or from the shoulder. **4.** The weapon is not put away until the agent walks or
+nearest enemy first, any other one chosen, and at this stage the figure turns to the target (on its feet since 2026-12-24, §8.10), at the
+hip as at the aim, while the player weighs the odds. **3.** The shot, from the hip or from the shoulder. **4.** The weapon is not put away until the agent walks or
 another item is chosen; it stays where it fired (aimed, at the shoulder). Until GAMEPLAY-01 gives the formula no percentage is shown, only
 the marked target; the hip's lost accuracy and the aim's AP are GAMEPLAY-01's numbers.
 
@@ -1421,6 +1421,24 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
   a non-lethal run (§2.6): the menu says so before he chooses it. No enemy on the maps is a bigger one yet; a man killed lies as one knocked out does.
 - The special blows are told by their colour: purple, to begin with.
 - A weapon on the floor is taken by crouching on its cell, giving up something carried (not built: GAMEPLAY).
+
+### 8.10 Choosing and acting — `BUILT` *(Director, 2026-12-24)*
+
+*"O giro dispara conforme ele for selecionando o que vai fazer."* An order is a choice and then an action, and the board answers each as it is given:
+
+| The player | The agent |
+|---|---|
+| chooses a weapon, in an earlier turn or while he picks a target | it comes out; one already in his hands goes back first |
+| chooses a cell to go to | turns to where the way there sets out |
+| chooses an enemy | turns to him, with what he has in his hands; for a club, to where the way to him sets out |
+| chooses where a grenade lands (the first click) | turns to it, his arm up and the grenade ready |
+| acts: the second click, the menu's button, Enter | walks, runs, strikes, fires or throws |
+
+- **The action waits for the turn and the draw, all of it.** Two quick clicks are taken, and cost him about 1 s for the turn and up to 1.25 s for the draw;
+  nothing else is taken meanwhile, the end of the turn included.
+- He turns on his feet, a quarter or half way round; the rest of the way to a target off those four is his trunk's, on planted feet. Kneeling he goes round
+  in place, as before.
+- Built so, not ruled: an enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
 
 ---
 

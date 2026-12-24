@@ -129,6 +129,7 @@ const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose
 const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
+const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
@@ -157,13 +158,18 @@ const EJECT_RIGHT_M: float = 0.8
 const EJECT_UP_M: float = 1.2
 const EJECT_BACK_M: float = 0.2
 ## THE THROW (MOVEMENT, 2026-11-12, `PROMPTS/THROW_STUDY_2026-11-12.md` §5.1): the Director's timeline `throw_overhand` (`AimSequence`) on a second path layer. The raise
-## goes idle -> cocked at the timeline's pace and HOLDS there while the player aims, the whole body turning in place to the aimed cell (`ActorPose.throw_aim_dir`,
-## `THROW_TURN_RAD_S`); a drawn pistol is put away first (the raise waits for `_aim_t` to reach 0); the release runs cocked -> release on the pose's clock (so its
+## goes idle -> cocked at the timeline's pace and HOLDS there while the player aims, turning to the cell he chooses on his feet since 2026-12-24 (`ActorPose.throw_aim_dir`,
+## `ActorTurnStance3D`); a drawn pistol is put away first (the raise waits for `_aim_t` to reach 0); the release runs cocked -> release on the pose's clock (so its
 ## `throw_released` lands on the timeline's release frame), then the follow-through and the way back to the idle at the timeline's pace; the cancel plays the raise back.
 ## The grenade rides the right hand as the timeline places it, and the coat takes the timeline's `ThrowFix_*` morphs.
 const THROW_TURN_RAD_S: float = TAU
 ## How close the body's yaw must be to the shot's target before the shot leaves (`facing_aim`): half a degree.
 const AIM_FACING_EPS_RAD: float = 0.0087
+## A figure that turns on its feet (`ActorPose.steps_round`): the most its trunk goes past the way it faces, an eighth of a turn (the nearest of four is never
+## further) and a hair; and how fast it gets there, a share of what is left each second, up to so many radians.
+const AIM_TRUNK_MOST_RAD: float = PI * 0.25 + 0.01
+const AIM_TRUNK_RATE: float = 12.0
+const AIM_TRUNK_RAD_S: float = PI * 1.25
 
 var _board: Node3D = null
 var _source: ActorPose = null
@@ -244,8 +250,10 @@ var _throw_grenade_scale: float = 0.0   ## its certified size in the hand bone's
 var _throw_last_hand: Vector3 = Vector3.INF   ## where the grenade last was in the hand, global: the flight starts there
 var _throw_morphs: Dictionary = {}   ## morph name -> blend shape index on the coat
 var _throw_at_rest: bool = false     ## the grenade is hidden and the throw's coat keys are off, written when the throw ended
-var _shown_yaw: float = NAN          ## the body's yaw on screen, eased toward the grid facing or the throw's aim
-var _throw_turning_back: bool = false   ## a throw just ended and the body is still turning back to its grid facing
+var _shown_yaw: float = NAN          ## the body's yaw on screen: the grid facing's, or eased toward it or toward what it aims at in place
+var _throw_turning_back: bool = false   ## the body is still turning back to its grid facing
+var _stance_turn: ActorTurnStanceRef = null   ## the turn on the spot under what he holds up, and his aim off the way he faces (null: a guard)
+var _aim_yaw: float = 0.0            ## how far off that is now
 var _facing_aim: bool = true         ## the body faces the shot's target (or is aiming at none): `facing_aim()`
 var _coat: MeshInstance3D = null     ## the figure's coat (null: it wears none); its keys are written by `_set_coat_shape` alone
 var _coat_shapes: PackedFloat64Array = PackedFloat64Array()   ## what each of its blend shapes was last set to
@@ -531,6 +539,7 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 		_coat_shapes.resize(_coat.get_blend_shape_count())
 	if rig.is_empty():   ## before the head turn: a skeleton's modifiers run in child order
 		_build_arms()
+		_build_stance_turn()
 	if _head_bone >= 0:
 		_head = HeadTurnRef.new()
 		_head.set("bones", PackedInt32Array([_head_bone]))
@@ -607,6 +616,15 @@ func _build_arms() -> void:
 	_arms_built = true
 	_build_aim_layer()
 	_build_throw_layer()
+
+
+## After the layers that hold a pose and before the kick and the launcher's pitch, which go by where the gun is once this has turned it.
+func _build_stance_turn() -> void:
+	_stance_turn = ActorTurnStanceRef.new()
+	_add_arm_layer(_stance_turn)
+	for after: SkeletonModifier3D in [_recoil, _launch_pitch]:
+		if after != null:
+			_skeleton.move_child(after, -1)
 
 
 ## `layer` on the skeleton, asleep until it has something to do (`active`): right after `after`, or before the head turn, for a skeleton's modifiers run in
@@ -1064,7 +1082,7 @@ func _build_throw_layer() -> void:
 func _update_throw(state: Dictionary) -> void:
 	if _throw == null:
 		return
-	var dt: float = get_process_delta_time()
+	var dt: float = get_process_delta_time() if String(state["turn_clip"]) == "" else 0.0   ## his arms wait for a turn on the spot
 	var pace: float = _throw_seq.fps / float(_throw_seq.last - _throw_seq.first)   ## timeline weight per second
 	var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
 	var released: float = _throw_seq.marker_weight("release", 0.56)
@@ -1357,8 +1375,9 @@ func _update_aim(state: Dictionary) -> void:
 	var kind: String = _set_key_for(wdef, String(state["weapon"]), posture_kind)
 	if _aim_t <= 0.0 and kind != _aim_kind and not _aim_set(kind).is_empty():   ## the gun is away: the family's and the posture's own layer takes over
 		_use_aim_set(kind)
-	var in_hand: bool = bool(state.get("grip_moves", false)) and _aim_t >= 1.0   ## he moves with the club at its grip: the path stays at its end, the legs the clip's
-	var stands_ready: bool = kind == _aim_kind and (float(state["walk"]) < 0.0 or in_hand) and (String(state["posture"]) == "standing" \
+	var turning: bool = String(state["turn_clip"]) != ""   ## his arms wait for a turn on the spot, and hold meanwhile what they hold
+	var in_hand: bool = (bool(state.get("grip_moves", false)) or (turning and wdef != null and wdef.is_melee())) and _aim_t >= 1.0   ## he moves with the club at its grip: the path stays at its end, the legs the clip's
+	var stands_ready: bool = kind == _aim_kind and not _throwing() and (float(state["walk"]) < 0.0 or in_hand) and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
 		and not _disarmed and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
 	if weapon_id != _armed_id:
@@ -1384,10 +1403,11 @@ func _update_aim(state: Dictionary) -> void:
 	_hold_clip = ""
 	if wdef != null and wdef.idle != "" and _player != null and _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, wdef.idle]):
 		_hold_clip = wdef.idle
-	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
+	if not turning:
+		_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
 	_aim.active = _aim_t > 0.0
-	_update_grip_arms(in_hand and (float(state["walk"]) >= 0.0 or String(state["turn_clip"]) != ""), dt)
+	_update_grip_arms(in_hand and (float(state["walk"]) >= 0.0 or turning), dt)
 	if _recoil != null:
 		_recoil.active = _recoil.busy()
 	if _aim_t <= 0.0 and _aim_at_rest:
@@ -1490,16 +1510,36 @@ func weapon_out() -> bool:
 	return _aim != null and (_aim_t > 0.0 or _shot_hold > 0.0)
 
 
-## MOVEMENT §11.6 step 3: whether the held weapon is at the stance its shot is fired from (the long gun's hip, or the end of its draw), so the shot
-## waits for it (`AgentShotController`). True when the figure is not drawing anything (no aim layer, a row with no model, a posture with no draw):
-## there is nothing to wait for.
-## The weapon is out, at the end of its draw (`weapon_at_stance` also says yes while the draw has yet to begin).
+## The weapon is out, at the end of its draw.
 func weapon_drawn() -> bool:
 	return _aim != null and _aim_target >= 1.0 and _aim_t >= 1.0
 
 
+## MOVEMENT §11.6 step 3: whether the held weapon is at the stance its shot is fired from (the long gun's hip, or the end of its draw), so the shot
+## waits for it (`AgentShotController`). True when the figure is not drawing anything (no aim layer, a row with no model, a posture with no draw):
+## there is nothing to wait for.
 func weapon_at_stance() -> bool:
-	return _aim == null or _aim_target <= 0.0 or absf(_aim_t - _aim_target) <= 1e-4
+	return _aim == null or (absf(_aim_t - _aim_target) <= 1e-4 if _aim_target > 0.0 else not _asked_to_draw())
+
+
+## A weapon he has a draw for has been asked of him: it is out, on its way, or has yet to begin (a turn on the spot or a throw's arm is over first).
+func _asked_to_draw() -> bool:
+	return _armed and _source.grip == "_aimed" and not _source.stow_weapon and (_source.is_standing() or _source.is_crouched()) \
+		and not _aim_set(_aim_key(_source.weapon, "crouch" if _source.is_crouched() else "standing")).is_empty()
+
+
+## His arms are on their way somewhere: a draw, a raise, a throw's end, a weapon going back. A turn on the spot waits for them (`Agent.turn_to`).
+func arms_busy() -> bool:
+	if _throw != null and (_throwing() or _source.is_throwing()):
+		return _throw_phase != "raise" or _throw_w < _throw_seq.marker_weight("cocked", 0.32) - 1e-4
+	return _aim != null and (absf(_aim_t - _aim_target) > 1e-4 or (_aim_target <= 0.0 and _asked_to_draw()))
+
+
+## The clip that takes him `quarters` round on his feet (`ActorPose.quarters_to`), "" when this figure has none. With a grenade ready he goes half way round
+## to his LEFT: he stands wide, and the other way his hips would have to come down for his feet to reach.
+func turn_clip_for(quarters: int) -> String:
+	var clip: String = "half_turn_left" if quarters == -2 and _throw_w > 0.0 else String(WallVisitRef.TURN_CLIPS[quarters])
+	return clip if has_clip(clip) else ""
 
 
 ## A guard's shot may leave (ENEMIES §12.21 B): the figure has taken the grip, faces its target, has a gun that can fire and holds it at the stance (the
@@ -1509,8 +1549,8 @@ func shot_ready() -> bool:
 		and (_carry == null or _carry_pistol or _carry.settled())
 
 
-## MOVEMENT §11.6 step 3 (Director, 2026-11-23): whether the body has finished turning to the shot's target (`ActorPose.shot_aim_dir`), so the
-## shot waits for it (`AgentShotController`). True when no target is set.
+## MOVEMENT §11.6 step 3 (Director, 2026-11-23): whether the body has finished turning to what it aims at (`ActorPose.shot_aim_dir`, `throw_aim_dir`), so the
+## shot and the throw wait for it (`AgentShotController`, `GrenadeController`). True when no target is set.
 func facing_aim() -> bool:
 	return _facing_aim
 
@@ -1620,30 +1660,25 @@ func _sync() -> void:
 	if step != Vector2i.ZERO:
 		_yaw = yaw_for_direction(Vector2(step))
 	_update_visit(state)
-	## The throw turns the whole body in place to the aimed cell (Director 2026-11-12) and back to the grid facing after, at `THROW_TURN_RAD_S`.
 	var want_yaw: float = _visit_facing + _visit.yaw if _visit != null else _yaw
-	var aim_dir: Vector2 = state.get("throw_dir", Vector2.ZERO)
-	var throwing_now: bool = _throwing() or String(state["throw"]) != ""
-	if aim_dir != Vector2.ZERO and throwing_now:
-		want_yaw = yaw_for_direction(aim_dir)
-	## The shot's second stage (Director 2026-11-23) turns the body in place to its target the same way, and holds it there while the weapon is
-	## out at it (`ActorPose.shot_aim_dir`); cleared, the body turns back to the grid facing.
-	var shot_dir: Vector2 = state.get("shot_dir", Vector2.ZERO)
-	var aiming: bool = shot_dir != Vector2.ZERO and not (throwing_now or float(state["walk"]) >= 0.0)
-	if aiming:
-		want_yaw = yaw_for_direction(shot_dir)
-	## The first tap on a destination turns the idle figure toward it; a move that starts mid-turn keeps turning to the step's facing.
-	var turn_dir: Vector2 = state.get("turn_dir", Vector2.ZERO)
-	var tapping: bool = turn_dir != Vector2.ZERO and not (throwing_now or float(state["walk"]) >= 0.0)
-	if tapping:
-		want_yaw = yaw_for_direction(turn_dir)
-	var throwing: bool = throwing_now or tapping or aiming
-	if is_nan(_shown_yaw) or not (throwing or _throw_turning_back):   ## outside a throw the facing snaps, as it always did (D47)
+	## What he points at: the throw's target until the grenade has left him (Director 2026-11-12), else the shot's while he stands (2026-11-23).
+	var throwing_now: bool = _throw_phase == "raise" or _throw_phase == "release" or (String(state["throw"]) != "" and not bool(state["throw_reversed"]))
+	var still: bool = float(state["walk"]) < 0.0
+	var aim_dir: Vector2 = state["throw_dir"] if throwing_now else (state["shot_dir"] if still else Vector2.ZERO)
+	## The Agent standing turns to it on his feet (`Agent.turn_to`), the rest of the way with his trunk (`_update_stance_turn`). Kneeling, or a guard: the whole body
+	## goes round in place, at `THROW_TURN_RAD_S`, holds there, and comes back to the grid facing after. So does the kneeling Agent to a cell tapped (`turn_dir`).
+	var on_feet: bool = _source.steps_round and (String(state["posture"]) == "standing" or String(state["turn_clip"]) != "")
+	var in_place: Vector2 = Vector2.ZERO
+	if not on_feet:
+		in_place = state["turn_dir"] if state["turn_dir"] != Vector2.ZERO and still and not throwing_now else aim_dir
+	if in_place != Vector2.ZERO:
+		want_yaw = yaw_for_direction(in_place)
+	if is_nan(_shown_yaw) or not (in_place != Vector2.ZERO or _throw_turning_back):   ## otherwise the facing snaps, as it always did (D47)
 		_shown_yaw = want_yaw
 	var turn: float = wrapf(want_yaw - _shown_yaw, -PI, PI)
 	_shown_yaw += clampf(turn, -THROW_TURN_RAD_S * get_process_delta_time(), THROW_TURN_RAD_S * get_process_delta_time())
-	_throw_turning_back = throwing or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) > 1e-4
-	_facing_aim = not aiming or tapping or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
+	_throw_turning_back = in_place != Vector2.ZERO or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) > 1e-4
+	_facing_aim = aim_dir == Vector2.ZERO or in_place != aim_dir or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
 	_body.rotation.y = _shown_yaw + _front_yaw
 	var body_yaw: float = _shown_yaw
 	if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
@@ -1651,6 +1686,7 @@ func _sync() -> void:
 	_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 	_update_aim(state)
 	_update_throw(state)
+	_update_stance_turn(state, aim_dir if on_feet else Vector2.ZERO)
 	_update_carry(float(state["walk"]) >= 0.0)
 	_update_impact()
 	_update_trail()
@@ -1681,6 +1717,28 @@ func _sync() -> void:
 		_head_eased = _head_eased and (_visit != null or not is_equal_approx(_head_yaw, head_yaw))
 		_head.set("yaw", _head_yaw - _grip_yaw)   ## he looks where he runs
 		_head.active = not is_zero_approx(_head_yaw - _grip_yaw)
+
+
+## He turns on his feet: the turn in progress under what he holds up, and his trunk to `aim_dir`, past the way he faces or is about to (`ActorTurnStance3D`).
+func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
+	if _stance_turn == null:
+		return
+	var turning: bool = String(state["turn_clip"]) != ""
+	var want: float = 0.0
+	if aim_dir != Vector2.ZERO:
+		want = wrapf(yaw_for_direction(aim_dir) - yaw_for_direction(Vector2(state["turn_step"] if turning else state["step"])), -PI, PI)
+		_facing_aim = not turning and absf(want - _aim_yaw) <= AIM_FACING_EPS_RAD and not _throw_turning_back
+		if absf(want) > AIM_TRUNK_MOST_RAD:
+			want = _aim_yaw   ## his feet have yet to begin
+	var dt: float = get_process_delta_time()
+	_aim_yaw += clampf((want - _aim_yaw) * minf(AIM_TRUNK_RATE * dt, 1.0), -AIM_TRUNK_RAD_S * dt, AIM_TRUNK_RAD_S * dt)
+	if absf(want - _aim_yaw) < 1e-3:
+		_aim_yaw = want
+	var holds: bool = _throw_w > 0.0 or (_aim_t > 0.0 and not _aim.released)
+	_stance_turn.clip = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, state["turn_clip"]]) if turning and holds else null
+	_stance_turn.t = state["turn_t"]
+	_stance_turn.aim = _aim_yaw
+	_stance_turn.active = _stance_turn.clip != null or _aim_yaw != 0.0
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,

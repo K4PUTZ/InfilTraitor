@@ -136,7 +136,7 @@ func reset_nudge() -> void:
 func try_change_posture(new_posture: Agent.Posture) -> void:
 	if room.agent.posture == new_posture:
 		return
-	if room.turn_manager.is_enemy_phase:
+	if room.turn_manager.is_enemy_phase or room.is_agent_acting():
 		return
 	if room.turn_manager.current_ap < Agent.POSTURE_CHANGE_AP:
 		return

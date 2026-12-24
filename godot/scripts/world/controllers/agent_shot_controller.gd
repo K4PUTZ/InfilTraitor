@@ -76,8 +76,9 @@ const GRIP_LOWERED: String = ""
 ## GAMEPLAY-01's (shots spend no AP yet): this gives the choice and the figure's stance. A pistol has one shot (stance "").
 const STANCE_HIP: String = "hip"
 const STANCE_AIMED: String = "aimed"
-## How many frames a long gun's shot waits for the figure to reach its stance before it goes anyway, loudly (the whole long draw is 1.25 s).
-const STANCE_WAIT_MAX_FRAMES: int = 180
+## How long an action waits for the figure to be ready (turned to its target, the weapon out at its stance) before it goes anyway, loudly: a long draw is
+## 1.25 s, a turn on his feet 1 s, and one may wait for the other.
+const READY_WAIT_MAX_S: float = 5.0
 
 
 var room = null
@@ -87,12 +88,14 @@ var _active_guard_index: int = -1
 ## 1. the weapon chosen comes out (`choose_weapon`: the number keys today, the HUD's buttons later). A long gun standing stops at the HIP and the
 ##    menu over the agent asks: fire from the hip (less accurate) or raise it to the aim (one AP more; both numbers are GAMEPLAY-01's); a sniper
 ##    rifle too since 2026-11-25. A pistol and a long gun kneeling go straight to the aim.
-## 2. the target: the one clicked, else the nearest enemy (D33); the figure turns in place to it (`ActorPose.shot_aim_dir`, the throw's way); the
+## 2. the target: the one clicked, else the nearest enemy (D33); the figure turns to it as it is chosen, on its feet (2026-12-24, `Agent.turn_toward`); the
 ##    menu over it is the mark and the trigger (D34: the trigger is a second input, its button, Enter, or a second click on the same enemy);
 ##    another enemy clicked becomes the target. No hit chance is shown until GAMEPLAY-01 gives its formula (the Director, the same day).
 ## 3. the shot, from the hip or from the shoulder (`fire_at_active`).
 ## 4. the weapon STAYS where it fired, the body facing the target, until the agent walks (`Agent.move_along_path`) or another item is chosen
 ##    (`choose_weapon`, the grenade): `put_away`. A cancel at stage 1 or 2 leaves it out too.
+## Each choice has its answer (Director, 2026-12-24): the WEAPON chosen comes out, whenever that is (another one in his hands goes back first), and the enemy
+## marked stays marked through the change; the ENEMY chosen turns him; the ACTION waits for both, so two quick clicks cost him the whole of it.
 ## With the weapon out, a click on an enemy goes straight to stage 2 at the stance it is held in; choosing the same weapon again opens its stage 1
 ## (held at the hip) or 2.
 enum Flow { IDLE, STANCE, TARGET, FIRING }
@@ -100,8 +103,6 @@ var _flow: int = Flow.IDLE
 var _flow_stance: String = ""      ## the stance this flow's shot leaves from: "hip" / "aimed"; "" = a weapon with one (a pistol)
 var _pending_guard: int = -1       ## the enemy the flow was started on (a click), kept for stage 2; -1 = the nearest
 var _switching: bool = false       ## another item is coming: the drawn one is on its way back into the coat
-## How many frames a change of item waits for the drawn weapon to be put away before it goes on anyway, loudly.
-const AWAY_WAIT_MAX_FRAMES: int = 180
 
 
 ## W-TUNE-01 (Director, 2026-08-20): *"vamos trocar a arma pelo fuzil e testar
@@ -136,12 +137,16 @@ func _resolver():
 
 ## The dev key of a hold family (Director, 2026-11-17: the pistol's family is many weapons on one hold): asking for a weapon of the
 ## family already held steps to the family's NEXT row instead (2, 2, 2... walks pistol, pistol_compact, ...); any other id is that id.
+## Held is in his hands: chosen and put away, it comes out first (2026-12-24, a weapon comes out as it is chosen).
 ## Either way the choice is the shot's first stage (`choose_weapon`).
 func select_or_cycle(weapon_id: String) -> void:
 	var reg = Registries.get_weapon_registry()
 	var cur = reg.get_weapon(_weapon_id)
 	var want = reg.get_weapon(weapon_id)
 	if cur != null and want != null and String(cur.held_as) == String(want.held_as):
+		if not _is_drawn():
+			choose_weapon(_weapon_id)
+			return
 		var ids: PackedStringArray = reg.family(String(want.held_as))
 		var i: int = ids.find(_weapon_id)
 		if ids.size() > 1 and i >= 0:
@@ -156,23 +161,40 @@ func choose_weapon(weapon_id: String) -> void:
 	if _flow == Flow.FIRING or _switching:
 		return
 	var agent = room.agent
-	if agent == null or not is_instance_valid(agent):
+	if agent == null or not is_instance_valid(agent) or not await arrived():
 		return
+	var marked: int = _active_guard_index if _flow == Flow.TARGET else _pending_guard
+	if not held_launcher() and room._grenade_controller != null:
+		room._grenade_controller.cancel_targeting()   ## the grenade in his raised hand is another item too: the arm comes down first (`ActorMesh3D`)
 	if weapon_id != _weapon_id:
 		if agent.weapon_out() or _is_drawn() or _flow != Flow.IDLE:
 			put_away()
 			_switching = true
-			var away: bool = await _wait_away(agent)
+			var away: bool = await _until(agent, func() -> bool: return not agent.weapon_out(), "the weapon was still out")
 			_switching = false
 			if not away:
 				return
 		set_weapon(weapon_id)
 		if _weapon_id != weapon_id:
 			return   ## refused (no such row), said loudly by `set_weapon`
-	_begin_flow(-1)
+	_begin_flow(marked)
 
 
-## Stage 4's end: the weapon goes back into the coat (its draw played backwards) and the body turns back to its grid facing. Called when another
+## What is chosen while he is on his way waits for him to get there. False when it has come to nothing by then: something else was chosen after it, or the turn
+## went over to the enemies.
+func arrived() -> bool:
+	_choice += 1
+	var mine: int = _choice
+	if not room.agent.is_moving:
+		return true
+	await room.agent.move_finished
+	return is_instance_valid(room) and mine == _choice and not room.turn_manager.is_enemy_phase
+
+
+var _choice: int = 0
+
+
+## Stage 4's end: the weapon goes back into the coat (its draw played backwards) and he looks ahead again, the way he has turned. Called when another
 ## item is chosen (`choose_weapon`, the grenade) and by the scenario's `shot_cancel`; a move does the same itself (`Agent.move_along_path`).
 func put_away() -> void:
 	_close_flow_menu()
@@ -322,13 +344,14 @@ func hit_test(screen_pos: Vector2) -> int:
 ## weapon is held in (another enemy while one is marked becomes the target); with the weapon away, the held weapon comes out first (stage 1) and
 ## stage 2 starts on this enemy. It never fires (`click_enemy` does, on the marked one).
 func open_menu_for(index: int) -> void:
-	if not _valid_guard(index) or _flow == Flow.FIRING or _switching:
+	if not _valid_guard(index) or _flow == Flow.FIRING or _switching or not await arrived():
 		return
 	if _flow == Flow.STANCE:
 		_pending_guard = index   ## the hip's choice is still open: the target waits for it
+		_face(index)
 		return
 	if _held_melee():
-		_open_strike_menu(index)   ## the club comes out when he is there to use it: he does not walk with it in his hand
+		_open_strike_menu(index)
 		return
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
 	if _is_drawn() and not (row != null and row.is_melee()):   ## a club this Agent has no swing for only comes out: it has nothing to fire
@@ -345,6 +368,8 @@ func _begin_flow(guard_index: int) -> void:
 		return
 	_pending_guard = guard_index
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if _valid_guard(guard_index) and not _is_drawn() and (row == null or not (row.is_launcher() or row.is_melee())):
+		_face(guard_index)   ## an enemy clicked with the weapon away: he turns to him, then draws
 	if row != null and row.is_launcher():
 		## MV-6: a grenade launcher comes out to the hip (it has no aimed stage) and its aim is the hand grenade's (`GrenadeController`, which
 		## sees the launcher drawn and fires from it): no enemy target, no stance menu
@@ -353,11 +378,8 @@ func _begin_flow(guard_index: int) -> void:
 		agent.set_grip(GRIP_AIMED)
 		_flow = Flow.IDLE
 		## the aim opens once the launcher is at the hip: its arc starts at the muzzle, which is only measured there
-		for _frame in range(STANCE_WAIT_MAX_FRAMES):
-			await room.get_tree().process_frame   ## the figure reads the grip on its next frame
-			if not is_instance_valid(agent) or (agent.weapon_out() and agent.weapon_at_stance()):
-				break
-		if not is_instance_valid(agent) or not held_launcher():
+		if not await _until(agent, func() -> bool: return not held_launcher() or (agent.weapon_out() and agent.weapon_at_stance()), "the launcher was not at the hip") \
+				or not held_launcher():
 			return   ## put away or changed meanwhile
 		if room._grenade_controller != null and not room._grenade_controller.is_in_targeting_mode():
 			room._grenade_controller.enter_grenade_mode()
@@ -369,7 +391,9 @@ func _begin_flow(guard_index: int) -> void:
 			agent.set_shot_stance(STANCE_HIP)
 		agent.set_grip(GRIP_AIMED)
 		_flow = Flow.IDLE
-		var near: int = _nearest_to_strike() if _held_melee() else -1
+		var near: int = -1
+		if _held_melee():
+			near = guard_index if not strike_approach(guard_index).is_empty() else _nearest_to_strike()
 		if near >= 0:
 			_open_strike_menu(near)
 		return
@@ -426,19 +450,19 @@ func _aim_at(index: int) -> void:
 	_flow = Flow.TARGET
 	room._context_menu.close()
 	room._context_menu.open_at(_top_screen_pos(guard), MENU_GAP_ABOVE_PX, "ui.context_menu.fire", fire_at_active.bind(_flow_stance))
-	_turn_to(guard)
+	_face(index)
 	_begin_precook(guard)
 
 
-## The figure faces `guard`: its grid facing is the nearest of D44's four (what the logic reads, `face_direction`), and the body turns in place to
-## the exact direction (stage 2, the throw's way: `ActorPose.shot_aim_dir`).
-func _turn_to(guard) -> void:
+## The agent turns to guard `index`, on his feet to the nearest of the four ways he may face (D44), and what he holds points right at him
+## (`ActorPose.shot_aim_dir`). Called before the grip is asked for, he turns and then draws; after it, he draws and then turns with the weapon in his hands.
+func _face(index: int) -> void:
 	var agent = room.agent
-	var d: Vector2i = guard.cell - agent.cell
+	var d: Vector2i = room._guards[index].cell - agent.cell
 	if agent.pose == null or d == Vector2i.ZERO:
 		return
-	agent.pose.face_direction(d)
 	agent.pose.shot_aim_dir = Vector2(d)
+	agent.turn_toward(d)
 
 
 ## The stance the held weapon is at, or going to: "" for a weapon with one stance (a pistol); a long gun's, from the pose.
@@ -486,16 +510,20 @@ func _close_flow_menu() -> void:
 		room._context_menu.close()
 
 
-## Waits until the figure shows no weapon (a change of item). False when the room or the agent went away meanwhile; past
-## `AWAY_WAIT_MAX_FRAMES` it says so and goes on.
-func _wait_away(agent) -> bool:
-	for _frame in range(AWAY_WAIT_MAX_FRAMES):
+## Waits until `ready` holds, looked at once the figure has read what it was just asked: `process_frame` comes before the nodes' own frame, so the first one may
+## find it as it was (two clicks in one frame, 2026-12-24). False when the room or the agent went away meanwhile; past `READY_WAIT_MAX_S` it says `what` was
+## wrong and goes on.
+func _until(agent, ready: Callable, what: String) -> bool:
+	var waited: float = 0.0
+	await room.get_tree().process_frame
+	while waited < READY_WAIT_MAX_S:
+		await room.get_tree().process_frame
 		if not is_instance_valid(room) or not is_instance_valid(agent):
 			return false
-		if not agent.weapon_out():
+		if ready.call():
 			return true
-		await room.get_tree().process_frame
-	push_warning("[AgentShotController] the weapon was still out after %d frames: the next one comes out anyway" % AWAY_WAIT_MAX_FRAMES)
+		waited += agent.frame_seconds()
+	push_warning("[AgentShotController] %s after %.1f s: it goes on anyway" % [what, READY_WAIT_MAX_S])
 	return true
 
 
@@ -510,19 +538,11 @@ func _shot_stance_for(def) -> String:
 
 
 ## The figure takes `stance` ("" = the held weapon's one stance, a pistol's aim) and the shot waits until the weapon is there (at the hip, or on at
-## the shoulder: the aimed shot's extra beat) and the body faces the target (stage 2's turn). False when the room or the agent went away meanwhile;
-## past `STANCE_WAIT_MAX_FRAMES` it says so and the shot goes anyway.
+## the shoulder: the aimed shot's extra beat) and the body faces the target (stage 2's turn). False when the room or the agent went away meanwhile.
 func _reach_stance(agent, stance: String) -> bool:
 	if stance != "":
 		agent.set_shot_stance(stance)
-	for _frame in range(STANCE_WAIT_MAX_FRAMES):
-		await room.get_tree().process_frame   ## the figure reads the stance on its next frame
-		if not is_instance_valid(room) or not is_instance_valid(agent):
-			return false
-		if agent.weapon_at_stance() and agent.facing_aim():
-			return true
-	push_warning("[AgentShotController] the figure did not reach the '%s' stance facing its target in %d frames: the shot goes anyway" % [stance, STANCE_WAIT_MAX_FRAMES])
-	return true
+	return await _until(agent, func() -> bool: return agent.weapon_at_stance() and agent.facing_aim(), "the figure was not at the '%s' stance facing its target" % stance)
 
 
 ## Predict this shot's destroyed voxels and warm the alternative cache for them.
@@ -637,8 +657,12 @@ func fire_at_active(stance: String = "") -> void:
 	if stance == "":
 		stance = _held_stance()
 	agent.set_grip(GRIP_AIMED)
-	_turn_to(guard)
-	if not await _reach_stance(agent, stance):
+	_face(_active_guard_index)
+	room.set_agent_acting(true)   ## no other order and no end of turn while he gets there
+	var there: bool = await _reach_stance(agent, stance)
+	if is_instance_valid(room):
+		room.set_agent_acting(false)
+	if not there:
 		return
 
 	## THE ROUNDS, landed and committed: `ShotResolver.fire` (ENEMIES §12.21 A, 2026-12-19: one path, whoever fires; a guard's turn takes it
@@ -720,7 +744,9 @@ func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = fal
 	if _flow == Flow.TARGET:
 		_close_flow_menu()
 		cancel_active()
-	_turn_to(guard)
+	await agent.turn_to(d)
+	if not is_instance_valid(guard):
+		return false
 	guard.leave_wall(true)   ## struck where he leaned, he faces as the wall had him facing
 	## Does he face the blow? Then his arm goes up: a weak one lands on it (the Agent swings lower), a strong one goes over it.
 	var strong: bool = blow == BLOW_STRONG
@@ -794,7 +820,8 @@ const DROP_MOST_GU: float = 0.42   ## and never out of its owner's cell
 
 
 ## ── THE PLAYER'S STRIKE (Director, 2026-12-23) ──
-## A click on a guard with a club chosen opens it. The club comes out first, when it is not in his hands, and goes with him. What it costs:
+## A click on a guard with a club chosen opens it, turns the agent to him and brings the club out, when it is not in his hands (2026-12-24); the action sends him
+## there with it. What it costs:
 ##  - beside him, 1 AP;
 ##  - a guard in reach at the turn's start: 2 AP, the walk (1) and the blow (1), or the run (2) that ends in it;
 ##  - the SUPER STRIKE, 2 AP: the whole turn on the blow, for one who starts it beside him. Always down, the bigger enemies too; it may kill a common one.
@@ -867,6 +894,7 @@ func _open_strike_menu(index: int) -> void:
 	_active_guard_index = index
 	_flow_stance = STANCE_HIP
 	_flow = Flow.TARGET
+	_ready_to_strike(index, approach)
 	var key: String = ["ui.context_menu.strike", "ui.context_menu.strike_walk", "ui.context_menu.strike_run"][mini(int(approach["way"]), 2)]
 	var super_too: bool = can_super_strike(index)
 	room._context_menu.open_at(_top_screen_pos(room._guards[index]), MENU_GAP_ABOVE_PX, key, strike_active.bind(false),
@@ -883,7 +911,7 @@ const STRIKE_AP: int = 1
 const SUPER_AP: int = 2
 
 
-## The menu's action on the marked guard: the club out, the way there with it, the blow. A turn left with no AP ends after the blow.
+## The menu's action on the marked guard: the way there with the club, the blow. A turn left with no AP ends after the blow.
 func strike_active(special: bool) -> void:
 	var index: int = _active_guard_index
 	var approach: Dictionary = strike_approach(index)
@@ -891,37 +919,48 @@ func strike_active(special: bool) -> void:
 		cancel_active()
 		return
 	_flow = Flow.FIRING
-	_lock_input(true)
+	room.set_agent_acting(true)
 	await _strike(index, approach, special)
-	_lock_input(false)
+	room.set_agent_acting(false)
 	cancel_active()
 	room._pending_auto_end_turn = false
 	if room.turn_manager.current_ap <= 0 and room._hud_controller.is_auto_end_turn_enabled():
 		room.turn_manager.end_turn()
 
 
-## No other move and no end of turn while the blow plays.
-func _lock_input(on: bool) -> void:
-	room._actor_end_pause_active = on
-	room._turn_controller._actor_end_pause_active = on
+## The guard is chosen: the agent turns to where the way to him sets out (to the man, beside him already), and the club comes out when it is not in his hands
+## (Director, 2026-12-24). The run is the menu's action.
+func _ready_to_strike(index: int, approach: Dictionary) -> void:
+	var agent = room.agent
+	agent.pose.shot_aim_dir = Vector2.ZERO
+	agent.turn_to(_strike_step(index, approach))
+	if not _is_drawn():
+		agent.set_shot_stance(STANCE_HIP)
+		agent.set_grip(GRIP_AIMED)
+
+
+## The way he faces to begin a strike.
+func _strike_step(index: int, approach: Dictionary) -> Vector2i:
+	if int(approach["way"]) > 0:
+		var path: Array[Vector2i] = room.movement_overlay.build_path_to(approach["cell"])
+		if path.size() >= 2:
+			return path[1] - path[0]
+	return room._guards[index].cell - room.agent.cell
 
 
 func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	var agent = room.agent
 	var guard = room._guards[index]
-	var was_out: bool = _is_drawn()
-	agent.set_shot_stance(STANCE_HIP)
-	if int(approach["way"]) == 0 and not was_out:
-		await agent.turn_to(guard.cell - agent.cell)   ## to him first, on his feet, then the club out
-	agent.set_grip(GRIP_AIMED)
-	if not await _club_out(agent) or not is_instance_valid(guard):
+	_ready_to_strike(index, approach)   ## what the choice of him began, and all of it, however quick the second click
+	await agent.turn_to(_strike_step(index, approach))
+	if not is_instance_valid(guard) or not await _club_out(agent) or not is_instance_valid(guard):
 		return
 	if int(approach["way"]) > 0:
-		_lock_input(false)   ## `try_move_to` refuses a locked room; he moves from here on, which locks it too
+		room.set_agent_acting(false)   ## `try_move_to` refuses a locked room; he moves from here on, which locks it too
 		if not room._selection_controller.try_move_to(approach["cell"], true):
 			push_warning("[AgentShotController] strike: the way to guard %d closed" % index)
 			return
-		_lock_input(true)
+		room.set_agent_acting(true)
 		room._pending_auto_end_turn = false   ## the turn waits for the blow
 		await agent.move_finished
 		if not is_instance_valid(guard) or not await _club_out(agent) or not is_instance_valid(guard):
@@ -929,7 +968,7 @@ func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	if absi(guard.cell.x - agent.cell.x) + absi(guard.cell.y - agent.cell.y) != 1:
 		push_warning("[AgentShotController] strike: guard %d is no longer beside the agent" % index)
 		return
-	await agent.turn_to(guard.cell - agent.cell, true)
+	await agent.turn_to(guard.cell - agent.cell)
 	if not is_instance_valid(guard) or not await _club_out(agent) or not is_instance_valid(guard):
 		return
 	room.turn_manager.consume_ap(SUPER_AP if special else int(approach["ap"]) - int(approach["way"]))
@@ -943,15 +982,7 @@ func _strike(index: int, approach: Dictionary, special: bool) -> void:
 
 ## Waits until the club is at its grip, the draw over.
 func _club_out(agent) -> bool:
-	for _frame in range(STANCE_WAIT_MAX_FRAMES):
-		await room.get_tree().process_frame
-		if not is_instance_valid(room) or not is_instance_valid(agent):
-			return false
-		var figure: ActorMesh3D = agent.pose.figure()
-		if figure == null or figure.weapon_drawn():
-			return true
-	push_warning("[AgentShotController] the club did not reach its grip in %d frames: the strike goes anyway" % STANCE_WAIT_MAX_FRAMES)
-	return true
+	return await _until(agent, func() -> bool: return agent.pose.figure() == null or agent.pose.figure().weapon_drawn(), "the club was not at its grip")
 
 
 ## What the strike comes to: `undetected` by him; `heavy`, one of the bigger enemies; `shows_weapon`, he faces the blow with a weapon in his hand; the rolls 0-1.

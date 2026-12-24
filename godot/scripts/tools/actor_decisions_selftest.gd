@@ -65,6 +65,14 @@ func _test_facing() -> void:
 	s.face_direction(Vector2i.ZERO)
 	_check(s.mesh_state()["step"] == Vector2i(0, -1), "a zero direction leaves the facing alone")
 	s.free()
+	## what he turns to on his feet to look along a direction (2026-12-24)
+	var north := Vector2i(0, -1)
+	_check(ActorPose.step_toward(Vector2i(3, -1), north) == Vector2i(1, 0) and ActorPose.step_toward(Vector2i(1, -2), Vector2i(1, 0)) == north,
+		"the nearest of the four, whichever way he faces")
+	_check(ActorPose.step_toward(Vector2i(2, -2), north) == north and ActorPose.step_toward(Vector2i(2, -2), Vector2i(1, 0)) == Vector2i(1, 0),
+		"exactly between two, the one he already faces")
+	_check(ActorPose.step_toward(Vector2i(2, 2), north) == Vector2i(1, 0) and ActorPose.step_toward(Vector2i(2, 2), Vector2i(-1, 0)) == Vector2i(0, 1),
+		"exactly between two behind him, a quarter round and not half")
 
 
 func _test_refusals() -> void:

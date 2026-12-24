@@ -31,13 +31,21 @@ func is_targeting() -> bool:
 var _targeting_grenade_index: int = -1
 ## MV-6 (Director, 2026-11-27: "Em runtime, usamos o mesmo mecanismo da granada de mão"): the aim is a grenade LAUNCHER's when the agent holds one
 ## drawn as it opens. The same bomb, range, arc, dome and fuse; but the figure keeps the launcher at its hip (no raise, no fuse sparks in a hand),
-## turns in place to the cell as a shot does, its arms follow the arc's launch angle, and the grenade leaves from the muzzle with the shot's kick.
+## turns to the cell as a shot does, its arms follow the arc's launch angle, and the grenade leaves from the muzzle with the shot's kick.
 var _launcher: bool = false
 ## The cell the throw will actually use — ALREADY CLAMPED to throw range. The
 ## first pass kept no such state: the preview clamped `room._hovered_cell` for
 ## the bubble, and then `execute_grenade_throw()` re-read the RAW hovered cell,
 ## so a throw aimed past the perimeter went where the preview said it could not.
 var _targeting_target_gu: Vector2i = Vector2i.ZERO
+## THE FIRST CLICK CHOOSES, THE SECOND THROWS (Director, 2026-12-24): the cell clicked and where the throw to it lands (`_targeting_target_gu` from then on, whatever
+## the cursor is over); none until then, the dome following the cursor. He turns to it at the first, on his feet, the grenade ready in his raised hand; the second
+## waits for him to be there.
+var _chosen_click: Vector2i = NO_CELL
+var _chosen_gu: Vector2i = NO_CELL
+const NO_CELL := Vector2i(-1, -1)
+## The second click is in: until the grenade leaves him nothing else is taken.
+var _throwing: bool = false
 
 ## Throw range, in GAME UNITS — the radius the perimeter ellipse draws and the
 ## clamp tests against, one number for both (`var`, Rule 1).
@@ -122,8 +130,8 @@ var prepare_budget_us: int = 6000
 var throw_prediction_timeout_s: float = 1.0
 
 ## Where the dome starts when targeting opens and the cursor is not over the map
-## yet — three cells along +x, purely so the preview has something to show.
-const DEFAULT_TARGET_OFFSET := Vector2i(3, 0)
+## yet — this many cells ahead of him, purely so the preview has something to show.
+const DEFAULT_TARGET_AHEAD: int = 3
 
 ## Keeps the in-flight `DetonationPresenter` (a RefCounted, not a Node) alive for
 ## its whole consequence sequence. `_start_waves()`'s own local variable is not
@@ -442,6 +450,8 @@ func fuse_fx_tick(dt: float) -> void:
 
 
 func enter_grenade_mode() -> void:
+	if _throwing:
+		return
 	## First grenade that has NOT already gone off. This used to be a flat
 	## `_targeting_grenade_index = 0`, which is the bug the Director reported as
 	## "uma segunda granada não aparece sendo lançada": after the first throw,
@@ -464,8 +474,11 @@ func enter_grenade_mode() -> void:
 		return
 	_targeting_mode = true
 	_launcher = launcher_held()
-	_targeting_target_gu = room.agent.cell + DEFAULT_TARGET_OFFSET
-	_aim_body_at(_targeting_target_gu)
+	var ahead: Vector2i = room.agent.faces() if room.agent.pose != null else Vector2i.RIGHT
+	_targeting_target_gu = room.agent.cell + ahead * DEFAULT_TARGET_AHEAD
+	_chosen_click = NO_CELL
+	_chosen_gu = NO_CELL
+	_aim_body(ahead)
 	Telemetry.event("aim.enter", {"weapon": "launcher" if _launcher else "grenade", "index": _targeting_grenade_index})
 	if _launcher:
 		_update_grenade_targeting_display()
@@ -488,12 +501,18 @@ func _first_live_grenade() -> int:
 
 
 ## Hover-driven entry point — room._input() calls this whenever the cursor
-## crosses into a new cell.
+## crosses into a new cell. Once a cell is chosen the dome stays on it.
+func hover_target() -> void:
+	if _chosen_gu == NO_CELL:
+		_update_grenade_targeting_display()
+
+
+## The aim drawn again: at the chosen cell, or under the cursor.
 func _update_grenade_targeting_display() -> void:
 	if not _targeting_mode or _targeting_grenade_index < 0:
 		return
 	var hovered: Vector2i = room._hovered_cell
-	if hovered == room.INVALID_CELL:
+	if _chosen_gu != NO_CELL or hovered == room.INVALID_CELL:
 		hovered = _targeting_target_gu
 	_set_targeting_target(hovered)
 
@@ -504,9 +523,10 @@ func _update_grenade_targeting_display() -> void:
 ## First tap aims, second tap on the SAME cell throws — which is what makes the
 ## flow work with no hover at all, and PREDICTION_MASTER_PLAN §4.2's own trigger
 ## ("hover, or first tap on a GU for mobile"). The comparison is made on the
-## CLAMPED cell, not the raw one: two taps beyond the perimeter both resolve to
+## CLAMPED cell too: two taps beyond the perimeter both resolve to
 ## the same edge cell, so the second still fires rather than silently re-aiming
-## at a target that never moved.
+## at a target that never moved. A cell the cursor only passed over is not
+## chosen: on a desktop too the first click turns him to it (2026-12-24).
 ##
 ## Returns true when the click belonged to targeting, so the caller can consume
 ## it instead of moving the agent.
@@ -515,12 +535,22 @@ func handle_targeting_click(cell: Vector2i) -> bool:
 		return false
 	if cell == room.INVALID_CELL:
 		return false
-	if _clamp_gu_to_throw_range(cell, room.agent.cell) == _targeting_target_gu:
+	if _chosen_gu != NO_CELL and (cell == _chosen_click or _clamp_gu_to_throw_range(cell, room.agent.cell) == _chosen_gu):
 		execute_grenade_throw()
 	else:
-		_set_targeting_target(cell)
-		Telemetry.event("aim.select", {"gu": _targeting_target_gu})
+		choose_target(cell)
 	return true
+
+
+## Where it lands is chosen: the dome stays there and he turns to it.
+func choose_target(cell: Vector2i) -> void:
+	if not _targeting_mode or _throwing:
+		return
+	_set_targeting_target(cell)
+	_chosen_click = cell
+	_chosen_gu = _targeting_target_gu
+	_aim_body(_chosen_gu - room.agent.cell)
+	Telemetry.event("aim.select", {"gu": _targeting_target_gu})
 
 
 ## Aim at a cell (clamped to range) and rebuild every aiming overlay —
@@ -571,15 +601,8 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 
 	_t = _split("aim: start", _t)
 	_targeting_target_gu = _clamp_gu_to_throw_range(cell, origin_gu)
-	_aim_body_at(_targeting_target_gu)
 	_t = _split("aim: clamp", _t)
-	## He faces what he is about to throw at, and re-faces when the aim moves.
-	## `face_direction()` owns the reduction to D44's four facings, so an
-	## arbitrary GU delta is the right thing to hand it.
-	if room.agent.pose != null and _targeting_target_gu != origin_gu:
-		room.agent.pose.face_direction(_targeting_target_gu - origin_gu)
 	var target_pos: Vector2 = room.agent._cell_to_world(_targeting_target_gu)
-	_t = _split("aim: face", _t)
 
 	## E-BUBBLE: the dome. A fixed geometric shape, NOT the predicted footprint —
 	## see aim_bubble_overlay.gd's header for why the Director ruled that out.
@@ -665,10 +688,37 @@ func _split(label: String, since: int) -> int:
 	return now
 
 
-## Throw the grenade at the target the preview is showing.
+## Throw the grenade at the target the preview is showing. He is turned to it first (Enter throws where the cursor is, chosen or not), and nothing else is
+## taken until it has left him: two quick clicks and he goes all the way round before he throws (Director, 2026-12-24).
 func execute_grenade_throw() -> void:
-	if not _targeting_mode or _targeting_grenade_index < 0:
+	if not _targeting_mode or _targeting_grenade_index < 0 or _throwing:
 		return
+	_throwing = true
+	room.set_agent_acting(true)
+	if _chosen_gu == NO_CELL:
+		_chosen_gu = _targeting_target_gu   ## the dome stays there, wherever the cursor goes on to
+		_aim_body(_chosen_gu - room.agent.cell)
+	await _throw_when_facing()
+	_throwing = false
+	if is_instance_valid(room):
+		room.set_agent_acting(false)
+
+
+func _throw_when_facing() -> void:
+	## Pre-production goes on while he turns, and while his arm is still on its way up.
+	_begin_preproduction(_targeting_target_gu)
+	var waited: float = 0.0
+	await room.get_tree().process_frame   ## it comes before the figure's own frame: the aim he was just given is read between this one and the next
+	while true:
+		await room.get_tree().process_frame
+		if not is_instance_valid(room) or not is_instance_valid(room.agent):
+			return
+		if room.agent.facing_aim() and room.agent.arms_ready():
+			break
+		waited += room.agent.frame_seconds()
+		if waited > FACING_WAIT_MAX_S:
+			push_warning("[GrenadeController] he did not face the throw in %.1f s: it goes anyway" % FACING_WAIT_MAX_S)
+			break
 
 	## `_targeting_target_gu` is already clamped — the throw and the preview
 	## cannot disagree, because there is only one cell and the preview set it.
@@ -710,14 +760,19 @@ func execute_grenade_throw() -> void:
 	_start_grenade_throw_animation(target_gu, grenade)
 
 
-## MOVEMENT 2026-11-12 (THROW_STUDY §5.1): the raised Agent turns in place to face the aimed cell. A launcher turns as a shot does (the
-## weapon is out, `ActorPose.shot_aim_dir`).
-func _aim_body_at(target_gu: Vector2i) -> void:
-	if room.agent != null and room.agent.pose != null and target_gu != room.agent.cell:
-		if _launcher:
-			room.agent.pose.shot_aim_dir = Vector2(target_gu - room.agent.cell)
-		else:
-			room.agent.pose.throw_aim_dir = Vector2(target_gu - room.agent.cell)
+## MOVEMENT 2026-11-12 (THROW_STUDY §5.1): he turns to what he aims at, `dir` cells away, the grenade ready in his raised hand; on his feet since
+## 2026-12-24. A launcher turns as a shot does (the weapon is out, `ActorPose.shot_aim_dir`).
+func _aim_body(dir: Vector2i) -> void:
+	if room.agent == null or room.agent.pose == null or dir == Vector2i.ZERO:
+		return
+	if _launcher:
+		room.agent.pose.shot_aim_dir = Vector2(dir)
+	else:
+		room.agent.pose.throw_aim_dir = Vector2(dir)
+	room.agent.turn_toward(dir)
+
+
+const FACING_WAIT_MAX_S: float = 5.0   ## two turns, a raise and a draw take less
 
 
 ## Whether the agent holds a grenade launcher drawn (MV-6): its aim is the grenade's, fired from the launcher.
@@ -752,7 +807,7 @@ func _launcher_origin() -> Dictionary:
 
 ## Cancel targeting mode
 func cancel_targeting() -> void:
-	if not _targeting_mode:
+	if not _targeting_mode or _throwing:
 		return
 	_targeting_mode = false
 	if _targeting_grenade_index >= 0 and _targeting_grenade_index < _grenades.size():

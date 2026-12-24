@@ -100,6 +100,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-23_LEAN_SIGHT_HALF_TURN.md
 - RESUMO_SESSAO_2026-12-23_STATE_PASSAGES.md
 - RESUMO_SESSAO_2026-12-24_AGENT_TURNS.md
+- RESUMO_SESSAO_2026-12-24_CHOOSE_TURN_ACT.md
 - THROW_STUDY_2026-11-12.md
 <!-- AUTO:END pending_prompts -->
 
@@ -108,8 +109,8 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 267
-- Test scripts: 100
+- GDScript modules: 268
+- Test scripts: 101
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 216

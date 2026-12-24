@@ -50,8 +50,7 @@ func handle_tile_click(cell: Vector2i) -> void:
 		return
 
 	if selected_cell != cell:
-		set_selected_cell(cell)
-		_turn_toward(cell)
+		select_cell(cell)
 		return
 
 	if cell != room.agent.cell and try_move_to(cell):
@@ -60,19 +59,26 @@ func handle_tile_click(cell: Vector2i) -> void:
 	room._update_selected_preview()
 
 
-## The first tap turns the idle agent, on his feet, to where the way to the chosen cell sets out (one he cannot reach: toward it); the second tap's move
-## opens from there.
-func _turn_toward(cell: Vector2i) -> void:
-	if room.agent.is_moving or cell == room.agent.cell or room.agent.pose == null:
+## The player chooses where to go (the first tap; the left button on a desktop): the agent turns to it.
+func select_cell(cell: Vector2i) -> void:
+	set_selected_cell(cell)
+	if is_selectable_cell(cell):
+		turn_agent_toward(cell)
+
+
+## On his feet to where the way to `cell` sets out (one he cannot reach: toward it), with whatever he has in his hands; the move opens from there. What he
+## aimed at before is let go.
+func turn_agent_toward(cell: Vector2i) -> void:
+	var agent = room.agent
+	if agent.is_moving or cell == agent.cell or agent.pose == null or agent.pose.wants_the_body():
 		return
-	var way: Vector2i = cell - room.agent.cell
-	var step := Vector2i(signi(way.x), 0) if absi(way.x) >= absi(way.y) else Vector2i(0, signi(way.y))
+	agent.pose.shot_aim_dir = Vector2.ZERO
 	if room.movement_overlay.is_reachable(cell):
 		var path: Array[Vector2i] = room.movement_overlay.build_path_to(cell)
 		if path.size() >= 2:
-			step = path[1] - path[0]
-	if not room.agent.pose.wants_the_body():
-		room.agent.turn_to(step)
+			agent.turn_to(path[1] - path[0])
+			return
+	agent.turn_toward(cell - agent.cell)
 
 
 ## Attempt to move agent to target cell.

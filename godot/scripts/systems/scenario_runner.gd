@@ -93,6 +93,8 @@
 ##   walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`:
 ##                                        the real path, the AP spent); fails when the cell is unreachable or the AP is short
 ##   turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move)
+##   click <left|right> <x,y>             the mouse button pressed and let go over a cell, through the game's own input, as a player's
+##   key <action>                         the key bound to an input action (`ui_grenade_mode`, `ui_weapon_pistol`, `ui_accept`), pressed the same way
 ##   actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on
 ##                                        the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames
 ##   quit                                end the process (the harness waits on it)
@@ -114,12 +116,12 @@ const ARITY: Dictionary = {
 	"mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0,
 	"probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1,
 	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
-	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2,
+	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2,
 	"skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1,
 }
 ## CAPTURE_RAILS §7.5 — the cell arguments an `@id` may name, by op and token index (0 = the op). `substitute_anchors()` turns each
 ## into the anchor's raw ground cell BEFORE parsing, so the event and the camera read the same anchor.
-const CELL_TOKENS: Dictionary = {"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "decal_wall": [2], "occ_bench": [1, 2]}
+const CELL_TOKENS: Dictionary = {"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "click": [2], "decal_wall": [2], "occ_bench": [1, 2]}
 ## CAPTURE_RAILS (§8.1): framing modes and views of `frame` / `still`.
 const FRAME_MODES: PackedStringArray = ["wide", "detail", "close", "fit"]
 const VIEWS: PackedStringArray = ["N", "E", "S", "W"]
@@ -311,6 +313,16 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 			if wxy.size() != 2 or not wxy[0].is_valid_int() or not wxy[1].is_valid_int():
 				return "%s takes a cell as x,y" % op
 			step["cell"] = Vector2i(int(wxy[0]), int(wxy[1]))
+		"click":
+			var cxy: PackedStringArray = tokens[2].split(",")
+			if not ["left", "right"].has(arg) or cxy.size() != 2 or not cxy[0].is_valid_int() or not cxy[1].is_valid_int():
+				return "click takes left|right and a cell as x,y"
+			step["button"] = arg
+			step["cell"] = Vector2i(int(cxy[0]), int(cxy[1]))
+		"key":
+			if not InputMap.has_action(arg):
+				return "no input action '%s'" % arg
+			step["action"] = arg
 		"posture":
 			if not ["standing", "crouch", "prone"].has(arg):
 				return "posture takes standing|crouch|prone"
@@ -624,6 +636,11 @@ func _execute(room: Node, step: Dictionary) -> bool:
 			if not steps.has_method("scenario_turn_agent"):
 				return _fail(step, "ScenarioSteps has no scenario_turn_agent()")
 			steps.call("scenario_turn_agent", step["cell"])
+		"click":
+			steps.call("scenario_click", String(step["button"]), step["cell"])
+		"key":
+			if not bool(steps.call("scenario_key", String(step["action"]))):
+				return _fail(step, "no key is bound to that action")
 		"posture":
 			if not bool(steps.call("scenario_agent_posture", String(step["posture"]))):
 				return _fail(step, "the agent's posture did not change (see the error above)")

@@ -461,17 +461,21 @@ func update_cover(blocked_cells: Dictionary) -> void:
 
 ## Animate the agent along every cell in `path` (must include the start cell).
 ## Emits step_finished(cell) on each arrival; move_finished(cell) at the end.
-func move_along_path(path: Array[Vector2i], dash: bool = false) -> void:
+## `in_hand`: with the club at its grip (the way to a strike); any other move puts the weapon away first.
+func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false) -> void:
 	if path.size() < 2:
 		return
 	is_moving = true
 	if pose != null:
-		pose.stow_weapon = true
+		pose.stow_weapon = not in_hand
+		pose.grip_moves = in_hand
 		## The shot's fourth stage ends here (Director, 2026-11-23: the weapon stays out until the agent walks or another item is chosen): it goes
 		## back into the coat for good, and the body stops facing the shot's target.
-		pose.set_grip("")
+		if not in_hand:
+			pose.set_grip("")
 		pose.shot_aim_dir = Vector2.ZERO
-	await _weapon_away()
+	if not in_hand:
+		await _weapon_away()
 	_dashing = dash
 	if pose != null:
 		pose.set_dash(dash)
@@ -488,7 +492,7 @@ func move_along_path(path: Array[Vector2i], dash: bool = false) -> void:
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): there is no
-## walking or running with a weapon in the hand yet (it needs gaits of its own, `MOVEMENT` §11.4 B7), so a move ordered while the figure
+## walking or running with a GUN in the hand yet (it needs gaits of its own, `MOVEMENT` §11.4 B7; a club goes with him to a strike, `ActorPose.grip_moves`), so a move ordered while the figure
 ## still shows one (held after a shot, or on its way back into the coat) waits until it is put away. No figure, or nothing out: no wait.
 const STOW_WAIT_MAX_S: float = 2.0   ## a figure that never reports the weapon away does not hold the move longer than this (said loudly)
 
@@ -519,6 +523,7 @@ func _step_next() -> void:
 		if pose != null:
 			pose.stop_walking()
 			pose.stow_weapon = false
+			pose.grip_moves = false
 		move_finished.emit(cell)
 		queue_redraw()
 		return

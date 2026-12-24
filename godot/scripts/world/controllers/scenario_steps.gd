@@ -1028,13 +1028,28 @@ func scenario_guard_lean(index: int, turns: int) -> bool:
 
 ## Scenario step `strike <guard>`: the player's strike (the contextual menu's action): the way there, the club out, the blow it comes to.
 func scenario_strike(index: int) -> bool:
+	return await _scenario_strike(index, false)
+
+
+## Scenario step `strike_super <guard>`: the menu's second action, the super strike.
+func scenario_strike_super(index: int) -> bool:
+	return await _scenario_strike(index, true)
+
+
+func _scenario_strike(index: int, special: bool) -> bool:
 	var shots = room._agent_shot_controller
 	shots.open_menu_for(index)
-	if not shots.trigger():
+	var open: bool = shots.is_targeting() and (not special or shots.can_super_strike(index))
+	if open:
+		room._context_menu.close()
+		shots.strike_active(special)
+	if not open:
 		push_error("[Room] scenario_strike: guard #%d cannot be struck from %s this turn" % [index, room.agent.cell])
 		return false
 	while shots.is_firing():
 		await room.get_tree().process_frame
+	var guard = room._guards[index]
+	print("[STRIKE] guard %d: down %s, killed %s, disarmed %s, AP left %d" % [index, guard.knocked_out, guard.killed, guard.disarmed, room.turn_manager.current_ap])
 	return true
 
 

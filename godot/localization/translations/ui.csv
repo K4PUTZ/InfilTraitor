@@ -27,9 +27,10 @@ ui.context_menu.fire,Fire (Enter),Atirar (Enter)
 ui.context_menu.fire_hip,Fire from the hip (Enter),Atirar do quadril (Enter)
 ui.context_menu.fire_aimed,Fire aimed,Atirar mirando
 ui.context_menu.aim,Aim,Mirar
-ui.context_menu.strike,Strike (Enter),Golpear (Enter)
-ui.context_menu.strike_walk,Move in and strike: 1 AP (Enter),Chegar perto e golpear: 1 AP (Enter)
+ui.context_menu.strike,Strike: 1 AP (Enter),Golpear: 1 AP (Enter)
+ui.context_menu.strike_walk,Move in and strike: 2 AP (Enter),Chegar perto e golpear: 2 AP (Enter)
 ui.context_menu.strike_run,Run and strike: 2 AP (Enter),Correr e golpear: 2 AP (Enter)
+ui.context_menu.strike_super,Super strike: 2 AP (may kill),Super golpe: 2 AP (pode matar)
 ui.options.title,OPTIONS,OPÇÕES
 ui.options.frame_rate,FRAME RATE,TAXA DE QUADROS
 ui.options.fps_n,%d FPS,%d FPS

@@ -38,7 +38,7 @@ func drop(gun: Node3D, weapon_id: String, cell: Vector2i, to: Vector3, along: Ve
 	var struck: bool = along == Vector3.ZERO
 	gun.reparent(self)
 	gun.visible = true
-	var box: AABB = _box_of(gun)
+	var box: AABB = box_of(gun)
 	var middle: Vector3 = box.get_center()
 	var size: Vector3 = gun.basis.get_scale()
 	var turn := gun.basis.get_rotation_quaternion()
@@ -120,7 +120,7 @@ static func _turn_between(a: Vector3, b: Vector3) -> Quaternion:
 
 
 ## The model's box in `gun`'s own space.
-static func _box_of(gun: Node3D) -> AABB:
+static func box_of(gun: Node3D) -> AABB:
 	var box := AABB()
 	var first: bool = true
 	for found: Node in gun.find_children("*", "MeshInstance3D", true, false):

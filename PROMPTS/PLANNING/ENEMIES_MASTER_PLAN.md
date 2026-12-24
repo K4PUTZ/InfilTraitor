@@ -995,7 +995,7 @@ blow strong, waking / carrying. Director, same day: the strike's legs are baked
 into the clip (`club_hit_export.py`: right foot planted, left foot steps in and back, no whole-figure slide), the burst is three frames
 growing with no fade, and the reveal-behind-walls silhouette is off during a one-shot (a folded body striped itself blue).
 
-**Director (2026-12-13): a club blow from behind ALWAYS knocks out** (not wired: no player input for the blow yet). Feet stay on
+**Director (2026-12-13): a club blow from behind ALWAYS knocks out** (2026-12-23: when he is UNDETECTED, from the side too; `DESIGN` §8.9). Feet stay on
 the floor in every animation: the bank's Tripo clip is already ground-true (feet move under 0.03 figure units while the Hips
 travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py plant_feet` solves the legs again.
 
@@ -1031,11 +1031,11 @@ long gun comes down in front of him in both hands, a pistol stays in the right o
 `DroppedWeapons3D` draws what fell and remembers it by its cell (`at`, `take`). **Ruled, for GAMEPLAY:** the Agent takes a weapon by crouching on its cell, and
 his equipment is limited, so he chooses something to leave. Not built, only the floor's side of it is ready.
 
-**The player's strike (Director, 2026-12-23):** the contextual menu's action on a guard, with a club chosen. Beside him, the blow; farther, *"gastar 1 AP
-chegando perto antes, ou gastar 2 AP e dar uma corrida antes do strike"*: the walk or the dash and the blow as one action, to his back when it costs no more AP
-(`AgentShotController.strike_approach`). The club comes out on arrival (nobody walks with a weapon in the hand yet), and a turn those AP end ends after the blow.
-**Provisional, GAMEPLAY's to tune:** the blow itself costs no AP, like a shot; from the front it is the weak one, or, with a weapon in his hand, the disarm at
-35 % (`disarm_chance`); from behind it always knocks out. Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`.
+**The player's strike (Director, 2026-12-23; its rules are `DESIGN` §8.9):** the contextual menu's action on a guard, with a club chosen
+(`AgentShotController.strike_active`). The club comes out first and goes with him, over his right shoulder: the run's own legs, the arms and the trunk of the
+grip (`ActorPose.grip_moves`, `ActorMesh3D._update_grip_arms`). He goes to the guard's back when it costs no more AP. A turn left with no AP ends after the blow.
+The SUPER STRIKE leaves a purple streak along the club's way (`SwingTrail3D`) and its burst is purple, the colour of the special blows to begin with.
+Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`, `club_super`.
 
 **Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**
 - An enemy may carry something in either hand, the extended front hand included: each enemy type needs its own guard and falls.

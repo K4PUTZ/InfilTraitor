@@ -12,7 +12,11 @@ const BEHIND_GU: float = 0.13
 const SPIKES: int = 14
 const SPIKE_LENGTHS: PackedFloat32Array = [1.0, 0.80, 0.92, 0.76]
 
+const COLOR := Color(1.0, 0.82, 0.12)
+const COLOR_SPECIAL := Color(0.62, 0.22, 0.95)   ## a special blow's (Director, 2026-12-23: purple, to begin with)
+
 var _material: StandardMaterial3D = null
+var _special: bool = false
 
 
 func _init() -> void:
@@ -22,14 +26,24 @@ func _init() -> void:
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	top_level = true
+	_build()
+	visible = false
+
+
+func set_special(on: bool) -> void:
+	if on != _special:
+		_special = on
+		_build()
+
+
+func _build() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	## three stars one over another: the dark outline, the yellow, the white heart (solid to the centre)
 	_star(st, 1.10, 0.68, Color(0.10, 0.08, 0.08), 0.0)
-	_star(st, 1.00, 0.62, Color(1.0, 0.82, 0.12), 0.001)
+	_star(st, 1.00, 0.62, COLOR_SPECIAL if _special else COLOR, 0.001)
 	_star(st, 0.80, 0.54, Color(1.0, 1.0, 0.95), 0.002)
 	mesh = st.commit()
-	visible = false
 
 
 func _star(st: SurfaceTool, outer: float, inner: float, color: Color, lift: float) -> void:

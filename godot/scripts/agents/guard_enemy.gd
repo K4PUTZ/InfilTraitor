@@ -96,6 +96,10 @@ var knocked_out: bool = false:
 		if value:
 			leave_wall(true)
 			_aim_at(INVALID_CELL)
+## The blow killed him (a super strike may, Director 2026-12-23): he lies as one knocked out does and never wakes. Read by GAMEPLAY's no-kill runs.
+var killed: bool = false
+## One of the bigger enemies: only a super strike brings him down. No body on the maps is one yet.
+var heavy: bool = false
 ## His weapon was knocked out of his hand (the club, 2026-12-23): he has none to raise or fire. What he does about it is GAMEPLAY's.
 var disarmed: bool = false:
 	set(value):
@@ -451,6 +455,12 @@ func sight_angle_deg() -> float:
 
 func sight_fov_deg() -> float:
 	return LEAN_FOV_DEG if is_leaning() else fov_degrees
+
+
+## The agent at `at`, beside him, is UNDETECTED by this guard (Director, 2026-12-23): he is not after him (alert, chase) nor has that cell in his sight. What a
+## stealth action asks.
+func unaware_of(at: Vector2i) -> bool:
+	return state != STATE_ALERT and state != STATE_CHASE and not bool(evaluate_detection(at).get("visible", false))
 
 
 func is_leaning() -> bool:

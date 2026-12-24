@@ -69,7 +69,8 @@ func _turn_toward(cell: Vector2i) -> void:
 
 ## Attempt to move agent to target cell.
 ## Returns true if movement initiated; false if invalid/unreachable/insufficient AP.
-func try_move_to(cell: Vector2i) -> bool:
+## `in_hand`: with the club at its grip (the way to a strike).
+func try_move_to(cell: Vector2i, in_hand: bool = false) -> bool:
 	if room._actor_end_pause_active:
 		return false
 	if room.turn_manager.is_enemy_phase:
@@ -90,7 +91,7 @@ func try_move_to(cell: Vector2i) -> bool:
 	selected_cell = cell
 	room._pending_auto_end_turn = room._hud_controller.is_auto_end_turn_enabled() and int(room.turn_manager.current_ap) <= 0
 	## Both AP on one move = the dash (the orange zone): the agent runs it.
-	room.agent.move_along_path(path, room.turn_manager.path_cost_to_ap(path_cost) >= 2)
+	room.agent.move_along_path(path, room.turn_manager.path_cost_to_ap(path_cost) >= 2, in_hand)
 	return true
 
 

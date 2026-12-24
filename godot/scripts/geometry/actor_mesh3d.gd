@@ -75,6 +75,10 @@ const TRIPO_BY_FAMILY := {
 const METRES_TO_UNITS: float = 1.0 / 1.6
 ## How long the arms take to leave or take up the casual carry when a one-shot starts or ends.
 const CARRY_EASE_S: float = 0.15
+const GRIP_TRUNK_DEG: float = -40.0
+const GRIP_ARMS_S: float = 0.2    ## the arms of a move with the club in hand, over the clip's and off again
+const TRAIL_FROM_S: float = 0.30   ## a special blow's streak, in the swing's seconds: the club lands at 0.58
+const TRAIL_TO_S: float = 0.80
 const CARRY_BRACE_S: float = 0.25   ## a man about to be struck brings his weapon down in front of him, before the club lands (0.58 s)
 ## Standing at ease: how long a hold lasts, with one hand and with both (seconds, drawn between the two), and how long changing it takes; setting off, less.
 const CARRY_ONE_S := Vector2(5.0, 9.0)
@@ -119,6 +123,8 @@ const CROUCH_CLIP := "crouch"
 ## (Director: no holster, it leaves the coat). `AIM_RAISE_S` / `AIM_LOWER_S` are the weight's travel; the gun shows from `PISTOL_SHOWN_FROM` of it.
 const ImpactBurst3DRef = preload("res://godot/scripts/geometry/impact_burst3d.gd")
 const ActorAimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
+const SwingTrail3DRef = preload("res://godot/scripts/geometry/swing_trail3d.gd")
+const DroppedWeaponsRef = preload("res://godot/scripts/geometry/dropped_weapons3d.gd")
 const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose3d.gd")
 const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
@@ -327,6 +333,13 @@ var _idle_phased: bool = false       ## a guard's idle starts at a phase of its 
 var _crouch: Dictionary = {}
 var _crouch_t: float = -1.0
 var _burst: ImpactBurst3DRef = null
+var _grip_arms: ActorAimPoseRef = null   ## the arms at the held club's grip over a walk or a run (`ActorPose.grip_moves`): its timeline's last stop, the arms alone
+var _grip_kind: String = ""
+var _grip_trunk: HeadTurnRef = null     ## and the trunk turned with them, as the grip's stance has it: the club over his right shoulder, not before his face
+var _grip_yaw: float = 0.0
+var _trail: SwingTrail3DRef = null       ## the streak of a special blow
+var _trail_on: bool = false
+var _club_ends: Array[Vector3] = []      ## the held club's head and middle, in its holder's space
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
@@ -1338,7 +1351,8 @@ func _update_aim(state: Dictionary) -> void:
 	var kind: String = _set_key_for(wdef, String(state["weapon"]), posture_kind)
 	if _aim_t <= 0.0 and kind != _aim_kind and not _aim_set(kind).is_empty():   ## the gun is away: the family's and the posture's own layer takes over
 		_use_aim_set(kind)
-	var stands_ready: bool = kind == _aim_kind and float(state["walk"]) < 0.0 and (String(state["posture"]) == "standing" \
+	var in_hand: bool = bool(state.get("grip_moves", false)) and _aim_t >= 1.0   ## he moves with the club at its grip: the path stays at its end, the legs the clip's
+	var stands_ready: bool = kind == _aim_kind and (float(state["walk"]) < 0.0 or in_hand) and (String(state["posture"]) == "standing" \
 		or (posture_kind == "crouch" and not _crouch.is_empty() and _crouch_t >= float(_crouch["len"]))) \
 		and not _disarmed and (_carry == null or (_carry.holding() and _source.one_shot == "" and (_carry_pistol or _carry.hold == _carry_alert)))   ## crouched: once fully down; a guard's pistol: once out of its place; his long gun: from the hip
 	if weapon_id != _armed_id:
@@ -1367,6 +1381,7 @@ func _update_aim(state: Dictionary) -> void:
 	_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
 	_aim.active = _aim_t > 0.0
+	_update_grip_arms(in_hand and float(state["walk"]) >= 0.0, dt)
 	if _recoil != null:
 		_recoil.active = _recoil.busy()
 	if _aim_t <= 0.0 and _aim_at_rest:
@@ -1395,6 +1410,71 @@ func _update_aim(state: Dictionary) -> void:
 	if _pistol != null:
 		_pistol.visible = not _disarmed and _aim_t > (PISTOL_SHOWN_FROM if _carry == null else 0.0)
 		_pistol_holder.transform = _pistol_placement(_aim_t) * _gun_kick()
+
+
+## The arms on the club while the legs walk or run: over the clip in `GRIP_ARMS_S`, and off it once the standing grip has taken over from the move.
+func _update_grip_arms(moving: bool, dt: float) -> void:
+	if moving and _grip_kind != _aim_kind and _sequence != null:
+		_grip_kind = _aim_kind
+		if _grip_arms != null:
+			_grip_arms.queue_free()
+			_grip_arms = null
+			_grip_trunk.queue_free()
+		var stops: Array = _stops_of(_sequence, _aim_kind)
+		if not stops.is_empty():
+			_grip_arms = _path_layer([[1.0, _arms_of(stops.back()[1]), false]], "GRIP_ARMS_" + _aim_kind, _aim)
+			_grip_trunk = HeadTurnRef.new()
+			for bone: String in TRUNK_BONES:
+				_grip_trunk.bones.append(TripoFigureRef.find_bone(_skeleton, bone))
+			_add_arm_layer(_grip_trunk, _aim)
+	if _grip_arms == null:
+		return
+	if moving:
+		_aim.released = true   ## the clip has the body: the whole-body path stands aside
+	_grip_arms.weight = move_toward(_grip_arms.weight, 1.0 if moving else 0.0, dt / GRIP_ARMS_S)
+	_grip_arms.active = _grip_arms.weight > 0.0
+	_grip_yaw = deg_to_rad(GRIP_TRUNK_DEG) * smoothstep(0.0, 1.0, _grip_arms.weight)
+	_grip_trunk.set("yaw", _grip_yaw)
+	_grip_trunk.active = _grip_arms.active
+
+
+## `pose` with the arms' tracks alone (shoulders to fingertips).
+static func _arms_of(pose: Animation) -> Animation:
+	var arms := pose.duplicate() as Animation
+	for t in range(arms.get_track_count() - 1, -1, -1):
+		var bone: String = String(arms.track_get_path(t)).get_slice(":", 1)
+		if arms.track_get_type(t) != Animation.TYPE_ROTATION_3D or not ["Shoulder", "Arm", "ForeArm", "Hand"].any(func(part: String) -> bool: return bone.contains(part)):
+			arms.remove_track(t)
+	return arms
+
+
+## A special blow's streak: along the club's head while it comes round to the man and just past him.
+func _update_trail() -> void:
+	var on: bool = _source.one_shot != "" and _source.one_shot_special and _source.one_shot_t >= TRAIL_FROM_S and _source.one_shot_t <= TRAIL_TO_S \
+		and _pistol != null and _pistol.visible
+	if on and _trail == null:
+		_trail = SwingTrail3DRef.new()
+		add_child(_trail)
+		_skeleton.skeleton_updated.connect(_draw_trail)
+	if _trail == null:
+		return
+	_trail_on = on
+	if on and _club_ends.is_empty():
+		var box: AABB = DroppedWeaponsRef.box_of(_pistol_holder)
+		var along: int = box.size.max_axis_index()
+		var head: Vector3 = box.get_center()
+		var ends: Vector2 = Vector2(box.position[along], box.end[along])
+		head[along] = ends.x if absf(ends.x) > absf(ends.y) else ends.y   ## the hands are on the other end
+		_club_ends = [head, head * 0.45]
+	if not on:
+		_club_ends = []
+
+
+## Once the skeleton is posed, the club with it: read in `_process` it is a frame behind, and the club goes a long way in one.
+func _draw_trail() -> void:
+	var on: bool = _trail_on and not _club_ends.is_empty()
+	_trail.follow(_pistol_holder.global_transform * _club_ends[0] if on else Vector3.ZERO, _pistol_holder.global_transform * _club_ends[1] if on else Vector3.ZERO,
+		on, get_process_delta_time())
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): whether the
@@ -1561,6 +1641,7 @@ func _sync() -> void:
 	_update_throw(state)
 	_update_carry(float(state["walk"]) >= 0.0)
 	_update_impact()
+	_update_trail()
 	if _head != null:
 		var head: float = float(state["head"])
 		var head_yaw: float = 0.0
@@ -1586,8 +1667,8 @@ func _sync() -> void:
 				head_yaw = 0.0   ## the passages lead with the head themselves
 		_head_yaw = move_toward(_head_yaw, head_yaw, (VISIT_HEAD_RAD_S if _head_eased else HEAD_RAD_S) * get_process_delta_time()) if not _freeze_idle else head_yaw
 		_head_eased = _head_eased and (_visit != null or not is_equal_approx(_head_yaw, head_yaw))
-		_head.set("yaw", _head_yaw)
-		_head.active = not is_zero_approx(_head_yaw)
+		_head.set("yaw", _head_yaw - _grip_yaw)   ## he looks where he runs
+		_head.active = not is_zero_approx(_head_yaw - _grip_yaw)
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,
@@ -1740,6 +1821,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			## a melee row at its grip (2026-12-04): its idle loop plays, from its first frame (the grip itself), the layer standing aside
 			var hold: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, _hold_clip]
 			if hold != _action:
+				if _grip_arms != null and _grip_arms.weight > 0.0 and not _taken:
+					_take_over()   ## he arrives with the club in his hands: the legs go over to the grip's stance, the arms are there
 				_action = hold
 				_player.play(hold)
 				_hold_t = 0.0
@@ -1747,6 +1830,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 				_hold_t = fposmod(_hold_t + get_process_delta_time(), _player.current_animation_length)
 			_aim.released = true
 			_player.seek(_hold_t, true)
+			if _taken:
+				_apply_blend()
 			return
 		if layered and idle_name != TRIPO_IDLE:   ## the layers all start from the plain idle's frame 90: back to it
 			_idle_variant_live = false
@@ -1995,6 +2080,7 @@ func _update_impact() -> void:
 	if _burst == null:
 		_burst = ImpactBurst3DRef.new()
 		add_child(_burst)
+	_burst.set_special(_source.impact_special)
 	_source.impact_t += get_process_delta_time()
 	var struck: int = TripoFigureRef.find_bone(_skeleton, _source.impact_bone)
 	var at: Vector3 = (_skeleton.global_transform * _skeleton.get_bone_global_pose(struck if struck >= 0 else _head_bone)).origin

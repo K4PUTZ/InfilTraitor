@@ -77,6 +77,8 @@ var shot_stance: String = "hip"
 ## MOVEMENT 2026-11-17 (Director): the weapon is out only to aim and fire; the actor sets this while it does something else (a move), and the
 ## figure puts the weapon away at once (no hold after a shot) and keeps it away (`ActorMesh3D.weapon_out()` says when it is gone).
 var stow_weapon: bool = false
+## The move in progress keeps the club at its grip in both hands (the way to a strike, Director 2026-12-23); every other move puts the weapon away.
+var grip_moves: bool = false
 var room: Node = null
 
 signal throw_released
@@ -89,6 +91,9 @@ var one_shot_held: bool = false
 ## him, clear of his head (`ActorMesh3D._update_carry`).
 var one_shot_armed: bool = false
 var one_shot_brace: bool = false
+## That clip is a special blow (the super strike): the weapon in the hand leaves a streak; and the burst on the man struck is a special one's.
+var one_shot_special: bool = false
+var impact_special: bool = false
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
 ## Where that burst is: the bone the blow landed on.
@@ -160,6 +165,7 @@ func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 	one_shot_held = held
 	one_shot_armed = armed
 	one_shot_brace = false
+	one_shot_special = false
 
 
 func is_crouched() -> bool:
@@ -310,6 +316,7 @@ func mesh_state() -> Dictionary:
 		"attachment": muzzle_attachment,
 		"stance": shot_stance,
 		"stow": stow_weapon,
+		"grip_moves": grip_moves,
 		"walk": _walk_progress if _posture != "prone" else -1.0,
 		"dash": _dash,
 		"dash_rate": dash_rate,

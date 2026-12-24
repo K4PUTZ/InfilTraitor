@@ -3139,7 +3139,25 @@
           "after_hold": 20,
           "length": 700,
           "seed": 1,
-          "note": "ENEMIES §12.16 (2026-12-23): the player's strike from the contextual menu, the way there and the blow as one action."
+          "note": "ENEMIES §12.16 (2026-12-23): the player's strike from the contextual menu: the club out, the run with it in his hands, the blow, 2 AP."
+        },
+        {
+          "id": "club_super",
+          "profile": "engine",
+          "rail": "club_hit_rail",
+          "steps": [
+            "place_guard 6 31,14",
+            "guard_front 6",
+            "draw baseball_bat_i2jcd3w8gh",
+            "wait 2.6",
+            "strike_super 6",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 520,
+          "seed": 1,
+          "note": "ENEMIES §12.16 (2026-12-23): the super strike at a guard who faces him: the streak and the purple burst."
         },
         {
           "id": "vision_beam",

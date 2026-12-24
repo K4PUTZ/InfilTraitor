@@ -994,6 +994,7 @@ line above disagrees with this section, this section wins. What the audit could 
 > **Director, 2026-11-08 — AP costs wait for the GAMEPLAY milestone.** Posture changes, and every other action's AP cost, are PLANNED for
 > GAMEPLAY, the second great part of the development, which is not open yet. Until the engine is practically finished NO action is
 > restricted by cost (the posture's AP cost is deliberately never read). Do not wire a cost earlier.
+> **The one exception is the club's strike** (Director, 2026-12-23, §8.9): he named its costs and they are wired.
 
 ### 3.1 Base structure
 - Strictly turn-based. The agent gets **2 AP** per turn.
@@ -1402,6 +1403,24 @@ A guard's turn has the Agent's plays (D43): *"anda e atira na cintura, ou anda e
 mira e atira."* They are chosen by the situation: with the Agent in sight at the start of the turn the guard stands, raises and fires; seen
 only after his move, close he fires from the hip, far he raises and fires on his next turn. The distance is one value GAMEPLAY tunes. A pistol
 has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not AP costs (§3: no cost is wired before GAMEPLAY).
+
+### 8.9 The club's strike — `BUILT`, its numbers GAMEPLAY's *(Director, 2026-12-23)*
+
+| | AP | When |
+|---|---|---|
+| Strike | 1 | beside the guard |
+| Walk and strike | 1 + 1 | he is within the walk's reach at the turn's start |
+| Run and strike | 2 | he is within the run's reach at the turn's start; the blow is the end of the run |
+| **Super strike** | 2 | beside him already, without walking: the Agent got there the turn before, or the guard came to him |
+
+- **UNDETECTED is a state some actions ask for, as others ask for ALERT.** Toward one guard: he is not on the alert nor chasing, and does not have the Agent's
+  cell in his sight. Usually from behind; from the side too.
+- **Undetected, the strike always knocks him out.** Seen, or with the guard on the alert, it may or may not (40 %, provisional). When it does not and he faces it
+  with a weapon in his hand, the club may meet the weapon (35 %, provisional): it flies to the side and he is unarmed and unhurt.
+- **The super strike always brings him down, the bigger enemies too,** whom the common one never does. It may KILL a common one (25 %, provisional), which spoils
+  a non-lethal run (§2.6): the menu says so before he chooses it. No enemy on the maps is a bigger one yet; a man killed lies as one knocked out does.
+- The special blows are told by their colour: purple, to begin with.
+- A weapon on the floor is taken by crouching on its cell, giving up something carried (not built: GAMEPLAY).
 
 ---
 

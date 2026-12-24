@@ -212,7 +212,7 @@ func trigger() -> bool:
 		return false
 	_close_flow_menu()
 	if _held_melee():
-		strike_active()
+		strike_active(false)
 		return true
 	fire_at_active(_flow_stance)
 	return true
@@ -700,7 +700,8 @@ const BLOW_DISARM := "disarm"
 
 ## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick, among the falls there is room for (the same
 ## blow lands the same way). A weapon in his hand stays in it until the club lands, and through a weak blow; knocked out he drops it.
-func swing_at(guard_index: int, blow: String, fall: int = 0) -> bool:
+## `special`: the super strike's look (the streak, the purple burst).
+func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = false) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
 	if not _held_melee() or not _is_drawn() or not _valid_guard(guard_index):
@@ -733,6 +734,8 @@ func swing_at(guard_index: int, blow: String, fall: int = 0) -> bool:
 		clip = "club_hit_front" if front else "club_hit_back"
 	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
 	guard.pose.play_one_shot(clip, strong, armed)
+	agent.pose.one_shot_special = special
+	guard.pose.impact_special = special
 	guard.pose.one_shot_brace = front   ## he sees it coming
 	guard.pose.impact_bone = "RightHand" if blow == BLOW_DISARM else ("LeftForeArm" if front and not strong else "Head")
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
@@ -790,12 +793,16 @@ const DROP_CLEAR_GU: float = 0.2   ## a gun let go lands this far beyond the fur
 const DROP_MOST_GU: float = 0.42   ## and never out of its owner's cell
 
 
-## ── THE PLAYER'S STRIKE (Director, 2026-12-23: *"O jogador dá o golpe através do menu contextual 'strike'. Ele pode gastar 1 AP chegando perto antes, ou
-## gastar 2 AP e dar uma corrida antes do strike"*) ──
-## A click on a guard with a club chosen opens it: beside him, the blow; farther, the walk (1 AP) or the dash (2 AP) to him and then the blow, as one action.
-## Only the way there costs AP, what any move costs; the blow itself costs what a shot does, nothing before GAMEPLAY (`DESIGN` §3.1).
-## From behind it always knocks out (Director, 2026-12-13); from the front it is the weak one, or, with a weapon in his hand, may strike that instead.
-var disarm_chance: float = 0.35   ## GAMEPLAY's to tune
+## ── THE PLAYER'S STRIKE (Director, 2026-12-23) ──
+## A click on a guard with a club chosen opens it. The club comes out first, when it is not in his hands, and goes with him. What it costs:
+##  - beside him, 1 AP;
+##  - a guard in reach at the turn's start: 2 AP, the walk (1) and the blow (1), or the run (2) that ends in it;
+##  - the SUPER STRIKE, 2 AP: the whole turn on the blow, for one who starts it beside him. Always down, the bigger enemies too; it may kill a common one.
+## UNDETECTED (`GuardEnemy.unaware_of`: from behind or from the side, he is not after him) it always knocks out. A guard who sees him or is on the alert may go
+## down or not; facing the blow with a weapon in his hand, that may be what it meets.
+var knockout_chance: float = 0.4      ## GAMEPLAY's to tune, all three
+var disarm_chance: float = 0.35       ## of the blows that do not knock out
+var super_kill_chance: float = 0.25
 
 
 ## The weapon chosen is a club this Agent has a swing for.
@@ -808,7 +815,7 @@ func _held_melee() -> bool:
 	return figure != null and figure.has_clip(row.swing)
 
 
-## Where he strikes guard `index` from and what getting there costs: {"cell", "ap"}, the fewest AP first, then his back, then the shortest way. {} when he
+## Where he strikes guard `index` from and what it costs in all: {"cell", "ap", "way"} (`way`: the AP of getting there, 0 beside him), the fewest AP first, then his back, then the shortest way. {} when he
 ## cannot this turn, or there is nothing to strike: the man is down, or his figure has no clip for the blow.
 func strike_approach(index: int) -> Dictionary:
 	if not _valid_guard(index):
@@ -817,6 +824,7 @@ func strike_approach(index: int) -> Dictionary:
 	var figure: ActorMesh3D = guard.pose.figure() if guard.pose != null else null
 	if guard.knocked_out or not guard.is_visible_in_tree() or figure == null or not figure.has_clip("club_hit_front"):
 		return {}
+	var left: int = room.turn_manager.current_ap
 	var walls: Dictionary = room._movement_edge_set()
 	var best: Dictionary = {}
 	var best_rank: Array = []
@@ -825,13 +833,13 @@ func strike_approach(index: int) -> Dictionary:
 		if walls.has(WallEdgeData.edge_key(cell, guard.cell)):
 			continue
 		if cell == room.agent.cell:
-			return {"cell": cell, "ap": 0}
-		if not room.movement_overlay.is_reachable(cell) or room.cell_occupied_by_other(cell, guard):
+			return {"cell": cell, "ap": STRIKE_AP, "way": 0} if left >= STRIKE_AP else {}
+		if left < SUPER_AP or not room.movement_overlay.is_reachable(cell) or room.cell_occupied_by_other(cell, guard):
 			continue
 		var ap: int = room.movement_overlay.get_ap_cost(cell)
 		var rank: Array = [ap, 0 if _faces(guard, -step) else 1, room.movement_overlay.get_cost(cell)]
 		if ap > 0 and (best.is_empty() or rank < best_rank):
-			best = {"cell": cell, "ap": ap}
+			best = {"cell": cell, "ap": ap + STRIKE_AP if ap < SUPER_AP else ap, "way": ap}
 			best_rank = rank
 	return best
 
@@ -859,31 +867,36 @@ func _open_strike_menu(index: int) -> void:
 	_active_guard_index = index
 	_flow_stance = STANCE_HIP
 	_flow = Flow.TARGET
-	var key: String = ["ui.context_menu.strike", "ui.context_menu.strike_walk", "ui.context_menu.strike_run"][mini(int(approach["ap"]), 2)]
-	room._context_menu.open_at(_top_screen_pos(room._guards[index]), MENU_GAP_ABOVE_PX, key, strike_active)
+	var key: String = ["ui.context_menu.strike", "ui.context_menu.strike_walk", "ui.context_menu.strike_run"][mini(int(approach["way"]), 2)]
+	var super_too: bool = can_super_strike(index)
+	room._context_menu.open_at(_top_screen_pos(room._guards[index]), MENU_GAP_ABOVE_PX, key, strike_active.bind(false),
+		"ui.context_menu.strike_super" if super_too else "", strike_active.bind(true) if super_too else Callable())
 
 
-## The menu's action on the marked guard: there, the club out, the blow. The turn that the way there ends by itself ends after the blow.
-func strike_active() -> void:
+## The super strike is his whole turn: beside the guard already, with both AP.
+func can_super_strike(index: int) -> bool:
+	var approach: Dictionary = strike_approach(index)
+	return not approach.is_empty() and int(approach["way"]) == 0 and room.turn_manager.current_ap >= SUPER_AP
+
+
+const STRIKE_AP: int = 1
+const SUPER_AP: int = 2
+
+
+## The menu's action on the marked guard: the club out, the way there with it, the blow. A turn left with no AP ends after the blow.
+func strike_active(special: bool) -> void:
 	var index: int = _active_guard_index
 	var approach: Dictionary = strike_approach(index)
-	if _flow == Flow.FIRING or approach.is_empty():
+	if _flow == Flow.FIRING or approach.is_empty() or (special and not can_super_strike(index)):
 		cancel_active()
 		return
 	_flow = Flow.FIRING
-	var end_after: bool = false
-	if int(approach["ap"]) > 0:
-		if not room._selection_controller.try_move_to(approach["cell"]):
-			cancel_active()
-			return
-		end_after = room._pending_auto_end_turn
-		room._pending_auto_end_turn = false
-		await room.agent.move_finished
 	_lock_input(true)
-	await _strike(index)
+	await _strike(index, approach, special)
 	_lock_input(false)
 	cancel_active()
-	if end_after:
+	room._pending_auto_end_turn = false
+	if room.turn_manager.current_ap <= 0 and room._hud_controller.is_auto_end_turn_enabled():
 		room.turn_manager.end_turn()
 
 
@@ -893,22 +906,39 @@ func _lock_input(on: bool) -> void:
 	room._turn_controller._actor_end_pause_active = on
 
 
-func _strike(index: int) -> void:
+func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	var agent = room.agent
-	if not _valid_guard(index) or absi(room._guards[index].cell.x - agent.cell.x) + absi(room._guards[index].cell.y - agent.cell.y) != 1:
-		push_warning("[AgentShotController] strike: guard %d is no longer beside the agent" % index)
-		return
 	var guard = room._guards[index]
 	agent.set_shot_stance(STANCE_HIP)
 	agent.set_grip(GRIP_AIMED)
-	_turn_to(guard)
+	if int(approach["way"]) == 0:
+		_turn_to(guard)
 	if not await _reach_stance(agent, STANCE_HIP) or not is_instance_valid(guard):
 		return
-	await swing_at(index, _roll_blow(guard))
-
-
-func _roll_blow(guard) -> String:
-	if not _faces(guard, room.agent.cell - guard.cell):
-		return BLOW_STRONG
+	if int(approach["way"]) > 0:
+		_lock_input(false)   ## `try_move_to` refuses a locked room; he moves from here on, which locks it too
+		if not room._selection_controller.try_move_to(approach["cell"], true):
+			push_warning("[AgentShotController] strike: the way to guard %d closed" % index)
+			return
+		_lock_input(true)
+		room._pending_auto_end_turn = false   ## the turn waits for the blow
+		await agent.move_finished
+		if not is_instance_valid(guard) or not await _reach_stance(agent, STANCE_HIP) or not is_instance_valid(guard):
+			return
+	if absi(guard.cell.x - agent.cell.x) + absi(guard.cell.y - agent.cell.y) != 1:
+		push_warning("[AgentShotController] strike: guard %d is no longer beside the agent" % index)
+		return
+	room.turn_manager.consume_ap(SUPER_AP if special else int(approach["ap"]) - int(approach["way"]))
 	var figure: ActorMesh3D = guard.pose.figure()
-	return BLOW_DISARM if figure != null and figure.armed() and randf() < disarm_chance else BLOW_WEAK
+	var blow: String = blow_for(guard.unaware_of(agent.cell), special, guard.heavy,
+		_faces(guard, agent.cell - guard.cell) and figure != null and figure.armed(), randf(), randf())
+	var kills: bool = special and not guard.heavy and randf() < super_kill_chance
+	if await swing_at(index, blow, 0, special) and is_instance_valid(guard):
+		guard.killed = kills
+
+
+## What the strike comes to: `undetected` by him; `heavy`, one of the bigger enemies; `shows_weapon`, he faces the blow with a weapon in his hand; the rolls 0-1.
+func blow_for(undetected: bool, special: bool, heavy: bool, shows_weapon: bool, down_roll: float, disarm_roll: float) -> String:
+	if special or (not heavy and (undetected or down_roll < knockout_chance)):
+		return BLOW_STRONG
+	return BLOW_DISARM if shows_weapon and disarm_roll < disarm_chance else BLOW_WEAK

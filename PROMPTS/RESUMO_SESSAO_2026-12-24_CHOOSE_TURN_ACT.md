@@ -59,3 +59,13 @@ Films: takes `grenade_turns`, `club_choices`, `gun_turns` (the last two `--shape
 
 - The choices, the turns and the waits as built, and the run with the club on his shoulder as it looks.
 - A dead man has blood on his head and a red pool under him. Not now: the ENEMIES milestone's (`ENEMIES` §12.16).
+
+## The same evening: a test on the Moto, prepared and not run
+
+- **This session ran in the cloud, not on the Director's Mac**, and so did the one of 12-20 (ShotResolver) and every one since the night of 12-22. He works on the Mac and
+  goes on from there (Claude Code, Local). What those sessions checked, they checked on Linux with software rendering.
+- **First on the Mac: `/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import`, then `verify.py smoke`.** The Mac's list of classes is of 12-19 and lacks
+  seven made since; `agent.gd` and `guard_enemy.gd` name two of them (`StepPace`, `IdleActs`). With that same list the lint here gives 11 errors, and none after the import.
+- **The test:** `bash temp/teste_moto.sh` (a throwaway) does that import, builds, installs, sets PLAYGROUND as the map the phone opens (`tools/persistent/MobileTesting.md`)
+  and writes the game's log to `temp/teste_moto_jogo.log` while he plays. It has met a pretend phone only. By touch he can test a cell and the grenade.
+- **Asked and not answered yet:** a tap on an enemy, and a provisional weapon button beside G, so that the shot and the club can be tested on the phone.

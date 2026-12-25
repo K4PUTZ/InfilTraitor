@@ -2,6 +2,10 @@
 
 The phone test is the release APK (Director, 2026-09-23): `tools/persistent/export_android.py` → `device_run.py` / `device_record.py`, flags through `dev_flags.cfg`. Setup: `EXPORT_ANDROID.md`. The web + ngrok flow left on 2026-11-04 with the Web preset; it is in git history.
 
+**Which map the phone opens:** the last one loaded on it (`user://current_map.cfg`), and PLAYGROUND, the code's default, only when there is none. `MAP=<id>` in its
+`/sdcard/Android/data/com.example.infiltraitor/files/dev_flags.cfg` opens that one at every boot; while the file is there, a map chosen in the menu is not remembered.
+`adb shell rm` on that path undoes it.
+
 ### Input on Mobile (FL-01+)
 
 - **Single tap** → Select tile

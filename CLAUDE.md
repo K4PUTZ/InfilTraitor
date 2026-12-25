@@ -40,6 +40,8 @@ Two standing duties, both obligations:
 
 ## Environment & workflow
 
+- **The work runs on the Director's Mac (2026-12-24: *"Eu normalmente só trabalho localmente aqui no mac"*).** A session that finds itself on
+  another machine (`uname` is not Darwin) says so in its first message: it has no handset, and its checks are not the Mac's.
 - Godot stays open with the project loaded when possible — don't close or
   reopen unnecessarily. If unavoidable:
   `/Applications/Godot.app/Contents/MacOS/Godot --path . 2>/dev/null &`

@@ -1307,6 +1307,36 @@
           ]
         },
         {
+          "id": "walk_lane_front_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@agent_walk_lane",
+              "view": "W",
+              "hold": 600
+            }
+          ]
+        },
+        {
+          "id": "run_lane_front_rail",
+          "keys": [
+            {
+              "frame": "detail",
+              "target": "@agent_start",
+              "view": "W",
+              "hold": 246
+            },
+            {
+              "frame": "detail",
+              "target": "@agent_dash_far",
+              "view": "W",
+              "move": 112,
+              "ease": "linear",
+              "hold": 242
+            }
+          ]
+        },
+        {
           "id": "run_lane_rail",
           "keys": [
             {
@@ -1355,6 +1385,101 @@
           "length": 540,
           "seed": 1,
           "note": "MOVEMENT MV-4: the agent walks three cells south, stands, then three east (the real tap path); run it with INFILTRAITOR_TRIPO_FIGURE=<female|male> to see a Tripo Agent"
+        },
+        {
+          "id": "agent_sneak",
+          "profile": "engine",
+          "rail": "walk_lane_front_rail",
+          "steps": [
+            "walk @agent_walk_south",
+            "wait 2.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 330,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): the stealth walk with nothing in his hands, three cells: the start, the walk, the stop; TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "agent_sneak_pistol",
+          "profile": "engine",
+          "rail": "walk_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,14",
+            "guard_face 5 180",
+            "draw pistol",
+            "wait 2.0",
+            "walk @agent_walk_south",
+            "wait 3.4",
+            "draw pistol",
+            "wait 1.4",
+            "walk 32,16",
+            "wait 3.0",
+            "shot_cancel",
+            "wait 1.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 870,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): the pistol out, a walk ordered: it comes down into both hands and goes with him; low after the stop, up again on its key, one cell back with it (half a turn first), then put away"
+        },
+        {
+          "id": "agent_run_pistol",
+          "profile": "engine",
+          "rail": "run_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,19",
+            "guard_face 5 180",
+            "draw pistol",
+            "wait 2.0",
+            "walk @agent_dash_far",
+            "wait 3.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 480,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): the pistol out, both AP on one move: he runs with it low in both hands"
+        },
+        {
+          "id": "agent_low_kneel",
+          "profile": "engine",
+          "rail": "walk_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,14",
+            "guard_face 5 180",
+            "draw pistol",
+            "wait 2.0",
+            "walk @agent_walk_south",
+            "wait 3.4",
+            "posture crouch",
+            "wait 2.4"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 600,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): the pistol low in both hands after a walk, then he kneels: it goes into the coat first"
+        },
+        {
+          "id": "agent_combat_walk_pistol",
+          "profile": "engine",
+          "rail": "walk_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,14",
+            "guard_face 5 180",
+            "guard_state 5 chase",
+            "draw pistol",
+            "wait 2.0",
+            "walk @agent_walk_south",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 480,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): a guard is after him, so there is no stealth left: the upright walk, the pistol low in both hands"
         },
         {
           "id": "agent_turn",
@@ -1549,7 +1674,7 @@
           "after_hold": 30,
           "length": 420,
           "seed": 1,
-          "note": "MOVEMENT 2026-11-15: the agent kneels (1 AP), then walks 2 cells with the other AP: it opens on the rise (crouch_walk) into the walk; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+          "note": "MOVEMENT 2026-11-15 / 2026-12-25: the agent kneels (1 AP), then walks 2 cells with the other AP: it opens on the rise into the stealth walk (`crouch_sneak`; `crouch_walk` once a guard is after him, `guard_state 5 chase`); run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "agent_crouch_run",
@@ -2862,38 +2987,32 @@
           "profile": "engine",
           "rail": "walk_lane_rail",
           "steps": [
-            "place_guard 5 31,10",
-            "weapon pistol",
-            "shot_aim 5",
-            "wait 1.2",
-            "shoot 5",
+            "draw shotgun",
+            "wait 2.6",
             "walk @agent_walk_south",
-            "wait 2.6"
+            "wait 3.4"
           ],
           "at_key": 0,
           "after_hold": 30,
-          "length": 420,
+          "length": 480,
           "seed": 1,
-          "note": "MOVEMENT 2026-11-17 (Director): the agent draws, fires and puts the weapon away BEFORE he walks, runs or does anything else; run with INFILTRAITOR_TRIPO_FIGURE=male|female: a walk ordered the moment the shot is done leaves once the gun is back in the coat"
+          "note": "MOVEMENT 2026-11-17 / 2026-12-25 (Director): a long gun is put away BEFORE he walks (a short one goes with him, `agent_sneak_pistol`): a walk ordered with the shotgun at the hip leaves once it is back in the coat; TRIPO_FIGURE=male|female"
         },
         {
           "id": "holster_run",
           "profile": "engine",
           "rail": "run_lane_rail",
           "steps": [
-            "place_guard 5 31,10",
-            "weapon pistol",
-            "shot_aim 5",
-            "wait 1.2",
-            "shoot 5",
+            "draw shotgun",
+            "wait 2.6",
             "walk @agent_dash_far",
-            "wait 3.0"
+            "wait 3.6"
           ],
           "at_key": 0,
           "after_hold": 30,
-          "length": 440,
+          "length": 500,
           "seed": 1,
-          "note": "MOVEMENT 2026-11-17 (Director): the agent draws, fires and puts the weapon away BEFORE he walks, runs or does anything else; run with INFILTRAITOR_TRIPO_FIGURE=male|female: a dash ordered the moment the shot is done leaves once the gun is back in the coat"
+          "note": "MOVEMENT 2026-11-17 / 2026-12-25 (Director): a long gun is put away BEFORE he runs (a short one goes with him, `agent_run_pistol`): a dash ordered with the shotgun at the hip leaves once it is back in the coat; TRIPO_FIGURE=male|female"
         },
         {
           "id": "holster_crouch",

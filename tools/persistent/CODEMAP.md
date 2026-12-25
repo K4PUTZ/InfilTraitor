@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**378 scripts · 110483 lines total** (under `godot/scripts/`)
+**380 scripts · 111606 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -19,7 +19,7 @@
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
-- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd
+- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
 - **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 413 lines
+`class_name ActorPose` · extends `Node` · 423 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -71,6 +71,7 @@
 - `var shot_stance: String = "hip"`
 - `var stow_weapon: bool = false`
 - `var grip_moves: bool = false`
+- `var weapon_low: bool = false`
 - `var room: Node = null`
 - `var one_shot: String = ""`
 - `var one_shot_t: float = 0.0`
@@ -81,13 +82,9 @@
 - `var impact_special: bool = false`
 - `var impact_t: float = -1.0`
 - `var impact_bone: String = "Head"`
-- `var dash_start: Dictionary = {}`
-- `var dash_rise: Dictionary = {}`
-- `var walk_rise: Dictionary = {}`
+- `var stealth: bool = false`
+- `var passages: Dictionary = {}`
 - `var dash_rate: float = 0.0`
-- `var dash_stop: Dictionary = {}`
-- `var walk_start: Dictionary = {}`
-- `var walk_stop: Dictionary = {}`
 - `var dash_len: float = 0.0`
 - `var stop_side: String = ""`
 - `var stop_t: float = -1.0`
@@ -112,6 +109,7 @@
 - `func set_walk_phase(progress01: float) -> void:`
 - `func stop_walking() -> void:`
 - `func set_dash(on: bool) -> void:`
+- `func gait() -> String:`
 - `func set_head_yaw_grid_deg(grid_deg: float) -> void:`
 - `func set_dev_vision(enabled: bool) -> void:`
 - `func update_for_cell() -> void:`
@@ -194,7 +192,7 @@
 - `func set_dev_vision(enabled: bool) -> void:`
 - `func on_perspective_changed() -> void:`
 - `func update_cover(blocked_cells: Dictionary) -> void:`
-- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false) -> void:`
+- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, stealth: bool = false) -> void:`
 - `func turn_to(step: Vector2i) -> void:`
 - `func turn_toward(dir: Vector2i) -> void:`
 - `func faces() -> Vector2i:`
@@ -351,11 +349,11 @@
 
 ### `step_pace.gd`
 
-`class_name StepPace` · extends `RefCounted` · 85 lines
+`class_name StepPace` · extends `RefCounted` · 86 lines
 
 `godot/scripts/agents/step_pace.gd`
 
-> StepPace — how an actor covers one GU of a move, second by second: the figure's authored START on the move's first cell (`ActorPose.walk_start`, `dash_start`, or the rise from the crouch), its authored STOP on the last (`walk_stop`, `dash_stop`), an even pace in between. One for the Agent and the guards (2026-12-23: until then a guard set off and halted in one frame). The passages are ground covered per frame with the planted foot still, so the actor follows them instead of a constant speed; each is played at the rate that makes it meet the move's own pace. A move of one cell may hold both. What does not fit is left out, and `ActorMesh3D` eases the cut.
+> StepPace — how an actor covers one GU of a move, second by second: the authored START of its gait on the move's first cell (`ActorPose.passages`; from the crouch, the rise), its authored STOP on the last, an even pace in between. One for the Agent and the guards (2026-12-23: until then a guard set off and halted in one frame). The passages are ground covered per frame with the planted foot still, so the actor follows them instead of a constant speed; each is played at the rate that makes it meet the move's own pace. A move of one cell may hold both. What does not fit is left out, and `ActorMesh3D` eases the cut.
 
 **Public vars**
 - `var seconds: float = 0.0`
@@ -739,11 +737,11 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2442 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2576 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
-> ActorMesh3D — an actor as a live skinned mesh on the 3D board (RENDER3D R3D-ACTORS, `ACTOR` D64). THE MESH SHOWS, `ActorPose` DECIDES (step 3, the bridge). The contract the retired `ActorBillboard3D` kept: the sprite still owns every decision — facing (D44's four, D47's snap at the GU boundary), posture, grip, weapon, the walk's progress, the throw and the head's grid angle — and this node reads them each frame through `ActorPose.mesh_state()` and turns them into a yaw, an action and a time. Nothing in the actor's logic knows which of the two draws it. A clip is never PLAYED: it is SEEKED, so the walk stays locked to the ground covered and the throw to the pose's own clock, which is what fires `throw_released`. LIT the board's way (`actor_mesh3d.gdshader`: no Godot light, one cell-plane fetch; Moto: 9 walking rigs +1.0 ms), its materials kept in sync by `Board3DLive.register_prop_light_material()` exactly as a prop's are. PLACED in BASE world coordinates: the feet are the sprite's 2D position through `Board3DLive.ground_point()` (the N lattice in every view), the yaw is the base grid step's, so a camera yaw turns the figure with the board for free. THE FIGURE (MOVEMENT MV-4, 2026-11-05) is a Tripo one on the Mixamo skeleton: the agent's is the male unless `TRIPO_FIGURE=female`, a guard's is its family's (`TRIPO_BY_FAMILY`). The first rig (`agent_live.glb`, 20 joints) left on 2026-12-19 with its officer. The agent wears the LIGHT Agent (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and plays the game set's clips: `idle` on its own clock while the actor stands, the move clip (`TRIPO_MOVE`, `walk` by default) while it walks, phased by the GROUND it covers (one pass of the clip per its `travel_m`), so the feet do not slide at any step length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel. THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn), a long gun crouched or prone, moving with a weapon. Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
+> ActorMesh3D — an actor as a live skinned mesh on the 3D board (RENDER3D R3D-ACTORS, `ACTOR` D64). THE MESH SHOWS, `ActorPose` DECIDES (step 3, the bridge). The contract the retired `ActorBillboard3D` kept: the sprite still owns every decision — facing (D44's four, D47's snap at the GU boundary), posture, grip, weapon, the walk's progress, the throw and the head's grid angle — and this node reads them each frame through `ActorPose.mesh_state()` and turns them into a yaw, an action and a time. Nothing in the actor's logic knows which of the two draws it. A clip is never PLAYED: it is SEEKED, so the walk stays locked to the ground covered and the throw to the pose's own clock, which is what fires `throw_released`. LIT the board's way (`actor_mesh3d.gdshader`: no Godot light, one cell-plane fetch; Moto: 9 walking rigs +1.0 ms), its materials kept in sync by `Board3DLive.register_prop_light_material()` exactly as a prop's are. PLACED in BASE world coordinates: the feet are the sprite's 2D position through `Board3DLive.ground_point()` (the N lattice in every view), the yaw is the base grid step's, so a camera yaw turns the figure with the board for free. THE FIGURE (MOVEMENT MV-4, 2026-11-05) is a Tripo one on the Mixamo skeleton: the agent's is the male unless `TRIPO_FIGURE=female`, a guard's is its family's (`TRIPO_BY_FAMILY`). The first rig (`agent_live.glb`, 20 joints) left on 2026-12-19 with its officer. The agent wears the LIGHT Agent (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and plays the game set's clips: `idle` on its own clock while the actor stands, the move clip (`TRIPO_MOVE`, `walk` by default) while it walks, phased by the GROUND it covers (one pass of the clip per its `travel_m`), so the feet do not slide at any step length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel. THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn), a long gun crouched or prone, moving with a long gun. A SHORT one goes with the Agent low in both hands (2026-12-25, `LOW_KIND`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"). Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
 
 **Signals**
 - `signal eyes_moved`
@@ -828,8 +826,16 @@ extends `ConfirmationDialog` · 64 lines
 - `EYES_BEARING_MIN` = `0.2`
 - `DRAW_CROUCH` = `"draw_crouch_pistol"`
 - `FAMILY_DRAWS` = `{ "pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH}, "shotgun": {"standing": AimSequenceRef.LONG_DRAW}, }`
-- `RISE_CLIPS` = `{"run": "crouch_run", "walk": "crouch_walk"}`
-- `GAIT_PASSAGES` = `{ "run": {"clip": "run", "start": "run_start", "stops": {"l": "run_stop_l", "r": "run_stop_r"}, "contacts": [[14.0, "r"], [21.0, "l"], [29.0, "r"], [36.0, "l"]]}, "walk": {"clip": "walk", "start": "walk_start", "stops": {"l": "walk_stop"}, "contacts": [[22.0, "l"], [50.0, "l"]]}, }`
+- `RISE_CLIPS` = `{"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}`
+- `LOW_KIND` = `"pistol:standing"`
+- `LOW_HOLD` = `"hold_pistol_%s"`
+- `LOW_DOWN_S` = `0.45`
+- `LOW_UP_S` = `0.55`
+- `LOW_CHANGE_S` = `0.3`
+- `LOW_STEADY` = `0.6`
+- `LOW_STEADY_S` = `0.2`
+- `STEADY_BONES` = `["Spine", "Spine1", "Spine2", "Neck", "Head"]`
+- `GAIT_PASSAGES` = `{ "run": {"clip": "run", "start": "run_start", "stops": {"l": "run_stop_l", "r": "run_stop_r"}, "contacts": [[14.0, "r"], [21.0, "l"], [29.0, "r"], [36.0, "l"]]}, "walk": {"clip": "walk", "start": "walk_start", "stops": {"l": "walk_stop"}, "contacts": [[22.0, "l"], [50.0, "l"]]}, "sneak": {"clip": "sneak", "start": "sneak_start", "stops": {"l": "sneak_stop"}, "contacts": [[22.0, "l"]]},   ## the stealth walk (2026-12-25), one stride a pass }`
 - `PHASE_K_RANGE` = `Vector2(0.7, 1.4)`
 - `IDLE_COAT_KEY` = `"IdleFix"`
 - `WALK_COAT_KEY` = `"WalkFix"`
@@ -865,6 +871,8 @@ extends `ConfirmationDialog` · 64 lines
 - `func throw_release_global() -> Vector3:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
 - `func weapon_out() -> bool:`
+- `func goes_low() -> bool:`
+- `func may_set_off() -> bool:`
 - `func weapon_drawn() -> bool:`
 - `func weapon_at_stance() -> bool:`
 - `func arms_busy() -> bool:`
@@ -879,7 +887,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func follow_eyes() -> void:`
 - `func visit_heading() -> float:`
 - `func fully_crouched() -> bool:`
-- `func stop_side_for(length: float, dash: bool) -> String:`
+- `func stop_side_for(length: float) -> String:`
 - `func set_status_tint(color: Color, pulse: float) -> void:`
 
 ---
@@ -2385,7 +2393,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 864 lines
+`class_name TripoFigure` · extends `RefCounted` · 882 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2414,6 +2422,7 @@ extends `Node3D` · 3718 lines
 - `POSES` = `{ "draw_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.07, "height": -0.075, "gap": 0.05, "pole": 0.9, "hand_pitch": 50.0}}, "aim_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.255, "height": 0.02, "gap": 0.044, "pole": 0.4}}, ## The Director's in-between (2026-11-09), two fifths of the way from the draw to the aim: his file when he has posed it, else this plain blend. "mid_pistol": {"between": ["draw_pistol", "aim_pistol"], "at": 0.4}, ## Derived, never posed or stored (`_between_pose`): that in-between with the front foot off the floor (`lift`: the rig's own units, Blender's metres on the 1 m figure); `travel` = the stops the foot goes between. "step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02}, }`
 - `CARRY_HOLDS` = `["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]`
 - `STOW_PLACES` = `["belt", "armpit", "front", "back"]`
+- `GUN_HOLDS` = `["sneak", "low"]`
 - `STEP_MIN_TRAVEL` = `0.02`
 - `WALL_PREFIX` = `"wall_"`
 - `LEAN_PREFIX` = `"lean_"`
@@ -2429,7 +2438,8 @@ extends `Node3D` · 3718 lines
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
 - `TURN_CLIPS` = `["turn_right", "turn_left", "half_turn_right", "half_turn_left"]`
 - `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]`
-- `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, }`
+- `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, ## the stealth walk's, made from the walk's (`sneak_gait.gd`) "sneak_start": {"next": "sneak"}, "sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90}, "crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"}, }`
+- `GAIT_LOOPS` = `["sneak"]`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
 
 ---
@@ -7941,6 +7951,43 @@ extends `SceneTree` · 189 lines
 
 ---
 
+### `sneak_gait.gd`
+
+extends `SceneTree` · 739 lines
+
+`godot/scripts/tools/sneak_gait.gd`
+
+> sneak_gait — the Agent's STEALTH WALK, made in code like `step_turn.gd`'s turns (MOVEMENT §11.6 step 10, 2026-12-25). For each figure: `sequences/<figure>/sneak.json`                  the walk, one stride that loops `sequences/<figure>/{sneak_start,sneak_stop,crouch_sneak}.json`   out of the idle, back into it, up from the crouch `poses/<figure>/hold_pistol_{sneak,low}.json`    both hands on a short weapon, its muzzle down: on the bent back of this walk (and of the run), and on the straight one One body for the armed walk and the empty-handed one: the hold is a pose of the arms laid over whatever he does, as the guards' carries are (`ActorCarryPose3D`), so it goes with the game's run and its walk too. The long guns have no stealth walk: they are put away first (Director, 2026-12-25). THE WALK is the bank's `caminhar_apressado_furtivamente`, one stride of it (the walk's rule: one stride is one GU, so every stop falls on the same foot): the bent back and the legs are the Director's choice (*"as costas curvadas e a cabeça fica encolhida entre os ombros"*). Its arms are not: they hold nothing, folded at the belly. Here the shoulders are raised, the neck stays down between them and the head looks ahead. The clip walks 7 degrees to its own right (`WAY`: turned back) and its planted feet slide 4 to 8 cm a step on the 1 m figure (the approved walk: 1); `_plant` pins whatever part of a foot is on the floor to the floor. It is in step with the game's walk (`LATER`), its left foot on the walk's own line, so the walk's three passages, the Director's, become its own (`_passage`). THE HOLD: HOW a hand holds the gun is read off the female's aim, for him too: his own is a half-open hand laid on the grip's side, which the aim hides and a lowered gun shows. WHERE the gun is (`HOLDS`) was searched for the straightest wrists (2026-12-25: the first try had the right one folded 120 degrees and the left one twisted 100 to 160): the forearms come down in a V along the barrel. An arm's turn is spread over shoulder, elbow and wrist (`SPREAD`), as the Director did by hand on the male's aim; `TripoPoseKit.solve_arm` leaves it all at the wrist. EMPTY HANDS: the arms of the game's own walk on the same feet, hung as gravity has them on the bent back, half the swing, the elbows more bent. Godot --headless --path . --script godot/scripts/tools/sneak_gait.gd [-- --figure male] [--dry] prints the checks and writes the files (one with `"hand": true` is the Director's and is never written over); `tripo_game_clips.gd` then takes them into the game set.
+
+**Constants / tuning**
+- `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `Seq` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `FPS` = `24.0`
+- `IDLE_T` = `90.0 / 24.0`
+- `SOURCE` = `"caminhar_apressado_furtivamente"`
+- `FROM` = `44.0`
+- `FRAMES` = `28`
+- `CLOSE` = `10`
+- `LATER` = `22`
+- `WALK_STOP_AT` = `22`
+- `WAY` = `7.0`
+- `HEEL_BACK` = `0.02`
+- `TOUCH` = `0.005`
+- `STILL` = `0.008`
+- `DROP` = `0.014`
+- `CLEAR` = `0.012`
+- `SIDES` = `["Right", "Left"]`
+- `FINGERS` = `["Thumb", "Index", "Middle", "Ring", "Pinky"]`
+- `TRUNK` = `["Spine", "Spine1", "Spine2"]`
+- `ARM` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
+- `WALK` = `{"up": 12.0, "tuck": 8.0, "look": -2.0, "swing": 0.5, "bend": 40.0, "ahead": 9.0}`
+- `PASSAGES` = `{"sneak_start": "walk_start", "sneak_stop": "walk_stop", "crouch_sneak": "crouch_walk"}`
+- `HOLDS` = `{ "sneak": { "male": {"wrist": Vector3(-0.025, 0.045, 0.173), "pitch": -43.5, "yaw": 14.0, "cant": -9.0, "Right": -10.0, "Left": 23.0, "up": 15.0}, "female": {"wrist": Vector3(-0.025, 0.045, 0.169), "pitch": -43.5, "yaw": 14.0, "cant": -8.5, "Right": -10.0, "Left": 46.5, "up": 15.0}, }, "low": { "male": {"wrist": Vector3(-0.019, 0.045, 0.162), "pitch": -45.5, "yaw": 12.0, "cant": -4.0, "Right": -10.0, "Left": 60.0, "up": 4.0}, "female": {"wrist": Vector3(-0.017, 0.035, 0.171), "pitch": -46.5, "yaw": 14.5, "cant": -4.0, "Right": 30.5, "Left": 60.0, "up": 4.0}, }, }`
+- `SPREAD` = `Vector2(0.30, 0.55)`
+
+---
+
 ### `soft_sheet_sim_selftest.gd`
 
 extends `SceneTree` · 329 lines
@@ -8093,7 +8140,7 @@ extends `SceneTree` · 390 lines
 
 ### `tripo_figure_selftest.gd`
 
-extends `SceneTree` · 358 lines
+extends `SceneTree` · 362 lines
 
 `godot/scripts/tools/tripo_figure_selftest.gd`
 
@@ -8375,6 +8422,26 @@ extends `SceneTree` · 237 lines
 - `STAYS` = `8.0`
 - `STILL` = `0.0008`
 - `JUMP` = `0.030`
+
+---
+
+### `weapon_low_selftest.gd`
+
+extends `Node` · 209 lines
+
+`godot/scripts/tools/weapon_low_selftest.gd`
+
+> A short weapon goes with the Agent low in both hands, a long one is put away first (Director, 2026-12-25), on the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is down (or in the coat); on the stealth walk and on the run its muzzle stays at the floor ahead and his arms do not swing; nothing jumps; it is low after the stop; raised again it is the aim it was, and put away it is gone.
+
+**Constants / tuning**
+- `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
+- `PACE` = `4.0`
+- `DOWN` = `Vector2(25.0, 75.0)`
+- `ASIDE` = `30.0`
+- `REACH` = `0.03`
+- `FASTEST` = `6.0`
+- `SAME` = `0.002`
 
 ---
 
@@ -8663,7 +8730,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 992 lines
+`class_name AgentShotController` · 995 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -9007,7 +9074,7 @@ extends `Node` · 1094 lines
 
 ### `selection_controller.gd`
 
-`class_name SelectionController` · 122 lines
+`class_name SelectionController` · 127 lines
 
 `godot/scripts/world/controllers/selection_controller.gd`
 
@@ -9093,6 +9160,7 @@ extends `Node` · 1094 lines
 - `func get_alert_meter() -> int:`
 - `func reset_alert_meter() -> void:`
 - `func raise_alarm() -> void:`
+- `func guards_in_combat() -> bool:`
 
 ---
 

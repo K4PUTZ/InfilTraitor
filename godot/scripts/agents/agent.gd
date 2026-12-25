@@ -424,6 +424,7 @@ func set_posture(new_posture: Posture) -> void:
 	posture = new_posture
 	if pose != null:
 		pose.set_posture_name(POSTURE_SPRITE_NAME[posture])
+		pose.weapon_low = false   ## a gun goes back into the coat before the kneel (Director, 2026-11-17)
 	queue_redraw()
 
 
@@ -468,37 +469,40 @@ func update_cover(blocked_cells: Dictionary) -> void:
 
 ## Animate the agent along every cell in `path` (must include the start cell).
 ## Emits step_finished(cell) on each arrival; move_finished(cell) at the end.
-## `in_hand`: with the club at its grip (the way to a strike); any other move puts the weapon away first.
-func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false) -> void:
+## `in_hand`: with the club at its grip (the way to a strike). `stealth`: out of sight, a walk is the stealth walk.
+func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, stealth: bool = false) -> void:
 	if path.size() < 2:
 		return
 	is_moving = true
 	if pose != null:
-		pose.stow_weapon = not in_hand
+		## The shot's fourth stage ends here (Director, 2026-11-23: the weapon stays out until the agent walks or another item is chosen): a short weapon that is
+		## out comes down into both hands and goes with him (2026-12-25), any other goes back into the coat, and the body stops facing the shot's target.
+		var with_him: bool = not in_hand and pose.figure() != null and pose.figure().goes_low()
+		pose.stow_weapon = not in_hand and not with_him
 		pose.grip_moves = in_hand
-		## The shot's fourth stage ends here (Director, 2026-11-23: the weapon stays out until the agent walks or another item is chosen): it goes
-		## back into the coat for good, and the body stops facing the shot's target.
 		if not in_hand:
 			pose.set_grip("")
+			pose.weapon_low = with_him
 		pose.shot_aim_dir = Vector2.ZERO
 	_turn_goal = path[1] - path[0]   ## a turn still to begin is to the way he goes now
 	if not in_hand:
-		await _weapon_away()
+		await _weapon_settled()
 	await turn_to(path[1] - path[0])
 	if pose != null:
 		pose.grip_moves = in_hand
 	_dashing = dash
 	if pose != null:
 		pose.set_dash(dash)
+		pose.stealth = stealth and not in_hand   ## a club's hold is made for the upright walk
 		pose.dash_len = float(path.size() - 1)
 		pose.stop_side = ""
 		pose.stop_t = -1.0
 	move_started.emit(path[0], path.back())
 	_path_queue = path.duplicate()
 	_path_queue.pop_front()  ## already at path[0] — skip it
-	_start_profile = StepPace.opening(pose, dash, _step_seconds())
+	_start_profile = StepPace.opening(pose, _step_seconds())
 	if pose != null and pose.figure() != null:
-		pose.stop_side = pose.figure().stop_side_for(pose.dash_len, dash)
+		pose.stop_side = pose.figure().stop_side_for(pose.dash_len)
 	_step_next()
 
 
@@ -570,26 +574,22 @@ func frame_seconds() -> float:
 	return 0.0 if get_tree().paused else get_process_delta_time()
 
 
-## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): there is no
-## walking or running with a GUN in the hand yet (it needs gaits of its own, `MOVEMENT` §11.4 B7; a club goes with him to a strike, `ActorPose.grip_moves`), so a move ordered while the figure
-## still shows one (held after a shot, or on its way back into the coat) waits until it is put away. No figure, or nothing out: no wait.
-const STOW_WAIT_MAX_S: float = 2.0   ## a figure that never reports the weapon away does not hold the move longer than this (said loudly)
+## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): a move ordered while the figure still
+## shows a weapon (held after a shot, or on its way back into the coat) waits until it is put away; since 2026-12-25 a short one goes with him, and the move
+## waits until it is low in his hands (`ActorPose.weapon_low`). No figure, or nothing out: no wait.
+const STOW_WAIT_MAX_S: float = 2.0   ## a figure that never gets there does not hold the move longer than this (said loudly)
 
 
-func _weapon_away() -> void:
-	var figure: Variant = pose.get_meta("figure3d") if pose != null and pose.has_meta("figure3d") else null
-	if figure == null or not is_instance_valid(figure) or not (figure as Object).has_method("weapon_out"):
-		return
+func _weapon_settled() -> void:
+	var figure: ActorMesh3D = pose.figure() if pose != null else null
 	var waited: float = 0.0
-	while bool((figure as Object).call("weapon_out")):
+	while is_instance_valid(figure) and not figure.may_set_off():
 		if waited >= STOW_WAIT_MAX_S:
-			push_warning("[Agent] the weapon was still out after %.1f s: the move leaves anyway" % STOW_WAIT_MAX_S)
+			push_warning("[Agent] the weapon was still on its way after %.1f s: the move leaves anyway" % STOW_WAIT_MAX_S)
 			return
 		await get_tree().process_frame
 		if pose.turn_clip == "":   ## a turn in progress is over first
 			waited += frame_seconds()
-		if not is_instance_valid(figure):
-			return
 
 
 ## The authored start the move opens on, {} once its first cell is under way (`StepPace.opening`).
@@ -634,7 +634,7 @@ func _step_next() -> void:
 	## the position rather than accumulated: nothing to drift over a long path.
 	var from: Vector2 = position
 	var to: Vector2 = _cell_to_world(next_cell)
-	var pace: StepPace = StepPace.cell(pose, _dashing, _step_seconds(), _start_profile, _path_queue.is_empty())
+	var pace: StepPace = StepPace.cell(pose, _step_seconds(), _start_profile, _path_queue.is_empty())
 	_start_profile = {}
 	var tween := create_tween()
 	tween.tween_method(func(t: float) -> void:

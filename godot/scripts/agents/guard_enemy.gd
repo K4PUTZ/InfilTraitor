@@ -664,9 +664,9 @@ func move_along_path(path: Array[Vector2i]) -> void:
 		var dash: bool = state == STATE_CHASE   ## a CHASE move runs; `stop_walking()` ends it
 		pose.set_dash(dash)
 		pose.dash_len = float(path.size() - 1)
-		_start_profile = StepPace.opening(pose, dash, _get_step_duration())
+		_start_profile = StepPace.opening(pose, _get_step_duration())
 		if pose.figure() != null:
-			pose.stop_side = pose.figure().stop_side_for(pose.dash_len, dash)
+			pose.stop_side = pose.figure().stop_side_for(pose.dash_len)
 	_step_next()
 
 
@@ -689,7 +689,7 @@ func _step_next() -> void:
 	## An even pace, as the agent's: an eased step would halt the legs at every cell. The first and the last follow the figure's start and stop (`StepPace`).
 	var from: Vector2 = position
 	var to: Vector2 = _cell_to_world(next_cell)
-	var pace: StepPace = StepPace.cell(pose, state == STATE_CHASE, _get_step_duration(), _start_profile, _path_queue.is_empty())
+	var pace: StepPace = StepPace.cell(pose, _get_step_duration(), _start_profile, _path_queue.is_empty())
 	_start_profile = {}
 	var tween := create_tween()
 	tween.tween_method(func(t: float) -> void:

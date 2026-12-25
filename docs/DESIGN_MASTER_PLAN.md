@@ -1441,6 +1441,24 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
   in place, as before.
 - An enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
 
+### 8.11 Moving with a weapon — `PARTIAL` *(Director, 2026-12-25)*
+
+*"Só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada. A arma longa em combate fica no
+HIP, sim. A furtividade já não existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."*
+
+| What he has out | Before a fight | In a fight |
+|---|---|---|
+| Nothing | the stealth walk: his back bent, his head down between his shoulders, his arms free | the upright walk |
+| A SHORT weapon (the pistol family) | the stealth walk with it low in both hands, the muzzle to the floor | the upright walk, held the same way |
+| A LONG gun | it goes back into the coat first, then he moves empty-handed | it stays at his hip, as the enemies carry theirs (NOT BUILT: until then it goes back first here too) |
+| A club | it goes back first, except on the way to a strike (§8.9) | the same |
+
+- **He runs with a short weapon too,** held the same way.
+- After the move a short weapon is still low in his hands, and goes up from there when it is asked for. Kneeling, a grenade or another weapon put it away, as before.
+- **WHEN he sneaks is not ruled.** Built: on every walk ordered while no guard is in combat (one place decides, `SelectionController._sneaks`). Claude's proposal: his
+  dress decides, so that he walks upright in a uniform (§18).
+- It is only how he looks: what the guards see and hear of him is the same in either walk (§4, §5).
+
 ---
 
 ## 9. Agent resistance — `DESIGNED`
@@ -1576,6 +1594,9 @@ always costs mobility or stealth.***
 | 4 | Laser weapon | 3–4 | High | 15 tiles |
 | 5 | Plasma weapon | 4–5 | High | 10 tiles |
 | 6 | Sonic weapon | Stuns 3×3 area | Very high | 5 tiles |
+
+**A knockout wears off, a dart's too (Director, 2026-12-25: *"Perfeito, mantemos o zip ties"*).** The guard wakes after N turns (§10.0; N open, §18); only the zip ties
+(§11.6, §15) keep him down. So the dart is silent and kills nobody, but whoever wants to be sure of a guard has to go to his body.
 
 **A melee weapon can be THROWN: the desperation blow (Director, 2026-12-03; `WEAPON_MASTER_PLAN` D45).** A club, or a throwing axe (a new item, `ITEMS_MASTER_PLAN` §2.3), is thrown at an enemy at range: a weaker blow than its strike that can still finish a hard enemy whose layers are down (§8.6, §9). The long clubs (two hands) are raised overhead with both hands and thrown forward, the small ones with one hand. Hit or miss, the weapon leaves his hand and he is empty-handed. It stays where it lands, as §5.4's thrown objects do, and he TAKES IT BACK by walking to its GU and crouching, if he survives the confrontation or can get there. Its numbers are open (§18).
 
@@ -2388,6 +2409,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
+- [ ] From 2026-12-25 (§8.11): what makes him sneak: out of a fight always (as built), his dress (Claude's proposal: upright in a uniform, bent in black), or the player.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);
   whether he may wear them bare-faced, and whether that is suspicious; whether infrared is a mode of its own (Claude: near-infrared,

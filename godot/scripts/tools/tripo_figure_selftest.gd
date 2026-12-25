@@ -314,15 +314,15 @@ func _furthest(a: PackedVector3Array, b: PackedVector3Array) -> float:
 
 ## The joins of the basic moves (2026-12-23): a loop's last frame is its first, and a passage starts on the frame it leaves.
 func _test_joins(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
-	for id: String in ["idle", "walk", "run"]:
+	for id: String in ["idle", "walk", "run", "sneak"]:
 		var loop: Animation = lib.get_animation(id)
 		var gap: float = _furthest(_joints(skeleton, loop, loop.length), _joints(skeleton, loop, 0.0))
 		_check(gap < 0.005, "%s %s: the loop closes (%.4f m)" % [figure, id, gap])
 	var idle: PackedVector3Array = _joints(skeleton, lib.get_animation("idle"), 90.0 / 24.0)
-	for id: String in ["crouch", "walk_start", "run_start"]:
+	for id: String in ["crouch", "walk_start", "run_start", "sneak_start"]:
 		var off: float = _furthest(_joints(skeleton, lib.get_animation(id), 0.0), idle)
 		_check(off < 0.04, "%s %s: it starts on the idle's frame 90 (%.4f m)" % [figure, id, off])
-	for id: String in ["walk_stop", "run_stop_l", "run_stop_r"]:
+	for id: String in ["walk_stop", "run_stop_l", "run_stop_r", "sneak_stop"]:
 		var stop: Animation = lib.get_animation(id)
 		var off: float = _furthest(_joints(skeleton, stop, stop.length), idle)
 		_check(off < 0.005, "%s %s: it ends there (%.4f m)" % [figure, id, off])
@@ -338,14 +338,18 @@ func _passage(lib: AnimationLibrary, id: String) -> Dictionary:
 ## One cell of a move, second by second (`StepPace`), for the Agent and the guards alike.
 func _test_pace(figure: String, lib: AnimationLibrary) -> void:
 	var pose := ActorPose.new()
-	pose.walk_start = _passage(lib, "walk_start")
-	pose.walk_stop = {"l": _passage(lib, "walk_stop")}
-	pose.dash_start = _passage(lib, "run_start")
-	pose.dash_stop = {"r": _passage(lib, "run_stop_r")}
-	for case: Array in [["one cell of a walk", false, 0.56, true, true, true], ["a walk's middle", false, 0.56, false, false, false], ["a run's first", true, 0.32, true, false, false],
-			["a run's last", true, 0.32, false, true, true], ["one cell of a run", true, 0.32, true, true, false]]:
-		pose.stop_side = ("r" if case[1] else "l") if case[5] else ""
-		var pace: StepPace = StepPace.cell(pose, case[1], case[2], StepPace.opening(pose, case[1], case[2]) if case[3] else {}, case[4])
+	pose.passages = {"walk": {"start": _passage(lib, "walk_start"), "rise": _passage(lib, "crouch_walk"), "stops": {"l": _passage(lib, "walk_stop")}},
+		"sneak": {"start": _passage(lib, "sneak_start"), "rise": _passage(lib, "crouch_sneak"), "stops": {"l": _passage(lib, "sneak_stop")}},
+		"run": {"start": _passage(lib, "run_start"), "rise": _passage(lib, "crouch_run"), "stops": {"r": _passage(lib, "run_stop_r")}}}
+	for case: Array in [["one cell of a walk", "walk", 0.56, true, true, true], ["a walk's middle", "walk", 0.56, false, false, false], ["one cell of a stealth walk", "sneak", 0.56, true, true, true],
+			["a stealth walk's middle", "sneak", 0.56, false, false, false], ["a stealth walk off his knee", "sneak", 0.56, true, false, false, "crouch"], ["a run's first", "run", 0.32, true, false, false],
+			["a run's last", "run", 0.32, false, true, true], ["one cell of a run", "run", 0.32, true, true, false]]:
+		pose.set_dash(case[1] == "run")
+		pose.stealth = case[1] == "sneak"
+		pose.set_posture_name(case[6] if case.size() > 6 else "standing")
+		pose.stop_side = String((pose.passages[case[1]]["stops"] as Dictionary).keys()[0]) if case[5] else ""
+		_check(pose.gait() == case[1], "%s, %s: his gait is the %s" % [figure, case[0], case[1]])
+		var pace: StepPace = StepPace.cell(pose, case[2], StepPace.opening(pose, case[2]) if case[3] else {}, case[4])
 		var back: float = 0.0
 		var most: float = 0.0
 		var n: int = ceili(pace.seconds * 240.0)

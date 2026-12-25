@@ -83,8 +83,11 @@ var shot_stance: String = "hip"
 ## MOVEMENT 2026-11-17 (Director): the weapon is out only to aim and fire; the actor sets this while it does something else (a move), and the
 ## figure puts the weapon away at once (no hold after a shot) and keeps it away (`ActorMesh3D.weapon_out()` says when it is gone).
 var stow_weapon: bool = false
-## The move in progress keeps the club at its grip in both hands (the way to a strike, Director 2026-12-23); every other move puts the weapon away.
+## The move in progress keeps the club at its grip in both hands (the way to a strike, Director 2026-12-23).
 var grip_moves: bool = false
+## The weapon is out but not up: a short one low in both hands, its muzzle at the floor (Director, 2026-12-25). It goes with him on a move and stays so after it, until he raises it (`set_grip`),
+## puts it away or kneels.
+var weapon_low: bool = false
 var room: Node = null
 
 signal throw_released
@@ -109,21 +112,15 @@ var _posture: String = "standing"
 var _facing_step: Vector2i = START_STEP
 var _walk_progress: float = -1.0
 var _dash: bool = false   ## the walk in progress is a dash (both AP spent on one move): the figure runs
-## The run's authored start, when the figure has one (`ActorMesh3D` fills it: {"fps", "dist": ground covered per frame, GU}); the actor's first step follows
-## it. `dash_rate` = how much faster than authored the start plays (the actor sets it so the start ends at the dash's own speed); 0 = no start this dash.
-var dash_start: Dictionary = {}
-## The same for a dash ordered while CROUCHED (rising into the run, `crouch_run`): `ActorMesh3D` fills it, the actor's first step follows it.
-var dash_rise: Dictionary = {}
-var walk_rise: Dictionary = {}   ## and for a plain walk (`crouch_walk`)
+var stealth: bool = false   ## and he keeps out of sight: a walk is the stealth walk (the Agent, 2026-12-25)
+## THE PASSAGES of every gait (`gait()`), {"start", "rise", "stops"}, those the figure has (`ActorMesh3D` fills them from its game set).
+## "start": {"fps", "dist": ground covered per frame, GU}, the authored start the actor's first step follows; "rise", the same for a move ordered while CROUCHED.
+## `dash_rate` = how much faster than authored it plays (the actor sets it so it ends at the move's own speed); 0 = no start this move.
+## "stops" (2026-11-14, one per foot; a walk's cycle is one GU, so it has one): {"l"|"r": {"fps", "dist"}}. The actor says how long the move is (`dash_len`, GU);
+## the mesh answers which foot it will strike on (`stop_side`, "" = no stop this move: too short) and evens the gait's stride so that contact falls where the
+## stop must start; the actor's last step then follows the stop and writes how far into it the body is (`stop_t`, clip seconds).
+var passages: Dictionary = {}
 var dash_rate: float = 0.0
-## The run's STOPS (2026-11-14, one per foot; `ActorMesh3D` fills `dash_stop`: {"l"|"r": {"fps", "dist": ground per frame, GU}}). The actor says how long the
-## dash is (`dash_len`, GU); the mesh answers which foot it will strike on (`stop_side`, "" = no stop this dash: too short) and evens the run's stride so
-## that contact falls where the stop must start; the actor's last step then follows the stop and writes how far into it the body is (`stop_t`, clip seconds).
-var dash_stop: Dictionary = {}
-## The walk's passages (2026-11-14): the same shapes for a walk (`walk_start`, `walk_stop`: {"l": ...}; a walk cycle is one GU, so one stop). `dash_len`
-## and `dash_rate` serve the move in progress, a dash or a walk (`dash_len` = the move's length, GU).
-var walk_start: Dictionary = {}
-var walk_stop: Dictionary = {}
 var dash_len: float = 0.0
 var stop_side: String = ""
 var stop_t: float = -1.0
@@ -228,6 +225,8 @@ func set_grip(id: String) -> void:
 			% [id, grip if grip != "" else "lowered"])
 		return
 	grip = id
+	if grip == "_aimed":
+		weapon_low = false   ## up from there
 
 
 ## The long gun's shot stance (`SHOT_STANCES`: "hip" or "aimed"); an unknown one is refused loudly and the stance kept.
@@ -255,6 +254,7 @@ func set_weapon(id: String) -> bool:
 		_warn_once("weapon:" + id, "[ActorPose] the live rig has no grip for '%s' (held_as '%s') — the figure keeps the %s. Add its grip to p2_grip_spike.GRIPS and HELD, and re-run r3d_live_rig_export.py."
 			% [id, held, weapon])
 		return false
+	weapon_low = weapon_low and id == weapon_id   ## another one comes out of the coat
 	weapon = held
 	weapon_id = id
 	return true
@@ -275,6 +275,7 @@ func set_walk_phase(progress01: float) -> void:
 func stop_walking() -> void:
 	_walk_progress = -1.0
 	_dash = false
+	stealth = false
 	dash_rate = 0.0
 	dash_len = 0.0
 	stop_side = ""
@@ -284,6 +285,13 @@ func stop_walking() -> void:
 ## A dash is a move that spends both AP: the Tripo figure plays its `run` clip for it instead of the `walk`.
 func set_dash(on: bool) -> void:
 	_dash = on
+
+
+## How he covers the ground of the move in progress: "run", "sneak" (the stealth walk) or "walk".
+func gait() -> String:
+	if _dash:
+		return "run"
+	return "sneak" if stealth and passages.has("sneak") else "walk"
 
 
 ## Where the head is looking, as a GRID angle in degrees (0 = North, +90 = East: the guard's `vision_angle` convention).
@@ -365,8 +373,10 @@ func mesh_state() -> Dictionary:
 		"stance": shot_stance,
 		"stow": stow_weapon,
 		"grip_moves": grip_moves,
+		"weapon_low": weapon_low,
 		"walk": _walk_progress if _posture != "prone" else -1.0,
 		"dash": _dash,
+		"gait": gait(),
 		"dash_rate": dash_rate,
 		"dash_len": dash_len,
 		"stop_t": stop_t,

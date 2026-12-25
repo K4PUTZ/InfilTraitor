@@ -79,6 +79,9 @@ const CARRY_HOLDS: PackedStringArray = ["two_low", "two_high", "one_up", "one_do
 ## Where a pistol goes when no hand holds it (the Director, 2026-12-19): a holster on the belt or under the arm, or pushed into the trousers, front or back.
 ## Each place has two holds of its own, `reach_<place>` (the hand on the gun there; its file keeps the gun's `stow`, the place itself) and `lift_<place>` (just drawn).
 const STOW_PLACES: PackedStringArray = ["belt", "armpit", "front", "back"]
+## Both hands on a short weapon, its muzzle down, while the Agent moves (the Director, 2026-12-25): pose files `hold_pistol_<hold>.json` (`sneak_gait.gd`), one hold for the bent back of
+## the stealth walk and of the run, one for the straight back of the idle and the walk.
+const GUN_HOLDS: PackedStringArray = ["sneak", "low"]
 ## A foot that travels less than this between the two stops of a derived pose stays on the floor (the figure's units).
 const STEP_MIN_TRAVEL: float = 0.02
 ## THE DIRECTOR'S POSE FILE (2026-11-08): a pose posed BY HAND in Blender (`tools/persistent/pose_lab.py`) is `ASSETS/ANIMATIONS/poses/<figure>/<id>.json` and REPLACES the
@@ -134,7 +137,13 @@ const FOOTED_CLIPS: Dictionary = {
 	## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev)
 	"crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"},
 	"crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"},
+	## the stealth walk's, made from the walk's (`sneak_gait.gd`)
+	"sneak_start": {"next": "sneak"},
+	"sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90},
+	"crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"},
 }
+## Gaits made in code, a loop whose file says the ground a pass of it covers: the stealth walk (`sneak_gait.gd`, 2026-12-25), one stride.
+const GAIT_LOOPS: PackedStringArray = ["sneak"]
 
 static var _libraries: Dictionary = {}
 
@@ -708,6 +717,8 @@ static func footed_clip(figure: String, id: String, next_clip: Animation, prev_c
 	anim.set_meta(&"start_fps", fps)
 	anim.set_meta(&"start_handoff", handoff)
 	anim.set_meta(&"start_morphs", morphs)
+	if row.has("travel_m"):
+		anim.set_meta(TRAVEL_META, float(row["travel_m"]))
 	return anim
 
 
@@ -810,6 +821,11 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 			if turn == null:
 				return null
 			lib.add_animation(id, turn)
+	for id: String in GAIT_LOOPS:   ## before the passages that lead into them
+		var gait: Animation = loop_clip(figure, id)
+		if gait == null:
+			return null
+		lib.add_animation(id, gait)
 	for id: String in FOOTED_CLIPS:
 		if FileAccess.file_exists(CLIP_FILE % [figure, id]):
 			var spec: Dictionary = FOOTED_CLIPS[id]
@@ -856,6 +872,8 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 			var carry: String = "carry_%s_%s" % [wid, hold]
 			if FileAccess.file_exists(POSE_FILE % [figure, carry]):
 				timeline_ids.append(carry)
+	for hold: String in GUN_HOLDS:
+		timeline_ids.append("hold_pistol_" + hold)
 	for id: String in timeline_ids:
 		var pose: Animation = bank_pose(figure, id)
 		if pose == null:

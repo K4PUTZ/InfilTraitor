@@ -23,7 +23,7 @@
 ## (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel.
 ## THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip
 ## or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn),
-## a long gun crouched or prone, moving with a weapon.
+## a long gun crouched or prone, moving with a long gun. A SHORT one goes with the Agent low in both hands (2026-12-25, `LOW_KIND`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak").
 ## Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip
 ## transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
 class_name ActorMesh3D
@@ -276,7 +276,24 @@ const FAMILY_DRAWS := {
 	"pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH},
 	"shotgun": {"standing": AimSequenceRef.LONG_DRAW},
 }
-const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
+const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
+## A SHORT WEAPON LOW IN BOTH HANDS, its muzzle at the floor (Director, 2026-12-25): how the Agent walks and runs with it, and stands until he raises it or puts it away
+## (`ActorPose.weapon_low`). The body is the clip's; the arms are a hold's laid over it, as a guard's carry: `sneak` on a bent back (the stealth walk and the run), `low` upright. The gun leaves
+## the path of its draw at a stop that path rests at, the hand in the coat or the aim, and comes back to it at one (`ActorRaisePose3D`: from whatever the body is doing); the draw's layer is
+## off meanwhile. The run swings the trunk and the gun with it, so there the trunk is drawn toward its mean over the clip.
+const LOW_KIND := "pistol:standing"
+const LOW_HOLD := "hold_pistol_%s"
+const LOW_DOWN_S: float = 0.45
+const LOW_UP_S: float = 0.55
+const LOW_CHANGE_S: float = 0.3   ## from one hold to the other, as the back bends
+const LOW_STEADY: float = 0.6
+const LOW_STEADY_S: float = 0.2
+const STEADY_BONES: PackedStringArray = ["Spine", "Spine1", "Spine2", "Neck", "Head"]
+var _low: ActorCarryPoseRef = null       ## those arms (null: a guard, or a figure without the holds)
+var _low_t: float = 0.0                  ## 0 on the draw's path, 1 low in the hands
+var _low_ways: Array = []                ## [[the stop's weight on the draw's path, the layer from the hold to it], ...] ascending
+var _low_gun := Transform3D.IDENTITY     ## the gun's place in the hand there
+var _low_steady: ActorAimPoseRef = null
 var _aim_sets: Dictionary = {}      ## `_aim_key` -> the set, built when first asked for (`_aim_set`); {} = this figure has no such draw
 var _arms_built: bool = false        ## `_build_arms` has run: at load on the Agent, at its first weapon or throw on anyone else
 var _lib: AnimationLibrary = null    ## the figure's game set
@@ -299,6 +316,7 @@ var _walked: float = 0.0             ## ground covered while walking, world unit
 const GAIT_PASSAGES := {
 	"run": {"clip": "run", "start": "run_start", "stops": {"l": "run_stop_l", "r": "run_stop_r"}, "contacts": [[14.0, "r"], [21.0, "l"], [29.0, "r"], [36.0, "l"]]},
 	"walk": {"clip": "walk", "start": "walk_start", "stops": {"l": "walk_stop"}, "contacts": [[22.0, "l"], [50.0, "l"]]},
+	"sneak": {"clip": "sneak", "start": "sneak_start", "stops": {"l": "sneak_stop"}, "contacts": [[22.0, "l"]]},   ## the stealth walk (2026-12-25), one stride a pass
 }   ## contacts: the clip's footfalls, 24 fps frames (the run's 36 = its next loop's 6; the game walk is two cycles, 56 frames)
 const PHASE_K_RANGE := Vector2(0.7, 1.4)   ## how far the stride may be evened; past it the move has no stop
 var _gaits: Dictionary = {}          ## gait -> `_load_gait`'s row
@@ -440,12 +458,7 @@ func setup_actor(board: Node3D, source: ActorPose) -> bool:
 	_source = source
 	for gait: String in _gaits:
 		var row: Dictionary = _gaits[gait]
-		if not (row["start_dist"] as Dictionary).is_empty():
-			source.set("dash_start" if gait == "run" else "walk_start", row["start_dist"])
-		if not (row["rise"] as Dictionary).is_empty():
-			source.set("dash_rise" if gait == "run" else "walk_rise", (row["rise"] as Dictionary)["start_dist"])
-		if not (row["pose_stops"] as Dictionary).is_empty():
-			source.set("dash_stop" if gait == "run" else "walk_stop", row["pose_stops"])
+		source.passages[gait] = {"start": row["start_dist"], "rise": (row["rise"] as Dictionary).get("start_dist", {}), "stops": row["pose_stops"]}
 	if source.carry:
 		_build_carry(source.weapon_id)
 	_build_contact_shadow(source.get_parent())
@@ -521,8 +534,9 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	else:
 		push_warning("[ActorMesh3D] the %s game clips have no '%s': a dash walks" % [figure, TRIPO_RUN])
 	for gait: String in GAIT_PASSAGES:
-		var g_pass: float = _run_pass if gait == "run" else (_move_pass if move_clip == "walk" else 0.0)
-		if g_pass > 0.0:
+		var g_clip: String = GAIT_PASSAGES[gait]["clip"]
+		var g_pass: float = TripoFigureRef.travel_m(lib.get_animation(g_clip)) * _tripo_units if lib.has_animation(g_clip) else 0.0
+		if g_pass > 0.0 and (gait == "run" or move_clip == "walk"):
 			_gaits[gait] = _load_gait(lib, gait, g_pass)
 	_body.scale = Vector3.ONE * _tripo_units
 	add_child(_body)
@@ -615,6 +629,7 @@ func _load_gait(lib: AnimationLibrary, gait: String, g_pass: float) -> Dictionar
 func _build_arms() -> void:
 	_arms_built = true
 	_build_aim_layer()
+	_build_low()
 	_build_throw_layer()
 
 
@@ -914,6 +929,107 @@ func _build_aim_layer() -> void:
 	_coat_draw_shape = _coat.find_blend_shape_by_name(DRAW_COAT_SHAPE) if _coat != null else -1
 	if _coat != null and _coat_draw_shape < 0:
 		push_warning("[ActorMesh3D] the %s coat has no '%s' morph: it stays closed through the draw" % [_figure, DRAW_COAT_SHAPE])
+
+
+## The layers of a short weapon held low (`LOW_KIND`), under every draw's: the Agent's alone, who takes it out of a coat. Said when the game set lacks a hold: he puts it away to move.
+func _build_low() -> void:
+	if _aim == null or _carry != null or _sequence == null:
+		return
+	var poses: Dictionary = {}
+	for hold: String in TripoFigureRef.GUN_HOLDS:
+		var id: String = TripoFigureRef.POSE_PREFIX + LOW_HOLD % hold
+		if not _lib.has_animation(id):
+			push_warning("[ActorMesh3D] the %s game set has no '%s': he puts a short weapon away to move (sneak_gait.gd, then tripo_game_clips.gd)" % [_figure, id])
+			return
+		poses[hold] = _lib.get_animation(id)
+		_low_gun = TripoFigureRef.placement(((poses[hold] as Animation).get_meta("props", {}) as Dictionary)["pistol"])   ## the same in every hold
+	var layers: Array[SkeletonModifier3D] = []
+	if _run_pass > 0.0:
+		_low_steady = _path_layer([[1.0, _mean_pose(_lib.get_animation(TRIPO_RUN), STEADY_BONES), false]], "LOW_STEADY")
+		if _low_steady != null:
+			layers.append(_low_steady)
+	var arms: ActorCarryPoseRef = ActorCarryPoseRef.new()
+	if not arms.load_holds(_skeleton, poses, "%s/LOW" % _rig_key):
+		arms.free()
+		return
+	_add_arm_layer(arms)
+	layers.append(arms)
+	for stop: Array in _stops_of(_sequence, AimSequenceRef.PISTOL_DRAW):
+		if not bool(stop[2]):
+			var way: ActorAimPoseRef = _path_layer([[1.0, _with_the_idles(stop[1], poses["low"]), false]], "LOW_FROM_%.3f" % float(stop[0]), null, ActorRaisePoseRef.new())
+			if way == null:
+				return
+			_low_ways.append([float(stop[0]), way])
+			layers.append(way)
+	for layer: SkeletonModifier3D in layers:
+		_skeleton.move_child(layer, _aim.get_index())
+	_low = arms
+
+
+## `pose` with the bones `hold` keys and it does not (the fingers) as the idle's frame 90 has them, which is what shows under a draw there: they close on the gun, and let go of it, on the way.
+func _with_the_idles(pose: Animation, hold: Animation) -> Animation:
+	var whole := pose.duplicate() as Animation
+	var idle: Animation = _lib.get_animation(TRIPO_IDLE)
+	for track in range(hold.get_track_count()):
+		var path: NodePath = hold.track_get_path(track)
+		var from: int = idle.find_track(path, Animation.TYPE_ROTATION_3D)
+		if from >= 0 and whole.find_track(path, Animation.TYPE_ROTATION_3D) < 0:
+			var at: int = whole.add_track(Animation.TYPE_ROTATION_3D)
+			whole.track_set_path(at, path)
+			whole.rotation_track_insert_key(at, 0.0, idle.rotation_track_interpolate(from, IDLE_REFERENCE_FRAME / 24.0))
+	return whole
+
+
+## The bones `names` at their mean over `clip`, as a pose.
+func _mean_pose(clip: Animation, names: PackedStringArray) -> Animation:
+	var mean := Animation.new()
+	var bones: Array = Array(names).map(func(id: String) -> int: return TripoFigureRef.find_bone(_skeleton, id))
+	for track in range(clip.get_track_count()):
+		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D or not bones.has(_skeleton.find_bone(String(clip.track_get_path(track)).get_slice(":", 1))):
+			continue
+		var first: Quaternion = clip.rotation_track_interpolate(track, 0.0)
+		var sum := Vector4.ZERO
+		for f in range(roundi(clip.length * 24.0)):
+			var q: Quaternion = clip.rotation_track_interpolate(track, f / 24.0)
+			sum += Vector4(q.x, q.y, q.z, q.w) * (1.0 if q.dot(first) >= 0.0 else -1.0)
+		sum = sum.normalized()
+		var at: int = mean.add_track(Animation.TYPE_ROTATION_3D)
+		mean.track_set_path(at, clip.track_get_path(track))
+		mean.rotation_track_insert_key(at, 0.0, Quaternion(sum.x, sum.y, sum.z, sum.w))
+	return mean
+
+
+## The gun between its draw's path and low in both hands, where `low` asks for it; false when it is on the path, which waits otherwise at the stop it was left at. Down from the stop he is at,
+## up straight to the aim, away by way of the coat.
+func _update_low(low: bool, state: Dictionary, dt: float) -> bool:
+	if _low == null or (_low_t <= 0.0 and (not low or absf(_aim_t - _aim_target) > 1e-4)):
+		return false
+	if _low_t <= 0.0:
+		_low.hold = ""   ## his arms are the stop's still: the hold under them is simply taken
+	elif _low_t >= 1.0 and not low:
+		_aim_t = 1.0 if _aim_target > 0.0 else float(_low_ways[0][0])
+	_low_t = move_toward(_low_t, 1.0 if low else 0.0, dt / (LOW_DOWN_S if low else LOW_UP_S))
+	for way: Array in _low_ways:
+		way[1].weight = 1.0 - _low_t
+		way[1].active = _low_t > 0.0 and _low_t < 1.0 and is_equal_approx(float(way[0]), _aim_t)
+	var bent: bool = float(state["walk"]) >= 0.0 and String(state["gait"]) != "walk" and float(state["stop_t"]) < 0.0
+	_low.go_to("sneak" if bent else "low", LOW_CHANGE_S)
+	_low.active = _low_t > 0.0
+	if _low_steady != null:
+		_low_steady.weight = move_toward(_low_steady.weight, LOW_STEADY if bent and String(state["gait"]) == "run" and _start_t < 0.0 else 0.0, dt / LOW_STEADY_S)
+		_low_steady.active = _low_steady.weight > 0.0
+	return true
+
+
+## How far down from its stop the gun is, on the ease of the body's own way there.
+func _lowered() -> float:
+	return smoothstep(0.0, 1.0, _low_t)
+
+
+## The stop of the draw's path the gun goes low from: the nearest.
+func _low_gate() -> float:
+	var coat: float = _low_ways[0][0]
+	return 1.0 if _aim_t > (coat + 1.0) * 0.5 else coat
 
 
 ## The kick's layer: after the aim, before the head turn.
@@ -1301,7 +1417,7 @@ func _update_fx(dt: float) -> void:
 		if bool(_hook_handle.get("done", false)):
 			_hook_handle = {}
 			_fx_reload()
-	if _fx_spent and not _pistol.visible and _hook_handle.is_empty():
+	if _fx_spent and (not _pistol.visible or _low_t >= 1.0) and _hook_handle.is_empty():   ## and one he carries on with
 		_fx_reload()
 
 
@@ -1387,14 +1503,17 @@ func _update_aim(state: Dictionary) -> void:
 		_hold_model(weapon_id)   ## swapped only while the gun is out of sight (in the coat)
 		_hold_attachment(String(state.get("attachment", "")))
 	var stow: bool = bool(state.get("stow", false))   ## the actor is about to do something else: the gun goes away now (`ActorPose.stow_weapon`)
-	if stow:
+	if stow or bool(state["weapon_low"]):
 		_shot_hold = 0.0
 	var want: bool = not stow and stands_ready and _armed and (String(state["grip"]) == "_aimed" or _shot_hold > 0.0)
+	var low: bool = _low != null and bool(state["weapon_low"]) and not want and not stow and _armed and not _throwing() and kind == LOW_KIND and kind == _aim_kind
 	_stance = String(state.get("stance", "aimed"))
 	_wanted = want
 	_aim_target = 0.0
 	if want:
 		_aim_target = _aim_hip_w if _stance == "hip" else 1.0
+	elif low:
+		_aim_target = _aim_t if _low_t > 0.0 else _low_gate()
 	if _aim.released and _aim_target < 1.0:
 		_aim.take_last_from(_skeleton)   ## the way back starts from where the idle loop left the body
 		_aim.released = false
@@ -1403,10 +1522,10 @@ func _update_aim(state: Dictionary) -> void:
 	_hold_clip = ""
 	if wdef != null and wdef.idle != "" and _player != null and _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, wdef.idle]):
 		_hold_clip = wdef.idle
-	if not turning:
+	if not turning and not _update_low(low, state, dt):
 		_aim_t = move_toward(_aim_t, _aim_target, dt / (_raise_s if _aim_target > _aim_t else _lower_s))
 	_aim.weight = _aim_t
-	_aim.active = _aim_t > 0.0
+	_aim.active = _aim_t > 0.0 and _low_t <= 0.0
 	_update_grip_arms(in_hand and (float(state["walk"]) >= 0.0 or turning), dt)
 	if _recoil != null:
 		_recoil.active = _recoil.busy()
@@ -1419,13 +1538,15 @@ func _update_aim(state: Dictionary) -> void:
 		## at the linear weight the gun showed out of the coat before the hand reached it and hung under the hands after they had closed)
 		var here: Dictionary = _sequence.at(_aim.eased_weight(_aim_t))
 		if _coat_draw_shape >= 0:
-			_set_coat_shape(_coat_draw_shape, float(here["coat"]))
+			_set_coat_shape(_coat_draw_shape, float(here["coat"]) * (1.0 - _lowered()))
 		var morphs: Dictionary = here["morphs"]
 		for morph: String in _aim_morphs:
 			_set_coat_shape(int(_aim_morphs[morph]), float(morphs.get(morph, 0.0)))
 		if _pistol != null:
 			var placed: Transform3D = here["gun"]
-			_pistol.visible = bool(here["visible"])
+			if _low_t > 0.0:
+				placed = placed.interpolate_with(_low_gun, _lowered())
+			_pistol.visible = bool(here["visible"]) or _low_t > 0.0
 			_pistol_holder.transform = placed * _gun_kick(placed.basis.get_scale().x)
 		_update_launch_pitch(state, want)
 		return
@@ -1505,21 +1626,31 @@ func _draw_trail() -> void:
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): whether the
-## held weapon is still out: raised, held after a shot, or on its way back into the coat. The agent's move waits for false (`Agent._weapon_away`).
+## held weapon is still out: raised, held after a shot, or on its way back into the coat. What does not go with him waits for false (`may_set_off`).
 func weapon_out() -> bool:
 	return _aim != null and (_aim_t > 0.0 or _shot_hold > 0.0)
 
 
+## What he has out, or is bringing out, can go with him low in both hands: a short weapon, standing.
+func goes_low() -> bool:
+	return _low != null and _source.is_standing() and _aim_key(_source.weapon, "standing") == LOW_KIND and (_source.weapon_low or _asked_to_draw())
+
+
+## He may set off: what he had out is back in the coat, or low in his hands when it goes with him (`ActorPose.weapon_low`).
+func may_set_off() -> bool:
+	return _low_t >= 1.0 if _source.weapon_low else not weapon_out()
+
+
 ## The weapon is out, at the end of its draw.
 func weapon_drawn() -> bool:
-	return _aim != null and _aim_target >= 1.0 and _aim_t >= 1.0
+	return _aim != null and _aim_target >= 1.0 and _aim_t >= 1.0 and _low_t <= 0.0
 
 
 ## MOVEMENT §11.6 step 3: whether the held weapon is at the stance its shot is fired from (the long gun's hip, or the end of its draw), so the shot
 ## waits for it (`AgentShotController`). True when the figure is not drawing anything (no aim layer, a row with no model, a posture with no draw):
 ## there is nothing to wait for.
 func weapon_at_stance() -> bool:
-	return _aim == null or (absf(_aim_t - _aim_target) <= 1e-4 if _aim_target > 0.0 else not _asked_to_draw())
+	return _aim == null or (absf(_aim_t - _aim_target) <= 1e-4 and _low_t <= 0.0 if _aim_target > 0.0 else not _asked_to_draw())
 
 
 ## A weapon he has a draw for has been asked of him: it is out, on its way, or has yet to begin (a turn on the spot or a throw's arm is over first).
@@ -1532,7 +1663,7 @@ func _asked_to_draw() -> bool:
 func arms_busy() -> bool:
 	if _throw != null and (_throwing() or _source.is_throwing()):
 		return _throw_phase != "raise" or _throw_w < _throw_seq.marker_weight("cocked", 0.32) - 1e-4
-	return _aim != null and (absf(_aim_t - _aim_target) > 1e-4 or (_aim_target <= 0.0 and _asked_to_draw()))
+	return _aim != null and (absf(_aim_t - _aim_target) > 1e-4 or (_aim_target <= 0.0 and _asked_to_draw()) or _low_t != (1.0 if _source.weapon_low else 0.0))
 
 
 ## The clip that takes him `quarters` round on his feet (`ActorPose.quarters_to`), "" when this figure has none. With a grenade ready he goes half way round
@@ -1734,7 +1865,7 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 	_aim_yaw += clampf((want - _aim_yaw) * minf(AIM_TRUNK_RATE * dt, 1.0), -AIM_TRUNK_RAD_S * dt, AIM_TRUNK_RAD_S * dt)
 	if absf(want - _aim_yaw) < 1e-3:
 		_aim_yaw = want
-	var holds: bool = _throw_w > 0.0 or (_aim_t > 0.0 and not _aim.released)
+	var holds: bool = _throw_w > 0.0 or (_aim_t > 0.0 and _low_t <= 0.0 and not _aim.released)   ## low, the stance is the clip's own
 	_stance_turn.clip = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, state["turn_clip"]]) if turning and holds else null
 	_stance_turn.t = state["turn_t"]
 	_stance_turn.aim = _aim_yaw
@@ -1799,16 +1930,18 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		return
 	if _show_turn(state):
 		return
-	var dash: bool = walking and _run_pass > 0.0 and bool(state.get("dash", false))
+	var gait: String = String(state["gait"]) if walking else ""
+	if gait == "run" and _run_pass <= 0.0:
+		gait = "walk"
 	if walking and not is_nan(_last_ground.x):
 		_walked += ground.distance_to(_last_ground) * (_phase_k if _start_t < 0.0 else 1.0)
 	_last_ground = ground
 	## A move from standing opens on its gait's authored start; it hands over to the gait's clip on the start's last frame, its phase set to that frame.
 	if walking and not _was_walking:
-		_gait = _gait_row(dash, float(state.get("dash_rate", 0.0)))
+		_gait = _gait_row(gait, float(state.get("dash_rate", 0.0)))
 		_walked = 0.0
 		_start_t = 0.0 if not _gait.is_empty() and float(_gait["start_len"]) > 0.0 and float(state.get("dash_rate", 0.0)) > 0.0 else -1.0
-		_plan_stop(float(state.get("dash_len", 0.0)), _start_t >= 0.0, dash)
+		_plan_stop(float(state.get("dash_len", 0.0)), _start_t >= 0.0, gait)
 		var at_rest: bool = _action == "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE] and absf(_idle_t - IDLE_REFERENCE_FRAME / 24.0) < 0.1
 		if _start_t < 0.0 or not (at_rest or _rising()):
 			_take_over()   ## the start is authored on the idle's frame 90: out of any other moment of it, an idle act, half a kneel, or with no start at all
@@ -1849,7 +1982,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	elif _crouch_t >= 0.0:
 		_crouch_t = -1.0   ## the move opens on its rise when fully crouched, over the half kneel otherwise
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0
-	_update_run_coat(dash, walking, stop_t)
+	_update_run_coat(gait == "run", walking, stop_t)
 	if _crouch_t >= 0.0:
 		var crouch_clip: String = "%s/%s" % [TripoFigureRef.LIBRARY_NAME, CROUCH_CLIP]
 		if crouch_clip != _action:
@@ -1860,7 +1993,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		if _blend_t < 1.0:
 			_apply_blend()
 		return
-	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else (TRIPO_RUN if dash else _tripo_move))
+	var move_name: String = String(_gait["stop_clips"][_stop_side]) if stop_t >= 0.0 else (String(_gait["start_clip"]) if _start_t >= 0.0 else String(_gait.get("clip", _tripo_move)))
 	if walking:
 		_idle_variant_live = false
 		if not _taken:
@@ -1882,7 +2015,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	elif walking and _start_t >= 0.0:
 		t = minf(_start_t, length)
 	elif walking:
-		var pass_m: float = _run_pass if dash else _move_pass
+		var pass_m: float = float(_gait.get("pass", _move_pass))
 		if pass_m > 0.0:
 			t = fposmod(_walked / pass_m, 1.0) * length
 	else:
@@ -1913,9 +2046,10 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			length = _player.current_animation_length
 		if layered:
 			_idle_variant_live = false
-			if not _idle_cut and _carry == null:   ## a carried pistol goes up from any frame (`ActorRaisePose3D`): the idle only waits there
-				_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)
-			_idle_cut = true
+			if _low_t <= 0.0:   ## a pistol he carries, or has low, goes up from any frame (`ActorRaisePose3D`): the idle only waits there, and is cut once the body is the pose's
+				if not _idle_cut and _carry == null:
+					_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)
+				_idle_cut = true
 		else:
 			_idle_cut = false
 			if not _idle_phased:
@@ -1970,9 +2104,9 @@ func _show_turn(state: Dictionary) -> bool:
 	return true
 
 
-## Whether an arm layer (the aim, the throw) has the standing body, or is about to: they all start from the idle's frame 90.
+## Whether an arm layer (the aim, the throw) has the standing body, or is about to: they all start from the idle's frame 90. A gun held low leaves it to the idle.
 func _pose_layer_up(state: Dictionary) -> bool:
-	return _aim_t > 0.0 or _throwing() or String(state["throw"]) != "" \
+	return (_aim_t > 0.0 and _low_t < 1.0) or _throwing() or String(state["throw"]) != "" \
 		or (_armed and String(state["grip"]) == "_aimed" and String(state["posture"]) == "standing" and not _aim_set(_aim_key(String(state["weapon"]), "standing")).is_empty())
 
 
@@ -2195,8 +2329,8 @@ func _update_impact() -> void:
 
 
 ## The row a move opens on: its gait's, the start replaced by the rise when he is fully crouched.
-func _gait_row(dash: bool, rate: float) -> Dictionary:
-	var row: Dictionary = _gaits.get("run" if dash else "walk", {})
+func _gait_row(gait: String, rate: float) -> Dictionary:
+	var row: Dictionary = _gaits.get(gait, {})
 	if not row.is_empty() and not (row["rise"] as Dictionary).is_empty() and fully_crouched() and rate > 0.0:
 		row = row.duplicate()
 		row.merge(row["rise"], true)
@@ -2214,20 +2348,20 @@ func _rising() -> bool:
 
 ## The foot a move of `length` GU ordered now would stop on ("" = no stop: too short), for the actor to pace its last cell; the mesh plans the same on the move's
 ## first frame (`_plan_stop`).
-func stop_side_for(length: float, dash: bool) -> String:
-	var row: Dictionary = _gait_row(dash, _source.dash_rate)
+func stop_side_for(length: float) -> String:
+	var row: Dictionary = _gait_row(_source.gait(), _source.dash_rate)
 	return "" if row.is_empty() else String(_stop_for(row, length, float(row["start_len"]) > 0.0 and _source.dash_rate > 0.0)[0])
 
 
 ## Which stop this move ends on, and how much its gait's stride is evened for it (see `GAIT_PASSAGES`).
-func _plan_stop(length: float, started: bool, dash: bool) -> void:
+func _plan_stop(length: float, started: bool, gait: String) -> void:
 	var plan: Array = _stop_for(_gait, length, started)
 	_stop_side = plan[0]
 	_phase_k = plan[1]
 	if _source != null:
 		_source.stop_side = _stop_side
 	if _source == null or _source.frame_family == "":   ## the Agent's: a round of guards would fill the log
-		print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_figure, "dash" if dash else "walk", length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
+		print_debug("[RUN-PASSAGE] %s %s of %.0f GU: stop on the %s foot, stride x%.3f" % [_figure, gait, length, {"l": "left", "r": "right"}.get(_stop_side, "(none)"), _phase_k])
 
 
 ## [the foot, the stride's factor] for a move of `length` GU on the gait `row`; `started`: it opens on the authored start (whose ground and handoff phase come
@@ -2294,7 +2428,7 @@ func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
 		elif key == WALK_COAT_KEY and walking and not dash:
 			v = 1.0
 		elif key == IDLE_COAT_KEY and not walking:
-			v = 1.0 - _aim_t   ## a throw's timeline takes it over while it plays (`_update_throw`)
+			v = 1.0 - _aim_t * (1.0 - _lowered())   ## a throw's timeline takes it over while it plays (`_update_throw`)
 		_set_coat_shape(int(_coat_keys[key]), v)
 
 

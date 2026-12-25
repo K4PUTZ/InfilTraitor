@@ -93,7 +93,8 @@ var _active_guard_index: int = -1
 ##    another enemy clicked becomes the target. No hit chance is shown until GAMEPLAY-01 gives its formula (the Director, the same day).
 ## 3. the shot, from the hip or from the shoulder (`fire_at_active`).
 ## 4. the weapon STAYS where it fired, the body facing the target, until the agent walks (`Agent.move_along_path`) or another item is chosen
-##    (`choose_weapon`, the grenade): `put_away`. A cancel at stage 1 or 2 leaves it out too.
+##    (`choose_weapon`, the grenade): `put_away`. A cancel at stage 1 or 2 leaves it out too. A short weapon is not put away by a walk: it goes with him low in
+##    both hands (2026-12-25), and choosing it, or an enemy, raises it again.
 ## Each choice has its answer (Director, 2026-12-24): the WEAPON chosen comes out, whenever that is (another one in his hands goes back first), and the enemy
 ## marked stays marked through the change; the ENEMY chosen turns him; the ACTION waits for both, so two quick clicks cost him the whole of it.
 ## With the weapon out, a click on an enemy goes straight to stage 2 at the stance it is held in; choosing the same weapon again opens its stage 1
@@ -195,7 +196,8 @@ var _choice: int = 0
 
 
 ## Stage 4's end: the weapon goes back into the coat (its draw played backwards) and he looks ahead again, the way he has turned. Called when another
-## item is chosen (`choose_weapon`, the grenade) and by the scenario's `shot_cancel`; a move does the same itself (`Agent.move_along_path`).
+## item is chosen (`choose_weapon`, the grenade) and by the scenario's `shot_cancel`; a move does the same itself (`Agent.move_along_path`), but for a short
+## weapon, which goes with him low in both hands.
 func put_away() -> void:
 	_close_flow_menu()
 	cancel_active()
@@ -206,6 +208,7 @@ func put_away() -> void:
 		return
 	agent.set_grip(GRIP_LOWERED)
 	if agent.pose != null:
+		agent.pose.weapon_low = false
 		agent.pose.shot_aim_dir = Vector2.ZERO
 
 

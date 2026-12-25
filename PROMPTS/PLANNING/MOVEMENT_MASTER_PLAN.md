@@ -1,6 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-25 — THE STEALTH WALK, with a short weapon low in both hands or with his hands empty (both Agents, in the game).** The Director: *"só armas
+> curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada."* The rules are `DESIGN` §8.11,
+> what was made is §11.6 step 10. Next: the long gun at his hip while he moves in a fight. Record: `PROMPTS/RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md`.
+>
 > ⏭️ **2026-12-24 — the Agent turns on his feet as the player CHOOSES (a cell, an enemy, where a grenade lands), with whatever he holds up held up (Director:
 > *"o giro dispara conforme ele for selecionando o que vai fazer"*; the rules are `DESIGN` §8.10).** The quarter and the half turn of 2026-12-22/23, under any
 > stance: `ActorTurnStance3D`. Next: the guards' rounds and their aim, which still go round in place. Record:
@@ -456,8 +460,8 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 
 | Situation | Need | Have (BY NAME) | Combine | Missing | Priority |
 |---|---|---|---|---|---|
-| Sneak walk, no weapon out (M1) | loop | **S1** | loop cut; head scan as an additive (§5.6) if S1 has none | — if S1 is hunched enough | P0 |
-| Sneak, pistol down two hands (M1, brief §6.5 item 5) | loop | **S3** (walk), **S2** (run) | S2 / S3 upper body over S1's legs gives "sneak + weapon" at every tempo (§5.6) | — | P0 |
+| Sneak walk, no weapon out (M1) | loop | **S1** | one stride of S1's legs and back, its feet pinned to the floor, the arms of our own walk; a start, a stop and the rise from the knee (2026-12-25, §11.6 step 10) | — | done |
+| Sneak, pistol down two hands (M1, brief §6.5 item 5) | loop | the same walk; the run is the game's | a hold of the arms laid over them (2026-12-25, §11.6 step 10); S2 and S3 are not used | — | done |
 | Look around while standing (M1 scanning) | additive / loop | `look_around` | head / neck-only mask as an additive on any idle or move | — | P1 |
 | Crouch, no wall (M4: one knee, hand on the fingertips) | enter / loop / exit | — | — | the M4 pose as a hold + down / up | P1 |
 | Crouched move | loop | — | — | a crouch walk (half cover's transit, §8.2) | P1 |
@@ -856,16 +860,16 @@ forward, **M1** throws with one hand (the throwing axe too, `ITEMS` §2.3). Afte
 | **B4** | Crouched beside cover (`DESIGN` §8.2's half cover, behind a low object) | to make | from the kneel: in, hold, out; the RISE OVER the top and back |
 | **B5** | Standing at a corner (M3) | to make | in, hold, out; the lean around the corner |
 | **B6** | Crouched at a corner | to make | the same, from the kneel |
-| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | **PLANNED, later** (Director, 2026-11-17: §11.6 step 10) | gaits of its own, at least a stealth run with the weapon; NOT the gun fixed in the hand of today's walk and run (tried and rejected the same day). Until then the convention of §11.6 step 10: the weapon goes away before any move. **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
+| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | ✅ the short weapons (2026-12-25, §11.6 step 10); the long guns at the hip in a fight: to make | NOT the gun fixed in the hand of today's walk and run (tried and rejected, 2026-11-17): both arms are held at the gun and only the legs are the gait's. Any other weapon goes away before a move (`DESIGN` §8.11). **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
 | **B8** | Prone | **SUSPENDED** (§11.1) | — |
 
 What lies where:
 
 | | B1 standing | B2 the kneel | B3-B6 cover | B7 moving |
 |---|---|---|---|---|
-| **H1** pistol family | ✅ | ✅ | the lean out, under B1's / B2's arms | later (step 10) |
-| **H2** compact | as H3 (2026-12-02) | as H3 | as H1 | later (step 10) |
-| **H3** long gun | to make | to make (the kneel already has the left forearm over the left knee: one move from the braced rifle kneel, the elbow on the knee) | as H1 | later (step 10) |
+| **H1** pistol family | ✅ | ✅ | the lean out, under B1's / B2's arms | ✅ low in both hands (step 10) |
+| **H2** compact | as H3 (2026-12-02) | as H3 | as H1 | as H3 |
+| **H3** long gun | to make | to make (the kneel already has the left forearm over the left knee: one move from the braced rifle kneel, the elbow on the knee) | as H1 | in a fight, at the hip: to make; else put away (step 10) |
 | **H4** throw | ✅ overhand; the bowl to make | overhand to make | later, with the cover (the study's step-out and sidearm) | — |
 | **H5** placed | to make | to make | — | — |
 | **H6** hand device | to make | to make | free (one hand) | — |
@@ -1396,7 +1400,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
 7. **The throws left:** from the kneel; the bowl (standing).
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
 9. **H8, the paired takedowns** (credits; §4.1's ranking).
-10. **Moving with a weapon in the hands (B7), PLANNED (Director, 2026-11-17).** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
+10. **Moving with a weapon in the hands (B7): the SHORT weapons BUILT 2026-12-25, the long guns next.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
     com a arma em modo stealth. Claramente não vale a pena tentar só atachar a arma. Vamos deixar planejado em MOVEMENT pra fazer
     movimentação segurando armas."*
     - **What was tried (2026-11-17):** the pistol fixed in the right hand at the aim's placement while today's walk and run played as they
@@ -1410,10 +1414,24 @@ Each step lands on both figures before the next; a step with a look ends in a ca
     - **The convention until then (Director, 2026-11-17):** *"o agente saca, atira e guarda automaticamente antes de
       andar/correr/fazer outra coisa"*. The weapon is out only to aim and to fire. **BUILT the same day:** a move ordered while the
       figure still shows a weapon (held after a shot, or on its way back into the coat) waits until it is put away, the hold after
-      the shot cut short (`Agent._weapon_away`, `ActorPose.stow_weapon`, `ActorMesh3D.weapon_out`); a kneel or a rise ordered with the
+      the shot cut short (`Agent._weapon_settled`, `ActorPose.stow_weapon`, `ActorMesh3D.weapon_out`); a kneel or a rise ordered with the
       other posture's gun still up waits for it too, and the new posture draws again if the aim is still held. The throw already
       waited for the pistol (2026-11-12). The cost: a move ordered right after a shot leaves once the holster has played (the draw
       timeline backwards: up to 0.92 s, its 22 frames at 24 fps, the same on both figures standing and crouched). Takes `holster_walk`, `holster_run`, `holster_crouch` (PLAYGROUND), both figures.
+    - **BUILT 2026-12-25, both figures (`DESIGN` §8.11 has the rules).** The Director's picture of it: both hands on the gun and its muzzle to the floor while he runs or
+      walks, his back bent, his head sunk between his shoulders so that there is less of him to hit, the arms not swinging; and a second one with nothing in his hands,
+      where the arms have to look natural.
+      - **The walk is ours, made by `godot/scripts/tools/sneak_gait.gd`** (its header has how): one stride of S1 for the legs and the back, turned to the way he goes, every
+        planted foot pinned to the floor; the start, the stop and the rise from the knee are the walk's own (the Director's timelines) bent into it. Files:
+        `sequences/<fig>/{sneak,sneak_start,sneak_stop,crouch_sneak}.json`. There is no `.blend` of them; one he poses gets `"hand": true` and is never written over.
+      - **The hold is a pose of the two arms over whatever he does,** as the guards' carries are: `poses/<fig>/hold_pistol_sneak.json` on the bent back of the stealth walk
+        and of the run, `hold_pistol_low.json` on a straight one. The wrists were searched for (the first try had the right one folded 120 degrees: *"os pulsos
+        parecem torcidos"*); they are 14 to 37 degrees off the forearm's line now, and the Director took them as they are.
+      - **In the game:** `ActorPose.stealth` picks the gait (`ActorPose.gait()`), `ActorPose.weapon_low` brings the gun down and keeps it there (`ActorMesh3D._update_low`);
+        `Agent.move_along_path` sets both, and leaves when the gun is down (`ActorMesh3D.may_set_off`). `SelectionController._sneaks` says when: provisional.
+      - **It takes his time as the walk does** (0.56 s a GU, D61): no pace of its own was asked for.
+      - Checked by `weapon_low_selftest` (the real move, the real figure) and `tripo_figure_selftest`; takes `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`,
+        `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk` (PLAYGROUND).
     - **Not for the enemies (Director, 2026-12-19):** *"A corrida furtiva não vai ser usada pelos inimigos, somente em casos específicos (o
       nemesis da máscara), porque eles não vão estar se escondendo."* S2 and S3 are the Agent's and the masked assassin's (`DESIGN` §2.2).
 

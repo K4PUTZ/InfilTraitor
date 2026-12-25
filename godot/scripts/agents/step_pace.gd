@@ -1,5 +1,5 @@
-## StepPace — how an actor covers one GU of a move, second by second: the figure's authored START on the move's first cell (`ActorPose.walk_start`, `dash_start`, or
-## the rise from the crouch), its authored STOP on the last (`walk_stop`, `dash_stop`), an even pace in between. One for the Agent and the guards
+## StepPace — how an actor covers one GU of a move, second by second: the authored START of its gait on the move's first cell (`ActorPose.passages`; from the crouch, the
+## rise), its authored STOP on the last, an even pace in between. One for the Agent and the guards
 ## (2026-12-23: until then a guard set off and halted in one frame).
 ##
 ## The passages are ground covered per frame with the planted foot still, so the actor follows them instead of a constant speed; each is played at the rate
@@ -15,12 +15,13 @@ var _stop_from: float = INF    ## seconds into the cell
 
 
 ## The start `pose` would open a move with at `step_s` a cell, {} = none (none authored, or longer than one GU). Tells the pose the rate it plays at (`dash_rate`).
-static func opening(pose: ActorPose, dash: bool, step_s: float) -> Dictionary:
+static func opening(pose: ActorPose, step_s: float) -> Dictionary:
 	if pose == null:
 		return {}
-	var start: Dictionary = pose.dash_start if dash else pose.walk_start
+	var passages: Dictionary = pose.passages.get(pose.gait(), {})
+	var start: Dictionary = passages.get("start", {})
 	if pose.is_crouched() and (pose.figure() == null or pose.figure().fully_crouched()):
-		var rise: Dictionary = pose.dash_rise if dash else pose.walk_rise
+		var rise: Dictionary = passages.get("rise", {})
 		if not rise.is_empty():
 			start = rise   ## a move from the crouch rises into the gait (`ActorMesh3D` makes the same choice)
 	if start.is_empty():
@@ -29,7 +30,7 @@ static func opening(pose: ActorPose, dash: bool, step_s: float) -> Dictionary:
 	var fps: float = float(start["fps"])
 	var n: int = dist.size()
 	if n < 2 or dist[n - 1] >= 1.0:
-		push_warning("[StepPace] the %s's start covers %.2f GU: not used (it must end inside the first GU)" % ["run" if dash else "walk", dist[n - 1] if n > 0 else 0.0])
+		push_warning("[StepPace] the %s's start covers %.2f GU: not used (it must end inside the first GU)" % [pose.gait(), dist[n - 1] if n > 0 else 0.0])
 		return {}
 	var v_top: float = 0.0   ## GU a second, authored. The fastest, not the last: the male's rise into the run slows on its last frame, and played at 3.4 times its pace for it
 	for i in range(1, n):
@@ -40,12 +41,12 @@ static func opening(pose: ActorPose, dash: bool, step_s: float) -> Dictionary:
 
 
 ## One cell at `step_s`, opening on `start` ({} = already on the move, or no start) and, when `last`, ending on the stop the figure chose (`ActorPose.stop_side`).
-static func cell(pose: ActorPose, dash: bool, step_s: float, start: Dictionary, last: bool) -> StepPace:
+static func cell(pose: ActorPose, step_s: float, start: Dictionary, last: bool) -> StepPace:
 	var pace := StepPace.new()
 	pace._step_s = step_s
 	pace._start = start
 	var before: float = float(start.get("ground", 0.0))
-	var stops: Dictionary = {} if pose == null else (pose.dash_stop if dash else pose.walk_stop)
+	var stops: Dictionary = {} if pose == null else (pose.passages.get(pose.gait(), {}) as Dictionary).get("stops", {})
 	if last and pose != null and stops.has(pose.stop_side):
 		var row: Dictionary = stops[pose.stop_side]
 		var dist: PackedFloat32Array = row["dist"]

@@ -1441,7 +1441,7 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
   in place, as before.
 - An enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
 
-### 8.11 Moving with a weapon — `PARTIAL` *(Director, 2026-12-25)*
+### 8.11 Moving with a weapon — `BUILT` *(Director, 2026-12-25)*
 
 *"Só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada. A arma longa em combate fica no
 HIP, sim. A furtividade já não existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."*
@@ -1450,11 +1450,12 @@ HIP, sim. A furtividade já não existe. Os inimigos vão se locomover dessa for
 |---|---|---|
 | Nothing | the stealth walk: his back bent, his head down between his shoulders, his arms free | the upright walk |
 | A SHORT weapon (the pistol family) | the stealth walk with it low in both hands, the muzzle to the floor | the upright walk, held the same way |
-| A LONG gun | it goes back into the coat first, then he moves empty-handed | it stays at his hip, as the enemies carry theirs (NOT BUILT: until then it goes back first here too) |
+| A LONG gun | it goes back into the coat first, then he moves empty-handed | it stays at his hip, the barrel where he goes, as the enemies carry theirs |
 | A club | it goes back first, except on the way to a strike (§8.9) | the same |
 
-- **He runs with a short weapon too,** held the same way.
-- After the move a short weapon is still low in his hands, and goes up from there when it is asked for. Kneeling, a grenade or another weapon put it away, as before.
+- **He runs with what he carries too,** held the same way. A gun at the eye comes down before his first step.
+- After the move the weapon is still where he carried it, and goes up from there when it is asked for. Kneeling, a grenade or another weapon put it away, as before; so does
+  the first move after the fight, a long gun.
 - **WHEN he sneaks is not ruled.** Built: on every walk ordered while no guard is in combat (one place decides, `SelectionController._sneaks`). Claude's proposal: his
   dress decides, so that he walks upright in a uniform (§18).
 - It is only how he looks: what the guards see and hear of him is the same in either walk (§4, §5).

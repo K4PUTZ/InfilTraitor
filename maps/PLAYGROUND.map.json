@@ -1482,6 +1482,44 @@
           "note": "MOVEMENT (2026-12-25): a guard is after him, so there is no stealth left: the upright walk, the pistol low in both hands"
         },
         {
+          "id": "agent_combat_walk_long",
+          "profile": "engine",
+          "rail": "walk_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,14",
+            "guard_face 5 180",
+            "guard_state 5 chase",
+            "draw shotgun",
+            "wait 2.6",
+            "walk @agent_walk_south",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 480,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): a guard after him, a long gun out: it stays at his hip as he walks, the barrel where he goes"
+        },
+        {
+          "id": "agent_combat_run_long",
+          "profile": "engine",
+          "rail": "run_lane_front_rail",
+          "steps": [
+            "place_guard 5 27,19",
+            "guard_face 5 180",
+            "guard_state 5 chase",
+            "draw shotgun",
+            "wait 2.0",
+            "walk @agent_dash_far",
+            "wait 3.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 480,
+          "seed": 1,
+          "note": "MOVEMENT (2026-12-25): the same with both AP on the move: he runs with the long gun at his hip"
+        },
+        {
           "id": "agent_turn",
           "profile": "engine",
           "rail": "agent_walk_rail",

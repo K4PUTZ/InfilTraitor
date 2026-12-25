@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**380 scripts · 111606 lines total** (under `godot/scripts/`)
+**380 scripts · 111705 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -737,11 +737,11 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2576 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2636 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
-> ActorMesh3D — an actor as a live skinned mesh on the 3D board (RENDER3D R3D-ACTORS, `ACTOR` D64). THE MESH SHOWS, `ActorPose` DECIDES (step 3, the bridge). The contract the retired `ActorBillboard3D` kept: the sprite still owns every decision — facing (D44's four, D47's snap at the GU boundary), posture, grip, weapon, the walk's progress, the throw and the head's grid angle — and this node reads them each frame through `ActorPose.mesh_state()` and turns them into a yaw, an action and a time. Nothing in the actor's logic knows which of the two draws it. A clip is never PLAYED: it is SEEKED, so the walk stays locked to the ground covered and the throw to the pose's own clock, which is what fires `throw_released`. LIT the board's way (`actor_mesh3d.gdshader`: no Godot light, one cell-plane fetch; Moto: 9 walking rigs +1.0 ms), its materials kept in sync by `Board3DLive.register_prop_light_material()` exactly as a prop's are. PLACED in BASE world coordinates: the feet are the sprite's 2D position through `Board3DLive.ground_point()` (the N lattice in every view), the yaw is the base grid step's, so a camera yaw turns the figure with the board for free. THE FIGURE (MOVEMENT MV-4, 2026-11-05) is a Tripo one on the Mixamo skeleton: the agent's is the male unless `TRIPO_FIGURE=female`, a guard's is its family's (`TRIPO_BY_FAMILY`). The first rig (`agent_live.glb`, 20 joints) left on 2026-12-19 with its officer. The agent wears the LIGHT Agent (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and plays the game set's clips: `idle` on its own clock while the actor stands, the move clip (`TRIPO_MOVE`, `walk` by default) while it walks, phased by the GROUND it covers (one pass of the clip per its `travel_m`), so the feet do not slide at any step length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel. THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn), a long gun crouched or prone, moving with a long gun. A SHORT one goes with the Agent low in both hands (2026-12-25, `LOW_KIND`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"). Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
+> ActorMesh3D — an actor as a live skinned mesh on the 3D board (RENDER3D R3D-ACTORS, `ACTOR` D64). THE MESH SHOWS, `ActorPose` DECIDES (step 3, the bridge). The contract the retired `ActorBillboard3D` kept: the sprite still owns every decision — facing (D44's four, D47's snap at the GU boundary), posture, grip, weapon, the walk's progress, the throw and the head's grid angle — and this node reads them each frame through `ActorPose.mesh_state()` and turns them into a yaw, an action and a time. Nothing in the actor's logic knows which of the two draws it. A clip is never PLAYED: it is SEEKED, so the walk stays locked to the ground covered and the throw to the pose's own clock, which is what fires `throw_released`. LIT the board's way (`actor_mesh3d.gdshader`: no Godot light, one cell-plane fetch; Moto: 9 walking rigs +1.0 ms), its materials kept in sync by `Board3DLive.register_prop_light_material()` exactly as a prop's are. PLACED in BASE world coordinates: the feet are the sprite's 2D position through `Board3DLive.ground_point()` (the N lattice in every view), the yaw is the base grid step's, so a camera yaw turns the figure with the board for free. THE FIGURE (MOVEMENT MV-4, 2026-11-05) is a Tripo one on the Mixamo skeleton: the agent's is the male unless `TRIPO_FIGURE=female`, a guard's is its family's (`TRIPO_BY_FAMILY`). The first rig (`agent_live.glb`, 20 joints) left on 2026-12-19 with its officer. The agent wears the LIGHT Agent (`TripoFigure`: 65 Mixamo joints, the dressed set, the coat two-sided, its emblem, the legs pushing it) and plays the game set's clips: `idle` on its own clock while the actor stands, the move clip (`TRIPO_MOVE`, `walk` by default) while it walks, phased by the GROUND it covers (one pass of the clip per its `travel_m`), so the feet do not slide at any step length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel. THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn), a long gun crouched or prone. A SHORT one goes with the Agent low in both hands (2026-12-25, `_low_of`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"), a long one at his hip in a fight. Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
 
 **Signals**
 - `signal eyes_moved`
@@ -784,6 +784,7 @@ extends `ConfirmationDialog` · 64 lines
 - `TRUNK_BONES` = `["Spine", "Spine1", "Spine2"]`
 - `CARRY_REVEAL_DEPTH` = `0.7`
 - `TripoFigureRef` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `TRIPO_FIGURE_FLAG` = `"TRIPO_FIGURE"`
 - `AGENT_FIGURE_DEFAULT` = `"male"`
 - `TRIPO_MOVE_FLAG` = `"TRIPO_MOVE"`
@@ -827,7 +828,6 @@ extends `ConfirmationDialog` · 64 lines
 - `DRAW_CROUCH` = `"draw_crouch_pistol"`
 - `FAMILY_DRAWS` = `{ "pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH}, "shotgun": {"standing": AimSequenceRef.LONG_DRAW}, }`
 - `RISE_CLIPS` = `{"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}`
-- `LOW_KIND` = `"pistol:standing"`
 - `LOW_HOLD` = `"hold_pistol_%s"`
 - `LOW_DOWN_S` = `0.45`
 - `LOW_UP_S` = `0.55`
@@ -871,7 +871,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func throw_release_global() -> Vector3:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
 - `func weapon_out() -> bool:`
-- `func goes_low() -> bool:`
+- `func goes_low(fighting: bool) -> bool:`
 - `func may_set_off() -> bool:`
 - `func weapon_drawn() -> bool:`
 - `func weapon_at_stance() -> bool:`
@@ -8427,17 +8427,20 @@ extends `SceneTree` · 237 lines
 
 ### `weapon_low_selftest.gd`
 
-extends `Node` · 209 lines
+extends `Node` · 248 lines
 
 `godot/scripts/tools/weapon_low_selftest.gd`
 
-> A short weapon goes with the Agent low in both hands, a long one is put away first (Director, 2026-12-25), on the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is down (or in the coat); on the stealth walk and on the run its muzzle stays at the floor ahead and his arms do not swing; nothing jumps; it is low after the stop; raised again it is the aim it was, and put away it is gone.
+> A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first (Director, 2026-12-25). On the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or in the coat); on the walk and on the run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and put away it is gone.
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
 - `PACE` = `4.0`
 - `DOWN` = `Vector2(25.0, 75.0)`
+- `LEVEL` = `Vector2(-10.0, 15.0)`
+- `LEANT` = `Vector2(10.0, 50.0)`
+- `STILL` = `3.0`
 - `ASIDE` = `30.0`
 - `REACH` = `0.03`
 - `FASTEST` = `6.0`

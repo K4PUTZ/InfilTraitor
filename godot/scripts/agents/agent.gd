@@ -469,15 +469,15 @@ func update_cover(blocked_cells: Dictionary) -> void:
 
 ## Animate the agent along every cell in `path` (must include the start cell).
 ## Emits step_finished(cell) on each arrival; move_finished(cell) at the end.
-## `in_hand`: with the club at its grip (the way to a strike). `stealth`: out of sight, a walk is the stealth walk.
+## `in_hand`: with the club at its grip (the way to a strike). `stealth`: out of sight, a walk is the stealth walk; without it he is in a fight, and a long gun he has out goes with him.
 func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, stealth: bool = false) -> void:
 	if path.size() < 2:
 		return
 	is_moving = true
 	if pose != null:
 		## The shot's fourth stage ends here (Director, 2026-11-23: the weapon stays out until the agent walks or another item is chosen): a short weapon that is
-		## out comes down into both hands and goes with him (2026-12-25), any other goes back into the coat, and the body stops facing the shot's target.
-		var with_him: bool = not in_hand and pose.figure() != null and pose.figure().goes_low()
+		## out comes down into both hands and goes with him, in a fight a long gun does at his hip (2026-12-25), any other goes back into the coat, and the body stops facing the shot's target.
+		var with_him: bool = not in_hand and pose.figure() != null and pose.figure().goes_low(not stealth)
 		pose.stow_weapon = not in_hand and not with_him
 		pose.grip_moves = in_hand
 		if not in_hand:
@@ -575,8 +575,8 @@ func frame_seconds() -> float:
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): a move ordered while the figure still
-## shows a weapon (held after a shot, or on its way back into the coat) waits until it is put away; since 2026-12-25 a short one goes with him, and the move
-## waits until it is low in his hands (`ActorPose.weapon_low`). No figure, or nothing out: no wait.
+## shows a weapon (held after a shot, or on its way back into the coat) waits until it is put away; since 2026-12-25 a short one goes with him, and a long one in a fight:
+## the move waits until it is where he carries it (`ActorPose.weapon_low`). No figure, or nothing out: no wait.
 const STOW_WAIT_MAX_S: float = 2.0   ## a figure that never gets there does not hold the move longer than this (said loudly)
 
 

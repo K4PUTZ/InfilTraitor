@@ -1620,6 +1620,9 @@ the first place; judged at GAMEPLAY). Filmed in PLAYGROUND: in sight, hip, far (
 figures' pistols, each a forced MISS with its tally. The "seen only after moving" plays were filmed with the first look switched off by a
 temporary edit. Not exercised in game: a burst (assault rifle, SMG).
 
+**The Agent moves as they do (Director, 2026-12-25):** in a fight his long gun stays at the hip as he walks and runs (*"Os inimigos vão se locomover dessa forma e o agente
+apenas acompanha"*; `DESIGN` §8.11, `MOVEMENT` §11.6 step 10).
+
 **Open (the prompt's D to G):** the chase run, the pose glossary, the Moto, and their records.
 
 ### 12.22 What the guards do while they stand: the idle acts, and the visit to the wall (2026-12-21/23)

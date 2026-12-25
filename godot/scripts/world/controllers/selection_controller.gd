@@ -109,7 +109,7 @@ func try_move_to(cell: Vector2i, in_hand: bool = false) -> bool:
 	return true
 
 
-## Whether the agent moves by stealth: until some guard is after him (Director, 2026-12-25: in combat *"a furtividade já não existe"*).
+## Whether the agent moves by stealth: until some guard is after him (Director, 2026-12-25: in combat *"a furtividade já não existe"*, and a long gun stays at his hip as he goes).
 func _sneaks() -> bool:
 	return not room._turn_controller.guards_in_combat()
 

@@ -1,9 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-25 — THE STEALTH WALK, with a short weapon low in both hands or with his hands empty (both Agents, in the game).** The Director: *"só armas
-> curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada."* The rules are `DESIGN` §8.11,
-> what was made is §11.6 step 10. Next: the long gun at his hip while he moves in a fight. Record: `PROMPTS/RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md`.
+> ⏭️ **2026-12-25 — THE STEALTH WALK, with a short weapon low in both hands or with his hands empty; in a fight, a long gun at his hip as he walks and runs (both
+> Agents, in the game).** The Director: *"só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva
+> desarmada. A arma longa em combate fica no HIP, sim."* The rules are `DESIGN` §8.11, what was made is §11.6 step 10. Record:
+> `PROMPTS/RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md`.
 >
 > ⏭️ **2026-12-24 — the Agent turns on his feet as the player CHOOSES (a cell, an enemy, where a grenade lands), with whatever he holds up held up (Director:
 > *"o giro dispara conforme ele for selecionando o que vai fazer"*; the rules are `DESIGN` §8.10).** The quarter and the half turn of 2026-12-22/23, under any
@@ -860,7 +861,7 @@ forward, **M1** throws with one hand (the throwing axe too, `ITEMS` §2.3). Afte
 | **B4** | Crouched beside cover (`DESIGN` §8.2's half cover, behind a low object) | to make | from the kneel: in, hold, out; the RISE OVER the top and back |
 | **B5** | Standing at a corner (M3) | to make | in, hold, out; the lean around the corner |
 | **B6** | Crouched at a corner | to make | the same, from the kneel |
-| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | ✅ the short weapons (2026-12-25, §11.6 step 10); the long guns at the hip in a fight: to make | NOT the gun fixed in the hand of today's walk and run (tried and rejected, 2026-11-17): both arms are held at the gun and only the legs are the gait's. Any other weapon goes away before a move (`DESIGN` §8.11). **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
+| **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | ✅ the short weapons, and in a fight the long guns at the hip (2026-12-25, §11.6 step 10) | NOT the gun fixed in the hand of today's walk and run (tried and rejected, 2026-11-17): both arms are held at the gun and only the legs are the gait's. Any other weapon goes away before a move (`DESIGN` §8.11). **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
 | **B8** | Prone | **SUSPENDED** (§11.1) | — |
 
 What lies where:
@@ -869,7 +870,7 @@ What lies where:
 |---|---|---|---|---|
 | **H1** pistol family | ✅ | ✅ | the lean out, under B1's / B2's arms | ✅ low in both hands (step 10) |
 | **H2** compact | as H3 (2026-12-02) | as H3 | as H1 | as H3 |
-| **H3** long gun | to make | to make (the kneel already has the left forearm over the left knee: one move from the braced rifle kneel, the elbow on the knee) | as H1 | in a fight, at the hip: to make; else put away (step 10) |
+| **H3** long gun | to make | to make (the kneel already has the left forearm over the left knee: one move from the braced rifle kneel, the elbow on the knee) | as H1 | ✅ in a fight, at the hip; else put away (step 10) |
 | **H4** throw | ✅ overhand; the bowl to make | overhand to make | later, with the cover (the study's step-out and sidearm) | — |
 | **H5** placed | to make | to make | — | — |
 | **H6** hand device | to make | to make | free (one hand) | — |
@@ -1400,7 +1401,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
 7. **The throws left:** from the kneel; the bowl (standing).
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
 9. **H8, the paired takedowns** (credits; §4.1's ranking).
-10. **Moving with a weapon in the hands (B7): the SHORT weapons BUILT 2026-12-25, the long guns next.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
+10. **Moving with a weapon in the hands (B7): BUILT 2026-12-25, the short weapons and, in a fight, the long guns.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
     com a arma em modo stealth. Claramente não vale a pena tentar só atachar a arma. Vamos deixar planejado em MOVEMENT pra fazer
     movimentação segurando armas."*
     - **What was tried (2026-11-17):** the pistol fixed in the right hand at the aim's placement while today's walk and run played as they
@@ -1432,6 +1433,11 @@ Each step lands on both figures before the next; a step with a look ends in a ca
       - **It takes his time as the walk does** (0.56 s a GU, D61): no pace of its own was asked for.
       - Checked by `weapon_low_selftest` (the real move, the real figure) and `tripo_figure_selftest`; takes `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`,
         `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk` (PLAYGROUND).
+    - **BUILT the same day, both figures: in a fight a LONG gun stays at his hip while he walks and runs.** *"A arma longa em combate fica no HIP, sim. A furtividade já não
+      existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."* Nothing was posed for it: the hold is the two arms of the gun's own draw at its `hip`
+      stop, laid over today's walk and run (`ActorMesh3D._low_of`, one per draw timeline, made the first time it is asked for). That stop has him side on, so his trunk is
+      turned until the barrel points where he goes (19 to 27 degrees; 31 to 45 for the grenade launchers and the short stock) and his head back by as much; it turns with
+      the arms on the way down, and the raise takes it back. All 24 long guns measured on both (the record's table). Takes `agent_combat_walk_long`, `agent_combat_run_long`.
     - **Not for the enemies (Director, 2026-12-19):** *"A corrida furtiva não vai ser usada pelos inimigos, somente em casos específicos (o
       nemesis da máscara), porque eles não vão estar se escondendo."* S2 and S3 are the Agent's and the masked assassin's (`DESIGN` §2.2).
 

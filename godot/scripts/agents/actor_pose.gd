@@ -85,8 +85,8 @@ var shot_stance: String = "hip"
 var stow_weapon: bool = false
 ## The move in progress keeps the club at its grip in both hands (the way to a strike, Director 2026-12-23).
 var grip_moves: bool = false
-## The weapon is out but not up: a short one low in both hands, its muzzle at the floor (Director, 2026-12-25). It goes with him on a move and stays so after it, until he raises it (`set_grip`),
-## puts it away or kneels.
+## The weapon is out but not up (Director, 2026-12-25): a short one low in both hands, its muzzle at the floor; in a fight a long one at his hip. It goes with him on a move and stays so after
+## it, until he raises it (`set_grip`), puts it away or kneels.
 var weapon_low: bool = false
 var room: Node = null
 

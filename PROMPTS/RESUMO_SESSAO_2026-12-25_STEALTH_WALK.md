@@ -1,4 +1,4 @@
-# Session record, 2026-12-25: the stealth walk, with a short weapon low in both hands or with his hands empty
+# Session record, 2026-12-25: the stealth walk, with a short weapon low in both hands or with his hands empty; in a fight, a long gun at his hip
 
 Follows `RESUMO_SESSAO_2026-12-24_CHOOSE_TURN_ACT.md`. On the Mac again: the import of the night before was done first and `verify.py smoke` was green before any change.
 
@@ -15,9 +15,12 @@ he ruled (the rules are `DESIGN` §8.11 and §10.2, what was made is `MOVEMENT` 
 
 - **The clips and the holds:** `godot/scripts/tools/sneak_gait.gd` makes the twelve files, both figures; then `tripo_game_clips.gd`. A file with `"hand": true` is his and is
   never written over.
-- **Which gait, and the gun in it:** `ActorPose.stealth` / `gait()` and `ActorPose.weapon_low`; `ActorMesh3D._build_low` / `_update_low` (the arms over the clip, the way
+- **Which gait, and the gun in it:** `ActorPose.stealth` / `gait()` and `ActorPose.weapon_low`; `ActorMesh3D._low_of` / `_update_low` (the arms over the clip, the way
   down from a stop of the draw and back to it); `StepPace` reads the passages of the gait he is in.
-- **The order:** `Agent.move_along_path` brings the gun down, waits for it (`ActorMesh3D.may_set_off`), turns him with it low, and goes.
+- **A long gun in a fight:** nothing was posed. Its hold is the two arms of its own draw at the `hip` stop, one per draw timeline, made the first time it is asked for. That
+  stop has him side on, so the trunk is turned until the barrel points where he goes and the head back by as much (`_barrel_heading`, `_low_turn`). `goes_low(fighting)` says
+  what goes with him.
+- **The order:** `Agent.move_along_path` brings the gun down, waits for it (`ActorMesh3D.may_set_off`), turns him with it in that hold, and goes.
 - **When he sneaks:** `SelectionController._sneaks()`, and nowhere else. **Provisional**: whenever no guard is in combat.
 
 ## Checked
@@ -34,7 +37,18 @@ the run: swings aside at most      23 deg               27 deg
 raised again: off the aim by       0.0000 m             0.0000 m
 ```
 
-Films, both figures: takes `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`, `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk`; the shotgun put away first
+The long guns: all 24 on both figures, given the real order in a fight, and the shotgun in the selftest from then on.
+
+```
+order to first step        0.48 s from the hip, 0.82 s from the eye
+his trunk turned by        19-27 deg; 31-45 on the grenade launchers and the short stock
+walking: the barrel        within 4 deg of its stance's level, 6 deg off his way at most
+running: the barrel        6-39 deg down (rifles and shotguns 28-39), 21 deg off his way at most
+his hands on the gun       do not move (0.000 m)
+raised again               0.57 s, off the stance by 0.0000 m
+```
+
+Films, both figures: takes `agent_combat_walk_long`, `agent_combat_run_long`; `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`, `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk`; the shotgun put away first
 in `holster_walk` and `holster_run`.
 
 ## Found on the way
@@ -43,6 +57,8 @@ in `holster_walk` and `holster_run`.
 - **An arm's turn has to be spread over shoulder, elbow and wrist.** `TripoPoseKit.solve_arm` leaves all of it at the wrist: 120 degrees on the first hold.
 - **A draw's stop keys fewer fingers than a hold,** so on the way down thirty of them jumped to the clip's. `ActorMesh3D._with_the_idles` fills them in.
 - In a take, `walk <cell>` is in the board's coordinates (the map's plus 5).
+- **Two captures started at the same instant: one stops with "override.cfg exists and is not ours",** since it reads the file while the other is writing it. A few seconds apart
+  they run side by side. The tool was not touched.
 
 ## Open
 

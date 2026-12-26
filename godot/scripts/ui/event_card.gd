@@ -177,11 +177,11 @@ func _place() -> void:
 		_card.scale = Vector2(cos(lerpf(1.45, 0.0, e)), 1.0) * grown
 	elif _t < leaves:
 		_card.position = home
-		_card.scale = Vector2.ONE * (1.0 + 0.012 * (_t - _times.x))
+		_card.scale = Vector2.ONE      ## still while it is read (Director, 2026-12-26): growing, its fine lines shimmered
 	else:                  ## a breath down, and off the top
 		var u: float = (_t - leaves) / _times.z
 		_card.position = home - Vector2(0.0, u * u * (2.2 * u - 1.2) * (home.y + (CARD.y + _grown) * _unit() * 0.6))
-		_card.scale = Vector2.ONE * (1.0 + 0.012 * _times.y + 0.06 * u)
+		_card.scale = Vector2.ONE * (1.0 + 0.06 * u)
 
 
 func _redraw() -> void:

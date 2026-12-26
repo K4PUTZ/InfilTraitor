@@ -58,5 +58,7 @@ action as keys (`room.DRESS_CARDS`), a smaller picture and more room for the wor
 
 **Then:** the card grows downward with its text, and the board behind is lighter, veiled with the occlusion's dither (`event_card_veil.gdshader`), which he named
 the game's standard visual effect and which breathes; the camera glides onto the Agent before the card opens.
+His choice of four breaths: rings running outward, dots of 2 x 2 pixels; and the card stands still, for its slow growth shimmered. The quick cloak (a smoke bomb at his feet in place of the
+card, for premium players) is recorded for MONET-01 (`DESIGN` §8.11, §16).
 
 **Costs ruled, not wired** (AP costs wait for GAMEPLAY-01; asked again, the Director: *"Pode deixar os AP pro gameplay, só deixa registrado"*): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.

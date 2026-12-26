@@ -437,8 +437,9 @@ vamos lapidar o visual das cartas e colocar os efeitos."*
 - **The veil is the occlusion's dither** (Director, 2026-12-26: *"um pouco mais claro em volta, queremos ver um pouco do fundo atrás"*, with the effect of the occlusion): a tint of 25 % and,
   over it, dark dots on half of the pixels in the cutaway's 4 x 4 pattern (`event_card_veil.gdshader`; `tint`, `fill`, `dot_dark`). It never reads the screen.
 - **The dither is the game's STANDARD visual effect** (Director, 2026-12-26: *"Isso, dither. Vai ser o nosso efeito visual padrão"*), and here **it breathes**: the dark dots turn clear while the clear
-  ones turn dark, one breath in 2.4 s (`breath_s`), at one brightness, so it never flickers. `wave` makes the change run outward in rings and `dot_px` makes the dots larger: shown to him beside
-  it, his choice is pending.
+  ones turn dark, one breath in 2.4 s (`breath_s`), at one brightness, so it never flickers. The change runs outward from the card in rings (`wave`)
+  and each dot is 2 x 2 pixels (`dot_px`): his choice of four, the same day.
+- **The card stands still while it is read** (Director, the same day): it used to grow slowly, and its fine lines shimmered against the pixels (moiré).
 - **The camera glides onto the Agent first** (Director, the same day; `CameraController.glide_to`, 0.35 s), so the card covers him wherever he stood, and it stays there.
 - The frame, the seal and the words are drawn in code, sharp on any screen; the only image is the picture. The same card fits a phone held upright or on its side.
 

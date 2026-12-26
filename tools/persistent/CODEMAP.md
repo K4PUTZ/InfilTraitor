@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112635 lines total** (under `godot/scripts/`)
+**382 scripts · 112685 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -8081,7 +8081,7 @@ extends `Node` · 104 lines
 
 ### `stealth_core_selftest.gd`
 
-extends `Node` · 427 lines
+extends `Node` · 449 lines
 
 `godot/scripts/tools/stealth_core_selftest.gd`
 
@@ -8583,7 +8583,7 @@ extends `Control` · 376 lines
 
 ### `fog_of_war_overlay.gd`
 
-`class_name FogOfWarOverlay` · extends `Node2D` · 181 lines
+`class_name FogOfWarOverlay` · extends `Node2D` · 209 lines
 
 `godot/scripts/ui/fog_of_war_overlay.gd`
 
@@ -8592,6 +8592,7 @@ extends `Control` · 376 lines
 - `TILE_HALF_W` = `128.0`
 - `TILE_HALF_H` = `64.0`
 - `FOG_COLOR` = `Color(0.04, 0.04, 0.09, 0.93)`
+- `FADE_RINGS` = `12`
 - `GroundCanvas3DRef` = `preload("res://godot/scripts/geometry/ground_canvas3d.gd")`
 
 **Public API**

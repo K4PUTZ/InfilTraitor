@@ -80,6 +80,7 @@ func _ready() -> void:
 	_lean()
 	await _eyes()
 	_beam()
+	_fog()
 	if _failures == 0:
 		print("\n[SUCCESS] STEALTH-CORE SELFTEST PASS — all checks")
 		get_tree().quit(0)
@@ -425,3 +426,24 @@ func _beam() -> void:
 	g.pose.free()
 	figure.free()
 	g.free()
+
+
+## The fog's alpha goes by the Chebyshev distance to the NEAREST revealed cell, which its two sweeps must find as a search of every revealed cell does.
+func _fog() -> void:
+	var fog: Node2D = load("res://godot/scripts/ui/fog_of_war_overlay.gd").new()
+	var size := Vector2i(18, 36)
+	fog.setup(Vector2.ZERO, size)
+	fog.reveal_around(Vector2i(3, 4), 4)
+	fog.reveal_around(Vector2i(16, 20), 2)
+	var alphas: PackedFloat32Array = fog._alphas()
+	var wrong: int = 0
+	for x: int in range(-1, size.x + 1):
+		for y: int in range(-1, size.y + 1):
+			var ring: int = fog.FADE_RINGS
+			for seen: Vector2i in fog._revealed:
+				ring = mini(ring, maxi(absi(seen.x - x), absi(seen.y - y)))
+			var t: float = float(ring) / float(fog.FADE_RINGS)
+			if absf(alphas[(x + 1) * (size.y + 2) + y + 1] - fog.FOG_COLOR.a * t * t * (3.0 - 2.0 * t)) > 0.0001:
+				wrong += 1
+	_check(wrong == 0, "the fog: every cell fades by its nearest revealed one (%d wrong)" % wrong)
+	fog.free()

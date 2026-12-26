@@ -54,7 +54,6 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 - The costs of entering stealth mode are ruled and not wired (`DESIGN` §8.11, below). A guard may be looking, and he pays for it (ruled the same day). Open: the way back's cost (§18).
 - The balaclava (`ACTOR` D70) has no model: in black he is bare-headed.
 - The card's finish, effects, sound, and the cards for weapons, items and rewards: the INTERFACE milestone.
-- **The first walk on the Moto hitches (new since 2026-12-18, cause not found; last section).**
 - Not run on a handset: the draws from under the pack.
 - A grenade still simply appears in his hand as the throw begins, in either dress.
 
@@ -87,7 +86,9 @@ sheets of 640 x 736, loaded one after the other in the order they are shown (`Ev
 runs of four cards on the male and one run of two on the female.
 Tried, and not the cause: the veil's shader, the polygons the picture is drawn with, the picture's total size alone (four sheets of 960 x 1104 loaded together still opened it).
 
-**Open: the first walk hitches.** In the first walk of a session, two or three frames of 120 ms and more (the probe's worst: 180 to 580), some as he crosses into a cell; the
-second walk is clean. Not in the APK of 2026-12-18 (`temp/apk/pool_light.apk`, worst frame 53 ms), so it came between then and now. One run each says it is NOT: the card (it is there without it), the
-walk cache's warmer (`NO_WALK_CACHE=1`), a shader compiled then (the pipeline counters stand still), nor any of the 22 functions timed in `room`, `actor_mesh3d`, `agent`,
-`guard_enemy` and `vision_cone3d` (none over 25 ms in those frames). Next: build a commit half way (2026-12-22) and halve again.
+**The first walk hitched, found and fixed the same day.** Two or three frames of 120 to 580 ms as he crossed into a cell. Halving the 51 commits since 2026-12-18 on the Moto (each built in
+a clone of the project, `temp/work/`) gave `363c81d2` (12-20), which only turned the dev vision off: with it off the FOG OF WAR is drawn. Each cell he revealed made
+`FogOfWarOverlay` find every cell's distance to the revealed ones by searching twelve rings around each. It is not the first walk but any walk into unexplored ground;
+the second one measured went back over his steps. Now two sweeps over the grid (`_alphas()`): 88 628 corners compared with the old code, no difference; 221 -> 4 ms on the Mac;
+on the Moto the worst frame of two walks into new ground is 63-72 ms, as before 12-20 (46-70), two runs. Test: `stealth_core_selftest`.
+Why timing 22 functions had missed it: the work was in the overlay's `_draw()`, which runs after every `_process()`.

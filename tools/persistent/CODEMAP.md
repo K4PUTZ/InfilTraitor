@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112534 lines total** (under `godot/scripts/`)
+**382 scripts · 112560 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -7072,7 +7072,7 @@ extends `SceneTree` · 310 lines
 
 ### `hud_seam_selftest.gd`
 
-extends `Node` · 268 lines
+extends `Node` · 276 lines
 
 `godot/scripts/tools/hud_seam_selftest.gd`
 
@@ -8546,7 +8546,7 @@ extends `Node` · 315 lines
 
 ### `event_card.gd`
 
-extends `Control` · 326 lines
+extends `Control` · 344 lines
 
 `godot/scripts/ui/event_card.gd`
 
@@ -8563,8 +8563,11 @@ extends `Control` · 326 lines
 - `WINDOW` = `Rect2(66.0, 150.0, 868.0, 922.0)`
 - `SEAL_AT` = `Vector2(500.0, 1072.0)`
 - `WORDS` = `Rect2(92.0, 1150.0, 816.0, 188.0)`
+- `FOOT` = `18.0`
+- `LETTERS` = `40.0`
+- `TALLEST` = `0.94`
 - `GRID` = `Vector2i(6, 6)`
-- `DIM` = `0.86`
+- `VEIL` = `preload("res://godot/shaders/event_card_veil.gdshader")`
 - `FULL` = `Vector3(0.42, 2.55, 0.46)`
 - `BRIEF` = `Vector3(0.30, 1.05, 0.40)`
 

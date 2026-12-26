@@ -204,7 +204,7 @@ func _test_card_contents() -> void:
 		_check(missing.is_empty(), "%s: all %d texts are there %s" % [locale, keys.size(), missing])
 
 
-## TEST 5 — a card comes to the middle of the screen, whole on it, before it leaves, left to itself or skipped at once, wherever it came from; its words fit their place, however long.
+## TEST 5 — a card comes to the middle of the screen, whole on it, before it leaves, left to itself or skipped at once, wherever it came from; it grows for its words and stays on the screen, however long they are.
 func _test_event_card() -> void:
 	print("\n[TEST 5] an event card covers, leaves, and is gone")
 	var card := _hud.get_node("EventCard") as Control
@@ -232,9 +232,17 @@ func _test_event_card() -> void:
 		_check(heard == ["covers", "closed"] and centred == [true], "%s: it stood whole in the middle, then left (%s, %.1f s)" % [case[0], heard, took])
 		_check(not card.visible and card._sheet == null, "%s: it is gone, and its picture with it" % case[0])
 	Engine.time_scale = 1.0
-	for text: String in ["Short.", "A line about one more thing he does. ".repeat(8)]:
-		var high: float = card._text_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, card.WORDS.size.x * card._unit(), card._text_px(text)).y
-		_check(high <= card.WORDS.size.y * card._unit(), "%d letters fit their place (%.0f of %.0f px)" % [text.length(), high, card.WORDS.size.y * card._unit()])
+	var own: int = maxi(1, roundi(card.LETTERS * card._unit()))      ## the size its letters are meant to have
+	for case: Array in [["a line", 1, false, true], ["ten", 10, true, true], ["two hundred", 200, true, false]]:
+		var told: Array[String] = []
+		for line: int in range(case[1]):
+			told.append("One more thing he does.")
+		card._lines = told
+		card._fit()
+		var room: float = (card.WORDS.size.y + card._grown) * card._unit()
+		var high: float = card._text_font.get_multiline_string_size(card._text(), HORIZONTAL_ALIGNMENT_LEFT, card.WORDS.size.x * card._unit(), card._text_px).y
+		_check((card._grown > 0.0) == case[2] and (card._text_px == own) == case[3] and (card.CARD.y + card._grown) * card._unit() <= card.size.y * card.TALLEST + 0.5
+			and (high <= room + 0.5 or card._text_px <= 6), "%s: %.0f px of words in %.0f, letters of %d (%d meant)" % [case[0], high, room, card._text_px, own])
 
 
 func _check(ok: bool, what: String) -> void:

@@ -53,7 +53,9 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 ## Later the same day: the Director's answer
 
 *"Ficou ótimo. A carta pode ficar no centro da tela, e a gente da uma escurecida ao redor. Depois vamos fazer alguma moldura mais estilizada. Pode colocar só 'STEALTH MODE' no título"*, with
-one card for several actions, its text telling what is happening, every word translatable. Built: the card in the middle, the board at 14 % of its light round it, the title and one line for each
+one card for several actions, its text telling what is happening, every word translatable. Built: the card in the middle, the title and one line for each
 action as keys (`room.DRESS_CARDS`), a smaller picture and more room for the words. The coat back on keeps a card of its own, BACK IN UNIFORM.
 
-**Costs ruled, not wired** (AP costs wait for GAMEPLAY-01): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.
+**Then:** the card grows downward with its text, and the board behind is lighter, veiled with the occlusion's dither (`event_card_veil.gdshader`).
+
+**Costs ruled, not wired** (AP costs wait for GAMEPLAY-01; asked again, the Director: *"Pode deixar os AP pro gameplay, só deixa registrado"*): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.

@@ -12,13 +12,16 @@ signal closed
 ## KIND -> its colour, and the seal under the picture (`_seal_<kind>`).
 const KINDS: Dictionary = {"dress": Color8(232, 170, 38)}
 
-const CARD := Vector2(1000.0, 1400.0)   ## the card's own measures: every number of the drawing is in them
+const CARD := Vector2(1000.0, 1400.0)   ## the card's own measures: every number of the drawing is in them. It grows downward when its words need more (`_grown`)
 const FRAME := Vector2(868.0, 992.0)     ## a whole frame of the picture's sheet
 const WINDOW := Rect2(66.0, 150.0, 868.0, 922.0)   ## what the card shows of it: the words need the rest
 const SEAL_AT := Vector2(500.0, 1072.0)
-const WORDS := Rect2(92.0, 1150.0, 816.0, 188.0)
+const WORDS := Rect2(92.0, 1150.0, 816.0, 188.0)   ## at the least: the place grows with what the card tells
+const FOOT: float = 18.0                ## left free under the last line
+const LETTERS: float = 40.0
+const TALLEST: float = 0.94             ## of the screen's height: only past it do the letters shrink
 const GRID := Vector2i(6, 6)            ## the frames of a picture's sheet (`card_picture.py`)
-const DIM: float = 0.86                 ## how dark the board is round it: what changes may stand outside the card
+const VEIL := preload("res://godot/shaders/event_card_veil.gdshader")   ## the board behind it
 
 ## In, held, out (seconds). A picture he has seen before is shown briefly: the change comes many times in a mission.
 const FULL := Vector3(0.42, 2.55, 0.46)
@@ -38,6 +41,9 @@ var _times := FULL
 var _pace: float = 1.0        ## seconds the picture takes: a skipped card does not hurry it
 var _covering: bool = false
 
+var _grown: float = 0.0       ## how much taller than `CARD` it is now
+var _text_px: int = 1
+var _veil: ColorRect = null
 var _card: Node2D = null      ## carries the card: its place, its size, its turn
 var _picture: Node2D = null
 var _plates: Array[Node2D] = []
@@ -51,6 +57,13 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_title_font = _narrow(0.9, 0.80)
 	_text_font = _narrow(0.15, 0.86)
+	_veil = ColorRect.new()
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var veil := ShaderMaterial.new()
+	veil.shader = VEIL
+	_veil.material = veil
+	add_child(_veil)
 	_card = Node2D.new()
 	add_child(_card)
 	_picture = Node2D.new()
@@ -142,7 +155,6 @@ func _process(delta: float) -> void:
 		return
 	_place()
 	_picture.queue_redraw()
-	queue_redraw()
 	if not _covering and _t >= _times.x:
 		_covering = true
 		covers.emit()
@@ -154,6 +166,7 @@ func _unit() -> float:
 
 
 func _place() -> void:
+	(_veil.material as ShaderMaterial).set_shader_parameter("amount", smoothstep(0.0, _times.x, _t) * (1.0 - smoothstep(_times.x + _times.y, _times.x + _times.y + _times.z, _t)))
 	var home: Vector2 = size / 2.0
 	var leaves: float = _times.x + _times.y
 	if _t < _times.x:      ## out of what it is about, opening as a door does
@@ -167,29 +180,44 @@ func _place() -> void:
 		_card.scale = Vector2.ONE * (1.0 + 0.012 * (_t - _times.x))
 	else:                  ## a breath down, and off the top
 		var u: float = (_t - leaves) / _times.z
-		_card.position = home - Vector2(0.0, u * u * (2.2 * u - 1.2) * (home.y + CARD.y * _unit() * 0.6))
+		_card.position = home - Vector2(0.0, u * u * (2.2 * u - 1.2) * (home.y + (CARD.y + _grown) * _unit() * 0.6))
 		_card.scale = Vector2.ONE * (1.0 + 0.012 * _times.y + 0.06 * u)
 
 
 func _redraw() -> void:
-	queue_redraw()
+	_fit()
 	for plate: Node2D in _plates:
 		plate.queue_redraw()
 	_picture.queue_redraw()
 
 
-func _draw() -> void:
-	var dim: float = smoothstep(0.0, _times.x, _t) * (1.0 - smoothstep(_times.x + _times.y, _times.x + _times.y + _times.z, _t))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, DIM * dim))
+func _text() -> String:
+	return " ".join(_lines.map(func(key: String) -> String: return tr(key)))
 
 
-# --- the drawing: card measures in, centred on the card's middle ------------------------------------------------------------------------------------------------------------------
+## Its letters keep their size and the card grows downward to hold them, up to the screen's height; past that they shrink until they fit.
+func _fit() -> void:
+	var k: float = _unit()
+	if k <= 0.0:
+		return
+	var text: String = _text()
+	var most: float = maxf(size.y * TALLEST / k - CARD.y, 0.0)
+	_text_px = maxi(1, roundi(LETTERS * k))
+	while true:
+		_grown = maxf(_text_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * k, _text_px).y / k + FOOT - WORDS.size.y, 0.0)
+		if _grown <= most or _text_px <= 6:
+			break
+		_text_px -= 1
+	_grown = minf(_grown, most)
+
+
+# --- the drawing: card measures in, centred on the middle of the card as tall as it is now ------------------------------------------------------------------------------------------------------------------
 
 func _at(points: PackedVector2Array) -> PackedVector2Array:
 	var k: float = _unit()
 	var out := PackedVector2Array()
 	for p: Vector2 in points:
-		out.append((p - CARD / 2.0) * k)
+		out.append((p - Vector2(CARD.x, CARD.y + _grown) / 2.0) * k)
 	return out
 
 
@@ -234,16 +262,16 @@ func _draw_back() -> void:
 	var on: Node2D = _plates[0]
 	var k: float = _unit()
 	var colour: Color = KINDS[_kind]
-	var body: PackedVector2Array = _cut(Rect2(4.0, 4.0, 992.0, 1392.0), 70.0)
+	var body: PackedVector2Array = _cut(Rect2(4.0, 4.0, 992.0, 1392.0 + _grown), 70.0)
 	_plate(on, body, Color8(44, 46, 54), Color8(17, 18, 22))
 	_bevel(on, body, Color8(126, 130, 142), Color8(6, 6, 8), 5.0)
-	var inner: PackedVector2Array = _cut(Rect2(46.0, 46.0, 908.0, 1308.0), 50.0)
+	var inner: PackedVector2Array = _cut(Rect2(46.0, 46.0, 908.0, 1308.0 + _grown), 50.0)
 	_plate(on, inner, Color8(22, 23, 28), Color8(12, 13, 16))
 	_bevel(on, inner, Color8(4, 4, 6), Color8(74, 77, 86), 3.0)
-	var words: PackedVector2Array = _cut(Rect2(66.0, 1090.0, 868.0, 256.0), 22.0)
+	var words: PackedVector2Array = _cut(Rect2(66.0, 1090.0, 868.0, 256.0 + _grown), 22.0)
 	_plate(on, words, Color8(36, 38, 45), Color8(26, 27, 33))
 	_closed_line(on, words, Color8(58, 61, 70), 2.0)
-	for corner: Array in [[Vector2(52.0, 52.0), Vector2(1.0, 1.0)], [Vector2(948.0, 52.0), Vector2(-1.0, 1.0)], [Vector2(52.0, 1348.0), Vector2(1.0, -1.0)], [Vector2(948.0, 1348.0), Vector2(-1.0, -1.0)]]:
+	for corner: Array in [[Vector2(52.0, 52.0), Vector2(1.0, 1.0)], [Vector2(948.0, 52.0), Vector2(-1.0, 1.0)], [Vector2(52.0, 1348.0 + _grown), Vector2(1.0, -1.0)], [Vector2(948.0, 1348.0 + _grown), Vector2(-1.0, -1.0)]]:
 		var bracket := PackedVector2Array()
 		for p: Vector2 in [Vector2(52, -8), Vector2(150, -8), Vector2(138, 12), Vector2(62, 12), Vector2(12, 62), Vector2(12, 138), Vector2(-8, 150), Vector2(-8, 52)]:
 			bracket.append(corner[0] + p * corner[1])
@@ -258,18 +286,8 @@ func _draw_back() -> void:
 	_write(on, _title_font, tr(_title), Vector2(500.0, 98.0), 56.0, 660.0, Color8(244, 240, 230), true)
 	_write(on, _title_font, tr("ui.card.%s" % _kind), Vector2(92.0, 1120.0), 32.0, 330.0, colour, false)
 	_line(on, PackedVector2Array([Vector2(92.0, 1144.0), Vector2(908.0, 1144.0)]), colour.darkened(0.4), 2.0)
-	var text: String = " ".join(_lines.map(func(key: String) -> String: return tr(key)))
-	var px: int = _text_px(text)
-	on.draw_multiline_string(_text_font, _at(PackedVector2Array([WORDS.position]))[0] + Vector2(0.0, _text_font.get_ascent(px)), text,
-		HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * k, px, -1, Color8(214, 214, 220))
-
-
-## The size at which `text` fits its place, whatever its language and however many things it tells.
-func _text_px(text: String) -> int:
-	var px: int = maxi(1, roundi(40.0 * _unit()))
-	while px > 6 and _text_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * _unit(), px).y > WORDS.size.y * _unit():
-		px -= 1
-	return px
+	on.draw_multiline_string(_text_font, _at(PackedVector2Array([WORDS.position]))[0] + Vector2(0.0, _text_font.get_ascent(_text_px)), _text(),
+		HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * k, _text_px, -1, Color8(214, 214, 220))
 
 
 ## One line of `text` as big as `high` and no wider than `wide`, its middle height at `at`: from there on, or centred on it.
@@ -302,7 +320,7 @@ func _draw_front() -> void:
 	var window: PackedVector2Array = _cut(WINDOW, 26.0)
 	_closed_line(on, window, Color8(5, 5, 7), 9.0)
 	_closed_line(on, window, colour.darkened(0.45), 2.0)
-	var round_it: PackedVector2Array = _cut(Rect2(30.0, 30.0, 940.0, 1340.0), 58.0)
+	var round_it: PackedVector2Array = _cut(Rect2(30.0, 30.0, 940.0, 1340.0 + _grown), 58.0)
 	for glow: Array in [[30.0, 0.07], [16.0, 0.15], [5.0, 1.0]]:
 		_closed_line(on, round_it, Color(colour, glow[1]), glow[0])
 	var hexagon := PackedVector2Array()

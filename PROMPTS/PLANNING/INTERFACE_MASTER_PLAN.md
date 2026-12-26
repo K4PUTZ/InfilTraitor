@@ -427,13 +427,15 @@ vamos lapidar o visual das cartas e colocar os efeitos."*
 
 **What it does** (`godot/scripts/ui/event_card.gd`, the node `EventCard` of `hud.tscn`):
 
-- It comes out of what it is about to the middle of the screen, the board going dark round it (`DIM`), and leaves off the top. The engine makes the change while it stands there.
+- It comes out of what it is about to the middle of the screen, the board veiled round it, and leaves off the top. The engine makes the change while it stands there.
 - The engine asks for it through the facade: `HudController.show_event_card(kind, title, lines, picture, from, backwards)`, then waits for `event_card_covers` (the change is made there) and
   `event_card_closed`. `from` is the point of the screen it comes out of.
-- **`title` and `lines` are keys of `ui.csv`,** a line for each thing that is happening, so one card tells several and every word is translated. The text shrinks to fit its place in any
-  language. For the dress they are `room.DRESS_CARDS`; the tie turned and the balaclava pulled on add a line there as he unlocks them.
+- **`title` and `lines` are keys of `ui.csv`,** a line for each thing that is happening, so one card tells several and every word is translated. **The card grows downward
+  with its text** (Director, 2026-12-26), the letters keeping their size; only past 94 % of the screen's height do they shrink. For the dress they are `room.DRESS_CARDS`; the tie turned and the balaclava pulled on add a line there as he unlocks them.
 - A picture not seen since the game was opened stays 3.4 s, any other 1.8 s. A tap, Enter or Escape ends it, and the change is still made before it leaves. No input reaches the
   interface under it.
+- **The veil is the occlusion's dither** (Director, 2026-12-26: *"um pouco mais claro em volta, queremos ver um pouco do fundo atrás"*, with the effect of the occlusion): a tint of 25 % and,
+  over it, dark dots on 38 % of the pixels in the cutaway's 4 x 4 pattern (`event_card_veil.gdshader`; `tint`, `fill`, `dot_dark`). It never reads the screen.
 - The frame, the seal and the words are drawn in code, sharp on any screen; the only image is the picture. The same card fits a phone held upright or on its side.
 
 **The picture** is one sheet of 36 frames (6 x 6, 320 x 368 each), blended from one to the next and played backwards for the way back. It is made of the game's own models, one for each Agent:
@@ -448,7 +450,7 @@ with a star.
 a strobe); the sound; the cards of weapons, items and rewards; whether the player may switch it off. **Not measured on the Moto:** its frame time.
 
 **What holds it:** `hud_seam_selftest`, tests 4 and 5: both pictures and every word in both languages are there; it stands whole in the middle of the screen and then leaves, left to itself or skipped
-at once; a long text fits its place; it is gone afterwards, its picture with it.
+at once; it grows for a long text and stays on the screen; it is gone afterwards, its picture with it.
 
 ---
 

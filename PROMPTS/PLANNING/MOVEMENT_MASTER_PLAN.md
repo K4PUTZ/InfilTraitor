@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-26 (evening) — the milestone EVALUATED at the Director's request: the basic moves are closed, COVER (B3-B6) is next, and all that is left is §11.10.** His two rulings on it: the
+> pose at a wall is pressed to it to show less, not the guards' relaxed lean (his references are to come); the shot round a corner is shared with the enemies. Nothing was built.
+
 > ⏭️ **2026-12-26 — IN BLACK HE HAS NO COAT, AND EVERY WEAPON COMES FROM UNDER THE PACK on his back (both Agents, in the game).** The Director: *"um gesto simples pra trás e pra
 > baixo da mochila com a mão direita. A arma surge, como se ele estivesse pegando por baixo da mochila, já na pegada certa da mão direita, e segue pro HIP ou pro AIM."* It is each
 > weapon's own draw with other arms up to its hold (`PackDraw`), so no weapon needs a timeline for it; §11.6 step 10. The change of dress itself has no movement: an event card covers
@@ -863,9 +866,9 @@ forward, **M1** throws with one hand (the throwing axe too, `ITEMS` §2.3). Afte
 |---|---|---|---|
 | **B1** | Standing (the idle's frame 90) | ✅ | — |
 | **B2** | The kneel | ✅ with its rises | — |
-| **B3** | Standing beside cover (M2: pressed to the wall; `DESIGN` §8.2's full cover) | to make | in, hold, out; the LEAN OUT and back (§8.3's peek) |
+| **B3** | Standing beside cover (M2: pressed to the wall; `DESIGN` §8.2's full cover) | to make | in, hold, out; the LEAN OUT and back (§8.3's peek). NOT the guards' relaxed lean of `ENEMIES` §12.22 (Director, 2026-12-26: *"não é igual aos inimigos relaxados, é uma posição colada na parede buscando ficar menos exposto. Vou mandar mais referencias depois"*) |
 | **B4** | Crouched beside cover (`DESIGN` §8.2's half cover, behind a low object) | to make | from the kneel: in, hold, out; the RISE OVER the top and back |
-| **B5** | Standing at a corner (M3) | to make | in, hold, out; the lean around the corner |
+| **B5** | Standing at a corner (M3) | to make | in, hold, out; the lean around the corner. The shot from it serves the enemies too (Director, 2026-12-26: *"O tiro das esquinas sim, pode ser reaproveitado pelos inimigos"*), so it is solved for their body sizes as well (`TripoFigure.WALL_SIZES`) |
 | **B6** | Crouched at a corner | to make | the same, from the kneel |
 | **B7** | Moving with the weapon out (M1: "weapon pointing down but ready") | ✅ the short weapons, and in a fight the long guns at the hip (2026-12-25, §11.6 step 10) | NOT the gun fixed in the hand of today's walk and run (tried and rejected, 2026-11-17): both arms are held at the gun and only the legs are the gait's. Any other weapon goes away before a move (`DESIGN` §8.11). **One exception, built 2026-12-23 and approved (Director, 2026-12-24): a club on the way to a strike** (`ActorPose.grip_moves`): today's walk and run for the legs, but both arms and the trunk held at the club's grip, not a prop on a swinging hand |
 | **B8** | Prone | **SUSPENDED** (§11.1) | — |
@@ -1614,3 +1617,49 @@ by the launchers' markers (`relax` the `skirt`, or the frame it is given; `zero_
 rests a marked stop whose keys are all AUTO (the read-back passes it). `tripo_pose_lab.sequence` writes a hidden gun's stale placement
 into the pose files' `props` (the game places a timeline's gun from the sequence's samples, so it never reads them). H1's lab file names
 its sources by the layout before 2026-11-19, so its `family_lab readback` fails (step 2).
+
+### 11.10 What is left of the milestone (evaluated 2026-12-26)
+
+The Director named the cover poses, half cover, the shots from both, the wall and the corners, and asked what else is missing. Read from the plan, `DESIGN` §8, the code, the
+weapon rows and both figures' clip sets; the kneel was filmed. **Closed, on both figures:** §11.0, and since then the draw, hip, aim and holster of the 15 short weapons (kneeling too) and
+the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, moving with a weapon, the stealth walk, the draws from under the pack.
+
+**A. Cover (step 6): nothing is built.** B3 to B6, each with its way in, hold and way out, its shot, both sides, both figures; the pistol first, then the other families; then cover -> run ->
+cover in one take (§2).
+
+**B. What those poses must ask the board, and it cannot answer yet.**
+- *Which cover is here, and on which side.* `Agent.update_cover()` counts the blocked neighbour CELLS (one = PARTIAL, two or more = FULL): a wall on an edge does not count and no height is asked, so
+  a bin and a crate are the same. The catalogue does say it (`gameplay.cover`: none, quarter, half, full) and `RoomBuilder._prop_cover` keeps it, but nothing reads it. `EdgeRegistry.holds_who_leans()` and
+  `Room.leaning_walls()` answer "is there a wall to lean on at this side"; nothing answers "does the wall end here", which is the corner.
+- *Sight.* A placed prop blocks its cell (`MapCompiler`, unless `walkable`) and `GuardEnemy.can_see_cell()` stops at any blocked cell, so a desk hides a standing man as a wall does. Half cover means
+  something once the sight asks the object's height and his posture: GAMEPLAY-01's, with `DESIGN` §8.2's numbers.
+- *The peek.* The key (P and a direction) spends 1 AP and shows three cells behind a blocked CELL; the figure does not move. Its reveal never ends: `room.gd` sets its own `_peek_active` / `_peek_timer`, and
+  the countdown in `turn_controller.gd` reads copies that nothing sets (read in the code, not run).
+
+**C. The kneel's holes, which half cover needs filled.**
+- *Long guns (step 4).* Kneeling, none of the 24 has a draw, but the aimed shot is offered: it leaves with his hands empty, the flash at his chest. Filmed on PLAYGROUND: `place_guard 5 31,10`, `posture crouch`,
+  `weapon shotgun`, `shot_aim 5`, `shoot_aimed 5`.
+- *The grenade (step 7).* Kneeling, it leaves from in front of his hat and no arm moves. Filmed: `posture crouch`, `aim 29,9`, `throw 0 29,9`.
+- *A crouched move (§4.1, P1).* There is none: he stands up, walks and kneels again, so he shows above a low object on the way. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a
+  cell for it and nothing reads it.
+
+**D. Also owed.**
+
+| What | Where |
+|---|---|
+| The bowl throw; the grenade's way into his hand (it appears there) | step 7 |
+| The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
+| Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
+| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits) |
+| The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
+| A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then) |
+| The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |
+| The draws from under the pack, seen on the handset | step 10 |
+| The pose glossary, at the milestone's end | step 10 |
+
+The guards' turns on their rounds, their aim's turn and the sling are `ENEMIES_MASTER_PLAN`'s. Prone stays suspended (§11.1).
+
+**Order proposed by Claude, not ruled:** (1) C's long guns and grenade, and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
+(4) the other families on the four, the run between covers, the throw from cover; (5) D.
+
+**To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?

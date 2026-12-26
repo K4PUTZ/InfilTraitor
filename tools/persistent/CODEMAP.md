@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112601 lines total** (under `godot/scripts/`)
+**382 scripts · 112635 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -7074,7 +7074,7 @@ extends `SceneTree` · 310 lines
 
 ### `hud_seam_selftest.gd`
 
-extends `Node` · 276 lines
+extends `Node` · 278 lines
 
 `godot/scripts/tools/hud_seam_selftest.gd`
 
@@ -8548,7 +8548,7 @@ extends `Node` · 318 lines
 
 ### `event_card.gd`
 
-extends `Control` · 344 lines
+extends `Control` · 376 lines
 
 `godot/scripts/ui/event_card.gd`
 
@@ -8568,7 +8568,8 @@ extends `Control` · 344 lines
 - `FOOT` = `18.0`
 - `LETTERS` = `40.0`
 - `TALLEST` = `0.94`
-- `GRID` = `Vector2i(6, 6)`
+- `GRID` = `Vector2i(2, 2)`
+- `SHEETS` = `9`
 - `VEIL` = `preload("res://godot/shaders/event_card_veil.gdshader")`
 - `FULL` = `Vector3(0.42, 2.55, 0.46)`
 - `BRIEF` = `Vector3(0.30, 1.05, 0.40)`
@@ -9671,7 +9672,7 @@ extends `Node2D` · 10593 lines
 - `VIEW_SETTLE_USEC` = `250_000`
 - `TEST_ZONE_GRENADE_GUS` = `[ Vector2i(3, 5),   ## concrete wall (gu 2,2 - 4,2) Vector2i(8, 5),   ## metal wall (gu 7,2 - 9,2) Vector2i(13, 5),  ## stone wall (gu 12,2 - 14,2) Vector2i(18, 5),  ## wood wall (gu 17,2 - 19,2) ]`
 - `OVERLAY_TARGET_KEYS` = `["_ground", "_tiles_ground", "_world", "_field3d", "_glow_field3d", "_trail_field3d", "_dust_field3d", "_chip_field3d", "_puff_field3d", "_spark_field3d"]`
-- `DRESS_PICTURE` = `"res://ASSETS/cards/coat_in_pack_%s.jpg"`
+- `DRESS_PICTURE` = `"res://ASSETS/cards/coat_in_pack_%s"`
 - `DRESS_CARDS` = `{ TripoFigure.OWN_DRESS: {"title": "ui.card.uniform.title", "lines": ["ui.card.uniform.coat", "ui.card.uniform.walk"]}, "black": {"title": "ui.card.stealth.title", "lines": ["ui.card.stealth.coat", "ui.card.stealth.walk"]}, }`
 - `CARD_GLIDE_S` = `0.35`
 

@@ -54,7 +54,8 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 - The costs of entering stealth mode are ruled and not wired (`DESIGN` §8.11, below). A guard may be looking, and he pays for it (ruled the same day). Open: the way back's cost (§18).
 - The balaclava (`ACTOR` D70) has no model: in black he is bare-headed.
 - The card's finish, effects, sound, and the cards for weapons, items and rewards: the INTERFACE milestone.
-- Not run on a handset: the card's frame time, the pack and its draws.
+- **The first walk on the Moto hitches (new since 2026-12-18, cause not found; last section).**
+- Not run on a handset: the draws from under the pack.
 - A grenade still simply appears in his hand as the throw begins, in either dress.
 
 ## Later the same day: the Director's answer
@@ -69,3 +70,24 @@ His choice of four breaths: rings running outward, dots of 2 x 2 pixels; and the
 card, for premium players) is recorded for MONET-01 (`DESIGN` §8.11, §16).
 
 **Costs ruled, not wired** (AP costs wait for GAMEPLAY-01; asked again, the Director: *"Pode deixar os AP pro gameplay, só deixa registrado"*): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.
+
+## On the Moto (the same day): the card's memory, and a hitch left open
+
+Moto g04s, release APK, `MAP=PLAYGROUND`, portrait, uncapped, budget 33.3 ms and 1 024 MiB TOTAL PSS. Averages by window:
+
+| | Frame |
+|---|---|
+| in uniform, standing | 23 ms |
+| the card open | 26-28 ms (worst frame 46) |
+| in black, standing and walking | 22-24 ms |
+
+**The card opened another 256 MiB driver block** (PSS ~750 -> 1 005-1 030, never given back). The cause is the picture's LOAD: the engine keeps the buffer a compressed image
+goes to the GPU through. Left behind by one image, on the Mac: 30 MiB at 1920 x 2208, 6 at 960 x 1104, 2 at 1024 x 1024, nothing at 640 x 736. The picture is now nine
+sheets of 640 x 736, loaded one after the other in the order they are shown (`EventCard.GRID`, `SHEETS`, `sheets_of`; `card_picture.py`). PSS after: 740-771 MiB, two
+runs of four cards on the male and one run of two on the female.
+Tried, and not the cause: the veil's shader, the polygons the picture is drawn with, the picture's total size alone (four sheets of 960 x 1104 loaded together still opened it).
+
+**Open: the first walk hitches.** In the first walk of a session, two or three frames of 120 ms and more (the probe's worst: 180 to 580), some as he crosses into a cell; the
+second walk is clean. Not in the APK of 2026-12-18 (`temp/apk/pool_light.apk`, worst frame 53 ms), so it came between then and now. One run each says it is NOT: the card (it is there without it), the
+walk cache's warmer (`NO_WALK_CACHE=1`), a shader compiled then (the pipeline counters stand still), nor any of the 22 functions timed in `room`, `actor_mesh3d`, `agent`,
+`guard_enemy` and `vision_cone3d` (none over 25 ms in those frames). Next: build a commit half way (2026-12-22) and halve again.

@@ -1,7 +1,7 @@
-"""card_picture.py: an event card's slow picture, from its scene to the one file the game reads (`EventCard`, INTERFACE Part 8).
+"""card_picture.py: an event card's slow picture, from its scene to the files the game reads (`EventCard`, INTERFACE Part 8).
 
-The scene (`<name>.py` beside this file, run in Blender, one process a figure) leaves its frames in temp/cards/<name>/<figure>/; here they become ASSETS/cards/<name>_<figure>.jpg, a sheet of
-GRID evenly spaced frames, darker toward its edges, that the card blends from one to the next. The game keeps it compressed for the GPU, and only while the card is up.
+The scene (`<name>.py` beside this file, run in Blender, one process a figure) leaves its frames in temp/cards/<name>/<figure>/; here they become ASSETS/cards/<name>_<figure>_<n>.jpg, SHEETS
+sheets of GRID evenly spaced frames, darker toward their edges, that the card blends from one to the next. The game keeps it compressed for the GPU, and only while the card is up.
 
   python3 tools/asset_generation/cards/card_picture.py coat_in_pack            renders both figures (about three minutes) and makes the sheets; then let Godot import them
   python3 tools/asset_generation/cards/card_picture.py coat_in_pack --sheet    only the sheets again, from the frames of the last render
@@ -20,8 +20,8 @@ import model_paths as mp  # noqa: E402
 from temp_dir import temp_path  # noqa: E402
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
-GRID, CELL = (6, 6), (320, 368)      # `EventCard.GRID`; the card's window is 0.875 wide for its height, and a compressed image wants sides that divide by 4.
-                                     # A sheet is 4 MiB on the phone, a byte a pixel: ETC2 would be half of it, and blotches the dark
+GRID, SHEETS, CELL = (2, 2), 9, (320, 368)      # `EventCard.GRID`, `SHEETS` (and why not one image); the card's window is 0.875 wide for its height, and a compressed image wants sides that divide by 4.
+                                     # A sheet is 460 KiB on the phone, a byte a pixel: ETC2 would be half of it, and blotches the dark
 IMPORT = """[remap]
 
 importer="texture"
@@ -45,20 +45,22 @@ def shade(w, h):
 
 def sheet(name, figure):
     frames = sorted(temp_path("cards", name, figure).glob("[0-9]*.png"))
-    count = GRID[0] * GRID[1]
+    each = GRID[0] * GRID[1]
+    count = each * SHEETS
     if len(frames) < count:
         sys.exit(f"[card_picture] {name} {figure}: {len(frames)} frame(s) in temp/, the sheet needs {count}: run it without --sheet")
-    out, dim = Image.new("RGB", (GRID[0] * CELL[0], GRID[1] * CELL[1])), shade(*CELL)
+    outs, dim = [Image.new("RGB", (GRID[0] * CELL[0], GRID[1] * CELL[1])) for _ in range(SHEETS)], shade(*CELL)
     for k in range(count):
         frame = Image.open(frames[round(k * (len(frames) - 1) / (count - 1))]).convert("RGB").resize(CELL, Image.LANCZOS)
-        out.paste(Image.fromarray((np.asarray(frame, np.float32) * dim).astype(np.uint8)), (k % GRID[0] * CELL[0], k // GRID[0] * CELL[1]))
-    path = os.path.join(ROOT, "ASSETS/cards", f"{name}_{figure}.jpg")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    out.save(path, quality=92, subsampling=0)
-    if not os.path.exists(path + ".import"):
-        with open(path + ".import", "w") as f:
-            f.write(IMPORT)
-    print(f"[card_picture] {os.path.relpath(path, ROOT)}: {count} of {len(frames)} frames, {out.width}x{out.height}, {os.path.getsize(path) // 1024} KB")
+        outs[k // each].paste(Image.fromarray((np.asarray(frame, np.float32) * dim).astype(np.uint8)), (k % each % GRID[0] * CELL[0], k % each // GRID[0] * CELL[1]))
+    os.makedirs(os.path.join(ROOT, "ASSETS/cards"), exist_ok=True)
+    for n, out in enumerate(outs):
+        path = os.path.join(ROOT, "ASSETS/cards", f"{name}_{figure}_{n}.jpg")
+        out.save(path, quality=92, subsampling=0)
+        if not os.path.exists(path + ".import"):
+            with open(path + ".import", "w") as f:
+                f.write(IMPORT)
+        print(f"[card_picture] {os.path.relpath(path, ROOT)}: {each} of {len(frames)} frames, {out.width}x{out.height}, {os.path.getsize(path) // 1024} KB")
 
 
 def main():

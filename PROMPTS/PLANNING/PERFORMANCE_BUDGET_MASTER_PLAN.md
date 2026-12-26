@@ -3,6 +3,11 @@
 
 > ⏭️ **2026-11-10 — WHAT GETS MEASURED (Director).** A cost is measured only when one change could move processing or memory by more than 5 % on its own (about 1.7 ms of the frame or 51 MiB on the Moto). Smaller details are not measured and not listed as owed; the whole engine is reviewed at the end of M7.0's optimization, before the beta and the playtests (`docs/production/milestones.md`).
 
+> ⏭️ **2026-12-26 — A PICTURE LOADED IN PLAY OPENED THE 256 MiB BLOCK; IN SMALL SHEETS IT DOES NOT (Moto, PLAYGROUND, PSS 1 005-1 030 -> 740-771).** The engine keeps the
+> buffer a compressed image goes to the GPU through, one for each load under way. Left behind by one image (Mac, BPTC): 1920 x 2208 30 MiB, 2048 x 2048 14, 960 x 1104 6,
+> 1024 x 1024 2, 640 x 736 and 512 x 512 nothing. **A picture shown during play is cut into sheets of at most 640 x 736, loaded one after the other** (`EventCard`). Open: the first
+> walk of a session has frames of 120 ms and more, absent on 2026-12-18. Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md`, last section.
+
 > ⏭️ **2026-12-18 — THE POOL THUGS OPENED THE 256 MiB BLOCK AGAIN; ONE SHARED BODY AND NO IMAGE IN ANY GLB CLOSED IT (PSS 1 025 -> 739).**
 > Moto g04s, release APKs, `MAP=PLAYGROUND ZOOM=0.5 MEM_STAGES=1`, the first boot after an install not read:
 >

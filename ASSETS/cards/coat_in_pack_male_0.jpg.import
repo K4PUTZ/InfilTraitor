@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8xwtvaoxwdlb"
-path.bptc="res://.godot/imported/coat_in_pack_male.jpg-9198690fd1625ac35f763130dc240734.bptc.ctex"
-path.astc="res://.godot/imported/coat_in_pack_male.jpg-9198690fd1625ac35f763130dc240734.astc.ctex"
+uid="uid://b4toaktu34it6"
+path.bptc="res://.godot/imported/coat_in_pack_male_0.jpg-d59bfd69bd018f30da4e6b1012d149e4.bptc.ctex"
+path.astc="res://.godot/imported/coat_in_pack_male_0.jpg-d59bfd69bd018f30da4e6b1012d149e4.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://ASSETS/cards/coat_in_pack_male.jpg"
-dest_files=["res://.godot/imported/coat_in_pack_male.jpg-9198690fd1625ac35f763130dc240734.bptc.ctex", "res://.godot/imported/coat_in_pack_male.jpg-9198690fd1625ac35f763130dc240734.astc.ctex"]
+source_file="res://ASSETS/cards/coat_in_pack_male_0.jpg"
+dest_files=["res://.godot/imported/coat_in_pack_male_0.jpg-d59bfd69bd018f30da4e6b1012d149e4.bptc.ctex", "res://.godot/imported/coat_in_pack_male_0.jpg-d59bfd69bd018f30da4e6b1012d149e4.astc.ctex"]
 
 [params]
 

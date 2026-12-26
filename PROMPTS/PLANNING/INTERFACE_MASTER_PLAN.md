@@ -444,7 +444,7 @@ vamos lapidar o visual das cartas e colocar os efeitos."*
 - The frame, the seal and the words are drawn in code, sharp on any screen; the only image is the picture. The same card fits a phone held upright or on its side.
 
 **The picture** is one sheet of 36 frames (6 x 6, 320 x 368 each), blended from one to the next and played backwards for the way back. It is made of the game's own models, one for each Agent:
-`tools/asset_generation/cards/coat_in_pack.py` is the scene, in Blender; `card_picture.py` renders both figures and writes `ASSETS/cards/<picture>_<fig>.jpg`. It is loaded on a thread and
+`tools/asset_generation/cards/coat_in_pack.py` is the scene, in Blender; `card_picture.py` renders both figures and writes `ASSETS/cards/<picture>_<fig>_<0..8>.jpg` (nine sheets loaded one after the other: as one image it opened a 256 MiB driver block on the Moto, 2026-12-26). It is loaded on a thread and
 dropped with the card: 4 MiB on the phone while the card is up. (ASTC, a byte a pixel. ETC2 would be half of that and blotches the dark ground: 39.6 dB against 50.5 on the same frames.)
 
 **Another card is:** its title and its lines in `ui.csv`, its picture, and for another KIND a colour in `EventCard.KINDS`, its line `ui.card.<kind>` and its seal,

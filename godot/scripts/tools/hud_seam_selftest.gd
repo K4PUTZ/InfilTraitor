@@ -191,9 +191,11 @@ func _test_card_contents() -> void:
 	print("\n[TEST 4] the card of a change of dress has its pictures and its words")
 	var card := _hud.get_node("EventCard")
 	for figure: String in TripoFigure.FIGURES:
-		var sheet := load(RoomScript.DRESS_PICTURE % figure) as Texture2D
-		_check(sheet != null and int(sheet.get_width()) % card.GRID.x == 0 and int(sheet.get_height()) % card.GRID.y == 0,
-			"%s: the picture is there, in %d x %d whole frames" % [figure, card.GRID.x, card.GRID.y])
+		var sheets: Array[String] = card.sheets_of(RoomScript.DRESS_PICTURE % figure)
+		_check(sheets.size() == card.SHEETS and sheets.all(func(path: String) -> bool:
+			var sheet := load(path) as Texture2D
+			return sheet != null and sheet.get_width() % card.GRID.x == 0 and sheet.get_height() % card.GRID.y == 0),
+			"%s: the picture is there, %d sheets of %d x %d whole frames" % [figure, card.SHEETS, card.GRID.x, card.GRID.y])
 	var keys: Array[String] = ["ui.card.dress"]
 	for dress: String in Agent.DRESSES:
 		_check(RoomScript.DRESS_CARDS.has(dress), "%s: it has a card" % dress)
@@ -230,7 +232,7 @@ func _test_event_card() -> void:
 			await get_tree().process_frame
 			took += get_process_delta_time()
 		_check(heard == ["covers", "closed"] and centred == [true], "%s: it stood whole in the middle, then left (%s, %.1f s)" % [case[0], heard, took])
-		_check(not card.visible and card._sheet == null, "%s: it is gone, and its picture with it" % case[0])
+		_check(not card.visible and card._sheets.is_empty(), "%s: it is gone, and its picture with it" % case[0])
 	Engine.time_scale = 1.0
 	var own: int = maxi(1, roundi(card.LETTERS * card._unit()))      ## the size its letters are meant to have
 	for case: Array in [["a line", 1, false, true], ["ten", 10, true, true], ["two hundred", 200, true, false]]:

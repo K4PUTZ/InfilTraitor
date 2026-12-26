@@ -10474,7 +10474,7 @@ func _on_dress_change_requested() -> void:
 
 
 ## The slow picture of his card, one an Agent: he pushes the coat into the pack. The coat comes back out of it backwards.
-const DRESS_PICTURE := "res://ASSETS/cards/coat_in_pack_%s.jpg"
+const DRESS_PICTURE := "res://ASSETS/cards/coat_in_pack_%s"
 ## What his card says for each dress, as keys: its title, and a line for each thing he does. The tie he turns and the balaclava he pulls on add theirs as he unlocks them (Director, 2026-12-26).
 const DRESS_CARDS: Dictionary = {
 	TripoFigure.OWN_DRESS: {"title": "ui.card.uniform.title", "lines": ["ui.card.uniform.coat", "ui.card.uniform.walk"]},

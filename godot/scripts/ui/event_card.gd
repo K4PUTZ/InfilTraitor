@@ -20,7 +20,10 @@ const WORDS := Rect2(92.0, 1150.0, 816.0, 188.0)   ## at the least: the place gr
 const FOOT: float = 18.0                ## left free under the last line
 const LETTERS: float = 40.0
 const TALLEST: float = 0.94             ## of the screen's height: only past it do the letters shrink
-const GRID := Vector2i(6, 6)            ## the frames of a picture's sheet (`card_picture.py`)
+## The frames of one of a picture's sheets, and how many sheets it has (`card_picture.py`), loaded ONE AFTER THE OTHER. The engine keeps the buffer a compressed image goes to the GPU
+## through, one for each load under way: 30 MiB for one image of 1920 x 2208, with which the Moto reserved another block of 256; 6 at 960 x 1104, nothing at 640 x 736 (2026-12-26).
+const GRID := Vector2i(2, 2)
+const SHEETS: int = 9
 const VEIL := preload("res://godot/shaders/event_card_veil.gdshader")   ## the board behind it
 
 ## In, held, out (seconds). A picture he has seen before is shown briefly: the change comes many times in a mission.
@@ -30,8 +33,8 @@ const BRIEF := Vector3(0.30, 1.05, 0.40)
 var _kind: String = "dress"
 var _title: String = ""
 var _lines: Array[String] = []
-var _sheet_path: String = ""
-var _sheet: Texture2D = null
+var _to_load: Array[String] = []       ## its sheets still to come, the first of them under way
+var _sheets: Array[Texture2D] = []     ## those it has, in the order they are shown
 var _backwards: bool = false
 static var _seen: Dictionary = {}   ## the pictures the player has seen since the game was opened
 
@@ -89,7 +92,7 @@ func _notification(what: int) -> void:
 
 
 ## Shows the card, out of the point `from` of the screen. `title` and `lines` are KEYS of the translations: one line for each thing that is happening, read one after the other as its text
-## (the line of its kind is `ui.card.<kind>`). `picture` is its sheet's file ("" = none), played `backwards` when what it tells is undone.
+## (the line of its kind is `ui.card.<kind>`). `picture` is its sheets' path without their number (`sheets_of`; "" = none), played `backwards` when what it tells is undone.
 func open(kind: String, title: String, lines: Array[String], picture: String, from: Vector2, backwards: bool = false) -> void:
 	if not KINDS.has(kind):
 		push_error("[EventCard] no kind '%s' (have %s): shown as '%s'" % [kind, KINDS.keys(), KINDS.keys()[0]])
@@ -104,15 +107,45 @@ func open(kind: String, title: String, lines: Array[String], picture: String, fr
 	_pace = _times.x * 0.4 + _times.y + _times.z * 0.6
 	_t = 0.0
 	_covering = false
-	_sheet = null
-	_sheet_path = picture
-	if picture != "" and (not ResourceLoader.exists(picture) or ResourceLoader.load_threaded_request(picture) != OK):
-		push_error("[EventCard] '%s': no picture %s, the card goes without it" % [title, picture])
-		_sheet_path = ""
+	_sheets.clear()
+	_to_load = sheets_of(picture)
+	if backwards:
+		_to_load.reverse()
+	_ask_for_sheet()
 	visible = true
 	set_process(true)
 	_redraw()
 	_place()
+
+
+## The files of a picture ("" has none): `<picture>_0.jpg` and on.
+static func sheets_of(picture: String) -> Array[String]:
+	var paths: Array[String] = []
+	for n: int in range(SHEETS if picture != "" else 0):
+		paths.append("%s_%d.jpg" % [picture, n])
+	return paths
+
+
+func _ask_for_sheet() -> void:
+	if not _to_load.is_empty() and (not ResourceLoader.exists(_to_load[0]) or ResourceLoader.load_threaded_request(_to_load[0]) != OK):
+		push_error("[EventCard] '%s': no picture %s, the card goes without it" % [_title, _to_load[0]])
+		_drop_picture()
+
+
+func _take_sheet() -> void:
+	var sheet := ResourceLoader.load_threaded_get(_to_load[0]) as Texture2D
+	if sheet == null:
+		push_error("[EventCard] '%s': %s did not load, the card goes without it" % [_title, _to_load[0]])
+		_drop_picture()
+		return
+	_sheets.append(sheet)
+	_to_load.remove_at(0)
+	_ask_for_sheet()
+
+
+func _drop_picture() -> void:
+	_sheets.clear()
+	_to_load.clear()
 
 
 func is_open() -> bool:
@@ -141,15 +174,12 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not _covering:
 		_t = minf(_t, _times.x)   ## it arrives, however long the frame: the change is made with it in its place
-	if _sheet_path != "" and _sheet == null and ResourceLoader.load_threaded_get_status(_sheet_path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		_sheet = ResourceLoader.load_threaded_get(_sheet_path) as Texture2D
-		if _sheet == null:
-			push_error("[EventCard] '%s': %s did not load, the card goes without it" % [_title, _sheet_path])
-			_sheet_path = ""
+	if not _to_load.is_empty() and ResourceLoader.load_threaded_get_status(_to_load[0]) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_take_sheet()
 	if _covering and _t >= _times.x + _times.y + _times.z:
 		visible = false
 		set_process(false)
-		_sheet = null
+		_drop_picture()
 		_picture.queue_redraw()
 		closed.emit()
 		return
@@ -300,18 +330,20 @@ func _write(on: Node2D, font: Font, text: String, at: Vector2, high: float, wide
 
 
 func _draw_picture() -> void:
-	if _sheet == null:
+	if _sheets.is_empty():
 		return
 	var window: PackedVector2Array = _cut(WINDOW, 26.0)
 	var at: float = clampf((_t - _times.x * 0.6) / _pace, 0.0, 1.0)
-	at = 1.0 - at if _backwards else pow(at, 1.45)
-	var frame: float = at * float(GRID.x * GRID.y - 1)
+	at = at if _backwards else pow(at, 1.45)      ## how far it has played, either way
+	var each: int = GRID.x * GRID.y
+	var frame: float = minf(at * float(each * SHEETS - 1), float(each * _sheets.size() - 1))      ## it waits on the last frame it has
 	for step: int in [0, 1]:      ## the frame it is in, and over it the next one coming up
-		var n: int = mini(floori(frame) + step, GRID.x * GRID.y - 1)
+		var played: int = mini(floori(frame) + step, each * _sheets.size() - 1)
+		var n: int = each - 1 - played % each if _backwards else played % each
 		var uvs := PackedVector2Array()
 		for p: Vector2 in window:
 			uvs.append((Vector2(n % GRID.x, floori(n / float(GRID.x))) + ((p - WINDOW.position + (FRAME - WINDOW.size) / 2.0) / FRAME).clamp(Vector2.ONE * 0.004, Vector2.ONE * 0.996)) / Vector2(GRID))
-		_picture.draw_colored_polygon(_at(window), Color(1.0, 1.0, 1.0, 1.0 if step == 0 else fposmod(frame, 1.0)), uvs, _sheet)
+		_picture.draw_colored_polygon(_at(window), Color(1.0, 1.0, 1.0, 1.0 if step == 0 else fposmod(frame, 1.0)), uvs, _sheets[floori(played / float(each))])
 
 
 func _draw_front() -> void:

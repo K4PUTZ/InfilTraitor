@@ -2418,6 +2418,12 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
 - [ ] From 2026-12-25 (§8.11): the early, rudimentary change of dress: the coat turned inside out (as built), or taken off and stowed by hand in the black pack with a
   balaclava on (`ACTOR` D70, 2026-10-23; neither the pack nor the mask has a model). In the plans the inside-out coat is the CIVIL look (§10.6), and it is what stands for "black"
   today.
+  **The Director's idea (2026-12-25, proposed, not ruled):** the change is not animated on the figure. A CARD covers him for a moment: a very slow picture, frontal and from ground
+  level, of him stowing the coat in the pack (or turning it), in a stylish frame of its own (*"similar às cartas de Magic"*), with effects and sound; it leaves upward and he stands
+  there in the other dress. The same card would show a new weapon, an item, a reward: one visual pattern (`INTERFACE`, the proposal of this date). Claude's reading, from a sketch on
+  both figures: with the card the pack costs no more than the inside-out coat, and with the coat OFF the lining cannot come through it and the two dresses read as two silhouettes.
+  What the coat off opens, seen on the male (2026-12-25): the pistol's draw reads as it is, from the chest, but the shotgun appears out of nothing beside his leg, since the
+  coat is what hides a long gun (`MOVEMENT` §11.8); and the pack and the balaclava need models.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);
   whether he may wear them bare-faced, and whether that is suspicious; whether infrared is a mode of its own (Claude: near-infrared,

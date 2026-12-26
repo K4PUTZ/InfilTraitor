@@ -82,3 +82,15 @@ bent). The takes of the stealth walk change his dress first.
 - Her shirt's left elbow opens in a notch when the arm is strongly bent. The coat hides it.
 - The guards' own two-handed pistol hold (`carry_pistol_low`) has the right wrist folded as the first try here had (74 degrees on the male). Not touched.
 - Not run on a handset.
+
+## Afterwards, the same day: the event card (the Director's idea, a sketch, nothing ruled)
+
+Asked how the early change of dress should look (the coat inside out, or stowed in the pack), he answered with an idea: a CARD over the Agent, with effects and sound, holding a
+very slow, low, frontal picture of him stowing or turning the coat, in a stylish frame; it leaves upward and he is there in the other dress; the same card for new weapons, items,
+rewards. It is written as PROPOSED in `INTERFACE` (top) and `DESIGN` §18, and nothing of it is in the game.
+
+- The sketch is `temp/videos/carta_troca_de_roupa.mp4` (both figures over the real game in a phone's shape), `cartas_exemplo.png` (dress, weapon, item) and
+  `armas_sem_casaco.png`; its sources are `temp/card_sketch/` (`scene.py` the picture in Blender, `card.py` the frame, `film.py` / `film.sh` the film and the sound,
+  `pack_on_figure.patch` the throwaway that draws him with the coat off and a pack on his back). `temp/` may be emptied at any time.
+- The picture is our own LIGHT Agent in the bank's `dig` clip, his real coat dropped as cloth into a scripted pack; the way back is the same picture played backwards.
+- Found on the way: with the coat off the lining defect is gone, the pistol's draw still reads, and a long gun appears out of nothing (the coat hides it today).

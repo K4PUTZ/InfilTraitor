@@ -7,10 +7,12 @@ ui.banner.enemy_turn,Enemy Turn,Turno Inimigo
 ui.banner.busted,Busted,Capturado
 ui.banner.liquid_lost,Lost,Perdido
 ui.card.dress,CHANGE OF DRESS,TROCA DE ROUPA
-ui.card.dress.black.title,COAT IN THE PACK,CASACO NA MOCHILA
-ui.card.dress.black.text,"In black, the steps are stealthy. The coat comes back whenever you want it.","De preto, os passos são furtivos. O casaco volta quando você quiser."
-ui.card.dress.uniform.title,BACK IN UNIFORM,DE VOLTA AO UNIFORME
-ui.card.dress.uniform.text,"In the coat, the steps are normal.","De casaco, os passos são normais."
+ui.card.stealth.title,STEALTH MODE,MODO FURTIVO
+ui.card.stealth.coat,"The overcoat goes into the pack, and the pack onto your back.","O sobretudo vai para a mochila, e a mochila, para as costas."
+ui.card.stealth.walk,"In black, you move low and draw your weapons from under it.","De preto, você anda abaixado e saca as armas por baixo dela."
+ui.card.uniform.title,BACK IN UNIFORM,DE VOLTA AO UNIFORME
+ui.card.uniform.coat,"The overcoat comes out of the pack and goes back on.","O sobretudo sai da mochila e volta para o corpo."
+ui.card.uniform.walk,"You walk upright again, as someone who belongs here.","Você volta a andar ereto, como quem trabalha aqui."
 ui.main_menu.title,MAIN MENU,MENU PRINCIPAL
 ui.main_menu.resume,RESUME,CONTINUAR
 ui.main_menu.new_game,NEW GAME,NOVO JOGO

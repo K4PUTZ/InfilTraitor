@@ -44,8 +44,16 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 
 ## Open
 
-- What the change costs and whether a guard may be looking (`DESIGN` §18).
+- The costs of entering stealth mode are ruled and not wired (`DESIGN` §8.11, below). Open: the way back's cost, and whether a guard may be looking (§18).
 - The balaclava (`ACTOR` D70) has no model: in black he is bare-headed.
 - The card's finish, effects, sound, and the cards for weapons, items and rewards: the INTERFACE milestone.
 - Not run on a handset: the card's frame time, the pack and its draws.
 - A grenade still simply appears in his hand as the throw begins, in either dress.
+
+## Later the same day: the Director's answer
+
+*"Ficou ótimo. A carta pode ficar no centro da tela, e a gente da uma escurecida ao redor. Depois vamos fazer alguma moldura mais estilizada. Pode colocar só 'STEALTH MODE' no título"*, with
+one card for several actions, its text telling what is happening, every word translatable. Built: the card in the middle, the board at 14 % of its light round it, the title and one line for each
+action as keys (`room.DRESS_CARDS`), a smaller picture and more room for the words. The coat back on keeps a card of its own, BACK IN UNIFORM.
+
+**Costs ruled, not wired** (AP costs wait for GAMEPLAY-01): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.

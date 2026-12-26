@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112517 lines total** (under `godot/scripts/`)
+**382 scripts · 112534 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -468,7 +468,7 @@ extends `Node` · 332 lines
 - `func hide_enemy_banner() -> void:`
 - `func show_busted(text_key: String = "ui.banner.busted") -> void:`
 - `func hide_busted() -> void:`
-- `func show_event_card(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> bool:`
+- `func show_event_card(kind: String, title: String, lines: Array[String], picture: String, from: Vector2, backwards: bool = false) -> bool:`
 - `func skip_event_card() -> void:`
 - `func is_auto_end_turn_enabled() -> bool:`
 - `func set_numbers_button_active(active: bool) -> void:`
@@ -7072,7 +7072,7 @@ extends `SceneTree` · 310 lines
 
 ### `hud_seam_selftest.gd`
 
-extends `Node` · 267 lines
+extends `Node` · 268 lines
 
 `godot/scripts/tools/hud_seam_selftest.gd`
 
@@ -8546,11 +8546,11 @@ extends `Node` · 315 lines
 
 ### `event_card.gd`
 
-extends `Control` · 316 lines
+extends `Control` · 326 lines
 
 `godot/scripts/ui/event_card.gd`
 
-> AN EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-25): it comes out of what it is about, covers it while the engine changes it, says what happened over a slow picture, and leaves upward: *"a imagem sai de cima, e o agente aparece por baixo com a roupa diferente"*. The Agent's change of dress is the first; new weapons, items and rewards are to use the same card. The frame is drawn here in the card's own measures, so it is sharp on any screen and costs no texture. The picture is one sheet of frames (`tools/asset_generation/cards/`), blended from one to the next, in memory only while the card is up. Its finish, its light and its sound are the INTERFACE milestone's.
+> AN EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-25): it comes out of what it is about to the middle of the screen, the board goes dark round it while the engine makes the change, it says what is happening over a slow picture, and leaves upward. The Agent's change of dress is the first; new weapons, items and rewards are to use the same card. The frame is drawn here in the card's own measures, so it is sharp on any screen and costs no texture. The picture is one sheet of frames (`tools/asset_generation/cards/`), blended from one to the next, in memory only while the card is up. Its finish, its light and its sound are the INTERFACE milestone's.
 
 **Signals**
 - `signal covers`
@@ -8559,15 +8559,17 @@ extends `Control` · 316 lines
 **Constants / tuning**
 - `KINDS` = `{"dress": Color8(232, 170, 38)}`
 - `CARD` = `Vector2(1000.0, 1400.0)`
-- `WINDOW` = `Rect2(66.0, 150.0, 868.0, 992.0)`
-- `SEAL_AT` = `Vector2(500.0, 1142.0)`
+- `FRAME` = `Vector2(868.0, 992.0)`
+- `WINDOW` = `Rect2(66.0, 150.0, 868.0, 922.0)`
+- `SEAL_AT` = `Vector2(500.0, 1072.0)`
+- `WORDS` = `Rect2(92.0, 1150.0, 816.0, 188.0)`
 - `GRID` = `Vector2i(6, 6)`
-- `DIM` = `0.62`
+- `DIM` = `0.86`
 - `FULL` = `Vector3(0.42, 2.55, 0.46)`
 - `BRIEF` = `Vector3(0.30, 1.05, 0.40)`
 
 **Public API**
-- `func open(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> void:`
+- `func open(kind: String, title: String, lines: Array[String], picture: String, from: Vector2, backwards: bool = false) -> void:`
 - `func is_open() -> bool:`
 - `func skip() -> void:`
 
@@ -9521,7 +9523,7 @@ extends `Node` · 1094 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10579 lines
+extends `Node2D` · 10585 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9665,6 +9667,7 @@ extends `Node2D` · 10579 lines
 - `TEST_ZONE_GRENADE_GUS` = `[ Vector2i(3, 5),   ## concrete wall (gu 2,2 - 4,2) Vector2i(8, 5),   ## metal wall (gu 7,2 - 9,2) Vector2i(13, 5),  ## stone wall (gu 12,2 - 14,2) Vector2i(18, 5),  ## wood wall (gu 17,2 - 19,2) ]`
 - `OVERLAY_TARGET_KEYS` = `["_ground", "_tiles_ground", "_world", "_field3d", "_glow_field3d", "_trail_field3d", "_dust_field3d", "_chip_field3d", "_puff_field3d", "_spark_field3d"]`
 - `DRESS_PICTURE` = `"res://ASSETS/cards/coat_in_pack_%s.jpg"`
+- `DRESS_CARDS` = `{ TripoFigure.OWN_DRESS: {"title": "ui.card.uniform.title", "lines": ["ui.card.uniform.coat", "ui.card.uniform.walk"]}, "black": {"title": "ui.card.stealth.title", "lines": ["ui.card.stealth.coat", "ui.card.stealth.walk"]}, }`
 
 **@export**
 - `segment_grid_pos: Vector2i = Vector2i(1, 1)`

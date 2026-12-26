@@ -1,6 +1,8 @@
 # INTERFACE_MASTER_PLAN
 ## Input Modularization, Panel Foundation & Menu-Ready Architecture — v1.3
 
+> ⏭️ **2026-12-26 (later) — THE CARD STANDS IN THE MIDDLE OF THE SCREEN, the board dark round it, and one card tells the whole of STEALTH MODE (Part 8).** Director: *"A carta pode ficar no centro da tela, e a gente da uma escurecida ao redor. Depois vamos fazer alguma moldura mais estilizada. Pode colocar só 'STEALTH MODE' no título: vamos unificar mais de uma ação na mesma carta."* A more stylised frame joins what the INTERFACE milestone owes.
+
 > ✅ **2026-12-26 — THE EVENT CARD IS BUILT for the change of dress (Part 8).** The Director's idea of 2026-12-25, ruled the next day: *"Sim pode incluir a carta. Na milestone de INTERFACE vamos lapidar o visual das cartas e colocar os efeitos."* It comes out of the Agent, covers him while he changes, plays a slow picture of him pushing the coat into the pack, and leaves upward. **Owed by the INTERFACE milestone:** its finish, its effects, its sound, and the cards of a new weapon, an item and a reward. Not measured on the Moto.
 
 > ✅ **2026-11-30 — AIM-DOME-3D ADOPTED (Director: *"Sim, adotar"*): the 3D dome IS the grenade aim dome. The five passes that drew over everything, the shrapnel rays (T-FRAG) and every variation were retired (*"Vamos refinar o efeito na fase de polish. Deixa um lembrete lá. Por enquanto pode remover todas as variações"*: the reminder is POLISH-01's, `docs/production/milestones.md`; the last commit with every variation behind dev flags is `fcaab708`).** One look: LED crosses on the sphere with the strong glow and the curtain running up, the lat/long grid, a light at the impact on the faces inside, the walls' section grid on the wall's own face. Gone: the dev flags `AIM_DOME_3D`, `_TONE`, `_MOTION`, `_FLOW`, `_GRID`, `_PATTERN`, `_DRIFT`, `_GLOW`, `_RAYS`; the shaders `aim_dome3d_volume` / `_floor` / `_patch` / `_rim` / `_grid`; `ShrapnelPreviewOverlay` (its rays; the flood that fed them still feeds the dev footprint); the overlay's patch builder and floor disc. `AIM_DOME_LAYERS`, the cost ablation, stays. **The first aim's hitch is gone:** the dome's shaders are drawn at the map's load (`AimBubbleOverlay._warm`, `Board3DLive.warm_aim_dome`: three frames, the shell a kilometre under the board inside a box that defeats the culling, every chunk and prop mesh with its twin, the tint off). **Moto g04s** (`aim_dome_scenario.py`, a warm boot first): aiming 24.0 ms (the old dome's 23.8; round 5's 25.0), no aim 18.0-18.1; the first aim's worst frame 79-82 ms against 75 with no dome (158-171 before the warm-up); PSS at rest +~20 MiB (the dome's shaders resident from the load), aiming the same as with no dome; the first probe window after the load 71-73 ms worst against 66-68. **The board at rest is pixel-identical to before the dome work:** `verify.py look` 0 px strict against the baseline of `251314b6` (PLAYGROUND and SEG_TYPICAL, loaded and turned E). Open, in POLISH-01: the ghost reads faint with the strong glow; guards, soft sheets and prop fragments inside the bubble take no tint; the throw arc is still 2D (`HERITAGE_AND_LOOSE_ENDS_PLAN` T2 W5).
@@ -425,10 +427,12 @@ vamos lapidar o visual das cartas e colocar os efeitos."*
 
 **What it does** (`godot/scripts/ui/event_card.gd`, the node `EventCard` of `hud.tscn`):
 
-- It comes out of what it is about, stands over it, and leaves off the top of the screen. The engine changes what is under it while it stands.
-- The engine asks for it through the facade: `HudController.show_event_card(kind, words, picture, over, backwards)`, then waits for `event_card_covers` (the change is made there) and
-  `event_card_closed`. `over` is the part of the screen it has to hide.
-- A picture not seen since the game was opened stays 3.4 s, any other 1.8 s. A tap, Enter or Escape ends it, and it still covers before it leaves. No input reaches the
+- It comes out of what it is about to the middle of the screen, the board going dark round it (`DIM`), and leaves off the top. The engine makes the change while it stands there.
+- The engine asks for it through the facade: `HudController.show_event_card(kind, title, lines, picture, from, backwards)`, then waits for `event_card_covers` (the change is made there) and
+  `event_card_closed`. `from` is the point of the screen it comes out of.
+- **`title` and `lines` are keys of `ui.csv`,** a line for each thing that is happening, so one card tells several and every word is translated. The text shrinks to fit its place in any
+  language. For the dress they are `room.DRESS_CARDS`; the tie turned and the balaclava pulled on add a line there as he unlocks them.
+- A picture not seen since the game was opened stays 3.4 s, any other 1.8 s. A tap, Enter or Escape ends it, and the change is still made before it leaves. No input reaches the
   interface under it.
 - The frame, the seal and the words are drawn in code, sharp on any screen; the only image is the picture. The same card fits a phone held upright or on its side.
 
@@ -436,15 +440,15 @@ vamos lapidar o visual das cartas e colocar os efeitos."*
 `tools/asset_generation/cards/coat_in_pack.py` is the scene, in Blender; `card_picture.py` renders both figures and writes `ASSETS/cards/<picture>_<fig>.jpg`. It is loaded on a thread and
 dropped with the card: 4 MiB on the phone while the card is up. (ASTC, a byte a pixel. ETC2 would be half of that and blotches the dark ground: 39.6 dB against 50.5 on the same frames.)
 
-**Another card is:** its words in `ui.csv` (`ui.card.<words>.title` and `.text`), its picture, and for another KIND a colour in `EventCard.KINDS`, its line `ui.card.<kind>` and its seal,
+**Another card is:** its title and its lines in `ui.csv`, its picture, and for another KIND a colour in `EventCard.KINDS`, its line `ui.card.<kind>` and its seal,
 `_seal_<kind>`. The kinds of the sketch the Director approved, so that they are not looked for again: weapon (66, 170, 224) with a crosshair, item (92, 196, 112) with a box, reward (214, 84, 160)
 with a star.
 
-**Left to the INTERFACE milestone:** the finish of the frame; the effects (the sketch had a light running along the frame, the card turning in depth, sparks where it lands; one soft light, never
+**Left to the INTERFACE milestone:** a more stylised frame (Director, 2026-12-26); the effects (the sketch had a light running along the frame, the card turning in depth, sparks where it lands; one soft light, never
 a strobe); the sound; the cards of weapons, items and rewards; whether the player may switch it off. **Not measured on the Moto:** its frame time.
 
-**What holds it:** `hud_seam_selftest`, tests 4 and 5: both pictures and every word in both languages are there; it covers the whole of what it is about and then leaves, left to itself or skipped
-at once; it is gone afterwards, its picture with it.
+**What holds it:** `hud_seam_selftest`, tests 4 and 5: both pictures and every word in both languages are there; it stands whole in the middle of the screen and then leaves, left to itself or skipped
+at once; a long text fits its place; it is gone afterwards, its picture with it.
 
 ---
 

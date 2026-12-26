@@ -1,11 +1,11 @@
-## AN EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-25): it comes out of what it is about, covers it while the engine changes it, says what happened over a slow picture, and leaves
-## upward: *"a imagem sai de cima, e o agente aparece por baixo com a roupa diferente"*. The Agent's change of dress is the first; new weapons, items and rewards are to use the same card.
+## AN EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-25): it comes out of what it is about to the middle of the screen, the board goes dark round it while the engine makes the change, it
+## says what is happening over a slow picture, and leaves upward. The Agent's change of dress is the first; new weapons, items and rewards are to use the same card.
 ##
 ## The frame is drawn here in the card's own measures, so it is sharp on any screen and costs no texture. The picture is one sheet of frames (`tools/asset_generation/cards/`), blended
 ## from one to the next, in memory only while the card is up. Its finish, its light and its sound are the INTERFACE milestone's.
 extends Control
 
-## It stands over what it covers, at its full size: the engine changes it now.
+## It stands in the middle, the board dark round it: the engine makes the change now.
 signal covers
 signal closed
 
@@ -13,23 +13,26 @@ signal closed
 const KINDS: Dictionary = {"dress": Color8(232, 170, 38)}
 
 const CARD := Vector2(1000.0, 1400.0)   ## the card's own measures: every number of the drawing is in them
-const WINDOW := Rect2(66.0, 150.0, 868.0, 992.0)
-const SEAL_AT := Vector2(500.0, 1142.0)
+const FRAME := Vector2(868.0, 992.0)     ## a whole frame of the picture's sheet
+const WINDOW := Rect2(66.0, 150.0, 868.0, 922.0)   ## what the card shows of it: the words need the rest
+const SEAL_AT := Vector2(500.0, 1072.0)
+const WORDS := Rect2(92.0, 1150.0, 816.0, 188.0)
 const GRID := Vector2i(6, 6)            ## the frames of a picture's sheet (`card_picture.py`)
-const DIM: float = 0.62                 ## how dark the board is behind it
+const DIM: float = 0.86                 ## how dark the board is round it: what changes may stand outside the card
 
 ## In, held, out (seconds). A picture he has seen before is shown briefly: the change comes many times in a mission.
 const FULL := Vector3(0.42, 2.55, 0.46)
 const BRIEF := Vector3(0.30, 1.05, 0.40)
 
 var _kind: String = "dress"
-var _words: String = ""
+var _title: String = ""
+var _lines: Array[String] = []
 var _sheet_path: String = ""
 var _sheet: Texture2D = null
 var _backwards: bool = false
 static var _seen: Dictionary = {}   ## the pictures the player has seen since the game was opened
 
-var _over := Rect2()          ## what it has to hide, on the screen
+var _from := Vector2.ZERO     ## what it is about, on the screen: it comes out of there
 var _t: float = 0.0
 var _times := FULL
 var _pace: float = 1.0        ## seconds the picture takes: a skipped card does not hurry it
@@ -72,15 +75,16 @@ func _notification(what: int) -> void:
 		_redraw()
 
 
-## Shows the card over `over`, the part of the screen it has to hide. `words` is the root of its texts (`ui.card.<words>.title` and `.text`; the line of its kind is `ui.card.<kind>`), `picture` its sheet's
-## file ("" = none), played `backwards` when what it tells is undone.
-func open(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> void:
+## Shows the card, out of the point `from` of the screen. `title` and `lines` are KEYS of the translations: one line for each thing that is happening, read one after the other as its text
+## (the line of its kind is `ui.card.<kind>`). `picture` is its sheet's file ("" = none), played `backwards` when what it tells is undone.
+func open(kind: String, title: String, lines: Array[String], picture: String, from: Vector2, backwards: bool = false) -> void:
 	if not KINDS.has(kind):
 		push_error("[EventCard] no kind '%s' (have %s): shown as '%s'" % [kind, KINDS.keys(), KINDS.keys()[0]])
 		kind = KINDS.keys()[0]
 	_kind = kind
-	_words = words
-	_over = over
+	_title = title
+	_lines = lines
+	_from = from
 	_backwards = backwards
 	_times = BRIEF if _seen.has(picture) else FULL
 	_seen[picture] = true
@@ -90,7 +94,7 @@ func open(kind: String, words: String, picture: String, over: Rect2, backwards: 
 	_sheet = null
 	_sheet_path = picture
 	if picture != "" and (not ResourceLoader.exists(picture) or ResourceLoader.load_threaded_request(picture) != OK):
-		push_error("[EventCard] '%s': no picture %s, the card goes without it" % [words, picture])
+		push_error("[EventCard] '%s': no picture %s, the card goes without it" % [title, picture])
 		_sheet_path = ""
 	visible = true
 	set_process(true)
@@ -102,7 +106,7 @@ func is_open() -> bool:
 	return is_processing()
 
 
-## Its hold ends now (a tap, Enter, Escape): it still covers what it is about, and leaves as it does.
+## Its hold ends now (a tap, Enter, Escape): the change is still made under it, and it leaves as it does.
 func skip() -> void:
 	if is_open() and _t < _times.x + _times.y:
 		_times.y = maxf(_t - _times.x, 0.0)
@@ -122,15 +126,14 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if not _covering:
+		_t = minf(_t, _times.x)   ## it arrives, however long the frame: the change is made with it in its place
 	if _sheet_path != "" and _sheet == null and ResourceLoader.load_threaded_get_status(_sheet_path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		_sheet = ResourceLoader.load_threaded_get(_sheet_path) as Texture2D
 		if _sheet == null:
-			push_error("[EventCard] '%s': %s did not load, the card goes without it" % [_words, _sheet_path])
+			push_error("[EventCard] '%s': %s did not load, the card goes without it" % [_title, _sheet_path])
 			_sheet_path = ""
-	if not _covering and _t >= _times.x:
-		_covering = true
-		covers.emit()
-	if _t >= _times.x + _times.y + _times.z:
+	if _covering and _t >= _times.x + _times.y + _times.z:
 		visible = false
 		set_process(false)
 		_sheet = null
@@ -140,33 +143,31 @@ func _process(delta: float) -> void:
 	_place()
 	_picture.queue_redraw()
 	queue_redraw()
+	if not _covering and _t >= _times.x:
+		_covering = true
+		covers.emit()
 
 
-## Card units to the screen's: near the whole width of a phone held upright, near the whole height of one held on its side; larger when the camera is so near that what it hides is.
+## Card units to the screen's: near the whole width of a phone held upright, near the whole height of one held on its side.
 func _unit() -> float:
-	var usual: float = minf(size.x * 0.715, size.y * 0.52) / CARD.x
-	var needed: float = maxf(_over.size.x / CARD.x, _over.size.y / CARD.y)
-	return clampf(needed, usual, maxf(usual, minf(size.x * 0.94 / CARD.x, size.y * 0.94 / CARD.y)))
+	return minf(size.x * 0.715, size.y * 0.52) / CARD.x
 
 
 func _place() -> void:
-	var from: Vector2 = _over.get_center()
-	var half: Vector2 = CARD * _unit() / 2.0
-	var edge: Vector2 = half * 1.03
-	var home := Vector2(clampf(from.x, edge.x, maxf(edge.x, size.x - edge.x)), clampf(from.y, edge.y, maxf(edge.y, size.y - edge.y)))
+	var home: Vector2 = size / 2.0
 	var leaves: float = _times.x + _times.y
-	if _t < _times.x:      ## out of him, opening as a door does
+	if _t < _times.x:      ## out of what it is about, opening as a door does
 		var u: float = _t / _times.x
 		var e: float = 1.0 - pow(1.0 - u, 3.0)
 		var grown: float = lerpf(0.16, 1.0, e) + 0.05 * sin(PI * u)
-		_card.position = from.lerp(home, e)
+		_card.position = _from.lerp(home, e)
 		_card.scale = Vector2(cos(lerpf(1.45, 0.0, e)), 1.0) * grown
 	elif _t < leaves:
 		_card.position = home
 		_card.scale = Vector2.ONE * (1.0 + 0.012 * (_t - _times.x))
 	else:                  ## a breath down, and off the top
 		var u: float = (_t - leaves) / _times.z
-		_card.position = home - Vector2(0.0, u * u * (2.2 * u - 1.2) * (home.y + half.y * 1.2))
+		_card.position = home - Vector2(0.0, u * u * (2.2 * u - 1.2) * (home.y + CARD.y * _unit() * 0.6))
 		_card.scale = Vector2.ONE * (1.0 + 0.012 * _times.y + 0.06 * u)
 
 
@@ -239,7 +240,7 @@ func _draw_back() -> void:
 	var inner: PackedVector2Array = _cut(Rect2(46.0, 46.0, 908.0, 1308.0), 50.0)
 	_plate(on, inner, Color8(22, 23, 28), Color8(12, 13, 16))
 	_bevel(on, inner, Color8(4, 4, 6), Color8(74, 77, 86), 3.0)
-	var words: PackedVector2Array = _cut(Rect2(66.0, 1160.0, 868.0, 186.0), 22.0)
+	var words: PackedVector2Array = _cut(Rect2(66.0, 1090.0, 868.0, 256.0), 22.0)
 	_plate(on, words, Color8(36, 38, 45), Color8(26, 27, 33))
 	_closed_line(on, words, Color8(58, 61, 70), 2.0)
 	for corner: Array in [[Vector2(52.0, 52.0), Vector2(1.0, 1.0)], [Vector2(948.0, 52.0), Vector2(-1.0, 1.0)], [Vector2(52.0, 1348.0), Vector2(1.0, -1.0)], [Vector2(948.0, 1348.0), Vector2(-1.0, -1.0)]]:
@@ -254,12 +255,21 @@ func _draw_back() -> void:
 	var plate := PackedVector2Array([Vector2(150, 58), Vector2(850, 58), Vector2(878, 98), Vector2(850, 138), Vector2(150, 138), Vector2(122, 98)])
 	_plate(on, plate, Color8(52, 54, 63), Color8(40, 42, 50))
 	_closed_line(on, plate, Color8(118, 122, 134), 2.0)
-	_write(on, _title_font, tr("ui.card.%s.title" % _words), Vector2(500.0, 98.0), 56.0, 660.0, Color8(244, 240, 230), true)
-	_write(on, _title_font, tr("ui.card.%s" % _kind), Vector2(92.0, 1190.0), 32.0, 330.0, colour, false)
-	_line(on, PackedVector2Array([Vector2(92.0, 1214.0), Vector2(908.0, 1214.0)]), colour.darkened(0.4), 2.0)
-	var size_px: int = roundi(40.0 * k)
-	on.draw_multiline_string(_text_font, _at(PackedVector2Array([Vector2(92.0, 1222.0)]))[0] + Vector2(0.0, _text_font.get_ascent(size_px)), tr("ui.card.%s.text" % _words),
-		HORIZONTAL_ALIGNMENT_LEFT, 816.0 * k, size_px, 2, Color8(214, 214, 220))
+	_write(on, _title_font, tr(_title), Vector2(500.0, 98.0), 56.0, 660.0, Color8(244, 240, 230), true)
+	_write(on, _title_font, tr("ui.card.%s" % _kind), Vector2(92.0, 1120.0), 32.0, 330.0, colour, false)
+	_line(on, PackedVector2Array([Vector2(92.0, 1144.0), Vector2(908.0, 1144.0)]), colour.darkened(0.4), 2.0)
+	var text: String = " ".join(_lines.map(func(key: String) -> String: return tr(key)))
+	var px: int = _text_px(text)
+	on.draw_multiline_string(_text_font, _at(PackedVector2Array([WORDS.position]))[0] + Vector2(0.0, _text_font.get_ascent(px)), text,
+		HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * k, px, -1, Color8(214, 214, 220))
+
+
+## The size at which `text` fits its place, whatever its language and however many things it tells.
+func _text_px(text: String) -> int:
+	var px: int = maxi(1, roundi(40.0 * _unit()))
+	while px > 6 and _text_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, WORDS.size.x * _unit(), px).y > WORDS.size.y * _unit():
+		px -= 1
+	return px
 
 
 ## One line of `text` as big as `high` and no wider than `wide`, its middle height at `at`: from there on, or centred on it.
@@ -282,7 +292,7 @@ func _draw_picture() -> void:
 		var n: int = mini(floori(frame) + step, GRID.x * GRID.y - 1)
 		var uvs := PackedVector2Array()
 		for p: Vector2 in window:
-			uvs.append((Vector2(n % GRID.x, floori(n / float(GRID.x))) + ((p - WINDOW.position) / WINDOW.size).clamp(Vector2.ONE * 0.004, Vector2.ONE * 0.996)) / Vector2(GRID))
+			uvs.append((Vector2(n % GRID.x, floori(n / float(GRID.x))) + ((p - WINDOW.position + (FRAME - WINDOW.size) / 2.0) / FRAME).clamp(Vector2.ONE * 0.004, Vector2.ONE * 0.996)) / Vector2(GRID))
 		_picture.draw_colored_polygon(_at(window), Color(1.0, 1.0, 1.0, 1.0 if step == 0 else fposmod(frame, 1.0)), uvs, _sheet)
 
 

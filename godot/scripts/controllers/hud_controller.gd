@@ -27,7 +27,7 @@ signal numbers_toggled(enabled: bool)
 ## camera_controller used to reach into room.gd to fetch and wire by hand.
 signal perspective_requested(direction: String)
 signal view_mode_toggled(which: String, is_pressed: bool)
-## The event card hides what it stands over, and the engine changes that now; then it has left.
+## The event card is up and the board dark round it: the engine makes the change now; then it has left.
 signal event_card_covers()
 signal event_card_closed()
 
@@ -177,16 +177,16 @@ func hide_busted() -> void:
 		_busted_dialog.visible = false
 
 
-## An event card over `over`, the part of the screen with something in it that is about to change: `kind` is what sort of event it is (its colour, its seal, its line), `words` the root
-## of its texts, `picture` its slow picture, `backwards` when what it shows is undone (`EventCard.open`). False when this HUD has no card: nothing will be covered, and neither signal comes.
-func show_event_card(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> bool:
+## An event card in the middle of the screen, out of `from`, where what is about to change stands: `kind` is what sort of event it is (its colour, its seal, its line), `title` and `lines` the
+## keys of its texts, `picture` its slow picture, `backwards` when what it shows is undone (`EventCard.open`). False when this HUD has no card: neither signal comes.
+func show_event_card(kind: String, title: String, lines: Array[String], picture: String, from: Vector2, backwards: bool = false) -> bool:
 	if _event_card == null:
 		return false
-	_event_card.open(kind, words, picture, over, backwards)
+	_event_card.open(kind, title, lines, picture, from, backwards)
 	return true
 
 
-## The player has seen it: it leaves now, or as soon as it covers what it is about.
+## The player has seen it: it leaves now, or as soon as the change is made.
 func skip_event_card() -> void:
 	if _event_card != null:
 		_event_card.skip()

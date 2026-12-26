@@ -196,44 +196,45 @@ func _test_card_contents() -> void:
 			"%s: the picture is there, in %d x %d whole frames" % [figure, card.GRID.x, card.GRID.y])
 	var keys: Array[String] = ["ui.card.dress"]
 	for dress: String in Agent.DRESSES:
-		keys.append_array(["ui.card.dress.%s.title" % dress, "ui.card.dress.%s.text" % dress])
+		_check(RoomScript.DRESS_CARDS.has(dress), "%s: it has a card" % dress)
+		keys.append(RoomScript.DRESS_CARDS[dress]["title"])
+		keys.append_array(RoomScript.DRESS_CARDS[dress]["lines"])
 	for locale: String in Localization.supported_locales:
 		var missing: Array = keys.filter(func(key: String) -> bool: return not (Localization._messages[locale] as Dictionary).has(key))
 		_check(missing.is_empty(), "%s: all %d texts are there %s" % [locale, keys.size(), missing])
 
 
-## TEST 5 — a card covers what it is about, whole, before it leaves, left to itself or skipped at once; what sees it covered is what changes it.
+## TEST 5 — a card comes to the middle of the screen, whole on it, before it leaves, left to itself or skipped at once, wherever it came from; its words fit their place, however long.
 func _test_event_card() -> void:
 	print("\n[TEST 5] an event card covers, leaves, and is gone")
 	var card := _hud.get_node("EventCard") as Control
 	var heard: Array[String] = []
-	var hidden: Array[bool] = []
-	var over: Array[Rect2] = [Rect2()]
+	var centred: Array[bool] = []
 	_hud_controller.event_card_covers.connect(func() -> void:
 		heard.append("covers")
 		var half: Vector2 = card.CARD * card._unit() * card._card.scale / 2.0
-		hidden.append(Rect2(card._card.position - half, half * 2.0).encloses(over[0])))
+		centred.append(card._card.position.is_equal_approx(card.size / 2.0) and Rect2(Vector2.ZERO, card.size).encloses(Rect2(card._card.position - half, half * 2.0))))
 	_hud_controller.event_card_closed.connect(func() -> void: heard.append("closed"))
 	_check(not card.visible, "no card is up")
 	Engine.time_scale = 8.0
-	var middle: Vector2 = card.size / 2.0
-	var far := Vector2(40.0, 100.0)
-	var near: Vector2 = card.CARD * minf(card.size.x / card.CARD.x, card.size.y / card.CARD.y) * 0.92      ## as large as a card on this screen can hide
-	for case: Array in [["left to itself", far, false], ["seen before", far, false], ["the camera on him", near, false], ["skipped at once", far, true]]:
+	var lines: Array[String] = ["ui.card.stealth.coat", "ui.card.stealth.walk"]
+	for case: Array in [["left to itself", card.size / 2.0, false], ["seen before, from a corner", Vector2.ZERO, false], ["skipped at once", card.size, true]]:
 		heard.clear()
-		hidden.clear()
-		over[0] = Rect2(middle - case[1] / 2.0, case[1])
-		var shown: bool = _hud_controller.show_event_card("dress", "dress.black", RoomScript.DRESS_PICTURE % "male", over[0])
+		centred.clear()
+		var shown: bool = _hud_controller.show_event_card("dress", "ui.card.stealth.title", lines, RoomScript.DRESS_PICTURE % "male", case[1])
 		if case[2]:
 			_hud_controller.skip_event_card()
-		_check(shown and card.visible and heard.is_empty(), "%s: it is up, and covers nothing yet" % case[0])
+		_check(shown and card.visible and heard.is_empty(), "%s: it is up, and nothing changes yet" % case[0])
 		var took: float = 0.0
 		while not heard.has("closed") and took < 6.0:
 			await get_tree().process_frame
 			took += get_process_delta_time()
-		_check(heard == ["covers", "closed"] and hidden == [true], "%s: it covered him whole, then left (%s, %.1f s)" % [case[0], heard, took])
+		_check(heard == ["covers", "closed"] and centred == [true], "%s: it stood whole in the middle, then left (%s, %.1f s)" % [case[0], heard, took])
 		_check(not card.visible and card._sheet == null, "%s: it is gone, and its picture with it" % case[0])
 	Engine.time_scale = 1.0
+	for text: String in ["Short.", "A line about one more thing he does. ".repeat(8)]:
+		var high: float = card._text_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, card.WORDS.size.x * card._unit(), card._text_px(text)).y
+		_check(high <= card.WORDS.size.y * card._unit(), "%d letters fit their place (%.0f of %.0f px)" % [text.length(), high, card.WORDS.size.y * card._unit()])
 
 
 func _check(ok: bool, what: String) -> void:

@@ -1462,8 +1462,19 @@ walks upright, as a man who belongs there; in black he sneaks; once a guard is a
 - **In black he has no coat on** (Director, 2026-12-25/26): it is in the black pack on his back. Shirt, tie, belt, trousers and gloves are black, and the hat is off. In his uniform the
   pack is not seen.
 - **How he changes** (Director, the same day): *"No início de maneira mais rudimentar e depois com a capa de led"* (§10.5). The first way is built: he puts the coat in the pack, or
-  takes it out, under an EVENT CARD that covers him while a slow picture shows it (`INTERFACE` Part 8), so no movement is made for it. The player orders the change (key C; on a phone the
-  dev toolbar's COAT) whenever he stands still and nothing else is going on. What he holds is put away first. It is free until §18 says what it costs. He starts in his uniform.
+  takes it out, under an EVENT CARD in the middle of the screen, the board dark round it, while a slow picture shows it (`INTERFACE` Part 8), so no movement is made for it. The player orders the change (key C; on a phone the
+  dev toolbar's COAT) whenever he stands still and nothing else is going on. What he holds is put away first. He starts in his uniform.
+- **What entering stealth mode costs** (Director, 2026-12-26; recorded, not built: AP costs wait for the GAMEPLAY milestone, §3.1, and until then it is free):
+
+  | How he changes | Cost |
+  |---|---|
+  | By hand, from the start | 2 AP: it ends the turn |
+  | With the automated pack | 1 AP: he can still do one more thing |
+  | With the LED coat (§10.5) | nothing |
+
+  Whether going back to the uniform costs the same was not said (§18).
+- **One card for the whole of stealth mode** (Director, the same day): *"vamos unificar mais de uma ação na mesma carta, como girar a gravata e colocar a balaclava, conforme ele for
+  desbloquando as possibilidades."* Its title is STEALTH MODE, its text tells what he does; the tie (§10.6) and the balaclava (`ACTOR` D70) add their line when they are unlocked.
 - **In black his weapons come from under the pack** (Director, 2026-12-25): *"um gesto simples pra trás e pra baixo da mochila com a mão direita. A arma surge, como se ele estivesse
   pegando por baixo da mochila, já na pegada certa da mão direita, e segue pro HIP ou pro AIM."* Every weapon, short, long or a club, and it goes back there the same way
   (`MOVEMENT` §11.6 step 10). In his uniform they come out of the coat, as before.
@@ -1688,7 +1699,7 @@ cosmetic coat still shows the symbol, because the faction's colours and emblem a
   play for hiding or disguise (D82, 2026-10-25: "an advanced disguise"). Not built.
 - **Ruled 2026-12-25: his dress says how he walks** (§8.11), upright in the uniform and by stealth in black.
 - **Open, nothing ratified (§18):** what else each state changes (detection §4; the recognition up close of §10.5, "his hat, tie and shoes"; the
-  uniform's pass at a distance §2.2); the AP cost of turning the tie, of reversing the coat and of stowing it (`ACTOR` D70: 1 AP; D100: a turn), and
+  uniform's pass at a distance §2.2); the AP cost of reversing the coat (entering stealth mode, the tie turned with it, is ruled: §8.11), and
   whether any of them can be done in a guard's sight; whether the CIVIL coat is still wanted beside the black dress, and how it all meets the LED
   coat (§10.5), which replaces the common overcoat.
 
@@ -2420,7 +2431,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-25 (§8.11): what the change into black costs (`ACTOR` D70 says 1 AP; his direction of 2026-11-01 was a whole turn, 2 AP, D100) and whether it may be done in a guard's sight; what else the black dress changes for
+- [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; whether the change may be done in a guard's sight; what else the black dress changes for
   the guards (§4, §10.5). The balaclava of the first missions (`ACTOR` D70, 2026-10-23) has no model: in black he is bare-headed for now.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);

@@ -10462,8 +10462,8 @@ func _on_attachment_cycle_requested() -> void:
 		_agent_shot_controller.cycle_attachment()
 
 
-## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). What he holds is put away first; an event card covers him, he changes under it, and it leaves
-## (Director, 2026-12-25). Free, for now: what it costs and whether a guard may be looking are open (§18).
+## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). What he holds is put away first; an event card comes up, he changes behind it, and it leaves
+## (Director, 2026-12-25). Free until GAMEPLAY-01 wires what it costs (ruled 2026-12-26, §8.11); whether a guard may be looking is open (§18).
 func _on_dress_change_requested() -> void:
 	if is_resolving_action() or agent.is_moving or turn_manager.is_enemy_phase or _actor_end_pause_active:
 		return
@@ -10475,14 +10475,20 @@ func _on_dress_change_requested() -> void:
 
 ## The slow picture of his card, one an Agent: he pushes the coat into the pack. The coat comes back out of it backwards.
 const DRESS_PICTURE := "res://ASSETS/cards/coat_in_pack_%s.jpg"
+## What his card says for each dress, as keys: its title, and a line for each thing he does. The tie he turns and the balaclava he pulls on add theirs as he unlocks them (Director, 2026-12-26).
+const DRESS_CARDS: Dictionary = {
+	TripoFigure.OWN_DRESS: {"title": "ui.card.uniform.title", "lines": ["ui.card.uniform.coat", "ui.card.uniform.walk"]},
+	"black": {"title": "ui.card.stealth.title", "lines": ["ui.card.stealth.coat", "ui.card.stealth.walk"]},
+}
 
 
 func _change_dress(to: String) -> void:
 	var head: Vector2 = screen_of_lifted(agent.head_point(), agent.position)
 	var feet: Vector2 = screen_of_lifted(agent.position, agent.position)
-	var tall: float = feet.y - head.y
-	var figure := Rect2((head.x + feet.x - tall * 0.6) / 2.0, head.y - tall * 0.2, tall * 0.6, tall * 1.3)   ## him on the screen, from over his hat to under his shoes
-	var covered: bool = _hud_controller.show_event_card("dress", "dress." + to, DRESS_PICTURE % agent.figure_name(), figure, to == TripoFigure.OWN_DRESS)
+	var card: Dictionary = DRESS_CARDS[to]
+	var lines: Array[String] = []
+	lines.assign(card["lines"])
+	var covered: bool = _hud_controller.show_event_card("dress", card["title"], lines, DRESS_PICTURE % agent.figure_name(), (head + feet) / 2.0, to == TripoFigure.OWN_DRESS)
 	if covered:
 		_modal_stack.push(_hud_controller.skip_event_card)
 		await _hud_controller.event_card_covers

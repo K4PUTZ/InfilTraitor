@@ -1198,7 +1198,7 @@ two available mistakes; this split avoids both.
   readability
 - **The QUICK CLOAK, an offer to premium players** (Director, 2026-12-26: *"Esse tipo de feature, pra dar mais qualidade de vida ao jogador, a
   gente pode incluir na milestone de monetização"*): the change of dress by a smoke bomb at his feet in place of the event card
-  (`DESIGN_MASTER_PLAN` §8.11). The first of a kind: quality-of-life offers
+  (`DESIGN_MASTER_PLAN` §8.11): a curtain of smoke, there and gone, 1 second in all; no change to AP, play or what the guards see. The first of a kind: quality-of-life offers
 - Forum / lobby surface where the big 3D display model (D33/D35) is the avatar
 - Item market (`DESIGN_MASTER_PLAN` §16, `[Future]`) — still future, still open
   in §18

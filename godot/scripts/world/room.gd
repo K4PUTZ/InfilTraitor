@@ -10463,7 +10463,7 @@ func _on_attachment_cycle_requested() -> void:
 
 
 ## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). What he holds is put away first; an event card comes up, he changes behind it, and it leaves
-## (Director, 2026-12-25). Free until GAMEPLAY-01 wires what it costs (ruled 2026-12-26, §8.11); whether a guard may be looking is open (§18).
+## (Director, 2026-12-25). Free until GAMEPLAY-01 wires what it costs (ruled 2026-12-26, §8.11). A guard may be looking: what it brings on him is GAMEPLAY-01's too.
 func _on_dress_change_requested() -> void:
 	if is_resolving_action() or agent.is_moving or turn_manager.is_enemy_phase or _actor_end_pause_active:
 		return

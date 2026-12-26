@@ -1474,8 +1474,11 @@ walks upright, as a man who belongs there; in black he sneaks; once a guard is a
 
   Whether going back to the uniform costs the same was not said (§18).
 - **The quick cloak** (Director, 2026-12-26; recorded, not built: MONET-01): *"ele joga uma bomba ninja de fumaça nos próprios pés, a fumaça se dissipa e ele já está com a outra roupa."*
-  Another way to SEE the same change, with no card, offered to premium players as quality of life (§16). Claude's proposals, not ruled: it costs the same AP as the change it replaces, and its
-  smoke is only seen (it blocks no sight, unlike the smoke bomb of §8.5), so that it sells time and style, never an advantage.
+  Another way to SEE the same change, with no card, offered to premium players as quality of life (§16). Ruled the same day: *"a fumaça aparece e some instantaneamente, servindo só como uma cortina
+  visual que troca de roupa em 1 segundo. Não modifica AP e nem gameplay."* So the AP are those of the change it replaces, and its smoke blocks no sight (unlike the smoke bomb of §8.5).
+- **He may change with a guard looking, by the card or by the quick cloak alike, and pays for it** (Director, the same day): *"podem estar olhando pro agente no momento da troca, o que causa
+  as penalidades que já discutimos anteriormente."* Nothing stops the change and nothing hides it. Recorded, not built. Claude's reading of "the penalties": he is CAUGHT (§2.2), so that
+  faction WANTS him in that scenario. The LED coat's own rule stands apart: it never switches uniform in a guard's sight (§10.5).
 - **One card for the whole of stealth mode** (Director, the same day): *"vamos unificar mais de uma ação na mesma carta, como girar a gravata e colocar a balaclava, conforme ele for
   desbloquando as possibilidades."* Its title is STEALTH MODE, its text tells what he does; the tie (§10.6) and the balaclava (`ACTOR` D70) add their line when they are unlocked.
 - **In black his weapons come from under the pack** (Director, 2026-12-25): *"um gesto simples pra trás e pra baixo da mochila com a mão direita. A arma surge, como se ele estivesse
@@ -1703,7 +1706,7 @@ cosmetic coat still shows the symbol, because the faction's colours and emblem a
 - **Ruled 2026-12-25: his dress says how he walks** (§8.11), upright in the uniform and by stealth in black.
 - **Open, nothing ratified (§18):** what else each state changes (detection §4; the recognition up close of §10.5, "his hat, tie and shoes"; the
   uniform's pass at a distance §2.2); the AP cost of reversing the coat (entering stealth mode, the tie turned with it, is ruled: §8.11), and
-  whether any of them can be done in a guard's sight; whether the CIVIL coat is still wanted beside the black dress, and how it all meets the LED
+  whether reversing the coat or turning the tie alone may be seen by a guard as the change into black may (§8.11); whether the CIVIL coat is still wanted beside the black dress, and how it all meets the LED
   coat (§10.5), which replaces the common overcoat.
 
 ---
@@ -2435,7 +2438,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; whether the quick cloak costs the same AP and whether its smoke hides him (§8.11); whether the change may be done in a guard's sight; what else the black dress changes for
+- [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; what else the black dress changes for
   the guards (§4, §10.5). The balaclava of the first missions (`ACTOR` D70, 2026-10-23) has no model: in black he is bare-headed for now.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);

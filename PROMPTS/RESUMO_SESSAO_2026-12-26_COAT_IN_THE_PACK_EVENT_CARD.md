@@ -44,7 +44,7 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 
 ## Open
 
-- The costs of entering stealth mode are ruled and not wired (`DESIGN` §8.11, below). Open: the way back's cost, and whether a guard may be looking (§18).
+- The costs of entering stealth mode are ruled and not wired (`DESIGN` §8.11, below). A guard may be looking, and he pays for it (ruled the same day). Open: the way back's cost (§18).
 - The balaclava (`ACTOR` D70) has no model: in black he is bare-headed.
 - The card's finish, effects, sound, and the cards for weapons, items and rewards: the INTERFACE milestone.
 - Not run on a handset: the card's frame time, the pack and its draws.

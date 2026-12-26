@@ -23,6 +23,7 @@ extends Node
 
 const HudControllerClass = preload("res://godot/scripts/controllers/hud_controller.gd")
 const HUD_SCENE := "res://godot/scenes/ui/hud.tscn"
+const RoomScript: GDScript = preload("res://godot/scripts/world/room.gd")
 
 var _passed: int = 0
 var _failed: int = 0
@@ -56,6 +57,8 @@ func _ready() -> void:
 	_test_intents_are_signals()
 	_test_engine_can_drive_presentation()
 	_test_capture_hidden()
+	_test_card_contents()
+	await _test_event_card()
 
 	_finish()
 
@@ -180,6 +183,57 @@ func _test_engine_can_drive_presentation() -> void:
 		"add_toolbar_button() reports true and parents the button")
 	_check(not _hud_controller.add_toolbar_button(null),
 		"add_toolbar_button(null) reports false instead of crashing")
+
+
+## TEST 4 — what the change of dress puts on its card is there: a picture for each Agent, whole frames in it, and its words in every language.
+## Their names are put together while the game runs, so no search of the code finds one that is missing.
+func _test_card_contents() -> void:
+	print("\n[TEST 4] the card of a change of dress has its pictures and its words")
+	var card := _hud.get_node("EventCard")
+	for figure: String in TripoFigure.FIGURES:
+		var sheet := load(RoomScript.DRESS_PICTURE % figure) as Texture2D
+		_check(sheet != null and int(sheet.get_width()) % card.GRID.x == 0 and int(sheet.get_height()) % card.GRID.y == 0,
+			"%s: the picture is there, in %d x %d whole frames" % [figure, card.GRID.x, card.GRID.y])
+	var keys: Array[String] = ["ui.card.dress"]
+	for dress: String in Agent.DRESSES:
+		keys.append_array(["ui.card.dress.%s.title" % dress, "ui.card.dress.%s.text" % dress])
+	for locale: String in Localization.supported_locales:
+		var missing: Array = keys.filter(func(key: String) -> bool: return not (Localization._messages[locale] as Dictionary).has(key))
+		_check(missing.is_empty(), "%s: all %d texts are there %s" % [locale, keys.size(), missing])
+
+
+## TEST 5 — a card covers what it is about, whole, before it leaves, left to itself or skipped at once; what sees it covered is what changes it.
+func _test_event_card() -> void:
+	print("\n[TEST 5] an event card covers, leaves, and is gone")
+	var card := _hud.get_node("EventCard") as Control
+	var heard: Array[String] = []
+	var hidden: Array[bool] = []
+	var over: Array[Rect2] = [Rect2()]
+	_hud_controller.event_card_covers.connect(func() -> void:
+		heard.append("covers")
+		var half: Vector2 = card.CARD * card._unit() * card._card.scale / 2.0
+		hidden.append(Rect2(card._card.position - half, half * 2.0).encloses(over[0])))
+	_hud_controller.event_card_closed.connect(func() -> void: heard.append("closed"))
+	_check(not card.visible, "no card is up")
+	Engine.time_scale = 8.0
+	var middle: Vector2 = card.size / 2.0
+	var far := Vector2(40.0, 100.0)
+	var near: Vector2 = card.CARD * minf(card.size.x / card.CARD.x, card.size.y / card.CARD.y) * 0.92      ## as large as a card on this screen can hide
+	for case: Array in [["left to itself", far, false], ["seen before", far, false], ["the camera on him", near, false], ["skipped at once", far, true]]:
+		heard.clear()
+		hidden.clear()
+		over[0] = Rect2(middle - case[1] / 2.0, case[1])
+		var shown: bool = _hud_controller.show_event_card("dress", "dress.black", RoomScript.DRESS_PICTURE % "male", over[0])
+		if case[2]:
+			_hud_controller.skip_event_card()
+		_check(shown and card.visible and heard.is_empty(), "%s: it is up, and covers nothing yet" % case[0])
+		var took: float = 0.0
+		while not heard.has("closed") and took < 6.0:
+			await get_tree().process_frame
+			took += get_process_delta_time()
+		_check(heard == ["covers", "closed"] and hidden == [true], "%s: it covered him whole, then left (%s, %.1f s)" % [case[0], heard, took])
+		_check(not card.visible and card._sheet == null, "%s: it is gone, and its picture with it" % case[0])
+	Engine.time_scale = 1.0
 
 
 func _check(ok: bool, what: String) -> void:

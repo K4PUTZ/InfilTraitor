@@ -1,6 +1,11 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-26 — IN BLACK HE HAS NO COAT, AND EVERY WEAPON COMES FROM UNDER THE PACK on his back (both Agents, in the game).** The Director: *"um gesto simples pra trás e pra
+> baixo da mochila com a mão direita. A arma surge, como se ele estivesse pegando por baixo da mochila, já na pegada certa da mão direita, e segue pro HIP ou pro AIM."* It is each
+> weapon's own draw with other arms up to its hold (`PackDraw`), so no weapon needs a timeline for it; §11.6 step 10. The change of dress itself has no movement: an event card covers
+> him (`INTERFACE` Part 8). Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md`.
+
 > ⏭️ **2026-12-25 — THE STEALTH WALK, with a short weapon low in both hands or with his hands empty; in a fight, a long gun at his hip as he walks and runs (both
 > Agents, in the game).** The Director: *"só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva
 > desarmada. A arma longa em combate fica no HIP, sim."* His dress says which walk it is, and the player changes his dress (key C): *"quem decide é o jogador, mas a roupa
@@ -469,7 +474,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 | Crouched move | loop | — | — | a crouch walk (half cover's transit, §8.2) | P1 |
 | Crawl / prone (M5, minimal cover §8.2) | enter / loop / exit | `dive` (a way down?) | `dive` cut to its landing as the enter, if it lands prone | crawl loop, get up (1 AP and a pin, §8.2) | P1 |
 | Cloak on / off (D72, 1 AP each, standing still) | one-shot each + held still | `idle` underneath | the cloak is a shader on a still figure; the switch may be a gesture layer | a small "activate" gesture, if wanted (question 4) | P1 |
-| Style swap normal ↔ black (D70: the pack takes the coat, gloves on) | one-shot each way | — | the clothes change since 2026-12-25 (`DESIGN` §8.11), from one frame to the next | both directions (D70's two-way rule; brief §6.5) | P1 |
+| Style swap normal ↔ black (D70: the pack takes the coat, gloves on) | one-shot each way | — | the clothes change from one frame to the next, under an event card that covers him (built 2026-12-26, `INTERFACE` Part 8) | nothing, for the first way of changing; the absorption and the straps of D70 come with the LED coat | P1 |
 | Mask on / off (D71: hat forward, plates rise) | one-shot each way | — | upper-body layer over any idle | both directions | P2 |
 
 #### Cover (`DESIGN` §8.2-§8.4; M2, M3)
@@ -1432,7 +1437,8 @@ Each step lands on both figures before the next; a step with a look ends in a ca
       - **In the game:** `ActorPose.stealth` picks the gait (`ActorPose.gait()`), `ActorPose.weapon_low` brings the gun down and keeps it there (`ActorMesh3D._update_low`);
         `Agent.move_along_path` sets both, and leaves when the gun is down (`ActorMesh3D.may_set_off`). His dress says when (`Agent.sneaks`): in his uniform he walks
         upright, in black by stealth, and in a fight never.
-      - **The change of dress has no gesture:** the clothes change from one frame to the next (`Agent.set_dress`, `TripoFigure.wear`). The gesture is §4.1's "Style swap".
+      - **The change of dress has no movement of his:** the clothes change from one frame to the next (`Agent.set_dress`, `TripoFigure.wear`), under an event card since 2026-12-26
+        (`INTERFACE` Part 8). §4.1's "Style swap" is for the LED coat.
       - **It takes his time as the walk does** (0.56 s a GU, D61): no pace of its own was asked for.
       - Checked by `weapon_low_selftest` (the real move, the real figure) and `tripo_figure_selftest`; takes `agent_dress` (upright, the change, bent), `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`,
         `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk` (PLAYGROUND).
@@ -1441,6 +1447,15 @@ Each step lands on both figures before the next; a step with a look ends in a ca
       stop, laid over today's walk and run (`ActorMesh3D._low_of`, one per draw timeline, made the first time it is asked for). That stop has him side on, so his trunk is
       turned until the barrel points where he goes (19 to 27 degrees; 31 to 45 for the grenade launchers and the short stock) and his head back by as much; it turns with
       the arms on the way down, and the raise takes it back. All 24 long guns measured on both (the record's table). Takes `agent_combat_walk_long`, `agent_combat_run_long`.
+    - **BUILT 2026-12-26, both figures: in black, with the coat in the pack, every weapon comes from under the pack** (the Director's words are at the top of this plan). No weapon has a
+      timeline for it. `godot/scripts/geometry/pack_draw.gd` is the weapon's own draw, its length, its stops and its feet, with other arms up to the hold (the hip of a long gun, the aim or
+      the grip of any other): the right hand goes back and down under the pack, the gun appears in it already in its grip and comes round by his right side; from the hold on it is
+      the weapon's own draw. Put away, it is the same way back. In his uniform the draws are the coat's, untouched.
+      - The two arms are one pose each a figure (`poses/<fig>/carry_pistol_{reach,lift}_pack.json`, `carry_pose.gd`), with the fingers of the weapon's own hold. The pack is a piece on
+        his own skeleton (`tools/asset_generation/tripo/agent_backpack.py`, 734 triangles).
+      - Measured, every weapon on both figures, the pistols crouched too (122 draws), against his body and the pack: 111 touch nothing. Eleven brush him or a strap by less than
+        2 cm, but for the lightning gun: 4 cm on the male, just before its hold. The stocks of some sci-fi guns are 1 to 3 cm inside the pack as they appear.
+      - Take `pack_draw` (PLAYGROUND), from his front and from his back; `weapon_low_selftest` holds that in black every weapon comes from there and in his uniform none does.
     - **Not for the enemies (Director, 2026-12-19):** *"A corrida furtiva não vai ser usada pelos inimigos, somente em casos específicos (o
       nemesis da máscara), porque eles não vão estar se escondendo."* S2 and S3 are the Agent's and the masked assassin's (`DESIGN` §2.2).
 
@@ -1502,7 +1517,8 @@ Steps 0 to 5 are the Director's order. Steps 6 to 9 are in Claude's proposed ord
    a stylisation), slung on the back (always visible: a carried model that crosses the coat, the pack and the hand-made coat keys), or
    the pack. And with the coat stowed (the stealth dress)? *(Claude: out of the coat for all of them; a slung gun reopens the coat.)*
    **RULED (Director, 2026-11-17/18):** every long gun, the shotgun, the rifles and the sniper, hides upright behind the coat's
-   RIGHT flap (the pistol is behind the left one) and comes out in the left hand (§11.6 step 3). The stealth dress is still open.
+   RIGHT flap (the pistol is behind the left one) and comes out in the left hand (§11.6 step 3).
+   **RULED for the dress with no coat (Director, 2026-12-25), built 2026-12-26:** every weapon comes from under the pack on his back and goes back there (§11.6 step 10).
 3. **Which firearms are the game's** (§11.7), and so which are certified first. *(Claude: the catalogue's six now, since their models
    are on disk; the tree's late guns when their models exist.)*
 4. **The detonator:** a remote for C4 and the breaching charge, or a timer?

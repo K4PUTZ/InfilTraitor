@@ -1069,6 +1069,23 @@
           ]
         },
         {
+          "id": "pack_draw_rail",
+          "keys": [
+            {
+              "frame": "fit",
+              "target": "@agent_whole",
+              "view": "S",
+              "hold": 420
+            },
+            {
+              "frame": "fit",
+              "target": "@agent_whole",
+              "view": "N",
+              "hold": 420
+            }
+          ]
+        },
+        {
           "id": "vision_beam_rail",
           "keys": [
             {
@@ -1394,22 +1411,51 @@
             "walk @agent_walk_south",
             "wait 3.5",
             "key ui_dress",
-            "wait 0.9",
+            "wait 3.8",
             "walk 32,14",
             "wait 4.4"
           ],
           "at_key": 0,
           "after_hold": 30,
-          "length": 640,
+          "length": 814,
           "seed": 1,
-          "note": "DESIGN 8.11 (2026-12-25): his dress decides how he walks and the player his dress: three cells upright in his uniform, the change to black, three back bent; TRIPO_FIGURE=male|female"
+          "note": "DESIGN 8.11 (2026-12-25): his dress decides how he walks and the player his dress: three cells upright in his uniform, the change to black under an event card (`--profile ui` shows it), three back bent; TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "pack_draw",
+          "profile": "engine",
+          "rail": "pack_draw_rail",
+          "steps": [
+            "dress black",
+            "draw pistol",
+            "wait 1.8",
+            "shot_cancel",
+            "wait 1.4",
+            "draw shotgun",
+            "wait 2.2",
+            "shot_cancel",
+            "wait 1.4",
+            "draw pistol",
+            "wait 1.8",
+            "shot_cancel",
+            "wait 1.4",
+            "draw shotgun",
+            "wait 2.2",
+            "shot_cancel",
+            "wait 1.4"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 846,
+          "seed": 1,
+          "note": "DESIGN 8.11 / MOVEMENT 11.6 step 10 (2026-12-26): in black, with no coat, the pistol and the shotgun come from under the pack on his back and go back there, seen from his front and from his back; TRIPO_FIGURE=male|female"
         },
         {
           "id": "agent_sneak",
           "profile": "engine",
           "rail": "walk_lane_front_rail",
           "steps": [
-            "key ui_dress",
+            "dress black",
             "walk @agent_walk_south",
             "wait 2.6"
           ],
@@ -1417,14 +1463,14 @@
           "after_hold": 30,
           "length": 330,
           "seed": 1,
-          "note": "MOVEMENT (2026-12-25): the stealth walk with nothing in his hands (in black: the first key changes his dress), three cells: the start, the walk, the stop; TRIPO_FIGURE=male|female"
+          "note": "MOVEMENT (2026-12-25): the stealth walk with nothing in his hands (in black, so with the pack on his back), three cells: the start, the walk, the stop; TRIPO_FIGURE=male|female"
         },
         {
           "id": "agent_sneak_pistol",
           "profile": "engine",
           "rail": "walk_lane_front_rail",
           "steps": [
-            "key ui_dress",
+            "dress black",
             "place_guard 5 27,14",
             "guard_face 5 180",
             "draw pistol",
@@ -1467,7 +1513,7 @@
           "profile": "engine",
           "rail": "walk_lane_front_rail",
           "steps": [
-            "key ui_dress",
+            "dress black",
             "place_guard 5 27,14",
             "guard_face 5 180",
             "draw pistol",
@@ -1481,7 +1527,7 @@
           "after_hold": 30,
           "length": 600,
           "seed": 1,
-          "note": "MOVEMENT (2026-12-25): the pistol low in both hands after a walk, then he kneels: it goes into the coat first"
+          "note": "MOVEMENT (2026-12-25): the pistol low in both hands after a walk, then he kneels: it goes back under the pack first"
         },
         {
           "id": "agent_combat_walk_pistol",
@@ -1724,7 +1770,7 @@
           "profile": "engine",
           "rail": "agent_close_rail",
           "steps": [
-            "key ui_dress",
+            "dress black",
             "posture crouch",
             "wait 1.5",
             "walk 32,16",
@@ -3622,6 +3668,22 @@
             0.5,
             0.5,
             0.75
+          ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "agent_whole",
+          "at": [
+            27.5,
+            9.5,
+            0.625
+          ],
+          "extent": [
+            0.25,
+            0.25,
+            1.25
           ],
           "tags": [
             "detail"

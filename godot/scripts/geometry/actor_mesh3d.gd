@@ -132,6 +132,7 @@ const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
+const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
 const AIM_STOPS: Array = [["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]
@@ -209,6 +210,7 @@ var _aim_t: float = 0.0              ## how far the aim has travelled, 0 (down) 
 var _aim_target: float = 0.0         ## where it is heading this frame: 0, the long gun's hip stop, or 1 (`weapon_at_stance`)
 var _pistol: Node3D = null           ## the pistol in the right hand (hidden until the fists reach the sternum)
 var _pistol_holder: Node3D = null    ## carries the placement (the pose's, blended between the stops)
+var _gun_hand: String = ""           ## the bone it hangs from now, as the timeline names it
 var _figure: String = ""            ## the Tripo figure ("male" / "female"): a family model's grip may be its own per figure
 var _held_id: String = ""            ## the weapon row whose model is in `_pistol_holder` (the family's reference until another is chosen)
 var _held_def: WeaponDef = null      ## its row: its model's place in the reference's frame (`held_rel_for`) and its muzzle
@@ -279,6 +281,7 @@ const FAMILY_DRAWS := {
 	"pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH},
 	"shotgun": {"standing": AimSequenceRef.LONG_DRAW},
 }
+const FROM_PACK := "pack/"   ## before a draw's name in an aim set's key: that weapon taken from under the pack, not out of the coat (`PackDraw`)
 const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
 ## A WEAPON THAT GOES WITH HIM (Director, 2026-12-25), as the Agent walks and runs, and stands until he raises it or puts it away (`ActorPose.weapon_low`): a SHORT one low in both hands, its
 ## muzzle at the floor; in a fight a LONG gun, at his hip. The body is the clip's; the arms are a hold's laid over it, as a guard's carry: a short weapon's `sneak` on a bent back (the stealth
@@ -563,6 +566,8 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 	TripoFigureRef.dress_coat(_body, _skeleton, true, true)
 	if rig.is_empty():
 		_dress_maps = TripoFigureRef.dress_maps(figure)
+		_put_on(ModelPaths.agent_game(figure, TripoFigureRef.PACK_FILE % figure.to_upper()), "agent_backpack.py")
+		TripoFigureRef.wear(_body, figure, _dress)
 	if _coat != null:
 		var names: Array = [RUN_COAT_KEY, IDLE_COAT_KEY, WALK_COAT_KEY]
 		if lib.has_animation(CROUCH_CLIP):
@@ -714,7 +719,7 @@ func _build_carry(id: String) -> void:
 		_held_id = id
 		_held_rel = Transform3D.IDENTITY
 	if HOLSTERS.has(place):
-		_wear_holster(ModelPaths.enemy_shared(String(HOLSTERS[place]) % _figure.to_upper()))
+		_put_on(ModelPaths.enemy_shared(String(HOLSTERS[place]) % _figure.to_upper()), "holsters.py")
 
 
 ## A place on the figure a weapon rides in: a node on the bone `placed` names, where it says (a pose file's placement).
@@ -729,10 +734,11 @@ func _ride(title: String, placed: Dictionary) -> Node3D:
 	return at
 
 
-func _wear_holster(path: String) -> void:
+## The piece at `path`, skinned to his joints, put on him: a holster, the pack. `made_by`: the tool that writes it.
+func _put_on(path: String, made_by: String) -> void:
 	var scene: PackedScene = load(path) as PackedScene if ResourceLoader.exists(path) else null
 	if scene == null:
-		push_error("[ActorMesh3D] no holster at %s (tools/asset_generation/weapons/holsters.py): the pistol hangs on nothing" % path)
+		push_error("[ActorMesh3D] nothing at %s (tools/asset_generation, %s): he goes without it" % [path, made_by])
 		return
 	var root: Node = scene.instantiate()
 	_apply_board_light(root)
@@ -860,6 +866,9 @@ func _update_carry(walking: bool) -> void:
 func _stops_of(seq: AimSequenceRef, timeline: String) -> Array:
 	var stops: Array = []
 	for stop: Dictionary in seq.stops:
+		if stop.has("pose"):   ## made for him, not in the set (`PackDraw`)
+			stops.append([float(stop["weight"]), stop["pose"], bool(stop["passing"])])
+			continue
 		var pose_id: String = TripoFigureRef.POSE_PREFIX + String(stop["id"])
 		if not _lib.has_animation(pose_id):
 			push_warning("[ActorMesh3D] the %s game set has no '%s': this figure does without '%s' (run godot/scripts/tools/tripo_game_clips.gd)" % [_figure, pose_id, timeline])
@@ -995,7 +1004,11 @@ func _build_low_set(kind: String) -> Dictionary:
 	var layers: Array[SkeletonModifier3D] = [arms]
 	var ways: Array = []
 	for stop: Array in stops:
-		var way: ActorAimPoseRef = _path_layer([[1.0, _with_the_idles(stop[1], poses["low"]), false]], "LOW_%s_FROM_%.3f" % [kind, float(stop[0])], null, ActorRaisePoseRef.new())
+		var path: Array = [[1.0, _with_the_idles(stop[1], poses["low"]), false]]
+		var by: Animation = seq.way_round(float(stop[0]))
+		if by != null:
+			path.push_front([0.5, _with_the_idles(by, poses["low"]), true])
+		var way: ActorAimPoseRef = _path_layer(path, "LOW_%s_FROM_%.3f" % [kind, float(stop[0])], null, ActorRaisePoseRef.new() if by == null else ActorAimPoseRef.new())
 		if way == null:
 			return {}
 		ways.append([float(stop[0]), way])
@@ -1154,11 +1167,12 @@ func _update_launch_pitch(state: Dictionary, drawn: bool) -> void:
 	_launch_pitch.active = _launch_pitch.busy()
 
 
-## The aim set a weapon row is drawn with in a posture: its own timeline's when it names one and this figure has it (standing), else its family's.
+## The aim set a weapon row is drawn with in a posture: its own timeline's when it names one and this figure has it (standing), else its family's; from under the pack without the coat.
 func _set_key_for(w: WeaponDef, family: String, posture: String) -> String:
-	if w != null and w.draw != "" and posture == "standing" and not _aim_set(_aim_key(w.draw, "standing")).is_empty():
-		return _aim_key(w.draw, "standing")
-	return _aim_key(family, posture)
+	var from: String = "" if _carry != null or bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK
+	if w != null and w.draw != "" and posture == "standing" and not _aim_set(_aim_key(from + w.draw, "standing")).is_empty():
+		return _aim_key(from + w.draw, "standing")
+	return _aim_key(from + family, posture)
 
 
 ## The aim set of a hold family in a posture (`FAMILY_DRAWS`): "pistol:standing", "shotgun:standing", ...
@@ -1182,18 +1196,22 @@ func _aim_set(key: String) -> Dictionary:
 
 
 ## A further draw's layer (the crouched pistol, the long guns' draw), right after the active one's, so the recoil still acts after all of them. `draw` is a
-## hold family, or a weapon row's own timeline (`WeaponDef.draw`): a long gun, standing only. A long draw also drives its own coat keys
+## hold family, or a weapon row's own timeline (`WeaponDef.draw`): a long gun, standing only; after FROM_PACK, that same draw from under the pack. A long draw also drives its own coat keys
 ## (`LongDrawFix_f<frame>`, each at its frame); the pistol's draws drive only `DrawFix` (`_coat_draw_shape`).
 func _build_aim_set(draw: String, posture: String) -> Dictionary:
+	var from: String = FROM_PACK if draw.begins_with(FROM_PACK) else ""
+	draw = draw.trim_prefix(FROM_PACK)
 	var family: String = draw if FAMILY_DRAWS.has(draw) else "shotgun"
 	var seq_name: String = String((FAMILY_DRAWS[draw] as Dictionary).get(posture, "")) if FAMILY_DRAWS.has(draw) else (draw if posture == "standing" else "")
 	var seq: AimSequenceRef = AimSequenceRef.shared(_figure, seq_name) if seq_name != "" else null
+	if seq != null and from != "":
+		seq = PackDrawRef.of(seq, _figure, seq_name, _skeleton, _lib)
 	var stops: Array = _stops_of(seq, seq_name) if seq != null else []
-	var layer: ActorAimPoseRef = _path_layer(stops, seq_name, _aim) if not stops.is_empty() else null
+	var layer: ActorAimPoseRef = _path_layer(stops, from + seq_name, _aim) if not stops.is_empty() else null
 	if layer == null:
 		return {}
 	return {"layer": layer, "seq": seq, "raise": seq.raise_seconds(), "lower": seq.raise_seconds(), "hip": seq.marker_weight("hip", 1.0),
-		"morphs": _coat_morphs_of(seq) if family != "pistol" else {}, "family": family}
+		"morphs": _coat_morphs_of(seq) if family != "pistol" and from == "" else {}, "family": family}
 
 
 ## The set `kind` becomes the active one (only with the gun away, `_aim_t` 0): its layer, timeline, paces, hip stop and coat keys, and the gun node
@@ -1213,11 +1231,16 @@ func _use_aim_set(kind: String) -> void:
 	_lower_s = float(aim_set["lower"])
 	_aim_hip_w = float(aim_set["hip"])
 	_aim_morphs = aim_set["morphs"]
-	if _pistol == null or _sequence == null:
-		return
-	var bone: int = TripoFigureRef.find_bone(_skeleton, _sequence.gun_bone())
+	if _pistol != null and _sequence != null:
+		_ride_on(_sequence.gun_bone())
+
+
+## The gun's node on the hand its timeline has it in.
+func _ride_on(hand: String) -> void:
+	_gun_hand = hand
+	var bone: int = TripoFigureRef.find_bone(_skeleton, hand)
 	if bone < 0:
-		push_error("[ActorMesh3D] no bone '%s' for the %s draw: the gun stays on '%s'" % [_sequence.gun_bone(), kind, _pistol.bone_name])
+		push_error("[ActorMesh3D] no bone '%s' for the %s draw: the gun stays on '%s'" % [hand, _aim_kind, _pistol.bone_name])
 	elif _skeleton.get_bone_name(bone) != _pistol.bone_name:
 		_pistol.bone_name = _skeleton.get_bone_name(bone)
 
@@ -1368,7 +1391,7 @@ func _hold_model(id: String) -> void:
 	_attach_def = null
 	var model := scene.instantiate() as Node3D
 	## its own timeline places the model itself; the family's places the reference, so the row's grip on it (`held_like`)
-	var own: bool = w.draw != "" and not _aim_set(_aim_key(w.draw, "standing")).is_empty()
+	var own: bool = w.draw != "" and _set_key_for(w, w.held_as, "standing").trim_prefix(FROM_PACK) == _aim_key(w.draw, "standing")
 	var rel: Transform3D = Transform3D.IDENTITY if own else w.held_rel_for(_figure)
 	model.transform = rel
 	_split_fx_pieces(model, w)   ## before the light: the split keeps the source materials the light converts
@@ -1600,6 +1623,8 @@ func _update_aim(state: Dictionary) -> void:
 		for morph: String in _aim_morphs:
 			_set_coat_shape(int(_aim_morphs[morph]), float(morphs.get(morph, 0.0)))
 		if _pistol != null:
+			if _gun_hand != String(here["bone"]):
+				_ride_on(here["bone"])
 			var placed: Transform3D = here["gun"]
 			if _low_t > 0.0:
 				placed = placed.interpolate_with(_lows[_aim_kind]["gun"], _lowered())
@@ -1680,6 +1705,11 @@ func _draw_trail() -> void:
 	var on: bool = _trail_on and not _club_ends.is_empty()
 	_trail.follow(_pistol_holder.global_transform * _club_ends[0] if on else Vector3.ZERO, _pistol_holder.global_transform * _club_ends[1] if on else Vector3.ZERO,
 		on, get_process_delta_time())
+
+
+## Which figure this is, "male" or "female".
+func figure_name() -> String:
+	return _figure
 
 
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): whether the

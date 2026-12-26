@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b74i6xra5u4s2"
-path.bptc="res://.godot/imported/AGENT_MALE_LIGHT_male_coat_black.png-130c9103a30f2fc9774b622cfd47825f.bptc.ctex"
-path.astc="res://.godot/imported/AGENT_MALE_LIGHT_male_coat_black.png-130c9103a30f2fc9774b622cfd47825f.astc.ctex"
+uid="uid://d304eabueawjd"
+path.bptc="res://.godot/imported/AGENT_MALE_LIGHT_male_hands_black.png-b0683533847b41e5d4e95d712b1438e2.bptc.ctex"
+path.astc="res://.godot/imported/AGENT_MALE_LIGHT_male_hands_black.png-b0683533847b41e5d4e95d712b1438e2.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://ASSETS/MODELS/actors/agent/male/game/AGENT_MALE_LIGHT_male_coat_black.png"
-dest_files=["res://.godot/imported/AGENT_MALE_LIGHT_male_coat_black.png-130c9103a30f2fc9774b622cfd47825f.bptc.ctex", "res://.godot/imported/AGENT_MALE_LIGHT_male_coat_black.png-130c9103a30f2fc9774b622cfd47825f.astc.ctex"]
+source_file="res://ASSETS/MODELS/actors/agent/male/game/AGENT_MALE_LIGHT_male_hands_black.png"
+dest_files=["res://.godot/imported/AGENT_MALE_LIGHT_male_hands_black.png-b0683533847b41e5d4e95d712b1438e2.bptc.ctex", "res://.godot/imported/AGENT_MALE_LIGHT_male_hands_black.png-b0683533847b41e5d4e95d712b1438e2.astc.ctex"]
 
 [params]
 

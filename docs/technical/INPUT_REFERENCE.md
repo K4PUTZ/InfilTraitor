@@ -26,7 +26,7 @@ The input system is centralized in the Godot **Input Map** (`project.godot` `[in
 | `ui_weapon_shotgun` | 3 | gameplay | Select the shotgun slot |
 | `ui_grenade_mode` | G / 4 | gameplay | Enter grenade mode |
 | `ui_weapon_attachment` | 5 | gameplay | Cycle the muzzle attachments that fit the weapon in hand (`AttachmentRegistry.fitting`: the suppressors, only on the four bullet pistols), then back to none. A weapon change drops an attachment that no longer fits; the shot leaves from the attachment's front (`model.muzzle`). Added 2026-11-17 (MV-6) |
-| `ui_dress` | C | gameplay | Change the Agent's dress: his uniform and the black one, the coat inside out (`DESIGN` §8.11: he walks upright in the first, sneaks in the second); on a touch screen, the dev toolbar's "COAT" |
+| `ui_dress` | C | gameplay | Change the Agent's dress: his uniform, and the black one with the coat in the pack on his back (`DESIGN` §8.11: he walks upright in the first, sneaks in the second). What he holds is put away first, then an event card covers him while he changes (`INTERFACE` Part 8); on a touch screen, the dev toolbar's "COAT" |
 | `debug_toggle_map_loader` | F2 | debug | Toggle map loader panel |
 | `debug_toggle_voxel_ruler` | F3 | debug | Toggle voxel grid overlay (ruler) |
 | `debug_toggle_nudge_mode` | F4 | debug | Toggle nudge mode for fine camera/room positioning |

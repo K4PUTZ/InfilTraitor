@@ -10462,12 +10462,35 @@ func _on_attachment_cycle_requested() -> void:
 		_agent_shot_controller.cycle_attachment()
 
 
-## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). At once and free, for now: what it costs, the gesture of it and whether a guard may be looking are open (§18).
+## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). What he holds is put away first; an event card covers him, he changes under it, and it leaves
+## (Director, 2026-12-25). Free, for now: what it costs and whether a guard may be looking are open (§18).
 func _on_dress_change_requested() -> void:
 	if is_resolving_action() or agent.is_moving or turn_manager.is_enemy_phase or _actor_end_pause_active:
 		return
-	agent.set_dress(agent.next_dress())
+	set_agent_acting(true)
+	if await _agent_shot_controller.free_hands():
+		await _change_dress(agent.next_dress())
+	set_agent_acting(false)
+
+
+## The slow picture of his card, one an Agent: he pushes the coat into the pack. The coat comes back out of it backwards.
+const DRESS_PICTURE := "res://ASSETS/cards/coat_in_pack_%s.jpg"
+
+
+func _change_dress(to: String) -> void:
+	var head: Vector2 = screen_of_lifted(agent.head_point(), agent.position)
+	var feet: Vector2 = screen_of_lifted(agent.position, agent.position)
+	var tall: float = feet.y - head.y
+	var figure := Rect2((head.x + feet.x - tall * 0.6) / 2.0, head.y - tall * 0.2, tall * 0.6, tall * 1.3)   ## him on the screen, from over his hat to under his shoes
+	var covered: bool = _hud_controller.show_event_card("dress", "dress." + to, DRESS_PICTURE % agent.figure_name(), figure, to == TripoFigure.OWN_DRESS)
+	if covered:
+		_modal_stack.push(_hud_controller.skip_event_card)
+		await _hud_controller.event_card_covers
+	agent.set_dress(to)
 	Telemetry.event("agent.dress", {"dress": agent.dress})
+	if covered:
+		await _hud_controller.event_card_closed
+		_modal_stack.remove(_hud_controller.skip_event_card)
 
 
 func _on_grenade_mode_requested() -> void:

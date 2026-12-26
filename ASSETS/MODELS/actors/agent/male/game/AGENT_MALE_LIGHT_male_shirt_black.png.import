@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://clhh64cp2bn6e"
-path.bptc="res://.godot/imported/AGENT_FEMALE_LIGHT_female_coat_black.png-e28bbe6deb1cd09d4fb23a0e5aae419e.bptc.ctex"
-path.astc="res://.godot/imported/AGENT_FEMALE_LIGHT_female_coat_black.png-e28bbe6deb1cd09d4fb23a0e5aae419e.astc.ctex"
+uid="uid://b42v2q57yve0t"
+path.bptc="res://.godot/imported/AGENT_MALE_LIGHT_male_shirt_black.png-11d0dfd17f2ecb0853fd5c556772b451.bptc.ctex"
+path.astc="res://.godot/imported/AGENT_MALE_LIGHT_male_shirt_black.png-11d0dfd17f2ecb0853fd5c556772b451.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://ASSETS/MODELS/actors/agent/female/game/AGENT_FEMALE_LIGHT_female_coat_black.png"
-dest_files=["res://.godot/imported/AGENT_FEMALE_LIGHT_female_coat_black.png-e28bbe6deb1cd09d4fb23a0e5aae419e.bptc.ctex", "res://.godot/imported/AGENT_FEMALE_LIGHT_female_coat_black.png-e28bbe6deb1cd09d4fb23a0e5aae419e.astc.ctex"]
+source_file="res://ASSETS/MODELS/actors/agent/male/game/AGENT_MALE_LIGHT_male_shirt_black.png"
+dest_files=["res://.godot/imported/AGENT_MALE_LIGHT_male_shirt_black.png-11d0dfd17f2ecb0853fd5c556772b451.bptc.ctex", "res://.godot/imported/AGENT_MALE_LIGHT_male_shirt_black.png-11d0dfd17f2ecb0853fd5c556772b451.astc.ctex"]
 
 [params]
 

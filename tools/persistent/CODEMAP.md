@@ -8,19 +8,19 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**380 scripts · 111854 lines total** (under `godot/scripts/`)
+**382 scripts · 112517 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
 - **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
-- **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
+- **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, event_card.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
 - **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
 ---
@@ -125,7 +125,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 729 lines
+`class_name Agent` · extends `Node2D` · 736 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -178,6 +178,7 @@
 - `func set_shot_stance(stance: String) -> bool:`
 - `func weapon_at_stance() -> bool:`
 - `func facing_aim() -> bool:`
+- `func figure_name() -> String:`
 - `func arms_ready() -> bool:`
 - `func weapon_out() -> bool:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
@@ -438,7 +439,7 @@ extends `Node` · 96 lines
 
 ### `hud_controller.gd`
 
-extends `Node` · 306 lines
+extends `Node` · 332 lines
 
 `godot/scripts/controllers/hud_controller.gd`
 
@@ -450,8 +451,11 @@ extends `Node` · 306 lines
 - `signal numbers_toggled(enabled: bool)`
 - `signal perspective_requested(direction: String)`
 - `signal view_mode_toggled(which: String, is_pressed: bool)`
+- `signal event_card_covers()`
+- `signal event_card_closed()`
 
 **Constants / tuning**
+- `EventCardRef` = `preload("res://godot/scripts/ui/event_card.gd")`
 - `_ACTIVE_MOD` = `Color(1.0, 1.0, 1.0, 1.0)`
 - `_INACTIVE_MOD` = `Color(1.0, 1.0, 1.0, 0.45)`
 - `_DIM_MOD` = `Color(1.0, 1.0, 1.0, 0.35)`
@@ -464,6 +468,8 @@ extends `Node` · 306 lines
 - `func hide_enemy_banner() -> void:`
 - `func show_busted(text_key: String = "ui.banner.busted") -> void:`
 - `func hide_busted() -> void:`
+- `func show_event_card(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> bool:`
+- `func skip_event_card() -> void:`
 - `func is_auto_end_turn_enabled() -> bool:`
 - `func set_numbers_button_active(active: bool) -> void:`
 - `func set_viewport_button_text(text: String) -> void:`
@@ -743,7 +749,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2643 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2673 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -809,6 +815,7 @@ extends `ConfirmationDialog` · 64 lines
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
 - `ActorTurnStanceRef` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `AIM_STOPS` = `[["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]`
 - `AIM_RAISE_S` = `0.36`
 - `AIM_LOWER_S` = `0.24`
@@ -833,6 +840,7 @@ extends `ConfirmationDialog` · 64 lines
 - `EYES_BEARING_MIN` = `0.2`
 - `DRAW_CROUCH` = `"draw_crouch_pistol"`
 - `FAMILY_DRAWS` = `{ "pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH}, "shotgun": {"standing": AimSequenceRef.LONG_DRAW}, }`
+- `FROM_PACK` = `"pack/"`
 - `RISE_CLIPS` = `{"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}`
 - `LOW_HOLD` = `"hold_pistol_%s"`
 - `LOW_DOWN_S` = `0.45`
@@ -876,6 +884,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func drop_weapon() -> Node3D:`
 - `func throw_release_global() -> Vector3:`
 - `func fire_projectile(to: Vector3, normal: Vector3, host: Vector3i) -> bool:`
+- `func figure_name() -> String:`
 - `func weapon_out() -> bool:`
 - `func goes_low(fighting: bool) -> bool:`
 - `func may_set_off() -> bool:`
@@ -976,7 +985,7 @@ extends `SkeletonModifier3D` · 171 lines
 
 ### `aim_sequence.gd`
 
-extends `RefCounted` · 122 lines
+extends `RefCounted` · 135 lines
 
 `godot/scripts/geometry/aim_sequence.gd`
 
@@ -1001,7 +1010,9 @@ extends `RefCounted` · 122 lines
 - `func raise_seconds() -> float:`
 - `func at(weight: float) -> Dictionary:`
 - `func gun_bone() -> String:`
+- `func shown_from() -> float:`
 - `func marker_weight(name: String, fallback: float) -> float:`
+- `func way_round(_weight: float) -> Animation:`
 
 ---
 
@@ -1211,7 +1222,7 @@ extends `Node3D` · 3718 lines
 
 ### `coat_push3d.gd`
 
-`class_name CoatPush3D` · extends `SkeletonModifier3D` · 107 lines
+`class_name CoatPush3D` · extends `SkeletonModifier3D` · 109 lines
 
 `godot/scripts/geometry/coat_push3d.gd`
 
@@ -1835,6 +1846,28 @@ extends `Node3D` · 3718 lines
 
 ---
 
+### `pack_draw.gd`
+
+extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 118 lines
+
+`godot/scripts/geometry/pack_draw.gd`
+
+> PackDraw: a weapon's draw when he wears no coat (Director, 2026-12-25: *"um gesto simples pra trás e pra baixo da mochila com a mão direita. A arma surge, como se ele estivesse pegando por baixo da mochila, já na pegada certa da mão direita, e segue pro HIP ou pro AIM"*). Every weapon has it with no timeline of its own: it is the weapon's own draw (`AimSequence`, its length, its stops, its feet) with other arms up to where that one holds the gun, the hip of a long gun, the aim or the grip of any other: the draw's own rest (the hand in the coat)   ->  the right hand under the pack, the gun appearing in it the key it passes half way from there        ->  that hand at his right side, the gun hanging from it and from the hold on it IS the weapon's own. The two arms are one pose each a figure, `carry_pistol_reach_pack` / `carry_pistol_lift_pack` (`carry_pose.gd`), with the fingers of the weapon's own hold; the left arm hangs. Until the hold the gun rides the right hand, exactly as that hand has it there. Put away, it is the same way back. No `class_name`, as `AimSequence`: preload it.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `UNDER` = `"pose_carry_pistol_reach_pack"`
+- `BESIDE` = `"pose_carry_pistol_lift_pack"`
+- `IDLE_T` = `90.0 / 24.0`
+- `CHAIN` = `["RightShoulder", "RightArm", "RightForeArm", "RightHand"]`
+
+**Public API**
+- `func at(weight: float) -> Dictionary:`
+- `func gun_bone() -> String:`
+- `func way_round(weight: float) -> Animation:`
+
+---
+
 ### `particle_math.gd`
 
 `class_name ParticleMath` · extends `RefCounted` · 89 lines
@@ -2399,7 +2432,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 934 lines
+`class_name TripoFigure` · extends `RefCounted` · 947 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2419,8 +2452,12 @@ extends `Node3D` · 3718 lines
 - `EMBLEM_ID` = `"emblem_police"`
 - `SHEEN` = `{"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}`
 - `OWN_DRESS` = `"uniform"`
-- `DRESSES` = `{ OWN_DRESS: {"maps": {}, "emblem": EMBLEM_ID}, "black": {"maps": {"Outfit_Coat": "coat_black", "Outfit_Trousers": "trousers_black"}, "emblem": "", "sides": ["202024", "202024"]}, }`
+- `DRESSES` = `{ OWN_DRESS: {"maps": {}, "coat": true}, "black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false}, }`
+- `PACK_FILE` = `"BACKPACK_%s.glb"`
+- `PACK_PIECE` = `"Outfit_Backpack"`
 - `OWN_MAP_META` = `&"own_map"`
+- `OWN_SHADER_META` = `&"own_shader"`
+- `TWO_SIDED_PIECES` = `["Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Outfit_Buckle", "Body_Hands", PACK_PIECE]`
 - `MIXAMO_PREFIXES` = `["mixamorig:", "mixamorig_", ""]`
 - `BANK_CLIP` = `"res://ASSETS/ANIMATIONS/bank/%s/%s.glb"`
 - `GAME_LIBRARY` = `"res://ASSETS/ANIMATIONS/game/agent_%s.res"`
@@ -2430,7 +2467,7 @@ extends `Node3D` · 3718 lines
 - `FINGER_BONES` = `[ "LeftHandIndex1", "LeftHandIndex2", "LeftHandMiddle1", "LeftHandMiddle2", "LeftHandPinky1", "LeftHandPinky2", "LeftHandRing1", "LeftHandRing2", "LeftHandThumb1", "LeftHandThumb2", "RightHandIndex1", "RightHandIndex2", "RightHandMiddle1", "RightHandMiddle2", "RightHandPinky1", "RightHandPinky2", "RightHandRing1", "RightHandRing2", "RightHandThumb1", "RightHandThumb2", ]`
 - `POSES` = `{ "draw_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.07, "height": -0.075, "gap": 0.05, "pole": 0.9, "hand_pitch": 50.0}}, "aim_pistol": {"clip": "fire", "time": 0.5, "bones": FINGER_BONES, "props": ["pistol"], "two_hand_aim": {"reach": 0.255, "height": 0.02, "gap": 0.044, "pole": 0.4}}, ## The Director's in-between (2026-11-09), two fifths of the way from the draw to the aim: his file when he has posed it, else this plain blend. "mid_pistol": {"between": ["draw_pistol", "aim_pistol"], "at": 0.4}, ## Derived, never posed or stored (`_between_pose`): that in-between with the front foot off the floor (`lift`: the rig's own units, Blender's metres on the 1 m figure); `travel` = the stops the foot goes between. "step_pistol": {"between": ["mid_pistol", "aim_pistol"], "at": 0.0, "travel": ["draw_pistol", "aim_pistol"], "foot": "LeftFoot", "lift": 0.02}, }`
 - `CARRY_HOLDS` = `["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]`
-- `STOW_PLACES` = `["belt", "armpit", "front", "back"]`
+- `STOW_PLACES` = `["belt", "armpit", "front", "back", "pack"]`
 - `GUN_HOLDS` = `["sneak", "low"]`
 - `STEP_MIN_TRAVEL` = `0.02`
 - `WALL_PREFIX` = `"wall_"`
@@ -5814,14 +5851,14 @@ extends `Node` · 144 lines
 
 ### `scenario_runner.gd`
 
-extends `Node` · 874 lines
+extends `Node` · 881 lines
 
 `godot/scripts/systems/scenario_runner.gd`
 
-> ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) click <left|right> <x,y>             the mouse button pressed and let go over a cell, through the game's own input, as a player's key <action>                         the key bound to an input action (`ui_grenade_mode`, `ui_weapon_pistol`, `ui_accept`), pressed the same way actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
+> ScenarioRunner — a measured session a finger does not have to perform. TEL-06a (DEVICE_DIAGNOSTICS_MASTER_PLAN §14). The benchmark detonates by calling `detonate_active()` directly, so it never ran the framing, zoom or pan a player does, and DIAG-16 (§10.16) showed those decide the board's cost more than the blast does. A scenario is a list of the steps a human would take, written as DATA and run through the same Room entry points the HUD and the camera gestures reach. FORMAT — one `DevFlags` value, `SCENARIO`, steps separated by `;` (or newlines): SCENARIO=framing portrait; centre agent; zoom 0.5; wait 20; mark z050; quit framing portrait|landscape|desktop   M portrait, M landscape (§13 Q5 (a)), or D zoom <z>                             through the camera's own clamp centre agent | centre <x>,<y>        camera onto the agent or a GU wait <seconds>                       real time frames <n>                           rendered frames mark <label>                         a `scenario.mark` boundary for the analyzer window <W>x<H>                       desktop only: emulate a phone's aspect detonate <index>                     dev grenade #index, camera on it, menu path; waits for the blast to end (TEL-06b) throw <index> <x,y>                  RETIRE-2: dev grenade #index THROWN to the GU x,y through the real throw (the agent's release, the arc, the landing hop, the roll, the fuse, the blast); returns at once, so follow it with `frames`/`capture_at` aim <x,y>                            RETIRE-2D: the grenade targeting preview on a GU (the perimeter, the dome, the arc, the shrapnel rays, the footprint and the virtual grenade), as a player aiming; stays open canvas_check <name>                  RETIRE-2D: prints `[CANVAS-CHECK] <name> examined=N canvas=M <names>`: how many overlays that have a 3D target there are, and which of them are painting the 2D canvas instead capture <name>                       the root viewport to captures/<name>.png (the external files dir on Android) capture_at <beat> <offset> <name>    RENDER3D R3D-0: ARM a capture for INSIDE the next blast — taken <offset> after the Room names <beat> (`Room.blast_beat`). The beat is written with `_` for a space (`SOOT_FADE`); the offset is frames (`2f`) or seconds of process delta (`1.5s`) — the clock the consequence channel and the embers age on, so a 2D and a 3D run at very different frame times photograph the same moment of the effect. Arm it BEFORE `detonate`, which returns only once the blast is over. probe <name>                         RENDER3D R3D-0: a `BoardProbe` dump of the voxel state to probes/<name>.txt (same dir as capture); compare with board_probe.py alloc objects|packed|bytes <count>   RENDER3D R3D-0 instrument: hold <count> `Voxel` objects / packed int32 cells / bytes until quit, for --mem-poll to read container_stats <name>               R3D-CLAIMS C2: prints how many released containers were converted back to full `Voxel` objects and how many single handles were made (`VoxelContainer.Stats`) probe_store <name>                   RENDER3D R3D-1b: the same dump, read from the shadow `VoxelStore` (`VOXEL_STORE=1`) shoot <guard index>                  R3D-1b gate: a shot through the menu entry points needs that guard to exist (GLASS has none: the step aborts the scenario) reload                               R3D-1b gate: F2's `load_map()` on the current map save_restore                         R3D-1b gate: SaveState capture → reload → restore perspective N|E|S|W                  R3D-1b gate: a rotation through `_set_perspective()` view_mode dev|light|heat|numbers|ruler   flips one analysis aid, through the same toggles the HUD and the F-keys reach (the dev overlays under a camera yaw need a scenario to switch them on; call it again to flip it back) pick_check <name>                    touch picking in the CURRENT view: the centre of every on-screen cell goes through the real pick (`_screen_to_tile`) and must come back as that cell (or the standing prop that covers it); prints `[PICK-CHECK]` (tools/persistent/pick_gate.py reads it) world_check <name>                   the maths the air overlays (tracer, throw arc, aim dome, lamps) stand on, in the CURRENT view: where `WorldCanvas3D.lift()` puts fixed points (world state, must not move with the view) and whether `screen_axes()` is what the camera really does to a grid step; prints `[WORLD-CHECK]` (tools/persistent/world_gate.py) relight                              R3D-13: the map-wide light repaint on the CURRENT world, in place — what a rotation or a restore runs, without either (a probe before and after names what the incremental light left different from a full relight) flood <mode>                         MATERIALS F12 feasibility bench: the WHOLE playable floor under water, as one body. plane05 / plane025 = a `FluidPlane` of 0.5 / 0.25 GU cells (no walls: every cell is active, the upper bound) driven by a source, ticked every 0.3 s, drawn by a driven `LiquidSheet3D`; ch1 / ch4 / ch8 = that many copies of PIPE_LAB's real channel (1.5 x 10 GU, 0.5 GU cells since F8, source + drain, ch8q = 8 of them at the old 0.25 GU cells, closed curb), each with its own driven sheet: the M6 F8 cost of N bodies; level = one flat sheet and no sim (the "level model"); off = remove it. Prints `[FLOOD]` lines (`Room.scenario_flood`) struct_audit                         ROOF_MASTER_PLAN RF-G G3: asks `StructuralSupport` about EVERY standing voxel of the map and prints how many have no support (an intact map must say 0) and what the walk cost (`Room.scenario_struct_audit`) struct_cut                           RF-G G3 bench: dev flag `STRUCT_CUT=<material>,<levels>` destroys the foot of every voxel of that material, then the support service runs roof_gravity                         ROOF_MASTER_PLAN v0.28: every soft roof (fabric) lets go under gravity alone and becomes a cloth hanging from what held it (`Room.scenario_roof_gravity`) passages <label>                     RENDER3D R3D-1c: every edge's passage class, as a count and a digest occ_bench <x,y> <x,y> <reps>         R3D-7 instrument: put the agent on the two cells in turn <reps> times through the real occlusion path (`_recompute_occlusion`), one frame apart, and print the set / 3D cutaway / total cost place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`: the real path, the AP spent); fails when the cell is unreachable or the AP is short turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move) click <left|right> <x,y>             the mouse button pressed and let go over a cell, through the game's own input, as a player's key <action>                         the key bound to an input action (`ui_grenade_mode`, `ui_weapon_pistol`, `ui_accept`), pressed the same way dress <uniform|black>                the Agent in that dress at once, with no card over him (`key ui_dress` changes it as a player does) actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames quit                                end the process (the harness waits on it) EVERY STEP IS ON THE TIMELINE as `scenario.step`, which is what lets one analyzer cut windows out of a scripted run and a hand run the same way. ⚠️ LOUD ON A BAD SCENARIO. `parse()` rejects the WHOLE scenario on the first bad step rather than skipping it. A skipped `zoom` would leave every later window measuring the previous zoom under a mark that names a different one — a table that is wrong and looks right. TEL-06b adds the action steps (aim, confirm, end turn) once the analyzer exists.
 
 **Constants / tuning**
-- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
+- `ARITY` = `{ "framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1, "mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0, "probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1, "probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1, "container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "dress": 1, "actor_bench": 2, "decal_wall": 2, "skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1, }`
 - `CELL_TOKENS` = `{"throw": [2], "aim": [1], "centre": [1], "place_guard": [2], "walk": [1], "turn": [1], "click": [2], "decal_wall": [2], "occ_bench": [1, 2]}`
 - `FRAME_MODES` = `["wide", "detail", "close", "fit"]`
 - `VIEWS` = `["N", "E", "S", "W"]`
@@ -6393,7 +6430,7 @@ extends `SceneTree` · 62 lines
 
 ### `carry_pose.gd`
 
-extends `SceneTree` · 455 lines
+extends `SceneTree` · 464 lines
 
 `godot/scripts/tools/carry_pose.gd`
 
@@ -6409,7 +6446,7 @@ extends `SceneTree` · 455 lines
 - `HOLDS` = `{ "two_low": {"barrel": Vector3(0.70, -0.62, 0.35), "sights": Vector3(0.45, 0.75, 0.45), "wrist": Vector3(0.03, -0.15, 0.13), "pole": Vector3(-0.8, -1.0, -0.3), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0, "left": true}, "two_high": {"barrel": Vector3(0.72, 0.60, 0.35), "sights": Vector3(-0.55, 0.75, 0.30), "wrist": Vector3(0.03, -0.22, 0.13), "pole": Vector3(-1.0, -0.6, -0.4), "pole_left": Vector3(0.6, -1.0, 0.0), "left": true}, "one_up": {"barrel": Vector3(-0.35, 0.93, -0.05), "sights": Vector3(0.0, -0.05, -0.97), "wrist": Vector3(-0.06, -0.11, 0.10), "pole": Vector3(-0.5, -1.0, -0.2)}, "one_down": {"barrel": Vector3(-0.05, -0.95, 0.30), "sights": Vector3(0.0, 0.30, 0.95), "wrist": Vector3(-0.05, -0.27, 0.02), "pole": Vector3(-0.4, 0.0, -1.0)}, ## the upright gun leaned back until the barrel lies on the shoulder, in the same grip: its sights down, so neither the gun nor the wrist rolls on the way "shoulder": {"only": true, "barrel": Vector3(0.0, 0.64, -0.77), "sights": Vector3(0.0, -0.77, -0.64), "wrist": Vector3(0.0, -0.005, 0.14), "pole": Vector3(-0.35, -1.0, -0.1)},   ## `only`: for a weapon that asks for it (long enough to lie there, no magazine in the way) ## the ALERT one (Director, 2026-12-19): the agent's own hip shot, the gun where the weapon's draw has it at its `hip` marker, against the chest "hip": {"draw": "hip", "left": true}, }`
 - `CARRIES` = `[ ["male", "shotgun", {"one_up": {"sights": Vector3(0.45, 0.13, -0.88), "wrist": Vector3(-0.06, -0.11, 0.11), "pole": Vector3(-0.35, -1.0, -0.1)}, "shoulder": {}}], ["male", "assault_rifle", {}], ["male", "shotgun_sawed_off", {}], ["female", "shotgun_sawed_off", {"one_down": {"wrist": Vector3(-0.095, -0.26, 0.045)}}], ["male", "pistol", {"one_down": {"barrel": Vector3(0.10, -0.94, 0.30), "sights": Vector3(0.0, 0.30, 0.95)}}], ["female", "pistol", {}], ["male", "submachine_gun", {"two_low": {"barrel": Vector3(0.75, -0.62, 0.20), "sights": Vector3(0.50, 0.75, 0.40), "wrist": Vector3(0.04, -0.21, 0.11), "pole": Vector3(-1.0, -0.5, -0.4), "pole_left": Vector3(-0.2, -1.0, 0.0), "slide_left": 15.0}}], ]`
 - `PISTOL_HOLDS` = `{ "one_down": {"barrel": Vector3(-0.04, -0.97, 0.22), "sights": Vector3(0.0, 0.22, 0.97), "wrist": Vector3(-0.07, -0.272, 0.03), "pole": Vector3(-0.3, 0.0, -1.0)}, "one_up": {"barrel": Vector3(-0.12, 0.99, 0.05), "sights": Vector3(0.0, 0.05, -0.99), "wrist": Vector3(-0.06, -0.02, 0.075), "pole": Vector3(0.1, -1.0, 0.05)}, "low": {"barrel": Vector3(0.03, -0.80, 0.60), "sights": Vector3(0.0, 0.60, 0.80), "wrist": Vector3(0.075, -0.205, 0.155), "pole": Vector3(-0.8, -0.5, -0.3), "pole_left": Vector3(0.8, -0.5, -0.3), "left": true}, }`
-- `STOWS` = `{ "belt": {"on": "Hips", "at": Vector3(-0.104, 0.030, -0.024), "barrel": Vector3(0.03, -0.98, 0.12), "sights": Vector3(0.0, 0.12, 0.98), "pole": Vector3(0.0, 0.0, -1.0), "lift": {"at": Vector3(-0.112, 0.100, 0.035), "barrel": Vector3(0.05, -0.72, 0.69), "sights": Vector3(0.0, 0.69, 0.72)}}, "armpit": {"on": "Spine2", "at": Vector3(0.070, -0.040, 0.075), "barrel": Vector3(0.35, -0.45, -0.82), "sights": Vector3(0.20, 0.89, -0.40), "pole": Vector3(-0.75, -0.5, 0.45), "lift": {"at": Vector3(0.020, -0.030, 0.145), "barrel": Vector3(0.93, -0.30, 0.20), "sights": Vector3(0.28, 0.95, 0.0), "pole": Vector3(-0.8, -0.6, 0.1)}}, "front": {"on": "Hips", "at": Vector3(-0.080, 0.086, 0.055), "barrel": Vector3(0.18, -0.86, -0.46), "sights": Vector3(0.93, 0.0, 0.37), "pole": Vector3(-1.0, -0.05, -0.1), "lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}}, "back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.80, -0.50, -0.45), "lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}}, }`
+- `STOWS` = `{ "belt": {"on": "Hips", "at": Vector3(-0.104, 0.030, -0.024), "barrel": Vector3(0.03, -0.98, 0.12), "sights": Vector3(0.0, 0.12, 0.98), "pole": Vector3(0.0, 0.0, -1.0), "lift": {"at": Vector3(-0.112, 0.100, 0.035), "barrel": Vector3(0.05, -0.72, 0.69), "sights": Vector3(0.0, 0.69, 0.72)}}, "armpit": {"on": "Spine2", "at": Vector3(0.070, -0.040, 0.075), "barrel": Vector3(0.35, -0.45, -0.82), "sights": Vector3(0.20, 0.89, -0.40), "pole": Vector3(-0.75, -0.5, 0.45), "lift": {"at": Vector3(0.020, -0.030, 0.145), "barrel": Vector3(0.93, -0.30, 0.20), "sights": Vector3(0.28, 0.95, 0.0), "pole": Vector3(-0.8, -0.6, 0.1)}}, "front": {"on": "Hips", "at": Vector3(-0.080, 0.086, 0.055), "barrel": Vector3(0.18, -0.86, -0.46), "sights": Vector3(0.93, 0.0, 0.37), "pole": Vector3(-1.0, -0.05, -0.1), "lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}}, "back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.80, -0.50, -0.45), "lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}}, ## the Agent's, under the pack on his back (Director, 2026-12-25), its palm away from him, and its `lift` out at his right, behind him: said by the HAND (`at` its wrist, `fingers`, ## `thumb`), for every weapon he takes from there comes in it as its own hold has it (`PackDraw`). That far out the longest gun and a bat go round his hip without touching it "pack": {"on": "Spine2", "at": Vector3(-0.055, -0.128, -0.120), "fingers": Vector3(0.26, -0.95, -0.15), "thumb": Vector3(0.98, 0.0, 0.17), "pole": Vector3(-1.0, -0.3, -0.2), "lift": {"at": Vector3(-0.250, -0.090, -0.090), "fingers": Vector3(-0.65, -0.72, -0.25), "thumb": Vector3(0.3, -0.45, 0.8), "pole": Vector3(-0.7, -0.5, -0.7)}}, }`
 - `FOREND_FROM_PALM` = `0.02`
 - `IDLE_T` = `90.0 / 24.0`
 
@@ -7035,7 +7072,7 @@ extends `SceneTree` · 310 lines
 
 ### `hud_seam_selftest.gd`
 
-extends `Node` · 213 lines
+extends `Node` · 267 lines
 
 `godot/scripts/tools/hud_seam_selftest.gd`
 
@@ -7044,6 +7081,7 @@ extends `Node` · 213 lines
 **Constants / tuning**
 - `HudControllerClass` = `preload("res://godot/scripts/controllers/hud_controller.gd")`
 - `HUD_SCENE` = `"res://godot/scenes/ui/hud.tscn"`
+- `RoomScript` = `preload("res://godot/scripts/world/room.gd")`
 
 ---
 
@@ -8436,11 +8474,11 @@ extends `SceneTree` · 237 lines
 
 ### `weapon_low_selftest.gd`
 
-extends `Node` · 282 lines
+extends `Node` · 315 lines
 
 `godot/scripts/tools/weapon_low_selftest.gd`
 
-> A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first; and his dress says how he walks (Director, 2026-12-25). On the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or in the coat); on the walk and on the run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and put away it is gone.
+> A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first; and his dress says how he walks (Director, 2026-12-25). On the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or put away); on the walk and on the run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and put away it is gone. In black it comes from under the pack on his back, in his uniform out of the coat.
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
@@ -8503,6 +8541,35 @@ extends `Node` · 282 lines
 **Public API**
 - `func show_banner() -> void:`
 - `func hide_banner() -> void:`
+
+---
+
+### `event_card.gd`
+
+extends `Control` · 316 lines
+
+`godot/scripts/ui/event_card.gd`
+
+> AN EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-25): it comes out of what it is about, covers it while the engine changes it, says what happened over a slow picture, and leaves upward: *"a imagem sai de cima, e o agente aparece por baixo com a roupa diferente"*. The Agent's change of dress is the first; new weapons, items and rewards are to use the same card. The frame is drawn here in the card's own measures, so it is sharp on any screen and costs no texture. The picture is one sheet of frames (`tools/asset_generation/cards/`), blended from one to the next, in memory only while the card is up. Its finish, its light and its sound are the INTERFACE milestone's.
+
+**Signals**
+- `signal covers`
+- `signal closed`
+
+**Constants / tuning**
+- `KINDS` = `{"dress": Color8(232, 170, 38)}`
+- `CARD` = `Vector2(1000.0, 1400.0)`
+- `WINDOW` = `Rect2(66.0, 150.0, 868.0, 992.0)`
+- `SEAL_AT` = `Vector2(500.0, 1142.0)`
+- `GRID` = `Vector2i(6, 6)`
+- `DIM` = `0.62`
+- `FULL` = `Vector3(0.42, 2.55, 0.46)`
+- `BRIEF` = `Vector3(0.30, 1.05, 0.40)`
+
+**Public API**
+- `func open(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> void:`
+- `func is_open() -> bool:`
+- `func skip() -> void:`
 
 ---
 
@@ -8742,7 +8809,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 995 lines
+`class_name AgentShotController` · 1007 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8784,6 +8851,7 @@ extends `Node2D` · 63 lines
 - `func choose_weapon(weapon_id: String) -> void:`
 - `func arrived() -> bool:`
 - `func put_away() -> void:`
+- `func free_hands() -> bool:`
 - `func held_launcher() -> bool:`
 - `func is_targeting() -> bool:`
 - `func click_enemy(index: int) -> void:`
@@ -9453,7 +9521,7 @@ extends `Node` · 1094 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10556 lines
+extends `Node2D` · 10579 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9596,6 +9664,7 @@ extends `Node2D` · 10556 lines
 - `VIEW_SETTLE_USEC` = `250_000`
 - `TEST_ZONE_GRENADE_GUS` = `[ Vector2i(3, 5),   ## concrete wall (gu 2,2 - 4,2) Vector2i(8, 5),   ## metal wall (gu 7,2 - 9,2) Vector2i(13, 5),  ## stone wall (gu 12,2 - 14,2) Vector2i(18, 5),  ## wood wall (gu 17,2 - 19,2) ]`
 - `OVERLAY_TARGET_KEYS` = `["_ground", "_tiles_ground", "_world", "_field3d", "_glow_field3d", "_trail_field3d", "_dust_field3d", "_chip_field3d", "_puff_field3d", "_spark_field3d"]`
+- `DRESS_PICTURE` = `"res://ASSETS/cards/coat_in_pack_%s.jpg"`
 
 **@export**
 - `segment_grid_pos: Vector2i = Vector2i(1, 1)`

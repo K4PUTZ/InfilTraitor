@@ -60,6 +60,10 @@ const STOWS: Dictionary = {
 		"lift": {"at": Vector3(-0.065, 0.125, 0.100), "barrel": Vector3(0.50, -0.50, 0.70), "sights": Vector3(0.30, 0.86, 0.40), "pole": Vector3(-0.8, -0.5, -0.3)}},
 	"back": {"on": "Hips", "at": Vector3(-0.032, 0.078, -0.085), "barrel": Vector3(0.22, -0.88, 0.39), "sights": Vector3(-0.87, 0.0, 0.49), "pole": Vector3(-0.80, -0.50, -0.45),
 		"lift": {"at": Vector3(-0.112, 0.105, -0.040), "barrel": Vector3(0.0, -0.80, 0.60), "sights": Vector3(-0.30, 0.55, 0.78), "pole": Vector3(-0.3, -0.2, -0.9)}},
+	## the Agent's, under the pack on his back (Director, 2026-12-25), its palm away from him, and its `lift` out at his right, behind him: said by the HAND (`at` its wrist, `fingers`,
+	## `thumb`), for every weapon he takes from there comes in it as its own hold has it (`PackDraw`). That far out the longest gun and a bat go round his hip without touching it
+	"pack": {"on": "Spine2", "at": Vector3(-0.055, -0.128, -0.120), "fingers": Vector3(0.26, -0.95, -0.15), "thumb": Vector3(0.98, 0.0, 0.17), "pole": Vector3(-1.0, -0.3, -0.2),
+		"lift": {"at": Vector3(-0.250, -0.090, -0.090), "fingers": Vector3(-0.65, -0.72, -0.25), "thumb": Vector3(0.3, -0.45, 0.8), "pole": Vector3(-0.7, -0.5, -0.7)}},
 }
 const FOREND_FROM_PALM: float = 0.02   ## the 1 m figure's units
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
@@ -138,7 +142,12 @@ func _solve(id: String, spec: Dictionary) -> Animation:
 	left_on_gun = Transform3D(slide, forend - slide * forend) * left_on_gun
 	## the gun where the carry wants it
 	var gun: Transform3D
-	if spec.has("draw"):
+	if spec.has("fingers"):
+		var down: Vector3 = (spec["fingers"] as Vector3).normalized()
+		var thumb: Vector3 = spec["thumb"]
+		thumb = (thumb - down * thumb.dot(down)).normalized()
+		gun = Transform3D(Basis(thumb, down, thumb.cross(down)), Kit.bone_global(sk, Kit.find_bone(sk, spec["on"]), idle_rots, {}).origin + (spec["at"] as Vector3)) * right_on_gun.affine_inverse()
+	elif spec.has("draw"):
 		gun = _gun_of_draw(sk, seq, figure, spec, idle_rots, Transform3D.IDENTITY if own else weapon.held_rel_for(figure))
 	else:
 		var x: Vector3 = (spec["barrel"] as Vector3).normalized()

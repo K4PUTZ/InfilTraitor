@@ -40,15 +40,22 @@ const EMBLEM_ID := "emblem_police"
 ## The leather pieces' matte sheen (CHARACTER §7a, 2026-11-06): the strength the board-lit shader adds on the key light's highlight.
 ## [strength, power]: the coat's matte leather (Director: "Suave está bom") on the trousers too; the shoes glossier, a tighter highlight.
 const SHEEN: Dictionary = {"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}
-## THE AGENT'S DRESSES (`DESIGN` §10.6; how he walks in each is `Agent.DRESSES`'s): the maps laid over the model's own, piece -> part (`ModelPaths.agent_map`), the coat's emblem and the
-## colours of its two walls. `OWN_DRESS` is the model as it comes: the FID's mustard coat and the jeans. "black" is that coat turned inside out, with dark trousers; both its walls are black,
-## as both are mustard in the other (CHARACTER §7a, provisional: the lining comes out through the outer wall).
+## THE AGENT'S DRESSES (`DESIGN` §10.6; how he walks in each is `Agent.DRESSES`'s): the maps laid over the model's own, piece -> part (`ModelPaths.agent_map`), and whether he has the
+## coat on. `OWN_DRESS` is the model as it comes: the FID's mustard coat over the shirt, the hat, the jeans. "black" (Director, 2026-12-25) is that coat folded away in the pack on his
+## back (`PACK_PIECE`), shirt, tie, belt, trousers and gloves black.
 const OWN_DRESS := "uniform"
 const DRESSES: Dictionary = {
-	OWN_DRESS: {"maps": {}, "emblem": EMBLEM_ID},
-	"black": {"maps": {"Outfit_Coat": "coat_black", "Outfit_Trousers": "trousers_black"}, "emblem": "", "sides": ["202024", "202024"]},
+	OWN_DRESS: {"maps": {}, "coat": true},
+	"black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false},
 }
+## The black pack, a piece on his own skeleton (`agent_backpack.py`): on his back whenever the coat is not.
+const PACK_FILE := "BACKPACK_%s.glb"
+const PACK_PIECE := "Outfit_Backpack"
 const OWN_MAP_META := &"own_map"
+const OWN_SHADER_META := &"own_shader"
+## Drawn two-sided, as the coat is, while the coat is off: these are open shells it used to cover (the floor showed through the gloves' wrists and the waist), the belt is inside out in
+## both models, so only its inner wall was drawn and the trousers stood through it, and the pack's straps have no inner face.
+const TWO_SIDED_PIECES: Array[String] = ["Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Outfit_Buckle", "Body_Hands", PACK_PIECE]
 const MIXAMO_PREFIXES: PackedStringArray = ["mixamorig:", "mixamorig_", ""]
 
 const BANK_CLIP := "res://ASSETS/ANIMATIONS/bank/%s/%s.glb"
@@ -87,7 +94,8 @@ const POSES: Dictionary = {
 const CARRY_HOLDS: PackedStringArray = ["two_low", "two_high", "one_up", "one_down", "shoulder", "hip", "low"]
 ## Where a pistol goes when no hand holds it (the Director, 2026-12-19): a holster on the belt or under the arm, or pushed into the trousers, front or back.
 ## Each place has two holds of its own, `reach_<place>` (the hand on the gun there; its file keeps the gun's `stow`, the place itself) and `lift_<place>` (just drawn).
-const STOW_PLACES: PackedStringArray = ["belt", "armpit", "front", "back"]
+## `pack` is the Agent's, under the one on his back, for every weapon (`PackDraw`).
+const STOW_PLACES: PackedStringArray = ["belt", "armpit", "front", "back", "pack"]
 ## Both hands on a short weapon, its muzzle down, while the Agent moves (the Director, 2026-12-25): pose files `hold_pistol_<hold>.json` (`sneak_gait.gd`), one hold for the bent back of
 ## the stealth walk and of the run, one for the straight back of the idle and the walk.
 const GUN_HOLDS: PackedStringArray = ["sneak", "low"]
@@ -236,30 +244,35 @@ static func _dress_map(figure: String, part: String) -> Texture2D:
 	return map
 
 
-## Put `dress` (DRESSES) on a figure `dress_coat()` has finished: its maps on the pieces it names, the model's own back on the others.
+## Put `dress` (DRESSES) on a board-lit figure: the pieces that go with the coat or with the pack, its maps on those it names, the model's own back on the others.
 static func wear(body: Node, figure: String, dress: String) -> void:
 	var row: Dictionary = DRESSES[dress]
-	for node in body.find_children("Outfit_*", "MeshInstance3D", true, false):
+	var coat: bool = row["coat"]
+	for node in body.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
+		var id: String = piece.name
+		if DRESSED_ONLY_PIECES.has(id):
+			piece.visible = coat
+		elif id == PACK_PIECE or (UNDRESSED_PIECES.has(id) and id != "Icosphere"):   ## that one is Blender's bone shape, left in the light GLB: never shown
+			piece.visible = not coat
 		var mat := piece.get_active_material(0) as ShaderMaterial if piece.mesh != null else null
 		if mat == null:
 			continue
-		var part: String = String((row["maps"] as Dictionary).get(String(piece.name).trim_suffix("_Coated"), ""))
+		if TWO_SIDED_PIECES.has(id):
+			for s in range(piece.mesh.get_surface_count()):
+				_two_sided(piece.get_active_material(s) as ShaderMaterial, not coat)
+		var part: String = String((row["maps"] as Dictionary).get(id.trim_suffix("_Coated"), ""))
 		var map: Texture2D = _dress_map(figure, part) if part != "" else null
 		if map != null and not mat.has_meta(OWN_MAP_META):
 			mat.set_meta(OWN_MAP_META, mat.get_shader_parameter("albedo_tex"))
 		if map != null or mat.has_meta(OWN_MAP_META):
 			mat.set_shader_parameter("albedo_tex", map if map != null else mat.get_meta(OWN_MAP_META))
-	var coat: MeshInstance3D = coat_of(body)
-	var coat_mat := coat.get_active_material(0) as ShaderMaterial if coat != null else null
-	if coat_mat == null:
-		return
-	CoatEmblem.apply(coat_mat, String(row["emblem"]))
-	if row.has("sides"):
-		coat_mat.set_shader_parameter("side_outer", Color.html(row["sides"][0]))
-		coat_mat.set_shader_parameter("side_lining", Color.html(row["sides"][1]))
-	else:
-		apply_sides(coat, coat_mat)
+
+
+static func _two_sided(mat: ShaderMaterial, on: bool) -> void:
+	if not mat.has_meta(OWN_SHADER_META):
+		mat.set_meta(OWN_SHADER_META, mat.shader)
+	mat.shader = BoardLook.graded_shader(COAT_SHADER_PATH) if on else mat.get_meta(OWN_SHADER_META)
 
 
 ## The leather's sheen on every piece SHEEN names (its board-lit ShaderMaterial, a coat-cut variant included).

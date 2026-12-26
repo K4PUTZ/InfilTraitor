@@ -1,0 +1,51 @@
+# Session record, 2026-12-26: in black he has no coat, his weapons come from under the pack, and an event card covers the change
+
+Follows `RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md`, whose last part is the sketch of the card. The Director's answer to it:
+
+> *"Sim pode incluir a carta. Na milestone de INTERFACE vamos lapidar o visual das cartas e colocar os efeitos. A mochila ficou torta, está aparecendo no ombro esquerdo. Precisa
+> rotacionar ela 90º pra encaixar nas costas. As armas vamos fazer um gesto simples pra trás e pra baixo da mochila com a mão direita. A arma surge, como se ele estivesse pegando por
+> baixo da mochila, já na pegada certa da mão direita, e segue pro HIP ou pro AIM."*
+
+Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Part 8, the draws are `MOVEMENT` §11.6 step 10.
+
+## Where it is
+
+- **The dress:** `TripoFigure.DRESSES` and `wear()`. `uniform` is the model as it comes. `black` takes the coat and the hat off, shows the whole shirt, trousers and belt and the open hair,
+  lays the black maps over the shirt, the tie, the belt, the trousers and the hands (gloves), and shows the pack. The black coat's own map is gone, and `tripo_coat_one_colour.py --black` with it.
+- **The pack:** `tools/asset_generation/tripo/agent_backpack.py`, one GLB a figure, built on the back of his own shirt and skinned to his joints. It is on his BACK: the sketch had hung it
+  from one bone, turned. Its straps go over the shoulders and under the arms.
+- **The black maps:** `tools/asset_generation/tripo/agent_black_maps.py`, from his own maps' light and dark.
+- **The draws from the pack:** `godot/scripts/geometry/pack_draw.gd`. It is each weapon's own draw with other arms up to its hold, so a new weapon has it with nothing made. The two arm
+  poses are `carry_pistol_{reach,lift}_pack.json`, from `carry_pose.gd`.
+- **The card:** `godot/scripts/ui/event_card.gd`, behind `HudController.show_event_card()`. Its picture is made by `tools/asset_generation/cards/`.
+- **The order to change:** `room._on_dress_change_requested`: what he holds is put away (`AgentShotController.free_hands`), the card covers him, he changes, it leaves. Escape, a tap or
+  Enter ends it early.
+- **For a take:** the step `dress black` changes him at once, with no card; `key ui_dress` is the player's way and takes the card's time.
+
+## Checked
+
+- `weapon_low_selftest`: what is off him and on him in black, every piece that is to be black is, and the next change puts back exactly what he had; in black all of the weapons come from
+  the pack, in his uniform none; the pistol and the shotgun drawn, carried, raised and put away from there on the game's own path.
+- `hud_seam_selftest`: the card's pictures and its words in both languages; it covers all of what it is about and then leaves, left to itself or skipped at once.
+- The draws, every weapon on both figures and the pistols crouched too (122): 111 touch neither him nor the pack. Eleven brush him or a strap by less than 2 cm, but for the lightning
+  gun: 4 cm on the male. The stocks of some sci-fi guns are 1 to 3 cm inside the pack as they appear.
+- Films, both figures: `pack_draw` (front and back), `agent_dress`; the crouched pistol, a bat, a launcher and a grenade in black; the stealth walk with the pistol and the walk in a
+  fight with the shotgun, from behind; the card upright and on its side, in both languages, and with a pistol out.
+
+## Found on the way
+
+- **The belt is inside out in both models** (0 % of its outer wall faces out on the male, 16 % on the female): with one side of each face drawn, the trousers stood through it, and nobody
+  had seen it under the coat. The floor showed through the gloves' open wrists for the same reason (39 to 83 pixels a view on the male). While the coat is off the shirt, the trousers, the belt,
+  its buckle, the hands and the pack are drawn two-sided, as the coat is (`TripoFigure.TWO_SIDED_PIECES`): nothing shows through in 320 views (20 clips, both figures).
+- **A strap close to the shirt sinks into it** when the arm goes back: 4 mm off the cloth hid 20 % of it in the stealth walk; 8 mm, with a joint every 16 mm, does not.
+- **The board's camera never comes nearer than zoom 1.2,** where he is under a third of an upright phone's height: the card covers him at its usual size. A capture framed `close` is at 2.6.
+- **ETC2 blotches a dark picture** (39.6 dB against ASTC's 50.5 on the same frames).
+- A dress changed with a weapon out moves the gun to the other draw's place at once, so whoever changes it frees his hands first.
+
+## Open
+
+- What the change costs and whether a guard may be looking (`DESIGN` §18).
+- The balaclava (`ACTOR` D70) has no model: in black he is bare-headed.
+- The card's finish, effects, sound, and the cards for weapons, items and rewards: the INTERFACE milestone.
+- Not run on a handset: the card's frame time, the pack and its draws.
+- A grenade still simply appears in his hand as the throw begins, in either dress.

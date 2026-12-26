@@ -208,6 +208,8 @@ ASSETS/MODELS/actors/**/source/*.jpg
 !ASSETS/MODELS/**
 !ASSETS/TEXTURES/
 !ASSETS/TEXTURES/**
+!ASSETS/cards/
+!ASSETS/cards/**
 !ASSETS/props/
 !ASSETS/props/**
 !ASSETS/ANIMATIONS/
@@ -236,6 +238,8 @@ ASSETS/**/*.import
 # the light Agents' maps, the PNGs Godot reads beside their GLB: their import carries the phone's compression (the Director, 2026-12-12), and a
 # clone without it would import them lossless again
 !ASSETS/MODELS/actors/agent/*/game/AGENT_*_LIGHT_*.png.import
+# the event cards' pictures (`card_picture.py`), for the same reason: lossless, one is 16 MiB on the phone instead of 4
+!ASSETS/cards/*.import
 ASSETS/**/*.mp4
 ASSETS/**/*.mov
 ASSETS/**/*.wav

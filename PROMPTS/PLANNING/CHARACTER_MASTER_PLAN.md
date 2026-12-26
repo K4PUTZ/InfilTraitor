@@ -1604,10 +1604,13 @@ sheen. **The coat is CLOSED** (Director, 2026-11-07): the lining no longer shows
    exists; the installed POLICE coat was made by hand (`CR_PALETTE=police` on the FULL, `tripo_coat_transfer.py`, `tripo_coat_sides.py`,
    `glb_swap_image.py` + `glb_coat_extras.py`), and so were the jeans (`AGENT_SURFACE.json`). A re-run of the chain as it stands gives the
    black coat and the jeans. The chain has not been re-run end to end since TX began.
-6. ~~**The in-game switch between the two dresses** (the reversed coat, `ACTOR` D82; the rule in `DESIGN_MASTER_PLAN` §10.6)~~ Built 2026-12-25: `TripoFigure.DRESSES` says
-   what each dress lays over the model's own maps (`game/AGENT_<FIG>_LIGHT_<fig>_{coat,trousers}_black.png`) and `wear()` puts it on; how he walks in each is
-   `Agent.DRESSES`'s (`DESIGN` §8.11). A new dress is a row in each and its maps. The black coat's map is one colour, as the mustard's (`tripo_coat_one_colour.py --black`).
-   **The turning tie** (white face / black back) is not built: in black he still shows the white tie and the blue shirt.
+6. ~~**The in-game switch between the two dresses** (the reversed coat, `ACTOR` D82; the rule in `DESIGN_MASTER_PLAN` §10.6)~~ Built 2026-12-25, and since 2026-12-26
+   the black dress is him WITHOUT the coat: `TripoFigure.DRESSES` says whether he has it on and what the dress lays over the model's own maps
+   (`game/AGENT_<FIG>_LIGHT_<fig>_{shirt,tie,belt,hands,trousers}_black.png`, `agent_black_maps.py`), and `wear()` puts it on; without the coat he shows the undressed set's pieces (the
+   shirt, trousers and belt whole, the open hair) and the pack (`BACKPACK_<FIG>.glb`, `agent_backpack.py`). The shirt, the trousers, the belt, the hands and the pack are then drawn two-sided
+   (`TWO_SIDED_PIECES`): the floor showed through the gloves' open wrists, and **the belt is inside out in both models** (its signed volume is negative; so is the cut of it that goes
+   under the coat, which the uniform still shows as it was). How he walks in each is `Agent.DRESSES`'s (`DESIGN` §8.11). A new dress is a row in each and its maps. **The reversed coat (the CIVIL look) is not in the game:** its one-colour black map was, for a day, and went with the coat (git `cd6c6cc6`).
+   **The turning tie** (white face / black back) is not built: in black the tie is simply black.
 7. **The factions' symbols** (the police shield + star is Claude's first proposal; `ASSETS/emblems/*.png` is local only: `*.png` is
    git-ignored there).
 8. **The female's face geometry** (518 vs 2 044 face tris): only for a poster or a cutscene, when those are decided. **The official FULL GLB**

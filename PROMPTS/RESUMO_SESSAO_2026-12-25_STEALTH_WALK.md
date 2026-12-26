@@ -64,7 +64,7 @@ bent). The takes of the stealth walk change his dress first.
 ## Found on the way
 
 - **The black coat's map had the lining's near-black baked into its outer wall in blocks,** as the mustard's had: `tripo_coat_one_colour.py --black` makes it one colour. A
-  lighter patch at the hem of the back is left while he walks (`docs/production/technical_debt.md`).
+  lighter patch at the hem of the back is left while he walks (`docs/production/technical_debt.md`). *(2026-12-26: map and switch are gone, he has no coat in black.)*
 
 - **The female's grip is on the male too.** His own aim has a half-open hand on the grip's side, which the raised gun hides and a lowered one shows.
 - **An arm's turn has to be spread over shoulder, elbow and wrist.** `TripoPoseKit.solve_arm` leaves all of it at the wrist: 120 degrees on the first hold.
@@ -75,19 +75,19 @@ bent). The takes of the stealth walk change his dress first.
 
 ## Open
 
-- **The early, rudimentary change of dress** (`DESIGN` §18): the coat inside out, as built, or stowed in the pack; and what the change costs, its gesture, and a guard's sight.
-- In black he still shows the white tie, the blue shirt and his own hat.
+- **The early, rudimentary change of dress** (`DESIGN` §18): ruled and built the next day, the coat in the pack under an event card
+  (`RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md`). Left: what it costs, and a guard's sight.
 - The stealth walk takes the walk's own time (0.56 s a GU); no pace of its own was asked for.
 - No key puts a short weapon away: the kneel, a grenade or another weapon does.
 - Her shirt's left elbow opens in a notch when the arm is strongly bent. The coat hides it.
 - The guards' own two-handed pistol hold (`carry_pistol_low`) has the right wrist folded as the first try here had (74 degrees on the male). Not touched.
 - Not run on a handset.
 
-## Afterwards, the same day: the event card (the Director's idea, a sketch, nothing ruled)
+## Afterwards, the same day: the event card (the Director's idea and a sketch; he approved it over the sketch, and it was built on 2026-12-26)
 
 Asked how the early change of dress should look (the coat inside out, or stowed in the pack), he answered with an idea: a CARD over the Agent, with effects and sound, holding a
 very slow, low, frontal picture of him stowing or turning the coat, in a stylish frame; it leaves upward and he is there in the other dress; the same card for new weapons, items,
-rewards. It is written as PROPOSED in `INTERFACE` (top) and `DESIGN` §18, and nothing of it is in the game.
+rewards. It was written as proposed in `INTERFACE` and `DESIGN` §18; what is built is `INTERFACE` Part 8.
 
 - The sketch is `temp/videos/carta_troca_de_roupa.mp4` (both figures over the real game in a phone's shape), `cartas_exemplo.png` (dress, weapon, item) and
   `armas_sem_casaco.png`; its sources are `temp/card_sketch/` (`scene.py` the picture in Blender, `card.py` the frame, `film.py` / `film.sh` the film and the sound,

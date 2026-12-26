@@ -27,6 +27,11 @@ signal numbers_toggled(enabled: bool)
 ## camera_controller used to reach into room.gd to fetch and wire by hand.
 signal perspective_requested(direction: String)
 signal view_mode_toggled(which: String, is_pressed: bool)
+## The event card hides what it stands over, and the engine changes that now; then it has left.
+signal event_card_covers()
+signal event_card_closed()
+
+const EventCardRef = preload("res://godot/scripts/ui/event_card.gd")
 
 var _btn_end_turn: Button
 var _btn_reset: Button
@@ -38,6 +43,7 @@ var _lbl_ap: Label
 var _lbl_alert: Label
 var _busted_dialog: Control
 var _enemy_turn_banner: Control
+var _event_card: EventCardRef
 var _lbl_end_turn: Label
 var _lbl_enemy_turn: Label
 ## UI-SPLIT-02: taken over from room.gd's @onready block.
@@ -84,6 +90,7 @@ func setup(hud_root: Node) -> void:
 	_lbl_alert = hud_root.get_node_or_null("TopBar/Row/LblAlert")
 	_busted_dialog = hud_root.get_node_or_null("BustedDialog")
 	_enemy_turn_banner = hud_root.get_node_or_null("EnemyTurnBanner")
+	_event_card = hud_root.get_node_or_null("EventCard")
 	_lbl_end_turn = hud_root.get_node_or_null("TopBar/Row/BtnEndTurn/Content/LblEndTurn")
 	_lbl_enemy_turn = hud_root.get_node_or_null("EnemyTurnBanner/LblEnemyTurn")
 	_toolbar_row = hud_root.get_node_or_null("TopBar/Row")
@@ -168,6 +175,21 @@ func hide_busted() -> void:
 	_busted_visible = false
 	if _busted_dialog:
 		_busted_dialog.visible = false
+
+
+## An event card over `over`, the part of the screen with something in it that is about to change: `kind` is what sort of event it is (its colour, its seal, its line), `words` the root
+## of its texts, `picture` its slow picture, `backwards` when what it shows is undone (`EventCard.open`). False when this HUD has no card: nothing will be covered, and neither signal comes.
+func show_event_card(kind: String, words: String, picture: String, over: Rect2, backwards: bool = false) -> bool:
+	if _event_card == null:
+		return false
+	_event_card.open(kind, words, picture, over, backwards)
+	return true
+
+
+## The player has seen it: it leaves now, or as soon as it covers what it is about.
+func skip_event_card() -> void:
+	if _event_card != null:
+		_event_card.skip()
 
 
 ## Applies localized text to the static labels (set once + on language change).
@@ -269,6 +291,10 @@ func add_toolbar_button(button: Button) -> bool:
 
 ## Connects the button signals
 func _connect_buttons() -> void:
+	if _event_card:
+		_event_card.covers.connect(func() -> void: event_card_covers.emit())
+		_event_card.closed.connect(func() -> void: event_card_closed.emit())
+
 	if _btn_end_turn:
 		_btn_end_turn.pressed.connect(func() -> void: end_turn_requested.emit())
 

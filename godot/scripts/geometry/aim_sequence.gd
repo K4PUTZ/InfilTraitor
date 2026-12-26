@@ -115,8 +115,21 @@ func gun_bone() -> String:
 	return String((_samples[_samples.size() - 1]["gun"] as Dictionary)["bone"])
 
 
+## The path weight the prop shows from.
+func shown_from() -> float:
+	for i in range(_samples.size()):
+		if bool(_samples[i]["visible"]):
+			return float(i) / float(last - first)
+	return 1.0
+
+
 ## The path weight of the marker `name` (a frame on the timeline), or `fallback` when the file has no such marker.
 func marker_weight(name: String, fallback: float) -> float:
 	if not markers.has(name):
 		return fallback
 	return clampf(float(int(markers[name]) - first) / float(last - first), 0.0, 1.0)
+
+
+## The pose a gun passes between the stop at `weight` and a hold it goes with him in, null for straight there (`PackDraw`).
+func way_round(_weight: float) -> Animation:
+	return null

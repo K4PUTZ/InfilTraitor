@@ -52,7 +52,7 @@ const POSTURE_AIM_MULT: Dictionary = {
 }
 
 ## HIS DRESS (`DESIGN` §8.11; Director, 2026-12-25: *"quem decide é o jogador, mas a roupa acompanha o sistema"*): the player changes it, and how he walks goes by it. In his uniform he
-## walks upright; in black (the coat inside out, `TripoFigure.DRESSES`) he sneaks.
+## walks upright; in black (the coat in the pack on his back, `TripoFigure.DRESSES`) he sneaks.
 const DRESSES: Dictionary = {TripoFigure.OWN_DRESS: {"sneaks": false}, "black": {"sneaks": true}}
 var dress: String = TripoFigure.OWN_DRESS
 
@@ -268,6 +268,12 @@ func facing_aim() -> bool:
 	return true
 
 
+## Which of the two Agents is drawn, "male" or "female"; "" when none is.
+func figure_name() -> String:
+	var figure: ActorMesh3D = pose.figure() if pose != null else null
+	return figure.figure_name() if figure != null else ""
+
+
 ## Whether his arms are where they were going (`ActorMesh3D.arms_busy()`): a throw waits for its raise. True when the figure draws nothing.
 func arms_ready() -> bool:
 	var figure: ActorMesh3D = pose.figure() if pose != null else null
@@ -434,6 +440,7 @@ func set_posture(new_posture: Posture) -> void:
 	queue_redraw()
 
 
+## Whoever changes it sees that his hands are free (`AgentShotController.free_hands`): where a weapon comes from, and so the way it is held out of there, goes by the dress.
 func set_dress(id: String) -> void:
 	if not DRESSES.has(id):
 		push_error("[Agent] no dress '%s' (have %s): he keeps the %s" % [id, DRESSES.keys(), dress])

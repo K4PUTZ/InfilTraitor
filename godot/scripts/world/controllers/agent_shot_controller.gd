@@ -212,6 +212,18 @@ func put_away() -> void:
 		agent.pose.shot_aim_dir = Vector2.ZERO
 
 
+## His hands are free for something else (his change of dress): what is in them goes away first, a weapon or the grenade of a raised arm, and he waits for it. False when he is
+## firing or changing weapons, or when he has gone meanwhile.
+func free_hands() -> bool:
+	var agent = room.agent
+	if _flow == Flow.FIRING or _switching or agent == null or not is_instance_valid(agent):
+		return false
+	if room._grenade_controller != null:
+		room._grenade_controller.cancel_targeting()
+	put_away()
+	return await _until(agent, func() -> bool: return not agent.weapon_out() and agent.arms_ready(), "his hands were not free")
+
+
 ## Whether the weapon out is a grenade launcher (MV-6): `GrenadeController` aims and fires it as the hand grenade.
 func held_launcher() -> bool:
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)

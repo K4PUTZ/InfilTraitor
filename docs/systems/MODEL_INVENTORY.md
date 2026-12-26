@@ -34,7 +34,7 @@ Legend: **M/F** = a piece fitted to both the male and the female base; **M** or 
 | Torso | shirt ✅, tie ✅, the FID **mustard coat** (black inside) ✅ — the same coat silhouette carries the four **officer coats** (FID mustard, Calm Waters grey, Bunsen Burners brown, Corporation black) and the **LED coat** (a shader on it, `DESIGN` §10.5) |
 | Arms | gloves, **armband** ×4 factions (the bikers' brown with orange stripes, `ACTOR` D78), watch, wedding ring |
 | Legs / feet | trousers ✅, dress shoes ✅, **silent boots** (Calm Waters armoury) |
-| Gear | pack ✅, pack + **battery** (the upgrade), belt with holster, police **badge** (taken in lap 1), **vest** (Calm Waters, armour T3), **exoskeleton** (L3, a worn frame over both bases) |
+| Gear | pack ✅ (in the game since 2026-12-26, on his back whenever the coat is off: `BACKPACK_<FIG>.glb`), pack + **battery** (the upgrade), belt with holster, police **badge** (taken in lap 1), **vest** (Calm Waters, armour T3), **exoskeleton** (L3, a worn frame over both bases) |
 | Skin layer | the ending's tattoo (a texture, not a mesh) |
 
 Mask modules (thermal, motion, WiFi, X-ray, spectral, tactical analysis, predictive, trail reading) are **visor STATES of the goggles** (`ACTOR` D83; the hat-mask's until 2026-10-26): a shader

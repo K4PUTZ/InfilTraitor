@@ -63,10 +63,10 @@ class Mesh:
             self.pos[k] = m[:3, :3] @ self.pos[k] + m[:3, 3]
             self.nor[k] = turn @ self.nor[k]
 
-    def surface(self, colour):
+    def surface(self, colour, name="Leather"):
         c = np.array([int(colour[k:k + 2], 16) / 255.0 for k in (0, 2, 4)])
         lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-        material = {"name": "Leather", "pbrMetallicRoughness": {"baseColorFactor": [*lin.tolist(), 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.5}}
+        material = {"name": name, "pbrMetallicRoughness": {"baseColorFactor": [*lin.tolist(), 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.5}}
         cols = {"POSITION": np.array(self.pos, "<f4"), "NORMAL": np.array(self.nor, "<f4"), "TEXCOORD_0": np.zeros((len(self.pos), 2), "<f4"),
                 "JOINTS_0": np.array(self.joints, "u1"), "WEIGHTS_0": np.array(self.weights, "<f4")}
         row = np.concatenate([cols[k].copy().view("u1").reshape(len(self.pos), -1) for k in cols], axis=1)
@@ -125,11 +125,11 @@ def plate(mesh, x, y, z, skin):
 
 
 class Body:
-    """the shared clothed body in its bind pose"""
+    """a clothed trunk in its bind pose: the piece `cloth` of the model at `path`, or the enemies' shared body"""
 
-    def __init__(self, figure):
-        self.glb = Glb(mp.enemy_shared(f"game/POOL_BODY_{figure.upper()}.glb"))
-        (_, self.attrs, idx), = self.glb.surfaces("Pool_Body")
+    def __init__(self, figure, path="", cloth="Pool_Body"):
+        self.glb = Glb(path or mp.enemy_shared(f"game/POOL_BODY_{figure.upper()}.glb"))
+        (_, self.attrs, idx), = self.glb.surfaces(cloth)
         skin = self.glb.json["skins"][0]
         self.names = [self.glb.json["nodes"][j]["name"].split(":")[-1] for j in skin["joints"]]
         inverse = self.glb.array(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
@@ -194,14 +194,14 @@ def seat(body, figure, place):
     return body.joint[s["bone"]] @ m, s["bone"]
 
 
-def strap(mesh, body, guides, closed):
-    """a ribbon through `guides` (points near the body), laid on its surface"""
+def strap(mesh, body, guides, closed, half=STRAP_HALF, step=STRAP_STEP, thick=STRAP_THICK):
+    """a ribbon through `guides` (points near the body), laid on its surface: `half` its width, a row every `step`"""
     g = np.array(guides, float)
     n = len(g)
     line = []
     for k in range(n if closed else n - 1):           # Catmull-Rom through them
         p0, p1, p2, p3 = (g[(k + d) % n] if closed else g[min(max(k + d, 0), n - 1)] for d in (-1, 0, 1, 2))
-        steps = max(1, int(round(np.linalg.norm(p2 - p1) / STRAP_STEP)))
+        steps = max(1, int(round(np.linalg.norm(p2 - p1) / step)))
         for t in np.arange(steps) / steps:
             line.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
     if not closed:
@@ -215,8 +215,8 @@ def strap(mesh, body, guides, closed):
         side = np.cross(normal, along / np.linalg.norm(along))
         side /= np.linalg.norm(side)
         row = []
-        for off, lift in ((-1.0, -0.001), (-0.8, STRAP_THICK), (0.8, STRAP_THICK), (1.0, -0.001)):
-            p, normal_here, skin = body.nearest(line[k] + side * off * STRAP_HALF)
+        for off, lift in ((-1.0, -0.001), (-0.8, thick), (0.8, thick), (1.0, -0.001)):
+            p, normal_here, skin = body.nearest(line[k] + side * off * half)
             row.append((p + normal_here * lift, normal_here, skin, side * off))
         rows.append(row)
     for k in range(m if closed else m - 1):

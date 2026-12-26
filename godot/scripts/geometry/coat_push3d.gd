@@ -16,6 +16,7 @@ const SIDES: PackedStringArray = ["Left", "Right"]
 const CULL_MARGIN_M: float = 0.4   ## the push moves a vertex up to ~30 cm past the skinned bounds
 
 var _skeleton: Skeleton3D = null
+var _coat: MeshInstance3D = null
 var _materials: Array[ShaderMaterial] = []
 var _from: PackedInt32Array = []
 var _to: PackedInt32Array = []
@@ -53,6 +54,7 @@ static func attach(skeleton: Skeleton3D, coat: MeshInstance3D) -> bool:
 
 func _configure(skeleton: Skeleton3D, coat: MeshInstance3D, spec: Dictionary) -> bool:
 	_skeleton = skeleton
+	_coat = coat
 	_hips = _find(skeleton, "Hips")
 	if _hips < 0:
 		push_error("[CoatPush3D] the rig has no Hips")
@@ -84,7 +86,7 @@ func _configure(skeleton: Skeleton3D, coat: MeshInstance3D, spec: Dictionary) ->
 
 func _process_modification_with_delta(_delta: float) -> void:
 	var skeleton: Skeleton3D = _skeleton
-	if not is_instance_valid(skeleton) or _hips < 0:
+	if not is_instance_valid(skeleton) or _hips < 0 or not _coat.visible:   ## a coat he has taken off is pushed by nothing
 		return
 	for i in range(_from.size()):
 		var a: Vector3 = skeleton.get_bone_global_pose(_from[i]).origin

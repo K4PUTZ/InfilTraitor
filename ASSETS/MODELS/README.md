@@ -32,8 +32,9 @@ actors/agent/<fig>/game/ + textures/ + actors/agent/shared/  the source of truth
   AGENT_*_LIGHT_<fig>_<part>.png      beside the GLBs: what the GAME draws (Godot reads these, not the images inside the GLB, and does
                                       not rewrite them when the GLB's image changes: glb_swap_image.py writes both). Versioned since 2026-11-08, their
                                       .import (the phone's compression) since 2026-12-12; `coat_light_ref` is a leftover nothing draws
-  AGENT_*_LIGHT_<fig>_{coat,trousers}_black.png  the same, laid over his own maps while he wears black (`TripoFigure.DRESSES`, 2026-12-25); the coat's is written by
-                                      tripo_coat_one_colour.py --black, the trousers' is the FULL Agent's dark pair
+  AGENT_*_LIGHT_<fig>_{shirt,tie,belt,hands,trousers}_black.png  the same, laid over his own maps while he wears black (`TripoFigure.DRESSES`, 2026-12-26), when he has no coat on;
+                                      written by agent_black_maps.py, but the trousers', the FULL Agent's dark pair
+  BACKPACK_<FIG>.glb                  the black pack on his back in that dress, skinned to his own joints (agent_backpack.py); it carries no image
 actors/agent/<fig>/base/  the two characters' base, OPEN while they are animated (ACTOR D102; frozen 2026-11-04 at D99/D101, last frozen at 2ee3cf25)
   AGENT_<FIG>_A.blend          the A pose with the coat, hand-finished
   AGENT_<FIG>_T.blend          the T pose with the coat, hand-finished (the former COAT_FIT_<FIG>_T_HAND.blend)

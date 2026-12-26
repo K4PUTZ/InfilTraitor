@@ -22,9 +22,9 @@
 ## length. Facing (D44, D47's snap), position and gravity are this node's, unchanged. THE PISTOL (2026-11-08): with `weapon` `_pistol` and `grip` `_aimed` the aim layer
 ## (`ActorAimPose3D`, `AIM_STOPS`) takes the arms from the clip through the draw (fists at the sternum, the gun comes out of the coat) to a two-handed aim, and back on cancel.
 ## THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip
-## or on to the shoulder (`ActorPose.shot_stance`). Not yet on that figure: the rifles' and the sniper's own models (their rows have none: they are not drawn),
-## a long gun crouched or prone. A SHORT one goes with the Agent low in both hands (2026-12-25, `_low_of`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"), a long one at his hip in a fight.
-## Not yet on that figure (2026-11-08): crouched and prone, the throw (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip
+## or on to the shoulder (`ActorPose.shot_stance`). Kneeling, the same draw over the kneel's legs, all the way to the shoulder (`KneelDraw`).
+## A SHORT one goes with the Agent low in both hands (2026-12-25, `_low_of`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"), a long one at his hip in a fight.
+## Not yet on that figure (2026-11-08): prone, a throw from the kneel (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip
 ## transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
 class_name ActorMesh3D
 extends Node3D
@@ -133,6 +133,7 @@ const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose
 const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
+const KneelDrawRef = preload("res://godot/scripts/geometry/kneel_draw.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
 const AIM_STOPS: Array = [["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]
@@ -275,11 +276,11 @@ const DRAW_CROUCH := "draw_crouch_pistol"
 ## THE LONG GUNS (MOVEMENT §11.6 step 3, Director 2026-11-17/18): a second hold family on the same gun node. Its timeline (`AimSequence.LONG_DRAW`) takes
 ## the gun out of the coat's right flap with the LEFT hand (the node's bone follows the timeline's: `_use_aim_set`), turns it level at the HIP and goes on
 ## to the shoulder at the EYE. The draw stops at the `hip` marker for the hip shot (the stance "hip", where the draw ends) and runs to the end for the
-## aimed one ("aimed"). A family is a weapon row's `held_as`, drawn only when the held row has a model. No kneeling long-gun timeline yet (step 4):
-## crouched, a long gun is not drawn.
+## aimed one ("aimed"). A family is a weapon row's `held_as`, drawn only when the held row has a model. Kneeling it is the same timeline over the kneel's
+## legs (step 4, 2026-12-26: `KneelDraw`), all the way to the shoulder; a club has none there.
 const FAMILY_DRAWS := {
 	"pistol": {"standing": AimSequenceRef.PISTOL_DRAW, "crouch": DRAW_CROUCH},
-	"shotgun": {"standing": AimSequenceRef.LONG_DRAW},
+	"shotgun": {"standing": AimSequenceRef.LONG_DRAW, "crouch": AimSequenceRef.LONG_DRAW},
 }
 const FROM_PACK := "pack/"   ## before a draw's name in an aim set's key: that weapon taken from under the pack, not out of the coat (`PackDraw`)
 const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
@@ -1137,7 +1138,8 @@ func _build_long_raise() -> void:
 	var aim_set: Dictionary = {"layer": _aim, "seq": null, "raise": _raise_s, "lower": _lower_s, "hip": 0.0, "morphs": {}, "family": w.held_as}
 	_aim_sets[_aim_kind] = aim_set
 	_aim_sets[_aim_key(w.held_as, "standing")] = aim_set   ## what `_set_key_for` asks for: never the Agent's draw out of a coat
-	_aim_sets[_aim_key(w.held_as, "crouch")] = {}
+	for draw: String in [w.held_as, own]:
+		_aim_sets[_aim_key(draw, "crouch")] = {}   ## and none from the knee
 
 
 ## The node the gun in the hands is drawn under, null while there is none to fire: a guard's long gun is the carried one, any other the drawn one.
@@ -1167,11 +1169,14 @@ func _update_launch_pitch(state: Dictionary, drawn: bool) -> void:
 	_launch_pitch.active = _launch_pitch.busy()
 
 
-## The aim set a weapon row is drawn with in a posture: its own timeline's when it names one and this figure has it (standing), else its family's; from under the pack without the coat.
+## The aim set a weapon row is drawn with in a posture: its own timeline's when it names one and this figure has it, else its family's; from under the pack without the coat. A club kneeling
+## keeps its own, which is empty: it is not drawn there.
 func _set_key_for(w: WeaponDef, family: String, posture: String) -> String:
 	var from: String = "" if _carry != null or bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK
-	if w != null and w.draw != "" and posture == "standing" and not _aim_set(_aim_key(from + w.draw, "standing")).is_empty():
-		return _aim_key(from + w.draw, "standing")
+	if w != null and w.draw != "":
+		var own: String = _aim_key(from + w.draw, posture)
+		if not _aim_set(own).is_empty() or (posture == "crouch" and w.is_melee()):
+			return own
 	return _aim_key(from + family, posture)
 
 
@@ -1196,18 +1201,22 @@ func _aim_set(key: String) -> Dictionary:
 
 
 ## A further draw's layer (the crouched pistol, the long guns' draw), right after the active one's, so the recoil still acts after all of them. `draw` is a
-## hold family, or a weapon row's own timeline (`WeaponDef.draw`): a long gun, standing only; after FROM_PACK, that same draw from under the pack. A long draw also drives its own coat keys
+## hold family, or a weapon row's own timeline (`WeaponDef.draw`): a long gun, kneeling its `KneelDraw`; after FROM_PACK, that same draw from under the pack. A long draw also drives its own coat keys
 ## (`LongDrawFix_f<frame>`, each at its frame); the pistol's draws drive only `DrawFix` (`_coat_draw_shape`).
 func _build_aim_set(draw: String, posture: String) -> Dictionary:
 	var from: String = FROM_PACK if draw.begins_with(FROM_PACK) else ""
 	draw = draw.trim_prefix(FROM_PACK)
 	var family: String = draw if FAMILY_DRAWS.has(draw) else "shotgun"
-	var seq_name: String = String((FAMILY_DRAWS[draw] as Dictionary).get(posture, "")) if FAMILY_DRAWS.has(draw) else (draw if posture == "standing" else "")
+	var seq_name: String = String((FAMILY_DRAWS[draw] as Dictionary).get(posture, "")) if FAMILY_DRAWS.has(draw) else draw
 	var seq: AimSequenceRef = AimSequenceRef.shared(_figure, seq_name) if seq_name != "" else null
 	if seq != null and from != "":
 		seq = PackDrawRef.of(seq, _figure, seq_name, _skeleton, _lib)
+	var path: String = from + seq_name
+	if seq != null and posture == "crouch" and family != "pistol":
+		seq = KneelDrawRef.of(seq, _figure, path, _skeleton, _lib)
+		path += "/kneeling"
 	var stops: Array = _stops_of(seq, seq_name) if seq != null else []
-	var layer: ActorAimPoseRef = _path_layer(stops, from + seq_name, _aim) if not stops.is_empty() else null
+	var layer: ActorAimPoseRef = _path_layer(stops, path, _aim) if not stops.is_empty() else null
 	if layer == null:
 		return {}
 	return {"layer": layer, "seq": seq, "raise": seq.raise_seconds(), "lower": seq.raise_seconds(), "hip": seq.marker_weight("hip", 1.0),
@@ -1723,7 +1732,7 @@ func weapon_out() -> bool:
 func goes_low(fighting: bool) -> bool:
 	if _aim == null or not _source.is_standing() or not (_source.weapon_low or _asked_to_draw()):
 		return false
-	var w: WeaponDef = WeaponRegistry.shared().get_weapon(_source.weapon_id if _source.weapon_id != "" else _source.weapon)
+	var w: WeaponDef = _row_asked()
 	if w == null or w.is_melee() or not (fighting or w.held_as == "pistol"):
 		return false
 	return not _low_of(_set_key_for(w, _source.weapon, "standing")).is_empty()
@@ -1749,7 +1758,12 @@ func weapon_at_stance() -> bool:
 ## A weapon he has a draw for has been asked of him: it is out, on its way, or has yet to begin (a turn on the spot or a throw's arm is over first).
 func _asked_to_draw() -> bool:
 	return _armed and _source.grip == "_aimed" and not _source.stow_weapon and (_source.is_standing() or _source.is_crouched()) \
-		and not _aim_set(_aim_key(_source.weapon, "crouch" if _source.is_crouched() else "standing")).is_empty()
+		and not _aim_set(_set_key_for(_row_asked(), _source.weapon, "crouch" if _source.is_crouched() else "standing")).is_empty()
+
+
+## The row of the weapon he is asked to hold; with none named (`ActorPose.weapon_id`), the grip's default: its family's reference row, `pistol` / `shotgun`.
+func _row_asked() -> WeaponDef:
+	return WeaponRegistry.shared().get_weapon(_source.weapon_id if _source.weapon_id != "" else _source.weapon)
 
 
 ## His arms are on their way somewhere: a draw, a raise, a throw's end, a weapon going back. A turn on the spot waits for them (`Agent.turn_to`).

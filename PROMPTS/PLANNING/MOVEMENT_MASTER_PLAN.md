@@ -1,6 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-26 (night) — THE 24 LONG GUNS KNEELING: draw, aim, shot and holster, on both Agents, in the coat and in black, in the game.** Each is the gun's own standing draw over the
+> kneel's legs (`KneelDraw`, §11.6 step 4), so no gun needs a timeline for it. Next: the grenade from the knee, and which cover is on each side (§11.10). Record:
+> `PROMPTS/RESUMO_SESSAO_2026-12-26_LONG_GUNS_KNEELING.md`.
+
 > ⏭️ **2026-12-26 (evening) — the milestone EVALUATED at the Director's request: the basic moves are closed, COVER (B3-B6) is next, and all that is left is §11.10.** His two rulings on it: the
 > pose at a wall is pressed to it to show less, not the guards' relaxed lean (his references are to come); the shot round a corner is shared with the enemies. Nothing was built.
 
@@ -1381,7 +1385,12 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      at 11 and 12 change only in the hidden gun's stale placement. **From now on her 23 and 31 are HIS** (his file is never
      overwritten): the in-step recipe never runs over those two stops again; a later male change there is carried by his hand, or by a
      delta that keeps his keys. Filmed: `shotgun_shot` on the female.
-4. **The same, kneeling:** the kneel's legs under the family's arms (the pistol's `draw_crouch_new` way).
+4. ✅ **The same, kneeling:** the kneel's legs under the family's arms. **Built 2026-12-26, both figures, coat and black (`kneel_draw.gd`):** made at run time from each gun's own standing draw (or
+   `PackDraw` of it), the Hips and legs of the crouch's last frame under it, everything above the Hips where it was against the world, so the barrel ends level (2° at the worst). It goes
+   straight to the shoulder (the aimed shot alone, §11.8), his trunk 12° forward over the gun, less where his left arm is too short. While the gun shows there is a key a frame, and the gun and the hands on it go
+   round the raised leg and over the floor. The lightning gun and the launchers have no aimed hold: kneeling they fire from the hip (Claude's choice, the Director may change it). A club is not drawn.
+   Left: a long barrel may brush a leg or the floor for a moment on its way (1 to 4 cm; the female's shotgun 02 in black, 5 cm between two frames). The elbow stays 12 to 17 cm off the
+   knee: a braced hold (§11.4's words) needs him sitting on his heel, another pose. Takes `shotgun_shot_crouch`, `long_kneel_walk`; pinned by `tripo_figure_selftest`.
    **Director, 2026-11-26:** *"Também deixa planejado conferir o saque das armas quando agachado."* Every weapon's draw is checked
    crouched once its standing draw / hip / aim is done (H1's note in step 5: the family is expected to fire crouched unchanged): the
    gun out of the coat over the kneel's legs, the hands on it, nothing through the coat or the thigh (`cut_scan`'s rule).
@@ -1637,8 +1646,7 @@ cover in one take (§2).
   the countdown in `turn_controller.gd` reads copies that nothing sets (read in the code, not run).
 
 **C. The kneel's holes, which half cover needs filled.**
-- *Long guns (step 4).* Kneeling, none of the 24 has a draw, but the aimed shot is offered: it leaves with his hands empty, the flash at his chest. Filmed on PLAYGROUND: `place_guard 5 31,10`, `posture crouch`,
-  `weapon shotgun`, `shot_aim 5`, `shoot_aimed 5`.
+- *Long guns (step 4).* ✅ Built the same day (§11.6 step 4).
 - *The grenade (step 7).* Kneeling, it leaves from in front of his hat and no arm moves. Filmed: `posture crouch`, `aim 29,9`, `throw 0 29,9`.
 - *A crouched move (§4.1, P1).* There is none: he stands up, walks and kneels again, so he shows above a low object on the way. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a
   cell for it and nothing reads it.
@@ -1659,7 +1667,7 @@ cover in one take (§2).
 
 The guards' turns on their rounds, their aim's turn and the sling are `ENEMIES_MASTER_PLAN`'s. Prone stays suspended (§11.1).
 
-**Order proposed by Claude, not ruled:** (1) C's long guns and grenade, and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
+**Order proposed by Claude, not ruled:** (1) C's long guns (done) and grenade, and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
 (4) the other families on the four, the run between covers, the throw from cover; (5) D.
 
 **To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?

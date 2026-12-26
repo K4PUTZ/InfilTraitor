@@ -9,6 +9,10 @@ extends SceneTree
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")
 const AimPoseRef = preload("res://godot/scripts/geometry/actor_aim_pose3d.gd")
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
+const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
+const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
+const KneelDrawRef = preload("res://godot/scripts/geometry/kneel_draw.gd")
+const LEG_MAX_M: float = 0.03        ## how far a gun's middle line may go into a kneeling leg, a key of its draw
 const DRIFT_MAX_M: float = 0.001     ## the Hips' ground offset, last key against the first, after the decode (the 1 m figure)
 const MATCH_MAX_M: float = 0.0001    ## the game set against a fresh decode of the bank, per Hips key
 
@@ -39,6 +43,50 @@ func _check(ok: bool, label: String) -> void:
 	else:
 		print("[TRIPO-FIGURE] ❌ %s" % label)
 		_fails += 1
+
+
+## Every long gun is drawn from the knee, in the coat and in black, all the way to a level barrel and round his legs; no club is.
+func _test_kneeling_draws(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
+	var legs: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("crouch"), lib.get_animation("crouch").length)
+	var seat: Vector3 = KneelDrawRef._hips(lib.get_animation("crouch"), lib.get_animation("crouch").length, skeleton)
+	var sunk: Vector3 = seat - skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "Hips")).origin
+	var guns: int = 0
+	var clubs: int = 0
+	var wrong: PackedStringArray = []
+	for row: WeaponDef in WeaponRegistry.shared().registry.values():
+		if row.held_as != "shotgun" or row.model_path == "":
+			continue
+		var name: String = row.draw if row.draw != "" else AimSequenceRef.LONG_DRAW
+		var own: RefCounted = AimSequenceRef.shared(figure, name)
+		if row.is_melee():
+			clubs += 1
+			if KneelDrawRef.of(own, figure, name, skeleton, lib) != null:
+				wrong.append("%s is drawn" % row.id)
+			continue
+		guns += 1
+		for from: String in ["", "pack/"]:
+			var draw: RefCounted = KneelDrawRef.of(own if from == "" else PackDrawRef.of(own, figure, name, skeleton, lib), figure, from + name, skeleton, lib)
+			if draw == null or draw.stops.is_empty() or not is_equal_approx(float(draw.stops[-1]["weight"]), 1.0):
+				wrong.append("%s%s has no whole draw" % [from, row.id])
+				continue
+			var ends: PackedVector3Array = KneelDrawRef._gun_ends(row.id)
+			var rel: Transform3D = Transform3D.IDENTITY if row.draw != "" else row.held_rel_for(figure)
+			for stop: Dictionary in draw.stops:
+				var held: Dictionary = draw.at(float(stop["weight"]))
+				if not held["visible"]:
+					continue
+				var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stop["pose"], 0.0)
+				var gun: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, String(held["bone"])), rots, {}) * (held["gun"] as Transform3D) * rel
+				var a: Vector3 = gun * ends[0] + sunk
+				var b: Vector3 = gun * ends[1] + sunk
+				for limb: Array in KneelDrawRef.LEG_CAPSULES:
+					var near: PackedVector3Array = Geometry3D.get_closest_points_between_segments(a, b, KneelDrawRef._joint(skeleton, limb[0], legs, seat), KneelDrawRef._joint(skeleton, limb[1], legs, seat))
+					var deep: float = float(limb[2]) - near[0].distance_to(near[1])
+					if deep > LEG_MAX_M:
+						wrong.append("%s%s %.3f m into the %s at %s" % [from, row.id, deep, limb[0], stop["id"]])
+				if is_equal_approx(float(stop["weight"]), 1.0) and absf(a.y - b.y) / a.distance_to(b) > sin(deg_to_rad(4.0)):
+					wrong.append("%s%s ends off the level" % [from, row.id])
+	_check(guns >= 24 and clubs >= 7 and wrong.is_empty(), "%s: %d long guns drawn from the knee, coat and black, no club of %d %s" % [figure, guns, clubs, wrong])
 
 
 func _hips_track(anim: Animation) -> int:
@@ -77,6 +125,7 @@ func _test_figure(figure: String) -> void:
 	var lib: AnimationLibrary = TripoFigureRef.library(figure)
 	if lib != null:
 		_test_joins(figure, lib, skeleton)
+		_test_kneeling_draws(figure, lib, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])
 	if lib == null:

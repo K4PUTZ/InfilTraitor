@@ -2090,6 +2090,49 @@
           "note": "material videos (2026-10-17): blast on glass; a shot takes INFILTRAITOR_SHOT_AGENT_CELL=44,11 INFILTRAITOR_SHOT_GUARD_CELL=44,9 (tools/persistent/material_videos.py sets them)"
         },
         {
+          "id": "shotgun_shot_crouch",
+          "profile": "engine",
+          "rail": "agent_close_rail",
+          "steps": [
+            "place_guard 5 31,10",
+            "weapon shotgun",
+            "posture crouch",
+            "wait 1.0",
+            "shot_aim 5",
+            "wait 2.2",
+            "shoot 5",
+            "wait 1.6",
+            "shot_cancel",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 600,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: the agent kneels, draws the shotgun to the shoulder from the knee (KneelDraw), fires and puts it away; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "long_kneel_walk",
+          "profile": "engine",
+          "rail": "agent_close_rail",
+          "steps": [
+            "dress black",
+            "place_guard 5 31,10",
+            "weapon sniper_rifle",
+            "shot_aim 5",
+            "wait 2.2",
+            "posture crouch",
+            "wait 4.0",
+            "walk 32,16",
+            "wait 1.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 640,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: in black: a sniper rifle at the hip, he kneels (it goes back under the pack first, then out again from the knee), then a walk is ordered: put away, the rise, the walk; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "pistol_shot_crouch",
           "profile": "engine",
           "rail": "agent_shot_rail",

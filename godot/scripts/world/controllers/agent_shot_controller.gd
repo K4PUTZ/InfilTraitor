@@ -544,12 +544,12 @@ func _until(agent, ready: Callable, what: String) -> bool:
 
 ## The stance a shot of `def` is fired from with the agent as it stands: "" for a weapon with one shot (a pistol), "hip" for a long gun standing
 ## (the menu offers both; a sniper rifle too since 2026-11-25, its hip missing even more: GAMEPLAY-01's number), "aimed" for a long gun kneeling
-## or prone (the aimed shot alone).
+## or prone (the aimed shot alone), but for one that has the hip shot alone (`WeaponDef.hip_only`): from the hip, whatever he does with his legs.
 func _shot_stance_for(def) -> String:
 	if def == null or String(def.held_as) != "shotgun":
 		return ""
 	var standing: bool = room.agent == null or not is_instance_valid(room.agent) or room.agent.posture == Agent.Posture.STANDING
-	return STANCE_HIP if standing else STANCE_AIMED
+	return STANCE_HIP if standing or def.hip_only() else STANCE_AIMED
 
 
 ## The figure takes `stance` ("" = the held weapon's one stance, a pistol's aim) and the shot waits until the weapon is there (at the hip, or on at

@@ -1477,8 +1477,8 @@ walks upright, as a man who belongs there; in black he sneaks; once a guard is a
   Another way to SEE the same change, with no card, offered to premium players as quality of life (§16). Ruled the same day: *"a fumaça aparece e some instantaneamente, servindo só como uma cortina
   visual que troca de roupa em 1 segundo. Não modifica AP e nem gameplay."* So the AP are those of the change it replaces, and its smoke blocks no sight (unlike the smoke bomb of §8.5).
 - **He may change with a guard looking, by the card or by the quick cloak alike, and pays for it** (Director, the same day): *"podem estar olhando pro agente no momento da troca, o que causa
-  as penalidades que já discutimos anteriormente."* Nothing stops the change and nothing hides it. Recorded, not built. Claude's reading of "the penalties": he is CAUGHT (§2.2), so that
-  faction WANTS him in that scenario. The LED coat's own rule stands apart: it never switches uniform in a guard's sight (§10.5).
+  as penalidades que já discutimos anteriormente."* Nothing stops the change and nothing hides it. What it brings depends on how far the guard is: *"Dependendo da distancia vira
+  suspeita, senão vira perseguição"* (far, he grows suspicious; near, he gives chase). The distances and the rest are GAMEPLAY-01's. Recorded, not built. The LED coat's own rule stands apart: it never switches uniform in a guard's sight (§10.5).
 - **One card for the whole of stealth mode** (Director, the same day): *"vamos unificar mais de uma ação na mesma carta, como girar a gravata e colocar a balaclava, conforme ele for
   desbloquando as possibilidades."* Its title is STEALTH MODE, its text tells what he does; the tie (§10.6) and the balaclava (`ACTOR` D70) add their line when they are unlocked.
 - **In black his weapons come from under the pack** (Director, 2026-12-25): *"um gesto simples pra trás e pra baixo da mochila com a mão direita. A arma surge, como se ele estivesse

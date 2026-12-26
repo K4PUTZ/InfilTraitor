@@ -19,6 +19,9 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
   distorted): the morph `PackBump` on the coat of both light Agents, made by `tools/asset_generation/tripo/glb_pack_bump.py` and set by `TripoFigure.wear` on a figure that has the pack. It stands
   2.6 cm off the back of the 1 m figure (the pack: about 6), flat on top, soft at the edges; the emblem's whole art lies on the flat part and is carried back unbent (the tool refuses otherwise).
   The coat's back has more triangles for it (1014 to 1400 female, 1512 male), and at rest and in every key its shape is what it was. A rebuild of the Agent loses it: run the tool again.
+- **The emblem no longer breaks up** (the Director: *"O logotipo da mulher parece estar ligeiramente distorcido"*). The coat's back under it followed the arms and even a thigh, each point by its own
+  share, and her `WalkFix` pulled it sideways by up to 18 mm: walking and running the shield came apart, and his was pulled out of shape. The same tool now gives the flat part of the bump to the
+  spine alone, smooths the coat's keys there and lays the bump's top on one smooth surface, on both figures.
 - **The draws from the pack:** `godot/scripts/geometry/pack_draw.gd`. It is each weapon's own draw with other arms up to its hold, so a new weapon has it with nothing made. The two arm
   poses are `carry_pistol_{reach,lift}_pack.json`, from `carry_pose.gd`.
 - **The card:** `godot/scripts/ui/event_card.gd`, behind `HudController.show_event_card()`. Its picture is made by `tools/asset_generation/cards/`.

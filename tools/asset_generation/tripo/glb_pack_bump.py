@@ -6,7 +6,9 @@ A BYTE edit of the finished light GLB (ACTOR D108), run after `glb_add_morph.py`
   1. the triangles of the coat's OUTER wall under the bump are split until no edge is longer than EDGE_M. A split is the middle of an edge in every attribute and in every
      morph, so at rest and in every key the coat keeps its shape. Run again, it finds nothing left to split;
   2. `PackBump` moves them straight back by HEIGHT over a flat top, falling to nothing over a soft slope. The whole of the emblem's art lies on the flat top: it is carried back,
-     not bent, and the tool stops if any of it does not.
+     not bent, and the tool stops if any of it does not;
+  3. what lies on it moves as one piece (the Director, 2026-12-26: the emblem on the female's coat was "ligeiramente distorcido"): its points followed the arms and even a thigh, each by
+     its own share, and lay on small creases. There the skin goes to the spine alone, by height, the coat's keys lose their wrinkles and the bump its creases, all of it fading out down the slope.
 
   python3 tools/asset_generation/tripo/glb_pack_bump.py            both figures, in place; then let Godot import them
 """
@@ -24,6 +26,7 @@ import glb_add_morph as glb  # noqa: E402
 
 glb.TYPE_COUNT.update({"VEC2": 2, "VEC4": 4})
 NAME, COAT = "PackBump", "Outfit_Coat"
+DONE = "emblem_smoothed"      # in the mesh's extras: step 3 is done once, on the coat as it was
 EMBLEM = os.path.join(ROOT, "ASSETS/emblems/emblem_police.png")
 EDGE_M = 0.026
 HEIGHT = 0.026                # of the 1 m figure: under half of the pack's own depth
@@ -55,6 +58,34 @@ def bump(pos, fig):
     inside = CORNER - np.linalg.norm(np.maximum(q, 0), axis=1) - np.minimum(q.max(1), 0)      # how far in from the edge
     t = np.clip(inside / SLOPE, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def smooth(values, pos, f):
+    """`values` over the flat top laid on one smooth surface of x and y; -> what that surface says at every vertex"""
+    def terms(p):
+        x, y = p[:, 0] / 0.1, (p[:, 1] - 0.74) / 0.1
+        return np.stack([np.ones(len(p)), x, y, x * x, x * y, y * y], 1)
+    on = f > 0.99
+    return terms(pos) @ np.linalg.lstsq(terms(pos[on]), values[on], rcond=None)[0]
+
+
+def to_the_spine(attrs, pos, f, joints):
+    """the skin of the flat top on the spine alone, its shares a smooth function of the height; the slope goes from that to what it was"""
+    full = np.zeros((len(pos), len(joints)))
+    for k in range(4):
+        np.add.at(full, (np.arange(len(pos)), attrs["JOINTS_0"][:, k]), attrs["WEIGHTS_0"][:, k])
+    spine = [i for i, n in enumerate(joints) if n.split(":")[-1] in ("Spine", "Spine1", "Spine2")]
+    on = f > 0.99
+    line = np.stack([np.ones(len(pos)), pos[:, 1]], 1)
+    share = np.clip(line @ np.linalg.lstsq(line[on], full[on][:, spine], rcond=None)[0], 0, None)
+    want = np.zeros_like(full)
+    want[:, spine] = share / share.sum(1, keepdims=True)
+    full = full * (1 - f[:, None]) + want * f[:, None]
+    touched = np.where(f > 0)[0]
+    best = np.argsort(-full[touched], axis=1)[:, :4]
+    w = np.take_along_axis(full[touched], best, 1)
+    attrs["JOINTS_0"][touched] = best
+    attrs["WEIGHTS_0"][touched] = w / w.sum(1, keepdims=True)
 
 
 def outer_back(pos, tris):
@@ -206,7 +237,14 @@ def run(fig):
         near[k] = max(near[k], x)
     f = np.array([near[tuple(np.round(p, 6))] for p in pos])      # both sides of a seam go together
     delta = np.zeros_like(pos)
-    delta[:, 2] = -HEIGHT * f
+    delta[:, 2] = f * (smooth(pos[:, 2], pos, f) - pos[:, 2] - HEIGHT)
+    if not mesh["extras"].get(DONE):
+        to_the_spine(attrs, pos, f, [doc["nodes"][j]["name"] for j in doc["skins"][0]["joints"]])
+        for i in range(len(prim["targets"])):
+            d = attrs[(i, "POSITION")].astype(float)
+            if np.abs(d[f > 0]).max() > 1e-6:
+                attrs[(i, "POSITION")] = (d + f[:, None] * (smooth(d, pos, f) - d)).astype("<f4")
+        mesh["extras"][DONE] = True
     key = {}
     weld = np.array([key.setdefault(tuple(np.round(p, 6)), len(key)) for p in pos])
     first = np.array([np.where(weld == k)[0][0] for k in range(len(key))])

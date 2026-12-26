@@ -20,6 +20,11 @@ static func agent_rig(figure: String, light: bool) -> String:
 	return agent_game(figure, "AGENT_%s%s.glb" % [figure.to_upper(), "_LIGHT" if light else ""])
 
 
+## a map the game lays over the LIGHT Agent's own one, beside its GLB (a dress of `TripoFigure.DRESSES`)
+static func agent_map(figure: String, part: String) -> String:
+	return agent_game(figure, "AGENT_%s_LIGHT_%s_%s.png" % [figure.to_upper(), figure.to_lower(), part])
+
+
 ## an enemy's file: faction = FID | CALM_WATERS | BUNSEN | CORP, character = e.g. guard_male, stage = game | textures
 static func enemy(faction: String, character: String, stage: String, file_name: String) -> String:
 	return "%s/actors/enemies/%s/%s/%s/%s" % [MODELS, faction, character, stage, file_name]

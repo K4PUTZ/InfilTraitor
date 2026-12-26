@@ -3,7 +3,8 @@
 
 > ⏭️ **2026-12-25 — THE STEALTH WALK, with a short weapon low in both hands or with his hands empty; in a fight, a long gun at his hip as he walks and runs (both
 > Agents, in the game).** The Director: *"só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva
-> desarmada. A arma longa em combate fica no HIP, sim."* The rules are `DESIGN` §8.11, what was made is §11.6 step 10. Record:
+> desarmada. A arma longa em combate fica no HIP, sim."* His dress says which walk it is, and the player changes his dress (key C): *"quem decide é o jogador, mas a roupa
+> acompanha o sistema."* The rules are `DESIGN` §8.11, what was made is §11.6 step 10. Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md`.
 >
 > ⏭️ **2026-12-24 — the Agent turns on his feet as the player CHOOSES (a cell, an enemy, where a grenade lands), with whatever he holds up held up (Director:
@@ -468,7 +469,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 | Crouched move | loop | — | — | a crouch walk (half cover's transit, §8.2) | P1 |
 | Crawl / prone (M5, minimal cover §8.2) | enter / loop / exit | `dive` (a way down?) | `dive` cut to its landing as the enter, if it lands prone | crawl loop, get up (1 AP and a pin, §8.2) | P1 |
 | Cloak on / off (D72, 1 AP each, standing still) | one-shot each + held still | `idle` underneath | the cloak is a shader on a still figure; the switch may be a gesture layer | a small "activate" gesture, if wanted (question 4) | P1 |
-| Style swap normal ↔ black (D70: the pack takes the coat, gloves on) | one-shot each way | — | — | both directions (D70's two-way rule; brief §6.5) | P1 |
+| Style swap normal ↔ black (D70: the pack takes the coat, gloves on) | one-shot each way | — | the clothes change since 2026-12-25 (`DESIGN` §8.11), from one frame to the next | both directions (D70's two-way rule; brief §6.5) | P1 |
 | Mask on / off (D71: hat forward, plates rise) | one-shot each way | — | upper-body layer over any idle | both directions | P2 |
 
 #### Cover (`DESIGN` §8.2-§8.4; M2, M3)
@@ -1429,9 +1430,11 @@ Each step lands on both figures before the next; a step with a look ends in a ca
         and of the run, `hold_pistol_low.json` on a straight one. The wrists were searched for (the first try had the right one folded 120 degrees: *"os pulsos
         parecem torcidos"*); they are 14 to 37 degrees off the forearm's line now, and the Director took them as they are.
       - **In the game:** `ActorPose.stealth` picks the gait (`ActorPose.gait()`), `ActorPose.weapon_low` brings the gun down and keeps it there (`ActorMesh3D._update_low`);
-        `Agent.move_along_path` sets both, and leaves when the gun is down (`ActorMesh3D.may_set_off`). `SelectionController._sneaks` says when: provisional.
+        `Agent.move_along_path` sets both, and leaves when the gun is down (`ActorMesh3D.may_set_off`). His dress says when (`Agent.sneaks`): in his uniform he walks
+        upright, in black by stealth, and in a fight never.
+      - **The change of dress has no gesture:** the clothes change from one frame to the next (`Agent.set_dress`, `TripoFigure.wear`). The gesture is §4.1's "Style swap".
       - **It takes his time as the walk does** (0.56 s a GU, D61): no pace of its own was asked for.
-      - Checked by `weapon_low_selftest` (the real move, the real figure) and `tripo_figure_selftest`; takes `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`,
+      - Checked by `weapon_low_selftest` (the real move, the real figure) and `tripo_figure_selftest`; takes `agent_dress` (upright, the change, bent), `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`,
         `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk` (PLAYGROUND).
     - **BUILT the same day, both figures: in a fight a LONG gun stays at his hip while he walks and runs.** *"A arma longa em combate fica no HIP, sim. A furtividade já não
       existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."* Nothing was posed for it: the hold is the two arms of the gun's own draw at its `hip`

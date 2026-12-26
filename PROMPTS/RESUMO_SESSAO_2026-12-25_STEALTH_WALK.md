@@ -10,6 +10,8 @@ he ruled (the rules are `DESIGN` §8.11 and §10.2, what was made is `MOVEMENT` 
 - In a fight there is no stealth left, and a long gun stays at his HIP while he moves, as the enemies carry theirs.
 - A knockout wears off, the darts' too; only the zip ties keep a guard down.
 - The first hold had the wrists twisted. The second he took as it is (*"não precisa abrir no Blender"*).
+- **His dress says how he walks and the player says what he wears:** *"o jogador vai deicidr quando trocar de uniforme, basicamente. No início de maneira mais rudimentar e
+  depois com a capa de led. Portanto quem decide é o jogador, mas a roupa acompanha o sistema."*
 
 ## Where it is
 
@@ -21,7 +23,11 @@ he ruled (the rules are `DESIGN` §8.11 and §10.2, what was made is `MOVEMENT` 
   stop has him side on, so the trunk is turned until the barrel points where he goes and the head back by as much (`_barrel_heading`, `_low_turn`). `goes_low(fighting)` says
   what goes with him.
 - **The order:** `Agent.move_along_path` brings the gun down, waits for it (`ActorMesh3D.may_set_off`), turns him with it in that hold, and goes.
-- **When he sneaks:** `SelectionController._sneaks()`, and nowhere else. **Provisional**: whenever no guard is in combat.
+- **When he sneaks:** `Agent.sneaks(fighting)`: his dress (`Agent.DRESSES`) says, and in a fight nobody does. Key C, or the dev toolbar's COAT, goes to the next dress
+  (`room._on_dress_change_requested`): refused while he moves, while an action plays and in the enemies' phase; at once, free and with no gesture for now. A
+  reset or another map leaves him in what he has on, as they leave his posture.
+- **What he is drawn in:** `ActorPose.dress`; the mesh lays that dress's maps over its own when it changes (`TripoFigure.DRESSES`, `wear()`) and puts its own back. Two
+  dresses: `uniform`, the model as it comes, and `black`, the coat's black face with the dark trousers and no emblem. Another uniform is a row in each table and its maps.
 
 ## Checked
 
@@ -51,7 +57,14 @@ raised again               0.57 s, off the stance by 0.0000 m
 Films, both figures: takes `agent_combat_walk_long`, `agent_combat_run_long`; `agent_sneak`, `agent_sneak_pistol`, `agent_run_pistol`, `agent_low_kneel`, `agent_combat_walk_pistol`, `agent_crouch_walk`; the shotgun put away first
 in `holster_walk` and `holster_run`.
 
+The dress: `weapon_low_selftest`, both figures. The order to change alters the coat's map, its two colours and its emblem and the trousers' map, and nothing else; the next order puts
+back exactly what he had on; the uniform walks upright, black sneaks, black in a fight walks upright. Film, both figures: take `agent_dress` (three cells upright, the change, three
+bent). The takes of the stealth walk change his dress first.
+
 ## Found on the way
+
+- **The black coat's map had the lining's near-black baked into its outer wall in blocks,** as the mustard's had: `tripo_coat_one_colour.py --black` makes it one colour. A
+  lighter patch at the hem of the back is left while he walks (`docs/production/technical_debt.md`).
 
 - **The female's grip is on the male too.** His own aim has a half-open hand on the grip's side, which the raised gun hides and a lowered one shows.
 - **An arm's turn has to be spread over shoulder, elbow and wrist.** `TripoPoseKit.solve_arm` leaves all of it at the wrist: 120 degrees on the first hold.
@@ -62,7 +75,8 @@ in `holster_walk` and `holster_run`.
 
 ## Open
 
-- **When he sneaks** (`DESIGN` §18).
+- **The early, rudimentary change of dress** (`DESIGN` §18): the coat inside out, as built, or stowed in the pack; and what the change costs, its gesture, and a guard's sight.
+- In black he still shows the white tie, the blue shirt and his own hat.
 - The stealth walk takes the walk's own time (0.56 s a GU); no pace of its own was asked for.
 - No key puts a short weapon away: the kneel, a grenade or another weapon does.
 - Her shirt's left elbow opens in a notch when the arm is strongly bent. The coat hides it.

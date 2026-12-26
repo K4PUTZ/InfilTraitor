@@ -51,6 +51,11 @@ const POSTURE_AIM_MULT: Dictionary = {
 	Posture.PRONE:     0.50,
 }
 
+## HIS DRESS (`DESIGN` §8.11; Director, 2026-12-25: *"quem decide é o jogador, mas a roupa acompanha o sistema"*): the player changes it, and how he walks goes by it. In his uniform he
+## walks upright; in black (the coat inside out, `TripoFigure.DRESSES`) he sneaks.
+const DRESSES: Dictionary = {TripoFigure.OWN_DRESS: {"sneaks": false}, "black": {"sneaks": true}}
+var dress: String = TripoFigure.OWN_DRESS
+
 var visual_offset: Vector2 = Vector2.ZERO
 var cell: Vector2i = Vector2i.ZERO
 var vision_radius: int = 7  ## base player visibility radius in tiles; affects enemy fade thresholds
@@ -403,6 +408,7 @@ func attach_pose(p_room: Node) -> bool:
 	pose = s
 	pose.steps_round = true
 	pose.set_posture_name(POSTURE_SPRITE_NAME[posture])
+	pose.dress = dress
 	return true
 
 
@@ -426,6 +432,25 @@ func set_posture(new_posture: Posture) -> void:
 		pose.set_posture_name(POSTURE_SPRITE_NAME[posture])
 		pose.weapon_low = false   ## a gun goes back into the coat before the kneel (Director, 2026-11-17)
 	queue_redraw()
+
+
+func set_dress(id: String) -> void:
+	if not DRESSES.has(id):
+		push_error("[Agent] no dress '%s' (have %s): he keeps the %s" % [id, DRESSES.keys(), dress])
+		return
+	dress = id
+	if pose != null:
+		pose.dress = id
+
+
+## The next of the dresses he has: what one order to change goes to.
+func next_dress() -> String:
+	return DRESSES.keys()[(DRESSES.keys().find(dress) + 1) % DRESSES.size()]
+
+
+## Whether he moves by stealth: his dress says, until a guard is after him (Director, 2026-12-25: in a fight *"a furtividade já não existe"*).
+func sneaks(fighting: bool) -> bool:
+	return bool(DRESSES[dress]["sneaks"]) and not fighting
 
 
 ## Mirrors `dev_vision` onto the sprite's second bake (yellow joints). Called by
@@ -469,15 +494,15 @@ func update_cover(blocked_cells: Dictionary) -> void:
 
 ## Animate the agent along every cell in `path` (must include the start cell).
 ## Emits step_finished(cell) on each arrival; move_finished(cell) at the end.
-## `in_hand`: with the club at its grip (the way to a strike). `stealth`: out of sight, a walk is the stealth walk; without it he is in a fight, and a long gun he has out goes with him.
-func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, stealth: bool = false) -> void:
+## `in_hand`: with the club at its grip (the way to a strike). `fighting`: a guard is after him, so he does not sneak, whatever he wears, and a long gun he has out goes with him.
+func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:
 	if path.size() < 2:
 		return
 	is_moving = true
 	if pose != null:
 		## The shot's fourth stage ends here (Director, 2026-11-23: the weapon stays out until the agent walks or another item is chosen): a short weapon that is
 		## out comes down into both hands and goes with him, in a fight a long gun does at his hip (2026-12-25), any other goes back into the coat, and the body stops facing the shot's target.
-		var with_him: bool = not in_hand and pose.figure() != null and pose.figure().goes_low(not stealth)
+		var with_him: bool = not in_hand and pose.figure() != null and pose.figure().goes_low(fighting)
 		pose.stow_weapon = not in_hand and not with_him
 		pose.grip_moves = in_hand
 		if not in_hand:
@@ -493,7 +518,7 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 	_dashing = dash
 	if pose != null:
 		pose.set_dash(dash)
-		pose.stealth = stealth and not in_hand   ## a club's hold is made for the upright walk
+		pose.stealth = sneaks(fighting) and not in_hand   ## a club's hold is made for the upright walk
 		pose.dash_len = float(path.size() - 1)
 		pose.stop_side = ""
 		pose.stop_t = -1.0

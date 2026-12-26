@@ -257,6 +257,8 @@ var _stance_turn: ActorTurnStanceRef = null   ## the turn on the spot under what
 var _aim_yaw: float = 0.0            ## how far off that is now
 var _facing_aim: bool = true         ## the body faces the shot's target (or is aiming at none): `facing_aim()`
 var _coat: MeshInstance3D = null     ## the figure's coat (null: it wears none); its keys are written by `_set_coat_shape` alone
+var _dress: String = TripoFigureRef.OWN_DRESS   ## what the figure wears now (`TripoFigure.DRESSES`), after the pose's
+var _dress_maps: Array[Texture2D] = []          ## the Agent's: every dress's maps, kept loaded
 var _coat_shapes: PackedFloat64Array = PackedFloat64Array()   ## what each of its blend shapes was last set to
 var _coat_draw_shape: int = -1       ## the draw's morph on it (`DRAW_COAT_SHAPE`), -1 = it has none
 var _pistol_stops: Array = []        ## [[weight, placement {bone, pos, quat, scale}], ...] one per aim stop, from the poses' `props` meta
@@ -559,6 +561,8 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 		_head.set("bones", PackedInt32Array([_head_bone]))
 		_skeleton.add_child(_head)
 	TripoFigureRef.dress_coat(_body, _skeleton, true, true)
+	if rig.is_empty():
+		_dress_maps = TripoFigureRef.dress_maps(figure)
 	if _coat != null:
 		var names: Array = [RUN_COAT_KEY, IDLE_COAT_KEY, WALK_COAT_KEY]
 		if lib.has_animation(CROUCH_CLIP):
@@ -1846,6 +1850,9 @@ func _sync() -> void:
 		_stand_y = move_toward(_stand_y, target, dt * (FALL_GU_S if target < _stand_y else CLIMB_GU_S))
 	position.y += _stand_y
 	var state: Dictionary = _source.mesh_state()
+	if _dress != String(state["dress"]):
+		_dress = String(state["dress"])
+		TripoFigureRef.wear(_body, _figure, _dress)
 	var step: Vector2i = state["step"]
 	if step != Vector2i.ZERO:
 		_yaw = yaw_for_direction(Vector2(step))

@@ -1446,18 +1446,22 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
 *"Só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada. A arma longa em combate fica no
 HIP, sim. A furtividade já não existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."*
 
-| What he has out | Before a fight | In a fight |
-|---|---|---|
-| Nothing | the stealth walk: his back bent, his head down between his shoulders, his arms free | the upright walk |
-| A SHORT weapon (the pistol family) | the stealth walk with it low in both hands, the muzzle to the floor | the upright walk, held the same way |
-| A LONG gun | it goes back into the coat first, then he moves empty-handed | it stays at his hip, the barrel where he goes, as the enemies carry theirs |
-| A club | it goes back first, except on the way to a strike (§8.9) | the same |
+**His DRESS says how he walks, and the PLAYER says what he wears** (Director, the same day): *"quem decide é o jogador, mas a roupa acompanha o sistema."* In his uniform he
+walks upright, as a man who belongs there; in black he sneaks; once a guard is after him he does not, whatever he has on.
+
+| What he has out | In his uniform | In black | In a fight, either |
+|---|---|---|---|
+| Nothing | the upright walk | the stealth walk: his back bent, his head down between his shoulders, his arms free | the upright walk |
+| A SHORT weapon (the pistol family) | the upright walk with it low in both hands, the muzzle to the floor | the stealth walk, held the same way | the upright walk, held the same way |
+| A LONG gun | it goes back into the coat first, then he moves empty-handed | the same | it stays at his hip, the barrel where he goes, as the enemies carry theirs |
+| A club | it goes back first, except on the way to a strike (§8.9) | the same | the same |
 
 - **He runs with what he carries too,** held the same way. A gun at the eye comes down before his first step.
 - After the move the weapon is still where he carried it, and goes up from there when it is asked for. Kneeling, a grenade or another weapon put it away, as before; so does
   the first move after the fight, a long gun.
-- **WHEN he sneaks is not ruled.** Built: on every walk ordered while no guard is in combat (one place decides, `SelectionController._sneaks`). Claude's proposal: his
-  dress decides, so that he walks upright in a uniform (§18).
+- **How he changes** (Director, the same day): *"No início de maneira mais rudimentar e depois com a capa de led"* (§10.5). Built: the two dresses there is art for, his uniform
+  and the black one, which is his coat inside out with dark trousers (§10.6). The player orders the change (key C; on a phone the dev toolbar's COAT) whenever he stands still
+  and nothing else is going on. It is immediate and free until §18 says what it costs. He starts in his uniform.
 - It is only how he looks: what the guards see and hear of him is the same in either walk (§4, §5).
 
 ---
@@ -1673,11 +1677,12 @@ cosmetic coat still shows the symbol, because the faction's colours and emblem a
 - **The overcoat is reversible** (`ACTOR` D82): the FID's mustard face out, with jeans, is the POLICE dress (Director, 2026-11-06: "Esse vai
   ser o uniforme de policial"); the black face out, with dark trousers, is the CIVIL one ("quando ele estiver no modo paisana, vamos adotar a
   calça escura com o casaco preto (que seria na verdade a parte avessa do casaco de polícia)"). Both looks exist as maps on one mesh
-  (`CHARACTER_MASTER_PLAN` §7a, 2026-11-06); the switch does not.
+  (`CHARACTER_MASTER_PLAN` §7a, 2026-11-06), and since 2026-12-25 the player switches them in the game (§8.11).
 - **The tie turns** (Director, 2026-11-06: "A gravata branca vai ter um mecanismo para girar horizontalmente na parte do nó, e a parte de
   trás vai ser preta... mecanismo controlado pelo jogador"): a white face and a black back, turned at the knot by the PLAYER, one more layer of
   play for hiding or disguise (D82, 2026-10-25: "an advanced disguise"). Not built.
-- **Open, nothing ratified (§18):** what each state changes (detection §4; the recognition up close of §10.5, "his hat, tie and shoes"; the
+- **Ruled 2026-12-25: his dress says how he walks** (§8.11), upright in the uniform and by stealth in black.
+- **Open, nothing ratified (§18):** what else each state changes (detection §4; the recognition up close of §10.5, "his hat, tie and shoes"; the
   uniform's pass at a distance §2.2); the AP cost of turning the tie and of reversing the coat, and whether either can be done in a guard's
   sight; how the two dresses meet the backpack's stealth mode (`ACTOR` D100: the coat stowed in the pack, the swap costs a turn; the
   2026-11-01 direction "the coat only in civil mode") and the LED coat (§10.5), which replaces the common overcoat.
@@ -2410,7 +2415,9 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-25 (§8.11): what makes him sneak: out of a fight always (as built), his dress (Claude's proposal: upright in a uniform, bent in black), or the player.
+- [ ] From 2026-12-25 (§8.11): the early, rudimentary change of dress: the coat turned inside out (as built), or taken off and stowed by hand in the black pack with a
+  balaclava on (`ACTOR` D70, 2026-10-23; neither the pack nor the mask has a model). In the plans the inside-out coat is the CIVIL look (§10.6), and it is what stands for "black"
+  today.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).
 - [ ] From 2026-10-26 (`ACTOR` D83): when and from whom the goggles come (a Militia node that varies by route, or one point on every route);
   whether he may wear them bare-faced, and whether that is suspicious; whether infrared is a mode of its own (Claude: near-infrared,
@@ -2489,7 +2496,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   integration is future.
 - [ ] Exact noise-trail decay rate — needs playtesting.
 - [ ] Exact pause/detour chances in organic patrol — needs playtesting.
-- [ ] The reversible coat and the turning tie (§10.6, Director 2026-11-06): what each state changes for detection and recognition, their AP costs, whether in a guard's sight, and how they meet the backpack's stealth mode (`ACTOR` D100) and the LED coat (§10.5).
+- [ ] The reversible coat and the turning tie (§10.6, Director 2026-11-06): what each state changes for detection and recognition (the walk is ruled, §8.11), their AP costs, the gesture of the change, whether in a guard's sight, and how they meet the backpack's stealth mode (`ACTOR` D100) and the LED coat (§10.5).
 
 ---
 

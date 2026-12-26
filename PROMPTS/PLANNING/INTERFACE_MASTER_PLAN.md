@@ -326,7 +326,8 @@ these before wiring widgets to anything.
 
 **Temporary stand-in to DELETE when this lands:** a dev-toolbar "G" button,
 `DebugToolsController.create_grenade_button()` (called from `room.gd` next to the
-map-loader button). Press = grenade mode, press again = cancel.
+map-loader button). Press = grenade mode, press again = cancel. With it, since 2026-12-25, the "COAT" button beside it (`create_dress_button()`, key C): the Agent
+changes his dress (`DESIGN` §8.11), the other thing the player does that the bar has to carry.
 
 ### Part 6 — Hamburger → main menu (MENU-BTN-01) — *added 2026-09-12, Director-requested*
 

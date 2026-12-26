@@ -40,6 +40,15 @@ const EMBLEM_ID := "emblem_police"
 ## The leather pieces' matte sheen (CHARACTER §7a, 2026-11-06): the strength the board-lit shader adds on the key light's highlight.
 ## [strength, power]: the coat's matte leather (Director: "Suave está bom") on the trousers too; the shoes glossier, a tighter highlight.
 const SHEEN: Dictionary = {"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}
+## THE AGENT'S DRESSES (`DESIGN` §10.6; how he walks in each is `Agent.DRESSES`'s): the maps laid over the model's own, piece -> part (`ModelPaths.agent_map`), the coat's emblem and the
+## colours of its two walls. `OWN_DRESS` is the model as it comes: the FID's mustard coat and the jeans. "black" is that coat turned inside out, with dark trousers; both its walls are black,
+## as both are mustard in the other (CHARACTER §7a, provisional: the lining comes out through the outer wall).
+const OWN_DRESS := "uniform"
+const DRESSES: Dictionary = {
+	OWN_DRESS: {"maps": {}, "emblem": EMBLEM_ID},
+	"black": {"maps": {"Outfit_Coat": "coat_black", "Outfit_Trousers": "trousers_black"}, "emblem": "", "sides": ["202024", "202024"]},
+}
+const OWN_MAP_META := &"own_map"
 const MIXAMO_PREFIXES: PackedStringArray = ["mixamorig:", "mixamorig_", ""]
 
 const BANK_CLIP := "res://ASSETS/ANIMATIONS/bank/%s/%s.glb"
@@ -208,6 +217,49 @@ static func apply_sides(coat: MeshInstance3D, mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("side_outer", Color.html(str(sides["outer"])))
 	mat.set_shader_parameter("side_lining", Color.html(str(sides["lining"])))
 	mat.set_shader_parameter("sides_on", 1.0)
+
+
+## The maps of every dress of `figure`, loaded: whoever keeps them changes dress with nothing to read. A missing one is said loudly.
+static func dress_maps(figure: String) -> Array[Texture2D]:
+	var maps: Array[Texture2D] = []
+	for dress: String in DRESSES:
+		for part: String in (DRESSES[dress]["maps"] as Dictionary).values():
+			maps.append(_dress_map(figure, part))
+	return maps
+
+
+static func _dress_map(figure: String, part: String) -> Texture2D:
+	var path: String = ModelPaths.agent_map(figure, part)
+	var map: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if map == null:
+		push_error("[TripoFigure] no dress map %s" % path)
+	return map
+
+
+## Put `dress` (DRESSES) on a figure `dress_coat()` has finished: its maps on the pieces it names, the model's own back on the others.
+static func wear(body: Node, figure: String, dress: String) -> void:
+	var row: Dictionary = DRESSES[dress]
+	for node in body.find_children("Outfit_*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		var mat := piece.get_active_material(0) as ShaderMaterial if piece.mesh != null else null
+		if mat == null:
+			continue
+		var part: String = String((row["maps"] as Dictionary).get(String(piece.name).trim_suffix("_Coated"), ""))
+		var map: Texture2D = _dress_map(figure, part) if part != "" else null
+		if map != null and not mat.has_meta(OWN_MAP_META):
+			mat.set_meta(OWN_MAP_META, mat.get_shader_parameter("albedo_tex"))
+		if map != null or mat.has_meta(OWN_MAP_META):
+			mat.set_shader_parameter("albedo_tex", map if map != null else mat.get_meta(OWN_MAP_META))
+	var coat: MeshInstance3D = coat_of(body)
+	var coat_mat := coat.get_active_material(0) as ShaderMaterial if coat != null else null
+	if coat_mat == null:
+		return
+	CoatEmblem.apply(coat_mat, String(row["emblem"]))
+	if row.has("sides"):
+		coat_mat.set_shader_parameter("side_outer", Color.html(row["sides"][0]))
+		coat_mat.set_shader_parameter("side_lining", Color.html(row["sides"][1]))
+	else:
+		apply_sides(coat, coat_mat)
 
 
 ## The leather's sheen on every piece SHEEN names (its board-lit ShaderMaterial, a coat-cut variant included).

@@ -2857,6 +2857,7 @@ func _ready() -> void:
 	_debug_tools_controller.create_map_loader_button()
 	## TEMPORARY touch route into grenade mode — see create_grenade_button().
 	_debug_tools_controller.create_grenade_button()
+	_debug_tools_controller.create_dress_button()
 
 	## INPUT-01: Create and setup input controller
 	set_meta("_camera_controller", _camera_controller)
@@ -2873,6 +2874,7 @@ func _ready() -> void:
 	_input_controller.grenade_mode_requested.connect(_on_grenade_mode_requested)
 	_input_controller.weapon_select_requested.connect(_on_weapon_select_requested)
 	_input_controller.attachment_cycle_requested.connect(_on_attachment_cycle_requested)
+	_input_controller.dress_change_requested.connect(_on_dress_change_requested)
 	_input_controller.grenade_throw_requested.connect(_on_grenade_throw_requested)
 	_input_controller.grenade_cancel_requested.connect(_on_grenade_cancel_requested)
 
@@ -10458,6 +10460,14 @@ func _on_attachment_cycle_requested() -> void:
 		return
 	if _agent_shot_controller != null:
 		_agent_shot_controller.cycle_attachment()
+
+
+## The player changes the Agent's dress and his walk goes by it (`DESIGN` §8.11). At once and free, for now: what it costs, the gesture of it and whether a guard may be looking are open (§18).
+func _on_dress_change_requested() -> void:
+	if is_resolving_action() or agent.is_moving or turn_manager.is_enemy_phase or _actor_end_pause_active:
+		return
+	agent.set_dress(agent.next_dress())
+	Telemetry.event("agent.dress", {"dress": agent.dress})
 
 
 func _on_grenade_mode_requested() -> void:

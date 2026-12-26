@@ -22,6 +22,7 @@ signal grenade_cancel_requested
 ## without this signal changing shape.
 signal weapon_select_requested(weapon_id: String)
 signal attachment_cycle_requested   ## key 5: the next muzzle attachment that fits the held weapon (dev, 2026-11-17)
+signal dress_change_requested   ## key C: the Agent changes his dress (`DESIGN` §8.11)
 var room: Node
 var _camera_controller: Node = null
 
@@ -153,6 +154,10 @@ func _handle_key_action(key: InputEventKey) -> void:
 			viewport.set_input_as_handled()
 	elif key.is_action_pressed("ui_weapon_attachment"):
 		attachment_cycle_requested.emit()
+		if viewport:
+			viewport.set_input_as_handled()
+	elif key.is_action_pressed("ui_dress"):
+		dress_change_requested.emit()
 		if viewport:
 			viewport.set_input_as_handled()
 	elif key.is_action_pressed("ui_weapon_shotgun"):

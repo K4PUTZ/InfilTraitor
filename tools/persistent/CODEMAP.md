@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**380 scripts · 111705 lines total** (under `godot/scripts/`)
+**380 scripts · 111854 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 423 lines
+`class_name ActorPose` · extends `Node` · 425 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -83,6 +83,7 @@
 - `var impact_t: float = -1.0`
 - `var impact_bone: String = "Head"`
 - `var stealth: bool = false`
+- `var dress: String = TripoFigure.OWN_DRESS`
 - `var passages: Dictionary = {}`
 - `var dash_rate: float = 0.0`
 - `var dash_len: float = 0.0`
@@ -124,7 +125,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 704 lines
+`class_name Agent` · extends `Node2D` · 729 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -140,6 +141,7 @@
 - `POSTURE_MOVE_AP_COST` = `{ Posture.STANDING:  0, Posture.CROUCHING: 1,   ## each tile costs +1 extra AP Posture.PRONE:     99,  ## cannot move (99 = effective block) }`
 - `POSTURE_HIT_MULT` = `{ Posture.STANDING:  1.00, Posture.CROUCHING: 0.50, Posture.PRONE:     0.70, }`
 - `POSTURE_AIM_MULT` = `{ Posture.STANDING:  1.00, Posture.CROUCHING: 0.75, Posture.PRONE:     0.50, }`
+- `DRESSES` = `{TripoFigure.OWN_DRESS: {"sneaks": false}, "black": {"sneaks": true}}`
 - `POSTURE_SPRITE_NAME` = `{ Posture.STANDING: "standing", Posture.CROUCHING: "crouch", Posture.PRONE: "prone", }`
 - `COVER_FULL_MULT` = `0.20`
 - `COVER_PARTIAL_MULT` = `0.55`
@@ -155,6 +157,7 @@
 
 **Public vars**
 - `var posture: Posture = Posture.STANDING`
+- `var dress: String = TripoFigure.OWN_DRESS`
 - `var visual_offset: Vector2 = Vector2.ZERO`
 - `var cell: Vector2i = Vector2i.ZERO`
 - `var vision_radius: int = 7`
@@ -189,10 +192,13 @@
 - `func set_cell(new_cell: Vector2i) -> void:`
 - `func get_vision_radius() -> int:`
 - `func set_posture(new_posture: Posture) -> void:`
+- `func set_dress(id: String) -> void:`
+- `func next_dress() -> String:`
+- `func sneaks(fighting: bool) -> bool:`
 - `func set_dev_vision(enabled: bool) -> void:`
 - `func on_perspective_changed() -> void:`
 - `func update_cover(blocked_cells: Dictionary) -> void:`
-- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, stealth: bool = false) -> void:`
+- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i) -> void:`
 - `func turn_toward(dir: Vector2i) -> void:`
 - `func faces() -> Vector2i:`
@@ -737,7 +743,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2636 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2643 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -2393,7 +2399,7 @@ extends `Node3D` · 3718 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 882 lines
+`class_name TripoFigure` · extends `RefCounted` · 934 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2412,6 +2418,9 @@ extends `Node3D` · 3718 lines
 - `COAT_SHADER_PATH` = `"res://godot/shaders/actor_coat3d.gdshader"`
 - `EMBLEM_ID` = `"emblem_police"`
 - `SHEEN` = `{"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}`
+- `OWN_DRESS` = `"uniform"`
+- `DRESSES` = `{ OWN_DRESS: {"maps": {}, "emblem": EMBLEM_ID}, "black": {"maps": {"Outfit_Coat": "coat_black", "Outfit_Trousers": "trousers_black"}, "emblem": "", "sides": ["202024", "202024"]}, }`
+- `OWN_MAP_META` = `&"own_map"`
 - `MIXAMO_PREFIXES` = `["mixamorig:", "mixamorig_", ""]`
 - `BANK_CLIP` = `"res://ASSETS/ANIMATIONS/bank/%s/%s.glb"`
 - `GAME_LIBRARY` = `"res://ASSETS/ANIMATIONS/game/agent_%s.res"`
@@ -5379,7 +5388,7 @@ extends `Node` · 217 lines
 
 ### `model_paths.gd`
 
-`class_name ModelPaths` · extends `RefCounted` · 30 lines
+`class_name ModelPaths` · extends `RefCounted` · 35 lines
 
 `godot/scripts/systems/model_paths.gd`
 
@@ -8427,11 +8436,11 @@ extends `SceneTree` · 237 lines
 
 ### `weapon_low_selftest.gd`
 
-extends `Node` · 248 lines
+extends `Node` · 282 lines
 
 `godot/scripts/tools/weapon_low_selftest.gd`
 
-> A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first (Director, 2026-12-25). On the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or in the coat); on the walk and on the run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and put away it is gone.
+> A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first; and his dress says how he walks (Director, 2026-12-25). On the game's own path: `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or in the coat); on the walk and on the run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and put away it is gone.
 
 **Constants / tuning**
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
@@ -8832,7 +8841,7 @@ extends `Node` · 251 lines
 
 ### `debug_tools_controller.gd`
 
-`class_name DebugToolsController` · 151 lines
+`class_name DebugToolsController` · 165 lines
 
 `godot/scripts/world/controllers/debug_tools_controller.gd`
 
@@ -8845,6 +8854,7 @@ extends `Node` · 251 lines
 - `func toggle_map_loader_panel() -> void:`
 - `func create_map_loader_button() -> void:`
 - `func create_grenade_button() -> void:`
+- `func create_dress_button() -> void:`
 - `func attach_board3d(live: Node3D) -> void:`
 - `func toggle_voxel_ruler_overlay() -> void:`
 - `func toggle_nudge_mode() -> void:`
@@ -8932,7 +8942,7 @@ extends `Node` · 251 lines
 
 ### `input_controller.gd`
 
-`class_name InputController` · 223 lines
+`class_name InputController` · 228 lines
 
 `godot/scripts/world/controllers/input_controller.gd`
 
@@ -8952,6 +8962,7 @@ extends `Node` · 251 lines
 - `signal grenade_cancel_requested`
 - `signal weapon_select_requested(weapon_id: String)`
 - `signal attachment_cycle_requested`
+- `signal dress_change_requested`
 
 **Public vars**
 - `var room: Node`
@@ -9077,7 +9088,7 @@ extends `Node` · 1094 lines
 
 ### `selection_controller.gd`
 
-`class_name SelectionController` · 127 lines
+`class_name SelectionController` · 122 lines
 
 `godot/scripts/world/controllers/selection_controller.gd`
 
@@ -9442,7 +9453,7 @@ extends `Node` · 1094 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10546 lines
+extends `Node2D` · 10556 lines
 
 `godot/scripts/world/room.gd`
 

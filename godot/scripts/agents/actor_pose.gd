@@ -113,6 +113,7 @@ var _facing_step: Vector2i = START_STEP
 var _walk_progress: float = -1.0
 var _dash: bool = false   ## the walk in progress is a dash (both AP spent on one move): the figure runs
 var stealth: bool = false   ## and he keeps out of sight: a walk is the stealth walk (the Agent, 2026-12-25)
+var dress: String = TripoFigure.OWN_DRESS   ## what he wears (the Agent's, `Agent.DRESSES`): the figure's clothes follow it
 ## THE PASSAGES of every gait (`gait()`), {"start", "rise", "stops"}, those the figure has (`ActorMesh3D` fills them from its game set).
 ## "start": {"fps", "dist": ground covered per frame, GU}, the authored start the actor's first step follows; "rise", the same for a move ordered while CROUCHED.
 ## `dash_rate` = how much faster than authored it plays (the actor sets it so it ends at the move's own speed); 0 = no start this move.
@@ -374,6 +375,7 @@ func mesh_state() -> Dictionary:
 		"stow": stow_weapon,
 		"grip_moves": grip_moves,
 		"weapon_low": weapon_low,
+		"dress": dress,
 		"walk": _walk_progress if _posture != "prone" else -1.0,
 		"dash": _dash,
 		"gait": gait(),

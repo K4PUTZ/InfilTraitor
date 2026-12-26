@@ -74,6 +74,20 @@ func _on_grenade_button_pressed() -> void:
 		room._on_grenade_mode_requested()
 
 
+## ⚠️ TEMPORARY, DEV-ONLY, as the grenade's: the touch route to the Agent's change of dress (key C) until the ACTION BAR has a row for it.
+func create_dress_button() -> void:
+	if room._hud_controller == null:
+		return
+	var btn := Button.new()
+	btn.text = "COAT"
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.custom_minimum_size = Vector2(40.0, 32.0)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(room._on_dress_change_requested)
+	if not room._hud_controller.add_toolbar_button(btn):
+		btn.queue_free()
+
+
 ## The 3D board: the voxel ruler draws on its ground (created now or later).
 func attach_board3d(live: Node3D) -> void:
 	_board3d = live

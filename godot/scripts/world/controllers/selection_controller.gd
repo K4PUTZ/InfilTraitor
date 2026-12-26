@@ -105,13 +105,8 @@ func try_move_to(cell: Vector2i, in_hand: bool = false) -> bool:
 	selected_cell = cell
 	room._pending_auto_end_turn = room._hud_controller.is_auto_end_turn_enabled() and int(room.turn_manager.current_ap) <= 0
 	## Both AP on one move = the dash (the orange zone): the agent runs it.
-	room.agent.move_along_path(path, room.turn_manager.path_cost_to_ap(path_cost) >= 2, in_hand, _sneaks())
+	room.agent.move_along_path(path, room.turn_manager.path_cost_to_ap(path_cost) >= 2, in_hand, room._turn_controller.guards_in_combat())
 	return true
-
-
-## Whether the agent moves by stealth: until some guard is after him (Director, 2026-12-25: in combat *"a furtividade já não existe"*, and a long gun stays at his hip as he goes).
-func _sneaks() -> bool:
-	return not room._turn_controller.guards_in_combat()
 
 
 ## INPUT-SPLIT-01 (2026-07-16, Director): desktop right-click moves DIRECTLY

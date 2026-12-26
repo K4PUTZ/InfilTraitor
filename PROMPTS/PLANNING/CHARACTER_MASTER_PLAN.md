@@ -1604,8 +1604,10 @@ sheen. **The coat is CLOSED** (Director, 2026-11-07): the lining no longer shows
    exists; the installed POLICE coat was made by hand (`CR_PALETTE=police` on the FULL, `tripo_coat_transfer.py`, `tripo_coat_sides.py`,
    `glb_swap_image.py` + `glb_coat_extras.py`), and so were the jeans (`AGENT_SURFACE.json`). A re-run of the chain as it stands gives the
    black coat and the jeans. The chain has not been re-run end to end since TX began.
-6. **The in-game switch between the two dresses** (the reversed coat, `ACTOR` D82; the rule in `DESIGN_MASTER_PLAN` §10.6) and **the turning
-   tie** (white face / black back): engine and design work, nothing built.
+6. ~~**The in-game switch between the two dresses** (the reversed coat, `ACTOR` D82; the rule in `DESIGN_MASTER_PLAN` §10.6)~~ Built 2026-12-25: `TripoFigure.DRESSES` says
+   what each dress lays over the model's own maps (`game/AGENT_<FIG>_LIGHT_<fig>_{coat,trousers}_black.png`) and `wear()` puts it on; how he walks in each is
+   `Agent.DRESSES`'s (`DESIGN` §8.11). A new dress is a row in each and its maps. The black coat's map is one colour, as the mustard's (`tripo_coat_one_colour.py --black`).
+   **The turning tie** (white face / black back) is not built: in black he still shows the white tie and the blue shirt.
 7. **The factions' symbols** (the police shield + star is Claude's first proposal; `ASSETS/emblems/*.png` is local only: `*.png` is
    git-ignored there).
 8. **The female's face geometry** (518 vs 2 044 face tris): only for a poster or a cutscene, when those are decided. **The official FULL GLB**

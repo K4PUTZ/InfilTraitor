@@ -1,4 +1,4 @@
-## A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first (Director, 2026-12-25). On the game's own path:
+## A short weapon goes with the Agent low in both hands, and in a fight a long one at his hip; out of a fight that one is put away first; and his dress says how he walks (Director, 2026-12-25). On the game's own path:
 ## `Agent.move_along_path` over the real figure, both of them, on a stand-in board. What is held to: he sets off only once the gun is where it travels (or in the coat); on the walk and on the
 ## run its muzzle keeps to the floor ahead, a long gun's to the way he goes, and his arms do not swing; nothing jumps; it stays there after the stop; raised again it is the stance it was, and
 ## put away it is gone.
@@ -147,6 +147,7 @@ func _seconds(s: float) -> void:
 
 func _run(w: Watched, over: Callable) -> void:
 	var pose: ActorPose = w.agent.pose
+	_dress(w)
 	pose.set_weapon("pistol")
 	pose.face_step(Vector2i(0, 1))
 	pose.set_grip("_aimed")
@@ -155,13 +156,15 @@ func _run(w: Watched, over: Callable) -> void:
 	var stance: PackedVector3Array = w.joints.duplicate()
 	_check(w.figure.goes_low(false) and w.down < 20.0, "%s: up, the muzzle %.0f degrees under the level" % [w.id, w.down])
 
-	await _move(w, 3, false, true, "sneak", DOWN)
+	await _move(w, 3, false, false, "sneak", DOWN)
 	_check(w.figure.weapon_out() and not w.figure.arms_busy() and w.down > DOWN.x, "%s: still low after the stop (%.0f)" % [w.id, w.down])
-	await _move(w, 6, true, true, "run", DOWN)
+	await _move(w, 6, true, false, "run", DOWN)
 	await _raise(w, stance)
-	w.agent.move_along_path(_ahead(w, 1), false, false, true)
-	await _until(func() -> bool: return not w.agent.is_moving)
+	await _move(w, 1, false, true, "walk", DOWN)
+	w.agent.set_dress(Fig.OWN_DRESS)
+	await _move(w, 1, false, false, "walk", DOWN)
 	await _put_away(w)
+	w.agent.set_dress("black")
 
 	var long: Array[String] = []
 	for file: String in DirAccess.get_files_at("res://weapons"):
@@ -177,20 +180,51 @@ func _run(w: Watched, over: Callable) -> void:
 	await _seconds(0.2)
 	stance = w.joints.duplicate()
 	_check(w.figure.goes_low(true) and not w.figure.goes_low(false), "%s: a long gun goes with him in a fight, not out of one" % w.id)
-	await _move(w, 2, false, false, "walk", LEVEL)
+	await _move(w, 2, false, true, "walk", LEVEL)
 	_check(w.figure.weapon_out() and not w.figure.arms_busy() and w.aside < STILL, "%s: still at his hip after the stop, the barrel %.1f aside" % [w.id, w.aside])
-	await _move(w, 6, true, false, "run", LEANT)
+	await _move(w, 6, true, true, "run", LEANT)
 	await _raise(w, stance)
-	await _move(w, 1, false, false, "walk", LEVEL)
+	await _move(w, 1, false, true, "walk", LEVEL)
 	await _put_away(w)
 	pose.set_grip("_aimed")
 	await _until(func() -> bool: return w.figure.weapon_out() and w.figure.weapon_at_stance())
 	await _stows(w, "raised")
 	pose.set_grip("_aimed")
 	await _until(func() -> bool: return w.figure.weapon_out() and w.figure.weapon_at_stance())
-	await _move(w, 1, false, false, "walk", LEVEL)
+	await _move(w, 1, false, true, "walk", LEVEL)
 	await _stows(w, "at his hip")
 	over.call()
+
+
+## What each piece of the figure shows: its map, and the coat's two walls and emblem.
+func _worn(w: Watched) -> Dictionary:
+	var worn: Dictionary = {}
+	for node in w.figure.find_children("Outfit_*", "MeshInstance3D", true, false):
+		var mat := (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if mat != null:
+			worn[String(node.name)] = mat.get_shader_parameter("albedo_tex")
+			if String(node.name) == "Outfit_Coat":
+				for knob: String in ["side_outer", "side_lining", "sides_on", "has_emblem"]:
+					worn[knob] = mat.get_shader_parameter(knob)
+	return worn
+
+
+## The order to change changes his clothes and nothing else, and the next one puts back exactly what he had on. It leaves him in black.
+func _dress(w: Watched) -> void:
+	w.figure._sync()
+	var own: Dictionary = _worn(w)
+	_check(w.agent.dress == Fig.OWN_DRESS and not w.agent.sneaks(false), "%s: he starts in his uniform, and walks upright in it" % w.id)
+	w.agent.set_dress(w.agent.next_dress())
+	w.figure._sync()
+	var black: Dictionary = _worn(w)
+	var changed: Array = own.keys().filter(func(k: String) -> bool: return own[k] != black[k])
+	changed.sort()
+	_check(w.agent.dress == "black" and changed == ["Outfit_Coat", "Outfit_Trousers", "Outfit_Trousers_Coated", "has_emblem", "side_lining", "side_outer"], "%s: in black, these are what changed: %s" % [w.id, changed])
+	_check(w.agent.sneaks(false) and not w.agent.sneaks(true), "%s: in black he sneaks, and in a fight he does not" % w.id)
+	w.agent.set_dress(w.agent.next_dress())
+	w.figure._sync()
+	_check(w.agent.dress == Fig.OWN_DRESS and _worn(w) == own, "%s: changed again, he has on exactly what he had" % w.id)
+	w.agent.set_dress("black")
 
 
 func _ahead(w: Watched, cells: int) -> Array[Vector2i]:
@@ -224,17 +258,17 @@ func _put_away(w: Watched) -> void:
 ## The fight is over: a long gun, wherever he has it, goes into the coat before he moves.
 func _stows(w: Watched, where: String) -> void:
 	var from: Vector2 = w.agent.position
-	w.agent.move_along_path(_ahead(w, 1), false, false, true)
+	w.agent.move_along_path(_ahead(w, 1))
 	await _until(func() -> bool: return w.agent.position != from)
 	_check(not w.figure.weapon_out() and w.agent.pose.gait() == "sneak", "%s: %s, it is in the coat before his first step out of the fight" % [w.id, where])
 	await _until(func() -> bool: return not w.agent.is_moving)
 
 
 ## A move ordered with the weapon out: it is where it travels before he sets off, and stays as it is all the way, the muzzle within `down`.
-func _move(w: Watched, cells: int, dash: bool, stealth: bool, gait: String, down: Vector2) -> void:
+func _move(w: Watched, cells: int, dash: bool, fighting: bool, gait: String, down: Vector2) -> void:
 	var from: Vector2 = w.agent.position
 	w.watch()
-	w.agent.move_along_path(_ahead(w, cells), dash, false, stealth)
+	w.agent.move_along_path(_ahead(w, cells), dash, false, fighting)
 	var wait: float = await _until(func() -> bool: return w.agent.position != from)
 	_check(w.figure.may_set_off() and w.agent.pose.gait() == gait and wait < 1.0, "%s, the %s: he sets off %.2f s after the order, the gun with him" % [w.id, gait, wait])
 	_check(w.fastest < FASTEST, "%s, the %s: a hand at %.1f GU/s on the way down" % [w.id, gait, w.fastest])

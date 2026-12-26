@@ -51,6 +51,8 @@ const DRESSES: Dictionary = {
 ## The black pack, a piece on his own skeleton (`agent_backpack.py`): on his back whenever the coat is not.
 const PACK_FILE := "BACKPACK_%s.glb"
 const PACK_PIECE := "Outfit_Backpack"
+## The coat's own shape over that pack (Director, 2026-12-26: "um pequeno calombo no casaco"): full on whoever has the pack, nothing on a coat worn without one (`glb_pack_bump.py`).
+const PACK_BUMP_SHAPE := &"PackBump"
 const OWN_MAP_META := &"own_map"
 const OWN_SHADER_META := &"own_shader"
 ## Drawn two-sided, as the coat is, while the coat is off: these are open shells it used to cover (the floor showed through the gloves' wrists and the waist), the belt is inside out in
@@ -248,6 +250,7 @@ static func _dress_map(figure: String, part: String) -> Texture2D:
 static func wear(body: Node, figure: String, dress: String) -> void:
 	var row: Dictionary = DRESSES[dress]
 	var coat: bool = row["coat"]
+	_bump_coat(body, figure)
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
 		var id: String = piece.name
@@ -267,6 +270,17 @@ static func wear(body: Node, figure: String, dress: String) -> void:
 			mat.set_meta(OWN_MAP_META, mat.get_shader_parameter("albedo_tex"))
 		if map != null or mat.has_meta(OWN_MAP_META):
 			mat.set_shader_parameter("albedo_tex", map if map != null else mat.get_meta(OWN_MAP_META))
+
+
+static func _bump_coat(body: Node, figure: String) -> void:
+	var coat: MeshInstance3D = coat_of(body)
+	if coat == null:
+		return
+	var shape: int = coat.find_blend_shape_by_name(PACK_BUMP_SHAPE)
+	if shape < 0:
+		push_warning("[TripoFigure] the %s coat has no '%s' morph (run glb_pack_bump.py): the pack does not show under it" % [figure, PACK_BUMP_SHAPE])
+		return
+	coat.set_blend_shape_value(shape, 1.0 if body.find_child(PACK_PIECE, true, false) != null else 0.0)
 
 
 static func _two_sided(mat: ShaderMaterial, on: bool) -> void:

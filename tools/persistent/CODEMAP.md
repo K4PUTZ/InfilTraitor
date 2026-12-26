@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112584 lines total** (under `godot/scripts/`)
+**382 scripts · 112601 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2433,7 +2433,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 118 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 947 lines
+`class_name TripoFigure` · extends `RefCounted` · 961 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2456,6 +2456,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 118 lines
 - `DRESSES` = `{ OWN_DRESS: {"maps": {}, "coat": true}, "black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false}, }`
 - `PACK_FILE` = `"BACKPACK_%s.glb"`
 - `PACK_PIECE` = `"Outfit_Backpack"`
+- `PACK_BUMP_SHAPE` = `&"PackBump"`
 - `OWN_MAP_META` = `&"own_map"`
 - `OWN_SHADER_META` = `&"own_shader"`
 - `TWO_SIDED_PIECES` = `["Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Outfit_Buckle", "Body_Hands", PACK_PIECE]`
@@ -8475,7 +8476,7 @@ extends `SceneTree` · 237 lines
 
 ### `weapon_low_selftest.gd`
 
-extends `Node` · 315 lines
+extends `Node` · 318 lines
 
 `godot/scripts/tools/weapon_low_selftest.gd`
 

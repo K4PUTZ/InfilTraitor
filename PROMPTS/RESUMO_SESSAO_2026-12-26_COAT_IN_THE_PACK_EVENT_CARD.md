@@ -15,6 +15,10 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 - **The pack:** `tools/asset_generation/tripo/agent_backpack.py`, one GLB a figure, built on the back of his own shirt and skinned to his joints. It is on his BACK: the sketch had hung it
   from one bone, turned. Its straps go over the shoulders and under the arms.
 - **The black maps:** `tools/asset_generation/tripo/agent_black_maps.py`, from his own maps' light and dark.
+- **The pack under the coat** (the Director, later the same day: *"a mochila precisa deixar um pequeno calombo no casaco ... bem mais compacto ... com as bordas suavizadas"*, and the emblem not
+  distorted): the morph `PackBump` on the coat of both light Agents, made by `tools/asset_generation/tripo/glb_pack_bump.py` and set by `TripoFigure.wear` on a figure that has the pack. It stands
+  2.6 cm off the back of the 1 m figure (the pack: about 6), flat on top, soft at the edges; the emblem's whole art lies on the flat part and is carried back unbent (the tool refuses otherwise).
+  The coat's back has more triangles for it (1014 to 1400 female, 1512 male), and at rest and in every key its shape is what it was. A rebuild of the Agent loses it: run the tool again.
 - **The draws from the pack:** `godot/scripts/geometry/pack_draw.gd`. It is each weapon's own draw with other arms up to its hold, so a new weapon has it with nothing made. The two arm
   poses are `carry_pistol_{reach,lift}_pack.json`, from `carry_pose.gd`.
 - **The card:** `godot/scripts/ui/event_card.gd`, behind `HudController.show_event_card()`. Its picture is made by `tools/asset_generation/cards/`.

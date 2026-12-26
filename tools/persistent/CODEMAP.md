@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**382 scripts · 112560 lines total** (under `godot/scripts/`)
+**382 scripts · 112584 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -375,7 +375,7 @@
 
 ### `camera_controller.gd`
 
-extends `Node` · 274 lines
+extends `Node` · 290 lines
 
 `godot/scripts/controllers/camera_controller.gd`
 
@@ -400,6 +400,7 @@ extends `Node` · 274 lines
 - `func capture_refuses(who: String) -> bool:`
 - `func setup(camera_ref: Camera2D, room_ref: Node2D) -> void:`
 - `func handle_input(event: InputEvent) -> bool:`
+- `func glide_to(point: Vector2, seconds: float) -> void:`
 - `func focus_on(world_pos: Vector2) -> void:`
 - `func shake(duration: float, amplitude: float) -> void:`
 - `func stop_shake() -> void:`
@@ -9526,7 +9527,7 @@ extends `Node` · 1094 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10585 lines
+extends `Node2D` · 10593 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9671,6 +9672,7 @@ extends `Node2D` · 10585 lines
 - `OVERLAY_TARGET_KEYS` = `["_ground", "_tiles_ground", "_world", "_field3d", "_glow_field3d", "_trail_field3d", "_dust_field3d", "_chip_field3d", "_puff_field3d", "_spark_field3d"]`
 - `DRESS_PICTURE` = `"res://ASSETS/cards/coat_in_pack_%s.jpg"`
 - `DRESS_CARDS` = `{ TripoFigure.OWN_DRESS: {"title": "ui.card.uniform.title", "lines": ["ui.card.uniform.coat", "ui.card.uniform.walk"]}, "black": {"title": "ui.card.stealth.title", "lines": ["ui.card.stealth.coat", "ui.card.stealth.walk"]}, }`
+- `CARD_GLIDE_S` = `0.35`
 
 **@export**
 - `segment_grid_pos: Vector2i = Vector2i(1, 1)`

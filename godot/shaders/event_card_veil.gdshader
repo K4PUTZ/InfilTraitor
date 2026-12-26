@@ -1,12 +1,18 @@
 // The board behind an EVENT CARD (`INTERFACE` Part 8; Director, 2026-12-26: darker, but the board still seen, with the effect of the
 // occlusion): a light tint, and over it black dots in the cutaway's own 4 x 4 Bayer pattern (`cut_bayer`, board3d_live.gd), in the
 // screen's pixels as there. It never reads the screen.
+//
+// IT BREATHES (Director, the same day: "o preto ficar transparente e o transparente ficar preto"): the dots fade out while the clear
+// pixels between them darken, and back. At `fill` 0.5 every pixel changes places with its neighbour and the whole keeps one brightness.
 shader_type canvas_item;
 
 uniform float amount : hint_range(0.0, 1.0) = 0.0;   // 0 = nothing, 1 = the whole veil: the dots come in by number
 uniform float tint : hint_range(0.0, 1.0) = 0.25;
-uniform float fill : hint_range(0.0, 1.0) = 0.38;    // the share of the pixels that are dots
-uniform float dot_dark : hint_range(0.0, 1.0) = 0.88;
+uniform float fill : hint_range(0.0, 0.5) = 0.5;     // the share of the pixels that are dots
+uniform float dot_dark : hint_range(0.0, 1.0) = 0.74;
+uniform float breath_s = 2.4;                        // one breath, there and back, in seconds; 0 = still
+uniform float wave = 0.0;                            // breaths across one screen's height: 0 = all at once, more = rings going out
+uniform float dot_px = 1.0;                          // a dot's side, in the screen's pixels
 
 float cut_bayer(vec2 frag) {
 	int bx = int(mod(frag.x, 4.0));
@@ -16,6 +22,19 @@ float cut_bayer(vec2 frag) {
 }
 
 void fragment() {
-	float a = tint * amount;
-	COLOR = vec4(0.0, 0.0, 0.0, fill * amount > cut_bayer(FRAGCOORD.xy) ? max(a, dot_dark) : a);
+	float b = cut_bayer(floor(FRAGCOORD.xy / dot_px));
+	float swapped = 0.0;
+	if (breath_s > 0.0) {
+		float out_there = length((UV - 0.5) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0));
+		swapped = 0.5 - 0.5 * cos(TAU * (TIME / breath_s - wave * out_there));
+	}
+	float low = tint * amount;
+	float high = max(low, dot_dark);
+	float a = low;
+	if (b < fill * amount) {
+		a = mix(high, low, swapped);
+	} else if (1.0 - b < fill * amount) {
+		a = mix(low, high, swapped);
+	}
+	COLOR = vec4(0.0, 0.0, 0.0, a);
 }

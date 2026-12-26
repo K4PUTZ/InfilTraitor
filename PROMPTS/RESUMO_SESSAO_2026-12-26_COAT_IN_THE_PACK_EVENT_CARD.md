@@ -56,6 +56,7 @@ Built on both Agents. The rules are `DESIGN` §8.11, the card is `INTERFACE` Par
 one card for several actions, its text telling what is happening, every word translatable. Built: the card in the middle, the title and one line for each
 action as keys (`room.DRESS_CARDS`), a smaller picture and more room for the words. The coat back on keeps a card of its own, BACK IN UNIFORM.
 
-**Then:** the card grows downward with its text, and the board behind is lighter, veiled with the occlusion's dither (`event_card_veil.gdshader`).
+**Then:** the card grows downward with its text, and the board behind is lighter, veiled with the occlusion's dither (`event_card_veil.gdshader`), which he named
+the game's standard visual effect and which breathes; the camera glides onto the Agent before the card opens.
 
 **Costs ruled, not wired** (AP costs wait for GAMEPLAY-01; asked again, the Director: *"Pode deixar os AP pro gameplay, só deixa registrado"*): entering stealth mode by hand 2 AP, which ends the turn; with the automated pack 1 AP; with the LED coat nothing.

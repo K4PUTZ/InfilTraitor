@@ -10482,13 +10482,21 @@ const DRESS_CARDS: Dictionary = {
 }
 
 
+## The camera glides onto him first, so that the card in the middle of the screen covers him (Director, 2026-12-26).
+const CARD_GLIDE_S: float = 0.35
+
+
+## The middle of the Agent's body on the screen.
+func _agent_on_screen() -> Vector2:
+	return (screen_of_lifted(agent.head_point(), agent.position) + screen_of_lifted(agent.position, agent.position)) / 2.0
+
+
 func _change_dress(to: String) -> void:
-	var head: Vector2 = screen_of_lifted(agent.head_point(), agent.position)
-	var feet: Vector2 = screen_of_lifted(agent.position, agent.position)
+	await _camera_controller.glide_to(_agent_on_screen(), CARD_GLIDE_S)
 	var card: Dictionary = DRESS_CARDS[to]
 	var lines: Array[String] = []
 	lines.assign(card["lines"])
-	var covered: bool = _hud_controller.show_event_card("dress", card["title"], lines, DRESS_PICTURE % agent.figure_name(), (head + feet) / 2.0, to == TripoFigure.OWN_DRESS)
+	var covered: bool = _hud_controller.show_event_card("dress", card["title"], lines, DRESS_PICTURE % agent.figure_name(), _agent_on_screen(), to == TripoFigure.OWN_DRESS)
 	if covered:
 		_modal_stack.push(_hud_controller.skip_event_card)
 		await _hud_controller.event_card_covers

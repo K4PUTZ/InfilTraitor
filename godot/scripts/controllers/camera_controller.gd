@@ -120,12 +120,7 @@ func handle_input(event: InputEvent) -> bool:
 		if not _drag_started and moved_sq > DRAG_THRESHOLD_SQ:
 			_drag_started = true
 		if _drag_started:
-			var delta := (mm.position - _drag_start_mouse) / _camera.zoom.x
-			## Under a yawed view a screen drag is not a move along the 2D lattice's own axes: ask the board.
-			var live: Node = _room.board3d() if _room.has_method("board3d") else null
-			if live != null and live.has_method("lattice_delta") and _room.view_direction() != "N":
-				delta = live.lattice_delta(mm.position - _drag_start_mouse)
-			_camera.global_position = _get_leashed_pos(_drag_start_cam - delta)
+			_camera.global_position = _get_leashed_pos(_drag_start_cam - _on_lattice(mm.position - _drag_start_mouse))
 			get_viewport().set_input_as_handled()
 			return true
 
@@ -153,6 +148,27 @@ func handle_input(event: InputEvent) -> bool:
 				return false
 
 	return false
+
+
+## A displacement on the screen as the camera's own.
+func _on_lattice(on_screen: Vector2) -> Vector2:
+	## Under a yawed view a screen drag is not a move along the 2D lattice's own axes: ask the board.
+	var live: Node = _room.board3d() if _room.has_method("board3d") else null
+	if live != null and live.has_method("lattice_delta") and _room.view_direction() != "N":
+		return live.lattice_delta(on_screen)
+	return on_screen / _camera.zoom.x
+
+
+## The camera glides until what is drawn at `point` of the screen stands in its middle; awaited, it is there. No wait when it is there already.
+func glide_to(point: Vector2, seconds: float) -> void:
+	if _camera == null or capture_refuses("glide_to"):
+		return
+	var away: Vector2 = point - get_viewport().get_visible_rect().size / 2.0
+	if away.length() < 2.0:
+		return
+	var glide: Tween = _camera.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_property(_camera, "global_position", _camera.global_position + _on_lattice(away), seconds)
+	await glide.finished
 
 
 func focus_on(world_pos: Vector2) -> void:

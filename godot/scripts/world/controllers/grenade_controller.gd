@@ -47,6 +47,10 @@ var _chosen_gu: Vector2i = NO_CELL
 const NO_CELL := Vector2i(-1, -1)
 ## The second click is in: until the grenade leaves him nothing else is taken.
 var _throwing: bool = false
+## THE AIM IS DRAWN WHEN THE GRENADE IS IN HIS HAND (Director, 2026-12-27: *"a mira da granada (domo), está ativando antes dele pegar a granada"*): dome, arc and virtual grenade, all of it, and
+## from then on until the aim closes. What the player chooses before that is taken, and the prediction starts with it. `_aim_wait`: how long he has been reaching for it.
+var _aim_shown: bool = false
+var _aim_wait: float = 0.0
 
 ## Throw range, in GAME UNITS — the radius the perimeter ellipse draws and the
 ## clamp tests against, one number for both (`var`, Rule 1).
@@ -370,7 +374,7 @@ func open_menu_for(index: int) -> void:
 
 ## T-MODE (Phase B): enter targeting mode for a grenade via the G key.
 ## --- A1 FUSE FX (Director, 2026-10-08) -------------------------------------------------------------------------------------------------
-## The fuse burns from the moment the agent AIMS (sparks at the raised hand, `FUSE_AIM_INTENSITY`), grows through the flight and the roll
+## The fuse burns from the moment the agent has it in his hand to AIM (sparks there, `FUSE_AIM_INTENSITY`), grows through the flight and the roll
 ## (`fuse_fx_set` from the arc's progress) and keeps at full until the boom, always at the fuse point of the MESH (`GrenadeProp.fuse_point_world()`,
 ## which follows the flight and the tumble). One emitter per live grenade, keyed by its sprite; `Room._process` ticks them (`fuse_fx_tick`) so the
 ## rate does not depend on which coroutine happens to be awaiting. The smoke is what the embers hand over when they go out.
@@ -475,6 +479,8 @@ func enter_grenade_mode() -> void:
 		return
 	_targeting_mode = true
 	_launcher = launcher_held()
+	_aim_shown = _launcher   ## that one is in his hands already
+	_aim_wait = 0.0
 	var ahead: Vector2i = room.agent.faces() if room.agent.pose != null else Vector2i.RIGHT
 	_targeting_target_gu = room.agent.cell + ahead * DEFAULT_TARGET_AHEAD
 	_chosen_click = NO_CELL
@@ -488,8 +494,9 @@ func enter_grenade_mode() -> void:
 	## mira."* The arm comes up the moment targeting opens and HOLDS there for the
 	## whole aim — `hold: true` freezes the raise on its last frame, which is the
 	## cocked pose. By the time the player commits, the throw is already loaded.
-	room.agent.play_throw_raise()
-	fuse_fx_start(_grenades[_targeting_grenade_index], FUSE_AIM_INTENSITY, true)
+	if not room.agent.play_throw_raise():
+		_show_aim()   ## no grenade comes out: nothing to wait for
+		return
 	_update_grenade_targeting_display()
 
 
@@ -593,7 +600,7 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	## by IsoProjection — the same radius, in the same units, the clamp below uses.
 	## The CLAMP is unaffected by the toggle: the range is real either way, only
 	## the line drawing it is a dev tool.
-	if room._throw_perimeter_overlay != null:
+	if room._throw_perimeter_overlay != null and _aim_shown:
 		if dev:
 			room._throw_perimeter_overlay.show_perimeter(agent_pos,
 				effective_throw_range_gu())
@@ -613,14 +620,14 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	## SHATTERED (or a wall breached to a passage) stops moulding the dome, so a
 	## second grenade's bubble no longer traces glass that is gone. A CRAZED pane
 	## still moulds it — it is still a solid sheet.
-	if room._aim_bubble_overlay != null:
+	if room._aim_bubble_overlay != null and _aim_shown:
 		room._aim_bubble_overlay.show_dome(target_pos, aim_dome_radius_gu,
 			_targeting_target_gu, room._blast_wall_height_edges())
 	_t = _split("aim: dome", _t)
 
 	## The throw leaves the agent's HANDS, not their feet — the perimeter is a
 	## ground shape but the arc is not.
-	if room._throw_arc_overlay != null:
+	if room._throw_arc_overlay != null and _aim_shown:
 		var from_muzzle: Dictionary = _launcher_origin() if _launcher else {}
 		if from_muzzle.is_empty():
 			room._throw_arc_overlay.set_launch_height(room.agent.throw_launch_height())
@@ -652,6 +659,8 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	## second call on an unchanged target is a cache hit rather than a re-run.
 	_begin_preproduction(_targeting_target_gu)
 	_t = _split("aim: preproduction", _t)
+	if not _aim_shown:
+		return
 
 	## The SAME wall-aware BFS the real blast floods with feeds the highlighted footprint, so a cell the grenade cannot reach is not
 	## lit. (It fed the shrapnel rays too, T-FRAG, until the 3D dome: the Director dropped them, 2026-11-29: "sem os traços partindo do
@@ -781,6 +790,26 @@ const FACING_WAIT_MAX_S: float = 5.0   ## two turns, a raise and a draw take les
 func launcher_held() -> bool:
 	var shots = room._agent_shot_controller
 	return shots != null and shots.has_method("held_launcher") and bool(shots.call("held_launcher"))
+
+
+## Every frame while an aim may be open: it is drawn from the moment he has the grenade (`_aim_shown`), and a launcher's arc keeps on its muzzle.
+func aim_tick(delta: float) -> void:
+	if not _targeting_mode or room.agent == null:
+		return
+	if not _aim_shown:
+		_aim_wait += delta
+		if room.agent.grenade_in_hand():
+			_show_aim()
+		elif _aim_wait > FACING_WAIT_MAX_S:
+			push_warning("[GrenadeController] no grenade in his hand after %.1f s: the aim is drawn anyway" % FACING_WAIT_MAX_S)
+			_show_aim()
+	launcher_arc_tick()
+
+
+func _show_aim() -> void:
+	_aim_shown = true
+	fuse_fx_start(_grenades[_targeting_grenade_index], FUSE_AIM_INTENSITY, true)
+	_update_grenade_targeting_display()
 
 
 ## A launcher's aim keeps its arc on the muzzle every frame (MV-6): the arms turning to the arc's angle move the muzzle, and the arc the

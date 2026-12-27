@@ -1,6 +1,6 @@
 ## AgentCoverController: when the Agent puts himself behind a cover, which one, and when he comes out at its end (MOVEMENT §11.10; Director, 2026-12-26). By himself, as he stops beside a
-## wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there; back once he has
-## fired or let it go. What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s.
+## wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there, back once he has
+## fired or let it go; or for a look, when he is told to (`look`). What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s.
 ## Behind a low one (a table, a sill) he waits on one knee, and goes straight up to shoot over it.
 ## Built so far: with a pistol or with nothing raised. No `class_name`: preload it.
 extends RefCounted
@@ -11,12 +11,30 @@ const OUT_BACK_DEG: float = 15.0    ## and how far to the wall's own side: furth
 
 var room = null
 var stay_out_s: float = 0.5         ## he stays out this long once the shot is over: its kick is
+var look_s: float = 1.2             ## and this long to look
 var _asked: Array = []              ## what the last answer was given for
 var _out_for: float = 0.0
+var _looks: float = 0.0             ## how much of a look is left, and round which end
+var _looks_at: Vector2i = Vector2i.ZERO
 
 
 func _init(room_ref) -> void:
 	room = room_ref
+
+
+## He looks round the end of the wall he is at, the one toward `way` when it has two, standing or from his knee, and comes back. False when he is at none, or that is not one of its ends.
+func look(way: Vector2i = Vector2i.ZERO) -> bool:
+	var agent = room.agent
+	if agent == null or agent.pose == null or not _may(agent):
+		return false
+	var pose: ActorPose = agent.pose
+	var end: Vector2i = way if way != Vector2i.ZERO else pose.cover_end
+	var cover: Dictionary = room.cover_at(agent.cell)
+	if pose.cover_low or end == Vector2i.ZERO or not cover.has(pose.cover_step) or not (cover[pose.cover_step]["ends"] as Array).has(end):
+		return false
+	_looks = look_s
+	_looks_at = end
+	return true
 
 
 ## Every frame; the board is asked only when something it goes by has changed.
@@ -28,6 +46,7 @@ func tick(delta: float) -> void:
 	if not _may(agent):
 		_asked = []
 		_out_for = 0.0
+		_looks = 0.0
 		agent.leave_cover()
 		return
 	var throws: bool = _throws()
@@ -38,16 +57,22 @@ func tick(delta: float) -> void:
 	_out_for = stay_out_s if marked and pose.cover_out else maxf(0.0, _out_for - delta)
 	if not marked and pose.cover_out and _out_for > 0.0:
 		return
+	if marked or throws or pose.cover_step == Vector2i.ZERO:
+		_looks = 0.0
+	elif _looks > 0.0 and pose.cover_out and pose.cover_end == _looks_at and pose.figure().cover_settled():
+		_looks -= delta   ## from when he is out there
 	var threat: Vector2i = target if marked else _nearest_seen(agent)
 	var knee: bool = pose.is_crouched()
-	var key: Array = [agent.cell, room._world_revision, target, threat, knee, throws]
+	var looks: bool = _looks > 0.0
+	var key: Array = [agent.cell, room._world_revision, target, threat, knee, throws, looks, _looks_at]
 	if key == _asked:
 		return
 	_asked = key
-	var plan: Dictionary = throw_plan(target) if throws else (shot_plan(target) if marked else _wait_at(agent, threat))
+	var plan: Dictionary = throw_plan(target) if throws else (shot_plan(target) if marked else (_look_plan() if looks else _wait_at(agent, threat)))
 	if plan.is_empty():
+		_looks = 0.0
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], marked and not throws, plan["low"], plan["face"], knee and not plan["low"]):
+	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"]):
 		_asked = []
 
 
@@ -79,10 +104,17 @@ func throw_plan(target: Vector2i) -> Dictionary:
 		return {}
 	if way != Vector2.ZERO and way.normalized().dot(Vector2(pose.cover_step)) < cos(deg_to_rad(OUT_MOST_DEG)) - 0.001:
 		return {}
-	return {"step": pose.cover_step, "end": pose.cover_end, "low": pose.cover_low, "face": pose.cover_face}
+	return {"step": pose.cover_step, "end": pose.cover_end, "low": pose.cover_low, "face": pose.cover_face, "top": pose.cover_top}
 
 
-## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low", "face"}; {} when none he is at serves.
+## Where he looks from: the wall he is at, by the end he looks round.
+func _look_plan() -> Dictionary:
+	var pose: ActorPose = room.agent.pose
+	return {"step": pose.cover_step, "end": _looks_at, "low": false, "face": pose.cover_face, "top": pose.cover_top}
+
+
+## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low", "face", "top"}; {} when none he is at
+## serves.
 func shot_plan(target: Vector2i) -> Dictionary:
 	var agent = room.agent
 	if not _may(agent):
@@ -109,11 +141,12 @@ func shot_cell(target: Vector2i) -> Vector2i:
 	return past if past != target else room.agent.cell
 
 
-## `CoverQuery.toward`'s answer, how far that cover's face is, and whether it is a low one, over which he goes at no end.
+## `CoverQuery.toward`'s answer, how far that cover's face is and how high it goes, and whether it is a low one, over which he goes at no end.
 static func _toward(cover: Dictionary, way: Vector2) -> Dictionary:
 	var plan: Dictionary = CoverQueryRef.toward(cover, way)
 	if not plan.is_empty():
 		plan["face"] = cover[plan["step"]]["face"]
+		plan["top"] = cover[plan["step"]]["top"]
 		plan["low"] = cover[plan["step"]]["kind"] == CoverQueryRef.Kind.HALF
 		if plan["low"]:
 			plan["end"] = Vector2i.ZERO
@@ -138,7 +171,7 @@ func _wait_at(agent, threat: Vector2i) -> Dictionary:
 			score = worth
 			best = step
 	if best == pose.cover_step and not pose.cover_low and (cover[best]["ends"] as Array).has(pose.cover_end):
-		return {"step": best, "end": pose.cover_end, "low": false, "face": cover[best]["face"]}
+		return {"step": best, "end": pose.cover_end, "low": false, "face": cover[best]["face"], "top": cover[best]["top"]}
 	return _toward({best: cover[best]}, Vector2(best))
 
 

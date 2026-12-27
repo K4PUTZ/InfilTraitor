@@ -5214,7 +5214,7 @@ func leaning_walls(cells: Array[Vector2i]) -> Dictionary:
 	return out
 
 
-## What covers who stands in `cell`, on each side that does: {step: {"kind": CoverQuery.Kind, "ends": the ways it ends beside him}} (`CoverQuery.around`), off the voxels and the mesh props that
+## What covers who stands in `cell`, on each side that does: {step: {"kind": CoverQuery.Kind, "ends": the ways it ends beside him, "face", "top"}} (`CoverQuery.around`), off the voxels and the mesh props that
 ## stand now. Glass, cloth and cardboard cover nobody.
 func cover_at(cell: Vector2i) -> Dictionary:
 	return cover_reader().call(cell)
@@ -5249,6 +5249,7 @@ func cover_reader() -> Callable:
 			if boxes.has(cell + step) and float(cover[step]["face"]) >= 0.5:   ## a mesh's own face, not the nearest voxel's
 				var size: Vector3 = boxes[cell + step]
 				cover[step]["face"] = 1.0 - (size.x if step.x != 0 else size.z) * 0.5 / float(GeometryCoords.VOXELS_PER_UNIT_AXIS)
+				cover[step]["top"] = size.y / float(GeometryCoords.VOXELS_PER_UNIT_AXIS)
 		return cover
 
 
@@ -9091,7 +9092,7 @@ func _process(_delta: float) -> void:
 	_sync_dev_overlay_view()
 	if _grenade_controller != null:
 		_grenade_controller.fuse_fx_tick(_delta)
-		_grenade_controller.launcher_arc_tick()
+		_grenade_controller.aim_tick(_delta)
 	if agent_cover != null:
 		agent_cover.tick(_delta)
 	_tick_liquid_fire_lights(_delta)
@@ -10424,7 +10425,9 @@ func _on_peek_initiated() -> void:
 	if is_resolving_action():
 		return
 	print_debug("[ROOM] Handler: peek initiated")
-	## P: set peek pending flag
+	## P: he looks round the end of the wall he is at; and an arrow after it says where to (`_try_peek`)
+	if agent_cover != null:
+		agent_cover.look()
 	_peek_pending = true
 
 
@@ -10438,7 +10441,8 @@ func _on_movement_input_requested(direction: Vector2i, is_large_step: bool) -> v
 		var step := 8.0 if is_large_step else 1.0
 		_debug_tools_controller.apply_nudge(Vector2(direction) * step)
 	elif _peek_pending:
-		_try_peek(direction)
+		if agent_cover == null or not agent_cover.look(direction):
+			_try_peek(direction)
 		_peek_pending = false
 
 

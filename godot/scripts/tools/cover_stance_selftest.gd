@@ -569,7 +569,7 @@ func _test_rules(agent: Agent) -> void:
 	var room := RoomStub.new()
 	root.add_child(room)
 	room.agent = agent
-	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST], "face": 0.375}}
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST], "face": 0.375, "top": 1.0}}
 	var guard := GuardStub.new()
 	room.add_child(guard)
 	room._guards = [guard]
@@ -605,6 +605,15 @@ func _test_rules(agent: Agent) -> void:
 	for i in range(8):
 		rules.tick(0.1)
 	_check(pose.cover_step == NORTH and not pose.cover_out, "and is back at the wall after it")
+	_check(not rules.look(WEST) and rules.look(EAST), "told to look he does it round an end the wall has")
+	rules.tick(0.1)
+	_check(pose.cover_out and pose.cover_end == EAST, "out he comes to look, with nobody marked")
+	for i in range(3):   ## the figure is not drawn in here: it never gets there, and the look waits for it
+		rules.tick(1.0)
+	_check(pose.cover_out, "the look lasts from when he is out there")
+	rules._looks = 0.0
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not pose.cover_out, "and is back at the wall after it")
 	pose.set_posture_name("crouch")
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_knee and not pose.cover_low, "ordered to kneel at a tall wall he kneels at its end")
@@ -615,7 +624,7 @@ func _test_rules(agent: Agent) -> void:
 	rules.tick(0.1)
 	_check(pose.cover_step == Vector2i.ZERO, "a target on his own side of the wall: he leaves it to shoot")
 	room._agent_shot_controller.target = Vector2i(5, 5)
-	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}, EAST: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}}
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375, "top": 1.0}, EAST: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375, "top": 1.0}}
 	pose.turned_to(NORTH)
 	guard.cell = Vector2i(9, 5)
 	rules.tick(0.1)
@@ -623,10 +632,11 @@ func _test_rules(agent: Agent) -> void:
 	guard.visible = true
 	rules.tick(0.1)
 	_check(unseen == NORTH and pose.cover_step == EAST, "a guard he does not see changes nothing; seen, the wall between them is the one he is at")
-	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST], "face": 0.375}}
+	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST], "face": 0.375, "top": 0.625}}
 	room._world_revision += 1
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_low and not pose.cover_out, "the wall shot down to half: he is on his knee behind it")
+	_check(is_equal_approx(pose.cover_top, 0.625) and not rules.look(), "as high as it is, for the hand he puts on it; and nothing to look round")
 	for row: Array in [[Vector2i(5, 1), true, "straight ahead"], [Vector2i(8, 2), true, "at 45 degrees"], [Vector2i(9, 3), false, "further to the side"], [Vector2i(5, 9), false, "on his own side of it"]]:
 		_check((not rules.shot_plan(row[0]).is_empty()) == row[1], "a low cover, a target %s: %s" % [row[2], "over it" if row[1] else "not over it"])
 	room._agent_shot_controller.target = Vector2i(5, 1)
@@ -648,7 +658,7 @@ func _test_rules(agent: Agent) -> void:
 	room._grenade_controller.aims = false
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_low, "and goes back to it when the grenade is put away")
-	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": [], "face": 0.375}, NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}}
+	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": [], "face": 0.375, "top": 0.5}, NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375, "top": 1.0}}
 	guard.visible = false
 	room._world_revision += 1
 	agent.leave_cover()

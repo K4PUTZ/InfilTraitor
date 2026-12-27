@@ -322,6 +322,12 @@ const THROW_RELEASE_SECONDS: float = 0.40
 const THROW_CANCEL_SECONDS: float = 0.12
 
 
+## The grenade he is taking out to throw is in his hand; true too when his figure shows none, so nobody waits for what does not come.
+func grenade_in_hand() -> bool:
+	var figure: ActorMesh3D = pose.figure() if pose != null else null
+	return figure == null or figure.grenade_in_hand()
+
+
 ## Raise the arm and HOLD the cocked pose for the whole aim.
 func play_throw_raise() -> bool:
 	if pose == null:
@@ -436,7 +442,8 @@ func set_posture(new_posture: Posture) -> void:
 	posture = new_posture
 	if pose != null:
 		pose.set_posture_name(POSTURE_SPRITE_NAME[posture])
-		pose.weapon_low = false   ## a gun goes back into the coat before the kneel (Director, 2026-11-17)
+		if pose.cover_step == Vector2i.ZERO or posture == Posture.PRONE:
+			pose.weapon_low = false   ## a gun goes back into the coat before the kneel (Director, 2026-11-17); at a cover it is low by his knee
 	queue_redraw()
 
 
@@ -603,7 +610,7 @@ func turn_to(step: Vector2i) -> void:
 	_turned_at = Engine.get_process_frames()
 
 
-## THE COVER (MOVEMENT §11.10; `AgentCoverController` says when): pressed to the wall that is toward `step`, by its end toward `end`; `out` at that end, to shoot; or, `low`, on one knee behind it, and risen over it to shoot; or, `knee`, on one knee by the end of a tall one, and leaned out from there. He faces the wall as far as his
+## THE COVER (MOVEMENT §11.10; `AgentCoverController` says when): pressed to the wall that is toward `step`, by its end toward `end`; `out` at that end, to look or to shoot; or, `low`, on one knee behind it, and risen over it to shoot; or, `knee`, on one knee by the end of a tall one, and leaned out from there. He faces the wall as far as his
 ## orders go, whichever way his back is. A turn asked meanwhile is made as he comes off it.
 const COVER_WAIT_MAX_S: float = 3.0
 var _past_cover: Vector2i = Vector2i.ZERO
@@ -611,7 +618,7 @@ var _turned_at: int = -2   ## the frame his last turn on the spot ended on: the 
 
 
 ## False while he is turning, and until that is drawn: asked again, he goes then.
-func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false) -> bool:
+func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5) -> bool:
 	if _turning or Engine.get_process_frames() - _turned_at < 2:
 		return false
 	if pose.cover_step != step:
@@ -623,12 +630,15 @@ func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, fac
 	pose.cover_low = low
 	pose.cover_knee = knee
 	pose.cover_face = face
+	pose.cover_top = top
 	return true
 
 
 func leave_cover() -> void:
 	if pose == null or pose.cover_step == Vector2i.ZERO:
 		return
+	if pose.is_crouched():
+		pose.weapon_low = false   ## on his knee in the open there is no such hold
 	pose.cover_step = Vector2i.ZERO
 	pose.cover_end = Vector2i.ZERO
 	pose.cover_out = false

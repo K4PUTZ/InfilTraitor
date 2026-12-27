@@ -1953,6 +1953,11 @@ func _dev_value(flag_name: String, fallback: String) -> String:
 	return DevFlag.value(flag_name, fallback)
 
 
+## The throw has its grenade in his hand (a figure with no throw, or none to show, has nothing to wait for).
+func grenade_in_hand() -> bool:
+	return _throw == null or _throw_grenade == null or _throw_grenade.visible
+
+
 ## Where the grenade in the raised hand is, in the world: the `hand_L` attachment's own origin, which the pose seeks every frame. Vector3(INF, INF, INF)
 ## ("none", the emitters' `NO_ANCHOR`) while that grenade is hidden (not in a throw's raise, or past the release).
 func hand_grenade_world() -> Vector3:
@@ -2156,8 +2161,12 @@ func _update_cover(state: Dictionary) -> void:
 	if _stance_turn != null:
 		_stance_turn.hips_aim = _cover.hips_aim
 	_cover.aims = _aim_yaw
-	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
+	_cover.low = _lowered()
+	_cover.drawn = (1.0 - _cover.low) * smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0
+	if _pistol_holder != null:
+		_cover.gun = _pistol_holder.transform.orthonormalized()
 	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
+	_cover.top = float(state["cover_top"]) / _tripo_units
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
 	_cover_live = not _cover.over()
 	_cover.active = _cover_live

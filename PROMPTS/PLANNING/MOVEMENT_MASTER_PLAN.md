@@ -1,6 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-27 (night) — STEALTH AND EMPTY HANDS BEHIND EVERY COVER (§11.10 A, the fourth of the order).** Empty, one hand steadies him, on the wall, the table's top or his knee; a short weapon stays low in
+> both as he waits and comes up by his face as he looks; both Agents. The peek's key makes him look round the end with his body. Next: the long guns, the run from cover to cover, then the calibration of the flow
+> (§11.10's sixth step). Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_STEALTH_UNARMED_COVER_SHOT_PROPOSAL.md`.
+
 > ⏭️ **2026-12-27 (later) — THE CORNER KNEELING WITH THE PISTOL, AND THE PHOTOGRAPHS' THROW FROM A COVER (§11.10 A, the third of the order).** Ordered to kneel at a tall wall he does it by its end and leans
 > out from the knee to shoot; from his knee behind any cover he throws over it, the pistol in his other hand; both Agents. Next: stealth and unarmed. Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_CORNER_KNEELING_THROW.md`.
 
@@ -1654,8 +1658,8 @@ The Director named the cover poses, half cover, the shots from both, the wall an
 weapon rows and both figures' clip sets; the kneel was filmed. **Closed, on both figures:** §11.0, and since then the draw, hip, aim and holster of the 15 short weapons (kneeling too) and
 the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, moving with a weapon, the stealth walk, the draws from under the pack.
 
-**A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`); **B4 and B6 with the pistol 2026-12-27**, and the throw from the knee at either. The rest is not: B3 to B6, each with its way in, hold and way out, its shot, both sides, both figures; the pistol first, then the other families; then cover -> run ->
-cover in one take (§2).
+**A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`); **B4 and B6 with the pistol 2026-12-27**, and the throw from the knee at either; **all four in stealth and with his hands empty the same day** (`CoverHands`), with the look round an end
+(`AgentCoverController.look`). The rest is not: the long guns on the four, with their shots, both sides, both figures; then cover -> run -> cover in one take (§2); then the flow (6, below).
 
 **B. What those poses must ask the board, and it cannot answer yet.**
 - *Which cover is here, and on which side.* ✅ **Built 2026-12-26: `Room.cover_at(cell)` (`godot/scripts/world/cover_query.gd`)** answers, for each side that covers him, half or full and the ways it
@@ -1668,7 +1672,8 @@ cover in one take (§2).
   `Room.leaning_walls()` answer "is there a wall to lean on at this side"; nothing answers "does the wall end here", which is the corner.
 - *Sight.* A placed prop blocks its cell (`MapCompiler`, unless `walkable`) and `GuardEnemy.can_see_cell()` stops at any blocked cell, so a desk hides a standing man as a wall does. Half cover means
   something once the sight asks the object's height and his posture: GAMEPLAY-01's, with `DESIGN` §8.2's numbers.
-- *The peek.* The key (P and a direction) spends 1 AP and shows three cells behind a blocked CELL; the figure does not move. Its reveal never ends: `room.gd` sets its own `_peek_active` / `_peek_timer`, and
+- *The peek.* **Since 2026-12-27, at a wall's end he looks with his body:** P, or P and the arrow toward an end, takes him out for 1.2 s and back, standing or from the knee. It spends no AP and reveals nothing yet
+  (GAMEPLAY-01's). Anywhere else it is as it was: the key (P and a direction) spends 1 AP and shows three cells behind a blocked CELL; the figure does not move. Its reveal never ends: `room.gd` sets its own `_peek_active` / `_peek_timer`, and
   the countdown in `turn_controller.gd` reads copies that nothing sets (read in the code, not run).
 
 **C. The kneel's holes, which half cover needs filled.**
@@ -1710,4 +1715,21 @@ The feet stay behind the cover in all of them, and the wall is about 1 m off (a 
 mesmo [...] Pode seguir com a ordem proposta"*): he is PRESSED to the wall while he waits, and at the sheets' distance, turned to the edge, only to look or to shoot, a short step between the two; he takes
 the pose by himself as he stops beside a cover, in black or in a fight only (in the coat with no alert he stands as anybody). The sheets' corner pair only shows the standing and the kneeling body; two
 at one corner is the enemies' (`ENEMIES` §12.23). **The order:** (1) the corner standing with the pistol, its shot with it, and the full cover from it; (2) half cover, rising to shoot; (3) the corner
-kneeling; (4) stealth and unarmed; (5) the long guns, then the run from cover to cover.
+kneeling; (4) stealth and unarmed; (5) the long guns, then the run from cover to cover; (6) the calibration of the flow, below.
+
+**(6) The calibration of the flow, last of all** (Director, 2026-12-27: *"No final a gente calibra a velocidade e as diferentes possibilidades de cada posição durante o fluxo de eventos (encosta na parede primeiro, ai
+decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What each position lets him do, and how long each passage takes. What it starts from, as built, in seconds:
+
+| From | To | Time |
+|---|---|---|
+| Standing in the GU | pressed to the wall | 0.97 |
+| Standing in the GU | on his knee behind a low cover | 1.20 |
+| Pressed | out at the end, looking (he stays 1.2), and back | 0.86, 0.87 |
+| Pressed | on his knee at the wall's end, and back | 1.40, 1.40 |
+| On his knee at the end | out from the knee, looking (he stays 1.2), and back | 0.57, 0.57 |
+| On his knee behind a low cover | up to shoot over it, and down | 0.63, 0.64 |
+| A short weapon low in both hands | up to his eye | 0.55 |
+
+Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over the cover from his knee; standing, he leaves the wall for it). For the
+calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; **on his knee at the end, only waiting, 48 %**, because he waits there 0.2 GU nearer the end; out, 71 to 90 %,
+where `DESIGN` §8.3 says 60.

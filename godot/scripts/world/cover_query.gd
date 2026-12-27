@@ -17,10 +17,20 @@ const ACROSS: int = 4        ## of the N columns of a side, how many must be tha
 
 ## What covers him in `cell` from the side `step`: the voxels of the GU beyond, and the last ones of his own (a wall has a skin in each).
 static func side(solid: Callable, cell: Vector2i, step: Vector2i) -> Kind:
+	return _kind(_tops(solid, cell, step))
+
+
+static func _tops(solid: Callable, cell: Vector2i, step: Vector2i) -> PackedInt32Array:
+	var tops := PackedInt32Array()
+	for column in range(N):
+		tops.append(_top(solid, cell, step, column))
+	return tops
+
+
+static func _kind(tops: PackedInt32Array) -> Kind:
 	var half: int = 0
 	var full: int = 0
-	for column in range(N):
-		var top: int = _top(solid, cell, step, column)
+	for top: int in tops:
 		half += 1 if top >= HALF_LEVELS else 0
 		full += 1 if top >= FULL_LEVELS else 0
 	return Kind.FULL if full >= ACROSS else (Kind.HALF if half >= ACROSS else Kind.NONE)
@@ -62,19 +72,20 @@ static func face(solid: Callable, cell: Vector2i, step: Vector2i, kind: Kind) ->
 	return 0.5
 
 
-## Every side of `cell` that covers him: {step: {"kind", "ends", "face"}} (`face()`). "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
+## Every side of `cell` that covers him: {step: {"kind", "ends", "face", "top"}} (`face()`; how high it goes, in GU, a storey at the most). "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
 ## `func(from, to) -> bool`, whether he could step from one GU to the next; what he can walk through covers nobody.
 static func around(solid: Callable, open: Callable, cell: Vector2i) -> Dictionary:
 	var out: Dictionary = {}
 	for step: Vector2i in ActorPose.STEPS:
-		var kind: Kind = Kind.NONE if open.call(cell, cell + step) else side(solid, cell, step)
+		var tops := PackedInt32Array() if open.call(cell, cell + step) else _tops(solid, cell, step)
+		var kind: Kind = _kind(tops)
 		if kind == Kind.NONE:
 			continue
 		var ends: Array[Vector2i] = []
 		for along: Vector2i in [Vector2i(-step.y, step.x), Vector2i(step.y, -step.x)]:
 			if open.call(cell, cell + along) and (open.call(cell + along, cell + along + step) or side(solid, cell + along, step) < kind):
 				ends.append(along)
-		out[step] = {"kind": kind, "ends": ends, "face": face(solid, cell, step, kind)}
+		out[step] = {"kind": kind, "ends": ends, "face": face(solid, cell, step, kind), "top": float(Array(tops).max()) / N}
 	return out
 
 

@@ -810,6 +810,99 @@
             "AGENT_START_GU": "8,10"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol out; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "look_unarmed",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "key ui_peek",
+            "wait 3.4",
+            "posture crouch",
+            "wait 1.8",
+            "key ui_peek",
+            "wait 3.4",
+            "new_turn",
+            "posture standing",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 760,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: his hands free, pressed to the wall he looks round its end and comes back, kneels there and looks from the knee; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "look_stealth",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "draw pistol",
+            "wait 1.4",
+            "key ui_cancel",
+            "wait 0.2",
+            "walk 15,8",
+            "wait 4.6",
+            "key ui_peek",
+            "wait 3.4",
+            "posture crouch",
+            "wait 1.8",
+            "key ui_peek",
+            "wait 3.4",
+            "new_turn",
+            "posture standing",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1060,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "low_stealth",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "wait 0.3",
+            "draw pistol",
+            "wait 1.4",
+            "key ui_cancel",
+            "wait 0.2",
+            "walk 13,13",
+            "wait 5.6",
+            "shot_aim 1",
+            "wait 1.8",
+            "trigger",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 880,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: he comes to the table with the pistol low, waits on his knee with it up by his face, and rises to shoot; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

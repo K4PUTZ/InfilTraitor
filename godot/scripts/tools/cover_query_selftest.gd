@@ -71,7 +71,7 @@ func _test_ends() -> void:
 	for x in range(3, 6):   ## a wall three GU long, he is at its east end
 		_put(Vector2i(x, 4), Vector3i(0, 7, 0), Vector3i(8, 1, 8))
 		_put(Vector2i(x, 5), Vector3i(0, 0, 0), Vector3i(8, 1, 8))
-	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i], "face": 0.375}}, "at the end of a wall: it ends to the east")
+	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i], "face": 0.375, "top": 1.0}}, "at the end of a wall: it ends to the east")
 	_check((Cover.around(_solid, _open, Vector2i(4, 5))[NORTH]["ends"] as Array).is_empty(), "in the middle of it: it ends nowhere")
 	_shut = {[HERE, HERE + EAST]: true}
 	_check((Cover.around(_solid, _open, HERE)[NORTH]["ends"] as Array).is_empty(), "with the way out shut there is no corner")

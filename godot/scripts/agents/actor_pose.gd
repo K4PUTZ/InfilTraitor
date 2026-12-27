@@ -87,6 +87,8 @@ var cover_low: bool = false
 var cover_knee: bool = false
 ## How far from the middle of his GU its near face is, in GU (`CoverQuery.face`): he goes up to it.
 var cover_face: float = 0.375
+## And how high a low one is, in GU (`CoverQuery`'s "top"): a free hand goes on it.
+var cover_top: float = 0.5
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)
@@ -416,6 +418,7 @@ func mesh_state() -> Dictionary:
 		"cover_low": cover_low,
 		"cover_knee": cover_knee,
 		"cover_face": cover_face,
+		"cover_top": cover_top,
 		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}

@@ -91,12 +91,14 @@ func _test_kneeling_draws(figure: String, lib: AnimationLibrary, skeleton: Skele
 
 
 ## The throw from the knee: the same markers, his legs still all along, the hand up at the release and the kneel's own pose at the end.
-func _test_kneeling_throw(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
+func _test_kneeling_throw(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D, from_cover: bool) -> void:
 	var own: RefCounted = AimSequenceRef.shared(figure, AimSequenceRef.THROW_OVERHAND)
-	var low: RefCounted = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib)
+	var low: RefCounted = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib, from_cover)
 	_check(low != null and low.markers == own.markers and is_equal_approx(low.raise_seconds(), own.raise_seconds()), "%s: a throw from the knee, as long as the standing one" % figure)
 	if low == null:
 		return
+	if from_cover:
+		_check(low != KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib), "%s: behind cover he throws in another way than in the open" % figure)
 	var kneel: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("crouch"), lib.get_animation("crouch").length)
 	var hand: int = TripoPoseKitRef.find_bone(skeleton, "RightHand")
 	var head: int = TripoPoseKitRef.find_bone(skeleton, "Head")
@@ -114,21 +116,22 @@ func _test_kneeling_throw(figure: String, lib: AnimationLibrary, skeleton: Skele
 		if is_equal_approx(float(stop["weight"]), 1.0):
 			for bone: int in kneel:
 				end_off = maxf(end_off, _qdiff(rots[bone], kneel[bone]))
-	_check(legs_off < 0.0001 and end_off < 0.0001 and above > 0.0, "%s: thrown from the knee his legs stay (%.6f), he ends in the kneel (%.6f), the hand %.3f m over the head's joint at the release" % [figure, legs_off, end_off, above])
+	_check(legs_off < 0.0001 and end_off < 0.0001 and above > 0.0, "%s: thrown from the knee%s his legs stay (%.6f), he ends in the kneel (%.6f), the hand %.3f m over the head's joint at the release" % [figure, " behind cover" if from_cover else "", legs_off, end_off, above])
 
 
 ## The whole throw, in either posture and dress, with his hands free or a pistol or the shotgun out: the grenade shows only once it is drawn, the weapon is in his left hand while it is held
-## ready, and the end is the pose he aimed the weapon in. Kneeling, the grenade is held out behind him.
+## ready, and the end is the pose he aimed the weapon in. Kneeling behind cover the grenade is held out behind him.
 func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
 	var bad: PackedStringArray = PackedStringArray()
 	var made: int = 0
 	var right: int = TripoPoseKitRef.find_bone(skeleton, "RightHand")
 	var chest: int = TripoPoseKitRef.find_bone(skeleton, "Spine2")
-	for kneels: bool in [false, true]:
+	for where: String in ["standing", "kneeling", "behind cover"]:
+		var kneels: bool = where != "standing"
 		for pack: bool in [false, true]:
 			var own: RefCounted = AimSequenceRef.shared(figure, AimSequenceRef.THROW_OVERHAND)
 			if kneels:
-				own = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib)
+				own = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib, where == "behind cover")
 			var draws: Dictionary = {}
 			for weapon: String in ["pistol", "shotgun"]:
 				var file: String = "draw_crouch_pistol" if kneels and weapon == "pistol" else "draw_" + weapon
@@ -145,7 +148,7 @@ func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skelet
 					var there: Dictionary = draws[weapon].at(1.0)
 					held = {"pose": end["pose"] if end.has("pose") else lib.get_animation("pose_" + String(end["id"])), "bone": there["bone"], "gun": there["gun"], "pistol": weapon == "pistol"}
 				var whole: RefCounted = GrenadeDrawRef.made(own, draws["pistol"], held, skeleton, lib)
-				var name: String = "%s %s %s" % ["kneeling" if kneels else "standing", "black" if pack else "coat", weapon]
+				var name: String = "%s %s %s" % [where, "black" if pack else "coat", weapon]
 				if whole == null:
 					bad.append(name + ": none")
 					continue
@@ -158,13 +161,13 @@ func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skelet
 					bad.append(name + ": the weapon is not in his left hand")
 				for stop: Dictionary in whole.stops:
 					var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stop["pose"], 0.0)
-					if kneels and is_equal_approx(float(stop["weight"]), cocked) and TripoPoseKitRef.bone_global(skeleton, right, rots, {}).origin.z > TripoPoseKitRef.bone_global(skeleton, chest, rots, {}).origin.z - 0.15:
+					if where == "behind cover" and is_equal_approx(float(stop["weight"]), cocked) and TripoPoseKitRef.bone_global(skeleton, right, rots, {}).origin.z > TripoPoseKitRef.bone_global(skeleton, chest, rots, {}).origin.z - 0.15:
 						bad.append(name + ": the grenade is not held behind him")
 					if weapon != "" and is_equal_approx(float(stop["weight"]), 1.0):
 						var aimed: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, held["pose"], 0.0)
 						if aimed.keys().any(func(bone: int) -> bool: return _qdiff(rots[bone], aimed[bone]) > 0.0001):
 							bad.append(name + ": he does not end aiming it")
-	_check(made == 12 and bad.is_empty(), "%s: %d of 12 throws with their draw, in the coat and in black, his hands free or a weapon in the left one %s" % [figure, made, bad])
+	_check(made == 18 and bad.is_empty(), "%s: %d of 18 throws with their draw, in the coat and in black, his hands free or a weapon in the left one %s" % [figure, made, bad])
 
 
 func _hips_track(anim: Animation) -> int:
@@ -204,7 +207,8 @@ func _test_figure(figure: String) -> void:
 	if lib != null:
 		_test_joins(figure, lib, skeleton)
 		_test_kneeling_draws(figure, lib, skeleton)
-		_test_kneeling_throw(figure, lib, skeleton)
+		_test_kneeling_throw(figure, lib, skeleton, false)
+		_test_kneeling_throw(figure, lib, skeleton, true)
 		_test_grenade_draws(figure, lib, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])

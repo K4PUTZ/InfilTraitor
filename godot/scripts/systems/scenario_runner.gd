@@ -90,6 +90,7 @@
 ##                                        times through the real occlusion path (`_recompute_occlusion`),
 ##                                        one frame apart, and print the set / 3D cutaway / total cost
 ##   place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed
+##   cover_dump <file>                    writes what covers who stands in each GU of the map (`Room.cover_at`), as JSON (`ScenarioSteps.scenario_cover_dump`)
 ##   walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`:
 ##                                        the real path, the AP spent); fails when the cell is unreachable or the AP is short
 ##   turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move)
@@ -117,7 +118,7 @@ const ARITY: Dictionary = {
 	"mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0,
 	"probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1,
 	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
-	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "dress": 1, "actor_bench": 2, "decal_wall": 2,
+	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "dress": 1, "cover_dump": 1, "actor_bench": 2, "decal_wall": 2,
 	"skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1,
 }
 ## CAPTURE_RAILS §7.5 — the cell arguments an `@id` may name, by op and token index (0 = the op). `substitute_anchors()` turns each
@@ -324,6 +325,8 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 			if not InputMap.has_action(arg):
 				return "no input action '%s'" % arg
 			step["action"] = arg
+		"cover_dump":
+			step["file"] = arg
 		"posture":
 			if not ["standing", "crouch", "prone"].has(arg):
 				return "posture takes standing|crouch|prone"
@@ -544,6 +547,9 @@ func _execute(room: Node, step: Dictionary) -> bool:
 				return _fail(step, "ScenarioSteps has no scenario_ground_check()")
 			if not bool(steps.call("scenario_ground_check", str(step["name"]))):
 				return _fail(step, "no ground check was made (see the error above)")
+		"cover_dump":
+			if not bool(steps.call("scenario_cover_dump", step["file"])):
+				return _fail(step, "no cover written")
 		"aim":
 			if not steps.has_method("scenario_aim"):
 				return _fail(step, "ScenarioSteps has no scenario_aim()")

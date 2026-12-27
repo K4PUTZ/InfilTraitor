@@ -1,0 +1,464 @@
+{
+  "format": "infiltraitor-map",
+  "schema_version": 3,
+  "id": "COVER_LAB",
+  "meta": {
+    "title": "Cover Lab",
+    "description": "The bench for cover (MOVEMENT §11.10): an inner corner (NW), a wall with two ends and a pillar (N), a row of low and high cover side by side (desks, a bed, a crate, a locker; the middle), a doorway in a tall wall (SW), a low piece beside a tall one in a corner, a table and a nightstand too low to cover (S). The agent starts behind the desks. Dev fixture, not a level."
+  },
+  "sections": {
+    "board": {
+      "v": 1,
+      "inner_size": [
+        19,
+        14
+      ],
+      "buffer": 5,
+      "floor_tile": "floor_SE"
+    },
+    "actors": {
+      "v": 1,
+      "agent_start": [
+        8,
+        8
+      ],
+      "guards": [
+        [
+          [
+            17,
+            1
+          ],
+          [
+            17,
+            1
+          ]
+        ],
+        [
+          [
+            8,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ]
+      ]
+    },
+    "blocks": {
+      "v": 1,
+      "items": [
+        {
+          "gu": [
+            1,
+            2
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            2,
+            2
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            3,
+            2
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            4,
+            2
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            4,
+            3
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            4,
+            4
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            8,
+            2
+          ],
+          "material": "brick",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            9,
+            2
+          ],
+          "material": "brick",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            10,
+            2
+          ],
+          "material": "brick",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            14,
+            2
+          ],
+          "material": "concrete",
+          "storeys": 1
+        },
+        {
+          "gu": [
+            1,
+            10
+          ],
+          "material": "brick",
+          "storeys": 2
+        },
+        {
+          "gu": [
+            2,
+            10
+          ],
+          "material": "brick",
+          "storeys": 2
+        },
+        {
+          "gu": [
+            4,
+            10
+          ],
+          "material": "brick",
+          "storeys": 2
+        },
+        {
+          "gu": [
+            5,
+            10
+          ],
+          "material": "brick",
+          "storeys": 2
+        }
+      ]
+    },
+    "legacy_compiler": {
+      "v": 1,
+      "wall_height": 1,
+      "access_points": [],
+      "dividers": [],
+      "lights": [
+        {
+          "x": 4,
+          "y": 5,
+          "height_class": 4,
+          "radius": 9,
+          "intensity": 1.0
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "height_class": 4,
+          "radius": 9,
+          "intensity": 1.0
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "height_class": 4,
+          "radius": 9,
+          "intensity": 1.0
+        }
+      ]
+    },
+    "floor_zones": {
+      "v": 2,
+      "items": [
+        {
+          "gu": [
+            0,
+            0
+          ],
+          "size": [
+            19,
+            14
+          ],
+          "material": "concrete"
+        }
+      ]
+    },
+    "damage_materials": {
+      "v": 1,
+      "materials": [
+        "concrete",
+        "wood",
+        "metal",
+        "brick"
+      ]
+    },
+    "props": {
+      "v": 1,
+      "items": [
+        {
+          "def": "desk",
+          "gu": [
+            7,
+            7
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "desk",
+          "gu": [
+            8,
+            7
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "bed_single",
+          "gu": [
+            10,
+            7
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "crate_full",
+          "gu": [
+            12,
+            7
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "locker",
+          "gu": [
+            14,
+            7
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "desk",
+          "gu": [
+            15,
+            10
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "crate_full",
+          "gu": [
+            16,
+            10
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "crate_full",
+          "gu": [
+            16,
+            11
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "wood_table",
+          "gu": [
+            10,
+            11
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        },
+        {
+          "def": "nightstand",
+          "gu": [
+            12,
+            11
+          ],
+          "storey": 0,
+          "vox_offset": [
+            0,
+            0
+          ],
+          "rot": 0
+        }
+      ]
+    },
+    "layout": {
+      "v": 1,
+      "objectives": [],
+      "regions": [],
+      "poi": [
+        {
+          "id": "start",
+          "at": [
+            8.5,
+            8.5,
+            0.5
+          ],
+          "extent": [
+            0.5,
+            0.5,
+            0.75
+          ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "middle",
+          "at": [
+            9.0,
+            7.0,
+            0.5
+          ],
+          "extent": [
+            6.0,
+            4.0,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "inner_corner",
+          "at": [
+            3.5,
+            3.5,
+            0.5
+          ],
+          "extent": [
+            2.0,
+            2.0,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
+        }
+      ]
+    },
+    "capture": {
+      "v": 1,
+      "rails": [
+        {
+          "id": "start_rail",
+          "keys": [
+            {
+              "frame": "detail",
+              "target": "@start",
+              "view": "W",
+              "hold": 420
+            }
+          ]
+        }
+      ],
+      "takes": [
+        {
+          "id": "grenade_throw_cover",
+          "profile": "engine",
+          "rail": "start_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.0",
+            "aim 13,9",
+            "wait 1.6",
+            "throw 0 13,9",
+            "wait 2.6"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 400,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: kneeling behind the desks he throws over them, the photographs' gesture (KneelDraw.throw_of, from_cover); run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "grenade_throw_open",
+          "profile": "engine",
+          "rail": "start_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.0",
+            "aim 13,17",
+            "wait 1.6",
+            "throw 0 13,17",
+            "wait 2.6"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 400,
+          "seed": 1,
+          "note": "The same place, the other way: nothing between him and it, so the throw of the open"
+        }
+      ]
+    }
+  }
+}

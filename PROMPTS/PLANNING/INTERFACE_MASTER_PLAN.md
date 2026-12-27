@@ -459,6 +459,13 @@ at once; it grows for a long text and stays on the screen; it is gone afterwards
 
 ---
 
+### Part 9: the cover shields (built 2026-12-26)
+
+Director: *"Precisamos implementar o efeito visual dos escudos flutuando na frente das paredes, como no X-COM, dentro do perímetro de movimentação."* `CoverShields3D`
+(`godot/scripts/geometry/cover_shields3d.gd`), owned by `MovementOverlay`: one shield in front of each side that covers, on every cell of the zone drawn (not his own: it stood before his face as he knelt); whole = full cover, half
+filled = half cover; blue or orange as the perimeter. World objects, hidden by what stands before them. The cells are asked nearest first, 1 ms a frame, so they come up as a wave from him; each is
+kept until the world changes. **Owed by the INTERFACE milestone:** its finish, and a mark for a cover an enemy in sight sees round (X-COM's flanked shield).
+
 ## 5. Prompt Sequence
 
 ```

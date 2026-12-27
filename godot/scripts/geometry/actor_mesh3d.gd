@@ -1296,7 +1296,7 @@ func _throw_set(key: String) -> Array:
 	var part: PackedStringArray = key.split("|")
 	var own: AimSequenceRef = (_throw_sets["standing"] as Array)[1]
 	if part[0] == "crouch":
-		own = KneelDrawRef.throw_of(own, _figure, AimSequenceRef.THROW_OVERHAND, _skeleton, _lib) if _lib.has_animation(CROUCH_CLIP) else null
+		own = KneelDrawRef.throw_of(own, _figure, AimSequenceRef.THROW_OVERHAND, _skeleton, _lib, part[3] != "") if _lib.has_animation(CROUCH_CLIP) else null
 	var draw: Dictionary = _aim_set(_aim_key(part[1] + "pistol", part[0]))
 	if own == null or draw.is_empty():
 		return []
@@ -1314,9 +1314,10 @@ func _throw_set(key: String) -> Array:
 	return _throw_sets[key]
 
 
-## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>".
+## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one>".
 func _throw_key(state: Dictionary) -> String:
-	return "%s|%s|%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else ""]
+	return "%s|%s|%s|%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else "",
+		"cover" if _source.throws_from_cover and _source.is_crouched() else ""]
 
 
 ## A weapon he has out stays out while he throws, in his other hand (Director, 2026-12-26): a gun, not a club nor a launcher, whose own grenades these are not. Whoever wants it away first

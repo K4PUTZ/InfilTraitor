@@ -9,6 +9,7 @@
 ## Delegates to room for shared state, same extraction pattern as SelectionController.
 class_name GrenadeController
 
+const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")
 const BLAST_IGNITES_LIQUID_GU: float = 3.0   ## M6 F5: how far a blast lights a flammable liquid (the fragmentation grenade's three live rings)
 const BlastCalculatorClass = preload("res://godot/scripts/systems/destruction/blast_calculator.gd")
 const GrenadePropClass = preload("res://godot/scripts/overlays/grenade_prop.gd")
@@ -769,6 +770,7 @@ func _aim_body(dir: Vector2i) -> void:
 		room.agent.pose.shot_aim_dir = Vector2(dir)
 	else:
 		room.agent.pose.throw_aim_dir = Vector2(dir)
+		room.agent.pose.throws_from_cover = not CoverQueryRef.toward(room.cover_at(room.agent.cell), Vector2(dir)).is_empty()
 	room.agent.turn_toward(dir)
 
 

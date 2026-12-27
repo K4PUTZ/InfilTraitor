@@ -56,6 +56,29 @@ func scenario_ground_check(label: String) -> bool:
 	return true
 
 
+## The `cover_dump` scenario step: `Room.cover_at()` of every GU an actor may stand in, to `path`.
+func scenario_cover_dump(path: String) -> bool:
+	var rows: Array = []
+	var began: int = Time.get_ticks_usec()
+	var reader: Callable = room.cover_reader()
+	for y in range(room._room_size.y):
+		for x in range(room._room_size.x):
+			var cell := Vector2i(x, y)
+			if room._blocked_cells.has(cell):
+				rows.append({"cell": [x, y], "blocked": true})
+				continue
+			var cover: Dictionary = reader.call(cell)
+			for step: Vector2i in cover:
+				rows.append({"cell": [x, y], "step": [step.x, step.y], "kind": int(cover[step]["kind"]), "ends": (cover[step]["ends"] as Array).map(func(e: Vector2i) -> Array: return [e.x, e.y])})
+	print("[COVER] %d rows, %.2f ms a GU" % [rows.size(), float(Time.get_ticks_usec() - began) / 1000.0 / float(room._room_size.x * room._room_size.y)])
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("[ScenarioSteps] cover_dump: cannot write %s" % path)
+		return false
+	file.store_string(JSON.stringify({"size": [room._room_size.x, room._room_size.y], "rows": rows}))
+	return true
+
+
 ## The `world_check` scenario step: the two things every overlay that draws in the air stands on, measured in the CURRENT
 ## view. (1) `WorldCanvas3D.lift()` of fixed cell points at a fixed height: world state, so its digest must be the same in
 ## every view. (2) `screen_axes()`, the pixels one grid step moves by, against what the live camera really does to the

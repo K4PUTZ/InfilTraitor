@@ -11,6 +11,9 @@ var origin_cell: Vector2i = Vector2i(-9999, -9999)
 var max_path_cost: int = 0
 ## M6: extra movement points for ENTERING a cell (a liquid slows the step; a blocking one returns a cost no turn can pay). `Callable(cell) -> int`.
 var extra_cost: Callable = Callable()
+## The shields in front of what covers him on the cells drawn here (`CoverShields3D`): who answers (`Room.cover_reader`), and the world's revision its answers hold for.
+var cover_reader: Callable = Callable()
+var world_revision: Callable = Callable()
 
 var _costs: Dictionary = {}
 var _came_from: Dictionary = {}
@@ -159,19 +162,28 @@ func _get_fill_alpha(cell: Vector2i) -> float:
 ## RENDER3D R3D-5b — when a 3D board is set this overlay's drawing goes to a `GroundCanvas3D` (the same
 ## calls, on the ground plane, depth-tested) instead of to the 2D canvas. See ground_canvas3d.gd.
 const GroundCanvas3DRef = preload("res://godot/scripts/geometry/ground_canvas3d.gd")
+const CoverShields3DRef = preload("res://godot/scripts/geometry/cover_shields3d.gd")
 var _ground: RefCounted = null
+var _shields: Node3D = null
 
 
 func set_board3d(board: Node3D) -> void:
 	if _ground != null:
 		_ground.detach()
 		_ground = null
+	if is_instance_valid(_shields):
+		_shields.queue_free()
+	_shields = null
 	if board == null:
 		queue_redraw()
 		return
 	_ground = GroundCanvas3DRef.new()
 	_ground.attach(board, 5, 0.014, false)
 	_ground.follow_visibility_of(self)
+	_shields = CoverShields3DRef.new()
+	board.add_child(_shields)
+	if not visibility_changed.is_connected(_show_shields):
+		visibility_changed.connect(_show_shields)
 	queue_redraw()
 
 
@@ -181,6 +193,25 @@ func _draw() -> void:
 	_ground.begin(self)
 	_draw_into(_ground)
 	_ground.end()
+	_show_shields()
+
+
+## The shields on the cells of the zone drawn, nearest first; not on his own, where they would stand before his face; none while the overlay is hidden.
+func _show_shields() -> void:
+	if not is_instance_valid(_shields) or not cover_reader.is_valid():
+		return
+	var cells: Array[Vector2i] = []
+	if is_visible_in_tree():
+		for cell: Vector2i in _costs:
+			if cell != origin_cell and get_ap_cost(cell) <= _highlighted_ap:
+				cells.append(cell)
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(_costs[a]) < int(_costs[b]) if _costs[a] != _costs[b] else a < b)
+	_shields.show_on(cells, _zone_color(), cover_reader, world_revision.call())
+
+
+## Zone 1 turns orange when only 1 AP remains (already spent 1)
+func _zone_color() -> Color:
+	return ORANGE_LINE if _highlighted_ap == 2 or _remaining_ap < 2 else BLUE_LINE
 
 
 func _draw_into(c: Object) -> void:
@@ -194,15 +225,7 @@ func _draw_into(c: Object) -> void:
 		if get_ap_cost(cell) <= _highlighted_ap:
 			target_cells.append(cell)
 
-	## Determine the perimeter color:
-	## Zone 1 turns orange when only 1 AP remains (already spent 1)
-	var line_color: Color
-	if _highlighted_ap == 2:
-		line_color = ORANGE_LINE
-	elif _highlighted_ap == 1 and _remaining_ap < 2:
-		line_color = ORANGE_LINE
-	else:
-		line_color = BLUE_LINE
+	var line_color: Color = _zone_color()
 
 	# 1. Draw Gradient Fills
 	for cell in target_cells:

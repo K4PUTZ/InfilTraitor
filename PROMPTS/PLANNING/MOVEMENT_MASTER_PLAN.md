@@ -1,6 +1,11 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-26 (last) — THE GAME KNOWS WHICH COVER IS ON EACH SIDE, WHERE IT ENDS, AND SHOWS IT (§11.10 B).** `CoverQuery` reads it off the standing voxels (none, half, full; the ends of a
+> wall; which side and which end for a target: the target's, his right when it is straight ahead, the Director's), and shields float before every cover of the move perimeter (`CoverShields3D`).
+> The throw made from his photographs is for behind cover only (*"Tanto na versão em pé quanto agachada mantemos o arremesso antigo"*). Bench: the map `COVER_LAB`. Next: the cover poses, on his
+> references. Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COVER_SIDES_SHIELDS.md`.
+
 > ⏭️ **2026-12-26 (night) — THE 24 LONG GUNS KNEELING: draw, aim, shot and holster, on both Agents, in the coat and in black, in the game.** Each is the gun's own standing draw over the
 > kneel's legs (`KneelDraw`, §11.6 step 4), so no gun needs a timeline for it. The grenade is thrown from the knee too, with the pistol's draw, a gun that is out kept in the other hand (step 7). Next: which cover is on each side (§11.10). Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-26_LONG_GUNS_KNEELING.md`.
@@ -1416,14 +1421,14 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    `AttachmentDef` widens the model across its bore, its length and muzzle unchanged).
 
 6. **The cover bodies B3-B6,** then the pistol's lean-out on each, then the other families on them.
-7. **The throws left:** the bowl (standing). **From the kneel: in the game 2026-12-26** (both figures, coat and black), its body made from the Director's five photographs
-   (`KneelDraw.throw_of`, the `THROW_*` keys): cocked, his trunk turned away, the free hand points where the grenade goes and the other holds it out behind him, low, on a long arm; the arm
+7. **The throws left:** the bowl (standing). **From the kneel: in the game 2026-12-26** (both figures, coat and black), two of them (`KneelDraw.throw_of`): in the open his standing throw on the kneel's
+   legs, and with cover between him and the target (`CoverQuery.toward`; Director: *"Esse arremeso é pra quando estamos atrás do cover"*) one made from the Director's five photographs (the `THROW_*` keys; a standing one from cover comes with the cover poses): cocked, his trunk turned away, the free hand points where the grenade goes and the other holds it out behind him, low, on a long arm; the arm
    comes over his head and lets go at its highest; then back to the kneel's own pose. **The whole throw is `GrenadeDraw` (standing and kneeling), ruled the same day:** *"o saque da granada pode
    ser o mesmo da pistola com casaco e o mesmo da pistola com mochila"*: the pistol's draw of that posture and dress with the grenade in the hand, then the cocked pose (the raise lasts 1.0 s, it
    was 0.33); *"Se ele estiver com alguma arma ela fica empunhada pela outra mão"*: a gun that is out stays in his left hand, barrel down, and he ends aiming it (a long gun by its fore-end; a
    pistol changes hands; one held low comes up first). A club or a launcher still goes away (`AgentShotController.make_way_for_grenade`). The standing throw keeps his own timeline from the
    cocked pose on. If the posture changes while he aims, the arm comes down first, then he kneels or rises, then it goes up again. Left: after that change the arc and the range drawn stay the
-   old posture's until the aim moves. Takes `grenade_throw_crouch`, `grenade_aim_then_kneel`, `grenade_throw_armed`.
+   old posture's until the aim moves. Takes `COVER_LAB`'s `grenade_throw_cover` and `grenade_throw_open`, `PLAYGROUND`'s `grenade_throw_crouch`, `grenade_aim_then_kneel`, `grenade_throw_armed`.
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
 9. **H8, the paired takedowns** (credits; §4.1's ranking).
 10. **Moving with a weapon in the hands (B7): BUILT 2026-12-25, the short weapons and, in a fight, the long guns.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
@@ -1644,7 +1649,12 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 cover in one take (§2).
 
 **B. What those poses must ask the board, and it cannot answer yet.**
-- *Which cover is here, and on which side.* `Agent.update_cover()` counts the blocked neighbour CELLS (one = PARTIAL, two or more = FULL): a wall on an edge does not count and no height is asked, so
+- *Which cover is here, and on which side.* ✅ **Built 2026-12-26: `Room.cover_at(cell)` (`godot/scripts/world/cover_query.gd`)** answers, for each side that covers him, half or full and the ways it
+  ends beside him. Read off the voxels and the mesh props that stand now, so a wall a blast opened covers no more and its neighbours gain an end: half from 4 levels up, full at a storey, over at least
+  half of the side's width; glass, cloth, cardboard and what he can walk through cover nobody. `CoverQuery.toward(cover, target)` says which of them he uses and which way he looks round: the side most
+  between him and the target, in a corner of two the one he can look round when they are about even; the end on the target's side, and with the target straight ahead his right
+  (Director: *"Idealmente depende da direção do alvo"*, *"Sim pode ser pela direita"*). It changes no rule of play: `Agent.cover_state` and the guards' detection still count as below, until GAMEPLAY-01.
+  The shields before each cover of the move perimeter read the same answer (`CoverShields3D`, `INTERFACE` Part 9). What it was before: `Agent.update_cover()` counts the blocked neighbour CELLS (one = PARTIAL, two or more = FULL): a wall on an edge does not count and no height is asked, so
   a bin and a crate are the same. The catalogue does say it (`gameplay.cover`: none, quarter, half, full) and `RoomBuilder._prop_cover` keeps it, but nothing reads it. `EdgeRegistry.holds_who_leans()` and
   `Room.leaning_walls()` answer "is there a wall to lean on at this side"; nothing answers "does the wall end here", which is the corner.
 - *Sight.* A placed prop blocks its cell (`MapCompiler`, unless `walkable`) and `GuardEnemy.can_see_cell()` stops at any blocked cell, so a desk hides a standing man as a wall does. Half cover means
@@ -1654,7 +1664,7 @@ cover in one take (§2).
 
 **C. The kneel's holes, which half cover needs filled.**
 - *Long guns (step 4).* ✅ Built the same day (§11.6 step 4).
-- *The grenade (step 7).* Built the same day, the gesture from the Director's photographs.
+- *The grenade (step 7).* ✅ Built the same day: the standing throw on the kneel's legs in the open, the gesture of the Director's photographs behind cover.
 - *A crouched move (§4.1, P1).* There is none: he stands up, walks and kneels again, so he shows above a low object on the way. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a
   cell for it and nothing reads it.
 
@@ -1674,7 +1684,7 @@ cover in one take (§2).
 
 The guards' turns on their rounds, their aim's turn and the sling are `ENEMIES_MASTER_PLAN`'s. Prone stays suspended (§11.1).
 
-**Order proposed by Claude, not ruled:** (1) C's long guns and grenade (done), and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
+**Order proposed by Claude, not ruled:** (1) C's long guns and grenade, and B's first question (all done): none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
 (4) the other families on the four, the run between covers, the throw from cover; (5) D.
 
 **To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?

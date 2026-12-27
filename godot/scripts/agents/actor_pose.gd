@@ -35,6 +35,8 @@ var steps_round: bool = false
 ## MOVEMENT 2026-11-12 (the throw's flow, `THROW_STUDY` §5.1): the grid direction the grenade is aimed at (target cell - own cell, BASE grid), set by the grenade's aim
 ## while the raise is held; the mesh points the throw at it. ZERO = none.
 var throw_aim_dir: Vector2 = Vector2.ZERO
+## Cover stands between him and where the grenade goes (`CoverQuery.toward`), asked as he aims: kneeling there he throws in its own way (`KneelDraw.throw_of`).
+var throws_from_cover: bool = false
 ## Kneeling, the first tap on a destination turns the figure toward it in place; the next `face_step` (the move starting) clears it and the body keeps
 ## turning to the step's facing from where it is. ZERO = no turn asked.
 var turn_aim_dir: Vector2 = Vector2.ZERO

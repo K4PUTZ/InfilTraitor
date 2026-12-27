@@ -1,5 +1,6 @@
 extends Node2D
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
+const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")  ## which cover an actor has on each side of his GU
 const VoxelWeaknessRef = preload("res://godot/scripts/systems/destruction/voxel_weakness.gd")  ## M6: voxels a corrosive weakened
 const ScenarioDrawRef = preload("res://godot/scripts/systems/scenario_draw.gd")  ## waits for a drawn frame, never forever (an occluded harness window draws nothing)
 ## Tactical room controller: input, UI wiring, agent turns and scene setup.
@@ -2434,6 +2435,8 @@ func load_map(new_map_id: String, new_seed: int = 0) -> void:
 	movement_overlay.z_index = 5
 	movement_overlay.setup(VISUAL_GRID_OFFSET, turn_manager.move_points_per_ap)
 	movement_overlay.ground_size = Callable(self, "ground_size")
+	movement_overlay.cover_reader = cover_reader
+	movement_overlay.world_revision = func() -> int: return _world_revision
 	movement_overlay.extra_cost = Callable(self, "_liquid_extra_cost")   ## M6: liquids slow the step, deep lethal ones block it
 	movement_overlay.set_blocked_cells(_room_builder.build_navigation_blocked_cells(_guards))
 	var blocked_edges: Array[Dictionary] = []
@@ -5206,6 +5209,38 @@ func leaning_walls(cells: Array[Vector2i]) -> Dictionary:
 				steps.append(step)
 		out[cell] = steps
 	return out
+
+
+## What covers who stands in `cell`, on each side that does: {step: {"kind": CoverQuery.Kind, "ends": the ways it ends beside him}} (`CoverQuery.around`), off the voxels and the mesh props that
+## stand now. Glass, cloth and cardboard cover nobody.
+func cover_at(cell: Vector2i) -> Dictionary:
+	return cover_reader().call(cell)
+
+
+## The one that answers `cover_at` for the world as it is now: ask it for many cells, and for a new one when `_world_revision` has moved on.
+func cover_reader() -> Callable:
+	var store: VoxelStore = VoxelStore.active
+	if store == null or _voxel_board == null:
+		return func(_cell: Vector2i) -> Dictionary: return {}
+	var floor_level: int = _voxel_board.ground_plane_level()
+	var boxes: Dictionary = {}   ## GU -> the size of the mesh prop that stands in it, in voxels
+	for prop: MeshPropInstance in _voxel_board.mesh_props():
+		if not prop.shattered and prop.level == floor_level:
+			boxes[prop.cell] = prop.mesh_size * float(GeometryCoords.VOXELS_PER_UNIT_AXIS)
+	var solid := func(x: int, y: int, level: int) -> bool:
+		if store.has_solid(x, y, level + floor_level):
+			var material: String = store.material_ids[store.mat[store.owner[store.cell_index(x, y, level + floor_level)]]]
+			return not GlassMaterials.is_glass(material) and not SoftSheetPresets.has(material)
+		var n: int = GeometryCoords.VOXELS_PER_UNIT_AXIS
+		var gu := Vector2i(floori(float(x) / n), floori(float(y) / n))
+		if not boxes.has(gu):
+			return false
+		var size: Vector3 = boxes[gu]
+		return level < roundi(size.y) and absf(x - gu.x * n + 0.5 - n * 0.5) < size.x * 0.5 and absf(y - gu.y * n + 0.5 - n * 0.5) < size.z * 0.5
+	var edges: Dictionary = _movement_edge_set()
+	var open := func(from: Vector2i, to: Vector2i) -> bool:
+		return not _blocked_cells.has(to) and GroundGridRef.has_cell(to, _room_size) and not WallEdgeData.is_edge_blocked(from, to, edges)
+	return func(cell: Vector2i) -> Dictionary: return CoverQueryRef.around(solid, open, cell)
 
 
 ## Whether a guard or the agent stands on `cell` (the one asking, `who`, does not count): a wall act that talks to a neighbour needs one.

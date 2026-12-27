@@ -1697,7 +1697,8 @@ cover on one knee, full cover standing, the corner standing and the corner kneel
 | Corner standing (B5) | one hand on the wall, the other at the chest | muzzle up by the face | aimed round it | the same |
 | Corner kneeling (B6) | hands low, on the knee | both hands low, muzzle down | aimed round it | the same |
 
-The feet stay behind the cover in all of them, and the wall is about 1 m off (a GU is 1.6 m). Two men at one corner, one high and one low, is the guards' case, not the Agent's. **Not settled:** the sheets keep
-him 1 m off the wall and turned to its edge, his earlier words were *"colada na parede"*.
-
-**To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?
+The feet stay behind the cover in all of them, and the wall is about 1 m off (a GU is 1.6 m). Two men at one corner, one high and one low, is the guards' case, not the Agent's. **Ruled the same day** (Director, on Claude's proposal: *"Perfeito é isso
+mesmo [...] Pode seguir com a ordem proposta"*): he is PRESSED to the wall while he waits, and at the sheets' distance, turned to the edge, only to look or to shoot, a short step between the two; he takes
+the pose by himself as he stops beside a cover, in black or in a fight only (in the coat with no alert he stands as anybody). The sheets' corner pair only shows the standing and the kneeling body; two
+at one corner is the enemies' (`ENEMIES` §12.23). **The order:** (1) the corner standing with the pistol, its shot with it, and the full cover from it; (2) half cover, rising to shoot; (3) the corner
+kneeling; (4) stealth and unarmed; (5) the long guns, then the run from cover to cover.

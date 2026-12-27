@@ -1661,3 +1661,9 @@ alert's own 60, so a head reaches 100 off the body (measured 2026-12-23; for the
 leans goes from the wall straight into his walk, over 0.25 s. Of the three falls of a guard knocked out from the front
 one goes backward, as meant (`club_ko_front`, §12.16: away from the Agent): with a wall at his back `swing_at` picks another (2026-12-23). The cigarette and the other act props wait for
 this milestone.
+
+### 12.23 Two at one corner, one high and one low (planned, 2026-12-26)
+
+From the Director's cover references (`MOVEMENT` §11.10): a corner held by two, one standing and one kneeling, firing side by side. His words: *"sua ideia de usar para os inimigos em dupla é boa. Cria uma situação
+bem difícil. Vamos deixar planejado."* It needs `MOVEMENT`'s two corner bodies (standing and kneeling) solved for the guards' body sizes, `CoverQuery.toward` for their side of the corner, and a rule of the ENEMIES
+milestone: who calls the other, when they hold a corner instead of chasing. A GU holds one actor today: either the two stand in the GUs on either side of the wall's end, or the rule of one per GU is opened here.

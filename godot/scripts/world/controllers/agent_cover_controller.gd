@@ -1,7 +1,8 @@
 ## AgentCoverController: when the Agent puts himself behind a cover, which one, and when he comes out at its end (MOVEMENT §11.10; Director, 2026-12-26). By himself, as he stops beside a
 ## wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there; back once he has
 ## fired or let it go. What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s.
-## Built so far: the full cover, with a pistol or with nothing raised. No `class_name`: preload it.
+## Behind a low one (a table, a sill) he waits on one knee, and goes straight up to shoot over it.
+## Built so far: with a pistol or with nothing raised. No `class_name`: preload it.
 extends RefCounted
 
 const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")
@@ -42,7 +43,7 @@ func tick(delta: float) -> void:
 	var plan: Dictionary = shot_plan(target) if marked else _wait_at(agent, threat)
 	if plan.is_empty():
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], marked):
+	elif not agent.take_cover(plan["step"], plan["end"], marked, plan["low"]):
 		_asked = []
 
 
@@ -55,55 +56,63 @@ func _may(agent) -> bool:
 		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())
 
 
-## Where he shoots the guard in `target` from, out at a wall's end: {"step": the way to the wall, "end": the way along it}; {} when no wall he stands at serves.
+## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low"}; {} when none he is at serves.
 func shot_plan(target: Vector2i) -> Dictionary:
 	var agent = room.agent
 	if not _may(agent):
 		return {}
-	var full: Dictionary = _full(room.cover_at(agent.cell))
 	var way := Vector2(target - agent.cell)
-	var plan: Dictionary = CoverQueryRef.toward(full, way)
-	if plan.is_empty() or plan["end"] == Vector2i.ZERO:
+	var plan: Dictionary = _toward(room.cover_at(agent.cell), way)
+	if plan.is_empty():
+		return {}
+	if plan["low"]:
+		return plan if way.normalized().dot(Vector2(plan["step"])) >= cos(deg_to_rad(OUT_MOST_DEG)) - 0.001 else {}
+	if plan["end"] == Vector2i.ZERO:
 		return {}
 	var aside: float = rad_to_deg(atan2(way.dot(Vector2(plan["end"])), way.dot(Vector2(plan["step"]))))
 	return plan if aside <= OUT_MOST_DEG and aside >= -OUT_BACK_DEG else {}
 
 
-## The GU his round leaves from for that target: past the wall's end he leans out at, his own otherwise.
+## The GU his round leaves from for that target: past the wall's end he leans out at, over the low cover he is risen behind (a round stops at whatever stands in a GU, however low), his own
+## otherwise.
 func shot_cell(target: Vector2i) -> Vector2i:
 	var plan: Dictionary = shot_plan(target)
-	var past: Vector2i = room.agent.cell + (plan["end"] as Vector2i if not plan.is_empty() else Vector2i.ZERO)
+	var past: Vector2i = room.agent.cell
+	if not plan.is_empty():
+		past += plan["step"] if plan["low"] else plan["end"]
 	return past if past != target else room.agent.cell
 
 
-static func _full(cover: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	for step: Vector2i in cover:
-		if cover[step]["kind"] == CoverQueryRef.Kind.FULL:
-			out[step] = cover[step]
-	return out
+## `CoverQuery.toward`'s answer and whether that cover is a low one, over which he goes at no end.
+static func _toward(cover: Dictionary, way: Vector2) -> Dictionary:
+	var plan: Dictionary = CoverQueryRef.toward(cover, way)
+	if not plan.is_empty():
+		plan["low"] = cover[plan["step"]]["kind"] == CoverQueryRef.Kind.HALF
+		if plan["low"]:
+			plan["end"] = Vector2i.ZERO
+	return plan
 
 
-## Where he waits: the wall between him and the nearest guard he sees; with none of those, the one he is at, else one that ends beside him, the one ahead of him first.
+## Where he waits: the cover between him and the nearest guard he sees; with none of those, the one he is at, else a wall before a low one, one that ends beside him, the one ahead of him.
 func _wait_at(agent, threat: Vector2i) -> Dictionary:
-	var full: Dictionary = _full(room.cover_at(agent.cell))
-	if full.is_empty():
+	var cover: Dictionary = room.cover_at(agent.cell)
+	if cover.is_empty():
 		return {}
 	if threat != agent.cell:
-		var plan: Dictionary = CoverQueryRef.toward(full, Vector2(threat - agent.cell))
+		var plan: Dictionary = _toward(cover, Vector2(threat - agent.cell))
 		if not plan.is_empty():
 			return plan
 	var pose: ActorPose = agent.pose
 	var best := Vector2i.ZERO
 	var score: float = -INF
-	for step: Vector2i in full:
-		var worth: float = (4.0 if step == pose.cover_step else 0.0) + (2.0 if not (full[step]["ends"] as Array).is_empty() else 0.0) + Vector2(step).dot(Vector2(pose.facing_step()))
+	for step: Vector2i in cover:
+		var worth: float = (8.0 if step == pose.cover_step else 0.0) + (4.0 if cover[step]["kind"] == CoverQueryRef.Kind.FULL else 0.0) + (2.0 if not (cover[step]["ends"] as Array).is_empty() else 0.0) + Vector2(step).dot(Vector2(pose.facing_step()))
 		if worth > score:
 			score = worth
 			best = step
-	if best == pose.cover_step and (full[best]["ends"] as Array).has(pose.cover_end):
-		return {"step": best, "end": pose.cover_end}
-	return CoverQueryRef.toward({best: full[best]}, Vector2(best))
+	if best == pose.cover_step and not pose.cover_low and (cover[best]["ends"] as Array).has(pose.cover_end):
+		return {"step": best, "end": pose.cover_end, "low": false}
+	return _toward({best: cover[best]}, Vector2(best))
 
 
 ## The nearest guard he sees; his own cell when he sees none (what he does not see must not show in how he stands).

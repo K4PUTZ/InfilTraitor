@@ -2041,8 +2041,8 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 		return
 	var turning: bool = String(state["turn_clip"]) != ""
 	var want: float = 0.0
-	if _cover_live and aim_dir != Vector2.ZERO and not (_cover.there() and _cover.goal["kind"] == ActorCoverStanceRef.OUT):
-		_facing_aim = false   ## on his way to the end of the wall
+	if _cover_live and aim_dir != Vector2.ZERO and not (_cover.there() and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP]):
+		_facing_aim = false   ## on his way to the end of the wall, or up
 	elif aim_dir != Vector2.ZERO:
 		want = wrapf(yaw_for_direction(aim_dir) - yaw_for_direction(Vector2(state["turn_step"] if turning else state["step"])), -PI, PI)
 		_facing_aim = not turning and absf(want - _aim_yaw) <= AIM_FACING_EPS_RAD and not _throw_turning_back
@@ -2080,6 +2080,8 @@ func _update_cover(state: Dictionary) -> void:
 	var side: int = 0 if end == Vector2i.ZERO else (1 if end == Vector2i(step.y, -step.x) else -1)
 	if not asked:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
+	elif bool(state["cover_low"]):
+		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.UP if bool(state["cover_out"]) and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw)
 	elif bool(state["cover_out"]) and side != 0 and not arms_busy():
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side)
 	else:
@@ -2087,6 +2089,7 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
 	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
+	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
 	_cover_live = not _cover.over()
 	_cover.active = _cover_live
@@ -2106,6 +2109,8 @@ func _build_cover() -> void:
 	var at: Variant = TripoFigureRef._hips_at(clip, IDLE_REFERENCE_FRAME / 24.0)
 	if at != null:
 		_cover.idle_at = (at as Vector3) - _skeleton.get_bone_rest(TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)).origin
+	_cover.kneel = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, CROUCH_CLIP])
+	_cover.kneel_s = float(_crouch["len"])
 	_cover.wall = WALL_FACE_GU / _tripo_units
 	_cover.edge = 0.5 / _tripo_units
 	_add_arm_layer(_cover)
@@ -2117,7 +2122,7 @@ func _build_cover() -> void:
 func cover_settled() -> bool:
 	if not _cover_live:
 		return _source.cover_step == Vector2i.ZERO or not _source.is_standing()
-	return _cover.there() and (_cover.goal["kind"] == ActorCoverStanceRef.OUT) == (_source.cover_out and _source.cover_end != Vector2i.ZERO)
+	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,
@@ -2658,15 +2663,18 @@ func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
 		return
 	var passage: Dictionary = _gait.get("start_morphs", {})
 	var frame: float = _start_t * float(_gait.get("start_fps", 24.0))
-	if _crouch_t >= 0.0:
+	var down: float = _crouch_t   ## the kneel's seconds: his own order's, or a low cover's
+	if down < 0.0 and _cover_live and _cover.down() > 0.0:
+		down = _cover.down() * float(_crouch["len"])
+	if down >= 0.0:
 		passage = _crouch["morphs"]
-		frame = _crouch_t * float(_crouch["fps"])
+		frame = down * float(_crouch["fps"])
 	elif stop_t >= 0.0:
 		passage = _gait["stops"][_stop_side]["morphs"]
 		frame = stop_t * float(_gait["stops"][_stop_side]["fps"])
 	for key: String in _coat_keys:
 		var v: float = 0.0
-		if (_start_t >= 0.0 or stop_t >= 0.0 or _crouch_t >= 0.0) and passage.has(key):
+		if (_start_t >= 0.0 or stop_t >= 0.0 or down >= 0.0) and passage.has(key):
 			var vals: PackedFloat32Array = passage[key]
 			var a: int = clampi(int(floor(frame)), 0, vals.size() - 1)
 			var b: int = mini(a + 1, vals.size() - 1)

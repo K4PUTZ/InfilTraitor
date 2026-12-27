@@ -81,6 +81,8 @@ var lean_side: bool = false
 var cover_step: Vector2i = Vector2i.ZERO
 var cover_end: Vector2i = Vector2i.ZERO
 var cover_out: bool = false
+## The cover is a low one: he is on one knee behind it, and `cover_out` is him risen over it.
+var cover_low: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)
@@ -403,6 +405,7 @@ func mesh_state() -> Dictionary:
 		"cover": cover_step,
 		"cover_end": cover_end,
 		"cover_out": cover_out,
+		"cover_low": cover_low,
 		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}

@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**390 scripts · 114842 lines total** (under `godot/scripts/`)
+**390 scripts · 115046 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 435 lines
+`class_name ActorPose` · extends `Node` · 438 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -71,6 +71,7 @@
 - `var cover_step: Vector2i = Vector2i.ZERO`
 - `var cover_end: Vector2i = Vector2i.ZERO`
 - `var cover_out: bool = false`
+- `var cover_low: bool = false`
 - `var muzzle_attachment: String = ""`
 - `var shot_stance: String = "hip"`
 - `var stow_weapon: bool = false`
@@ -129,7 +130,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 785 lines
+`class_name Agent` · extends `Node2D` · 787 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -206,7 +207,7 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i) -> void:`
-- `func take_cover(step: Vector2i, end: Vector2i, out: bool) -> bool:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false) -> bool:`
 - `func leave_cover() -> void:`
 - `func turn_toward(dir: Vector2i) -> void:`
 - `func faces() -> Vector2i:`
@@ -714,21 +715,26 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 350 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 464 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
-> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. No clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}: "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
+> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards. But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}: "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
 
 **Constants / tuning**
 - `STAND` = `"stand"`
 - `PRESSED` = `"pressed"`
 - `OUT` = `"out"`
+- `LOW` = `"low"`
+- `UP` = `"up"`
 - `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
 - `OUT_AIMS` = `0.62`
 - `HEAD` = `["Neck", "Head"]`
 
 **Public vars**
+- `var kneel: Animation = null`
+- `var kneel_s: float = 0.625`
+- `var armed: float = 0.0`
 - `var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}`
 - `var out: Dictionary = {"side": 0.30, "most": 0.375, "off": -0.02, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
 - `var clear: float = 0.045`
@@ -752,6 +758,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 350 lines
 - `func there() -> bool:`
 - `func over() -> bool:`
 - `func step(delta: float) -> void:`
+- `func down() -> float:`
 - `func apply_to(skeleton: Skeleton3D) -> void:`
 
 ---
@@ -801,7 +808,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 350 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2824 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2832 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -6681,7 +6688,7 @@ extends `SceneTree` · 87 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 296 lines
+extends `SceneTree` · 364 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -9017,11 +9024,11 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 120 lines
+extends `RefCounted` · 129 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
-> AgentCoverController: when the Agent puts himself behind a cover, which one, and when he comes out at its end (MOVEMENT §11.10; Director, 2026-12-26). By himself, as he stops beside a wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there; back once he has fired or let it go. What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s. Built so far: the full cover, with a pistol or with nothing raised. No `class_name`: preload it.
+> AgentCoverController: when the Agent puts himself behind a cover, which one, and when he comes out at its end (MOVEMENT §11.10; Director, 2026-12-26). By himself, as he stops beside a wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there; back once he has fired or let it go. What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s. Behind a low one (a table, a sill) he waits on one knee, and goes straight up to shoot over it. Built so far: with a pistol or with nothing raised. No `class_name`: preload it.
 
 **Constants / tuning**
 - `CoverQueryRef` = `preload("res://godot/scripts/world/cover_query.gd")`

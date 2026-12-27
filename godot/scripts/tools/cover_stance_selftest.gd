@@ -112,6 +112,7 @@ func _go() -> void:
 		await _test_turn_then_wall(fig, agent, figure)
 		for end: int in [-1, 1]:
 			await _test_body(fig, agent, figure, end)
+		await _test_low(fig, agent, figure)
 		Engine.time_scale = 1.0
 		figure.queue_free()
 		agent.queue_free()
@@ -236,6 +237,59 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 	_check(figure.cover_settled(), "%s: he comes off the wall" % who)
 
 
+## Behind a low cover: down on a knee, straight up to shoot, down again, his feet back where they were.
+func _test_low(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	pose.cover_step = NORTH
+	pose.cover_low = true
+	pose.cover_out = false
+	Engine.time_scale = 20.0
+	var began: int = Time.get_ticks_msec()
+	while (not figure._cover_live or not figure._cover.there()) and Time.get_ticks_msec() - began < 15000:
+		await process_frame
+	Engine.time_scale = 0.00001
+	for i in range(3):
+		await process_frame
+	var layer: Stance = figure._cover
+	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
+	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "up": Stance.low_place("up", wall_yaw), "low": Stance.low_place("low", wall_yaw)}
+	var top: float = 0.5 / figure._tripo_units   ## a table's, four voxels
+	var stood: Dictionary = {}
+	for names: Array in [["stand", "up"], ["up", "low"], ["low", "up"], ["up", "stand"]]:
+		pose.cover_step = NORTH if names[1] != "stand" else Vector2i.ZERO
+		pose.cover_out = names[1] == "up"
+		for i in range(2):
+			await process_frame
+		layer._undone = false
+		layer.from = places[names[0]]
+		layer.to = places[names[1]]
+		layer.goal = layer.to
+		var was: Dictionary = {}
+		var worst: float = 0.0
+		var whose: String = ""
+		for i in range(SAMPLES + 1):
+			layer.u = float(i) / SAMPLES
+			var now: Dictionary = await _joints(figure)
+			for joint: String in now:
+				if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
+					worst = (now[joint] as Vector3).distance_to(was[joint])
+					whose = "%s at %.2f" % [joint, layer.u]
+			was = now
+		_check(not was.is_empty() and worst < JUMP, "%s: %s to %s with no jump (%.3f, %s)" % [fig, names[0], names[1], worst, whose])
+		if names[0] == "stand":
+			stood = was
+		if names[1] == "low":
+			_check((was["Hips"] as Vector3).y < top and (was["Hips"] as Vector3).y > 0.0, "%s: on his knee his hips are under a table's top" % fig)
+		elif names[0] == "low":
+			var back: float = maxf((was["LeftFoot"] as Vector3).distance_to(stood["LeftFoot"]), (was["RightFoot"] as Vector3).distance_to(stood["RightFoot"]))
+			_check(back < 0.003, "%s: up again his feet are where they were (%.4f)" % [fig, back])
+			var muzzle: Vector3 = (figure.muzzle_global() - figure.global_position) / figure._tripo_units
+			_check(muzzle.y > top + 0.1 and muzzle.dot(Vector3(NORTH.x, 0.0, NORTH.y)) > 0.25, "%s: risen, the gun is over it and past its near face" % fig)
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_low = false
+	pose.cover_out = false
+
+
 func _test_rules(agent: Agent) -> void:
 	var room := RoomStub.new()
 	root.add_child(room)
@@ -291,6 +345,20 @@ func _test_rules(agent: Agent) -> void:
 	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST]}}
 	room._world_revision += 1
 	rules.tick(0.1)
-	_check(pose.cover_step == Vector2i.ZERO, "the wall shot down to half: he is not pressed to it")
+	_check(pose.cover_step == NORTH and pose.cover_low and not pose.cover_out, "the wall shot down to half: he is on his knee behind it")
+	for row: Array in [[Vector2i(5, 1), true, "straight ahead"], [Vector2i(8, 2), true, "at 45 degrees"], [Vector2i(9, 3), false, "further to the side"], [Vector2i(5, 9), false, "on his own side of it"]]:
+		_check((not rules.shot_plan(row[0]).is_empty()) == row[1], "a low cover, a target %s: %s" % [row[2], "over it" if row[1] else "not over it"])
+	room._agent_shot_controller.target = Vector2i(5, 1)
+	for i in range(2):
+		rules.tick(0.1)
+	_check(pose.cover_low and pose.cover_out and rules.shot_cell(Vector2i(5, 1)) == Vector2i(5, 4), "a target marked over it: up he goes, and the round leaves from over it")
+	room._agent_shot_controller.target = Vector2i(5, 5)
+	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": []}, NORTH: {"kind": Cover.Kind.FULL, "ends": []}}
+	guard.visible = false
+	room._world_revision += 1
+	agent.leave_cover()
+	for i in range(8):
+		rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not pose.cover_low, "with a wall and a table beside him he takes the wall")
 	agent.leave_cover()
 	room.queue_free()

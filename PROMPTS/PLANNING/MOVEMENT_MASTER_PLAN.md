@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-27 — HALF COVER WITH THE PISTOL (§11.10 A, the second of the order), and the shields stand still and breathe by the dither.** Down on one knee behind a table by himself, straight up to shoot
+> over it, down again; both Agents. Next: the corner kneeling. Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_HALF_COVER_SHIELDS_BREATHE.md`.
+
 > ⏭️ **2026-12-26 (after the sheets) — BEHIND A TALL COVER WITH THE PISTOL (§11.10 A, the first of the order).** By himself, in black or in a fight, he presses himself to the wall as he stops, comes round its
 > end to shoot and goes back; both Agents, both ends (`ActorCoverStance3D`, `AgentCoverController`). Next: half cover. Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COVER_CORNER_PISTOL.md`.
 
@@ -1648,7 +1651,7 @@ The Director named the cover poses, half cover, the shots from both, the wall an
 weapon rows and both figures' clip sets; the kneel was filmed. **Closed, on both figures:** §11.0, and since then the draw, hip, aim and holster of the 15 short weapons (kneeling too) and
 the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, moving with a weapon, the stealth walk, the draws from under the pack.
 
-**A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`). The rest is not: B3 to B6, each with its way in, hold and way out, its shot, both sides, both figures; the pistol first, then the other families; then cover -> run ->
+**A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`); **B4 with the pistol 2026-12-27.** The rest is not: B3 to B6, each with its way in, hold and way out, its shot, both sides, both figures; the pistol first, then the other families; then cover -> run ->
 cover in one take (§2).
 
 **B. What those poses must ask the board, and it cannot answer yet.**

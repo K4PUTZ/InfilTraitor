@@ -73,7 +73,7 @@ static func toward(cover: Dictionary, to: Vector2) -> Dictionary:
 		var between: float = to.normalized().dot(Vector2(step))
 		if between <= SIDEWAYS:
 			continue
-		between += 0.0 if (cover[step]["ends"] as Array).is_empty() else SEES_ROUND
+		between += 0.0 if (cover[step]["ends"] as Array).is_empty() and cover[step]["kind"] != Kind.HALF else SEES_ROUND   ## over a low one he sees
 		if between > score:
 			score = between
 			best = step

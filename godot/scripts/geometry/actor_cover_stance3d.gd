@@ -1,7 +1,9 @@
 ## ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end
 ## he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist.
 ##
-## No clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him.
+## Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards.
+##
+## But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him.
 ## Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back.
 ##
 ## The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}:
@@ -12,9 +14,15 @@ extends "res://godot/scripts/geometry/actor_turn_stance3d.gd"
 const STAND := "stand"
 const PRESSED := "pressed"
 const OUT := "out"
+const LOW := "low"
+const UP := "up"
 const ARMS: Array[String] = ["Shoulder", "Arm", "ForeArm", "Hand"]
 const OUT_AIMS: float = 0.62   ## how much of the way out is gone when the gun starts up
 const HEAD: PackedStringArray = ["Neck", "Head"]
+
+var kneel: Animation = null      ## the crouch's clip, from the idle to one knee, and its seconds
+var kneel_s: float = 0.625
+var armed: float = 0.0           ## how much his arms are the ones with a weapon in them: without, on his knee, they are the clip's
 
 ## The numbers of the two bodies: lengths the 1 m figure's, angles degrees. `side`: how far toward the end his hips are; `apart`: half of what is between his feet.
 var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}
@@ -65,11 +73,29 @@ func over() -> bool:
 static func _same(a: Dictionary, b: Dictionary) -> bool:
 	if a.is_empty() or b.is_empty() or a["kind"] != b["kind"]:
 		return false
-	return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01 if a["kind"] == STAND else a["end"] == b["end"] and absf(wrapf(float(a["wall_yaw"]) - float(b["wall_yaw"]), -PI, PI)) < 0.01
+	return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01 if a["kind"] == STAND else a["end"] == b["end"] and _same_wall(a, b)
+
+
+static func _same_wall(a: Dictionary, b: Dictionary) -> bool:
+	return a["kind"] != STAND and b["kind"] != STAND and absf(wrapf(float(a["wall_yaw"]) - float(b["wall_yaw"]), -PI, PI)) < 0.01
+
+
+## Behind the low cover that is toward `wall_yaw`: on his knee, or risen over it.
+static func low_place(kind: String, wall_yaw: float) -> Dictionary:
+	return place(kind, wall_yaw, wall_yaw, 0)
+
+
+static func _is_low(at: Dictionary) -> bool:
+	return at["kind"] == LOW or at["kind"] == UP
 
 
 ## On toward `goal`, a passage at a time: stand, pressed, out.
 func step(delta: float) -> void:
+	if u >= 1.0 and armed <= 0.0 and not _same(to, goal):   ## with empty hands he stands behind it as anyone facing that way: nothing to pass through
+		if to["kind"] == STAND and _is_low(goal) and absf(wrapf(float(to["yaw"]) - float(goal["wall_yaw"]), -PI, PI)) < 0.01:
+			to = low_place(UP, goal["wall_yaw"])
+		elif to["kind"] == UP and goal["kind"] == STAND and absf(wrapf(float(to["yaw"]) - float(goal["yaw"]), -PI, PI)) < 0.01:
+			to = goal
 	if u < 1.0:
 		if _same(from, goal) or (not _same(to, goal) and _next(from) == from):
 			var was: Dictionary = from
@@ -86,6 +112,8 @@ func step(delta: float) -> void:
 
 
 func _seconds() -> float:
+	if _kneeling():
+		return kneel_s
 	if from["kind"] == STAND or to["kind"] == STAND:
 		return seconds["stand"]
 	return seconds["out"] if OUT in [from["kind"], to["kind"]] else seconds["along"]
@@ -93,17 +121,39 @@ func _seconds() -> float:
 
 ## The place after `at` on the way to `goal`.
 func _next(at: Dictionary) -> Dictionary:
-	var same_wall: bool = at["kind"] != STAND and goal["kind"] != STAND and absf(wrapf(float(at["wall_yaw"]) - float(goal["wall_yaw"]), -PI, PI)) < 0.01
+	var same_wall: bool = _same_wall(at, goal)
 	match String(at["kind"]):
+		LOW:
+			return low_place(UP, at["wall_yaw"])
+		UP:
+			if goal["kind"] == STAND or (_is_low(goal) and same_wall):
+				return goal
+			return low_place(UP, goal["wall_yaw"]) if _is_low(goal) else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"])
 		OUT:
 			return place(PRESSED, 0.0, at["wall_yaw"], at["end"])
 		PRESSED:
 			if goal["kind"] == STAND:
 				return goal
+			if _is_low(goal):
+				return low_place(UP, goal["wall_yaw"])
 			if same_wall and at["end"] == goal["end"]:
 				return goal
 			return place(PRESSED, 0.0, goal["wall_yaw"], goal["end"])
+	if _is_low(goal):
+		return low_place(UP, goal["wall_yaw"])
 	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"])
+
+
+## Whether he is on his knee or on the way to it or from it.
+func _kneeling() -> bool:
+	return to["kind"] == LOW or (u < 1.0 and not from.is_empty() and from["kind"] == LOW)
+
+
+## How far down he is, 0 to 1 (his coat's keys go by it).
+func down() -> float:
+	if to.is_empty() or not _kneeling():
+		return 0.0
+	return u if to["kind"] == LOW else 1.0 - u
 
 
 func _process_modification_with_delta(_delta: float) -> void:
@@ -127,6 +177,9 @@ func apply_to(skeleton: Skeleton3D) -> void:
 	var hips: int = _bone["Hips"]
 	var rest: Vector3 = skeleton.get_bone_rest(hips).origin
 	var offset: Vector3 = skeleton.get_bone_pose_position(hips) - rest
+	if _kneeling() or (u >= 1.0 and to["kind"] == UP):
+		_go_down(skeleton, live, rest, offset, down())
+		return
 	var frame: float = float(to["wall_yaw"]) if to["kind"] != STAND else float(from.get("wall_yaw", 0.0))
 	if u >= 1.0 and to["kind"] == STAND:
 		return
@@ -142,6 +195,64 @@ func apply_to(skeleton: Skeleton3D) -> void:
 	_put(skeleton, now, live, rest, turn)
 
 
+## Risen behind a low cover: what the layers hold, on the feet the crouch starts from (an aim has its own wider stance, and going to it as he rises would drag a foot): {"rots", "offset"}.
+func _risen(skeleton: Skeleton3D, live: Dictionary, offset: Vector3) -> Dictionary:
+	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	if armed <= 0.0:
+		return {"rots": live, "offset": offset}
+	var start: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, 0.0)
+	var rots: Dictionary = live.duplicate()
+	var hips: int = _bone["Hips"]
+	var under: Array[int] = [hips]
+	for side: String in SIDES:
+		for part: String in ["UpLeg", "Leg", "Foot", "ToeBase"]:
+			under.append(int(_bone[side + part]))
+	for bone: int in under:
+		if start.has(bone):
+			rots[bone] = (live[bone] as Quaternion).slerp(start[bone], armed)
+	var spine: int = _bone[TRUNK[0]]   ## his trunk stays turned as it was, whatever his hips do
+	rots[spine] = ((rots[hips] as Quaternion).inverse() * (live[hips] as Quaternion) * (live[spine] as Quaternion)).normalized()
+	return {"rots": rots, "offset": offset.lerp(_hips_down(0.0) - rest, armed)}
+
+
+## The crouch's clip `w` of the way down, under what he holds: his arms with a weapon in them stay the layers', the gun going to where it waits as he goes, and up to his eye as he is up.
+func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vector3, w: float) -> void:
+	var t: float = w * kneel_s
+	var up: Dictionary = _risen(skeleton, live, offset)
+	var from_up: Dictionary = up["rots"]
+	var takes: float = smoothstep(0.0, 0.2, w)    ## out of whatever moment of the idle he was in
+	var trunk: float = smoothstep(0.0, 1.0, w)
+	var clip: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, t)
+	var low: Dictionary = {}
+	for bone: int in live:
+		var goes: Quaternion = clip.get(bone, from_up[bone])
+		if _arm_bones.has(bone):
+			low[bone] = goes.slerp(live[bone], armed)
+		else:
+			low[bone] = (from_up[bone] as Quaternion).slerp(goes, takes)
+	for joint: String in TRUNK:
+		low[_bone[joint]] = (from_up[_bone[joint]] as Quaternion).slerp(clip.get(_bone[joint], from_up[_bone[joint]]), trunk)
+	if drawn > 0.0:
+		_at_ready(skeleton, low, live)
+	var arms: float = smoothstep(0.0, 1.0 - OUT_AIMS, w)
+	for bone: int in _arm_bones:
+		low[bone] = (live[bone] as Quaternion).slerp(low[bone], arms)
+	var at: Vector3 = (up["offset"] as Vector3).lerp(_hips_down(t) - rest, takes)
+	var turn := Basis(Vector3.UP, float(to["wall_yaw"]) - body_yaw)
+	var hips: int = _bone["Hips"]
+	low[hips] = (turn * Basis(low[hips] as Quaternion)).get_rotation_quaternion()
+	for bone: int in low:
+		skeleton.set_bone_pose_rotation(bone, low[bone])
+	skeleton.set_bone_pose_position(hips, turn * (rest + at))
+
+
+func _hips_down(t: float) -> Vector3:
+	for track in range(kneel.get_track_count()):
+		if kneel.track_get_type(track) == Animation.TYPE_POSITION_3D and String(kneel.track_get_path(track)).ends_with("Hips"):
+			return kneel.position_track_interpolate(track, t)
+	return get_skeleton().get_bone_rest(_bone["Hips"]).origin
+
+
 ## Which way round a turn of about half a circle goes: his face passes the end he will look round.
 func _turn_by(frame: float) -> float:
 	var end: int = int(_b["end"]) if _b["kind"] != STAND else int(_a["end"])
@@ -154,6 +265,9 @@ func _turn_by(frame: float) -> float:
 ## that, "offset": the Hips from their rest, "Left" / "Right": the feet {ball, heading, foot, toe, knee}}.
 func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vector3, frame: float) -> Dictionary:
 	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	if at["kind"] == UP:
+		var risen: Dictionary = _risen(skeleton, live, offset)
+		return _split(skeleton, _stand(skeleton, risen["rots"], risen["offset"]), risen["rots"], wrapf(float(at["yaw"]) - frame, -PI, PI))
 	if at["kind"] == STAND:
 		return _split(skeleton, _stand(skeleton, live, offset), live, wrapf(float(at["yaw"]) - frame, -PI, PI))
 	var own: Dictionary = _split(skeleton, _stand(skeleton, idle, idle_at), idle, 0.0)

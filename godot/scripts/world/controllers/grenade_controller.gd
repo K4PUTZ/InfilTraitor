@@ -752,8 +752,8 @@ func _throw_when_facing() -> void:
 	## the phase the grenade actually leaves — derived from the key list, not from
 	## a hardcoded frame — so the projectile and the arm agree even if the
 	## animation is retimed. `await` on a signal that may never fire would hang
-	## the throw, so a posture with no throw bake (crouch/prone, still being
-	## refined) returns false and the arc starts immediately, exactly as it did
+	## the throw, so a posture with no throw (prone)
+	## returns false and the arc starts immediately, exactly as it did
 	## before this animation existed.
 	if room.agent.play_throw_release():
 		await room.agent.pose.throw_released

@@ -24,7 +24,7 @@
 ## THE LONG GUNS (2026-11-22, `FAMILY_DRAWS`): a weapon held as the shotgun draws on its own timeline, out of the coat's right flap with the left hand, to the hip
 ## or on to the shoulder (`ActorPose.shot_stance`). Kneeling, the same draw over the kneel's legs, all the way to the shoulder (`KneelDraw`).
 ## A SHORT one goes with the Agent low in both hands (2026-12-25, `_low_of`), on a stealth walk of his own (`GAIT_PASSAGES` "sneak"), a long one at his hip in a fight.
-## Not yet on that figure (2026-11-08): prone, a throw from the kneel (a Tripo actor stands through it; the throw still releases on the sprite's clock), the clip
+## Not yet on that figure (2026-11-08): prone, the clip
 ## transitions (a snap, D47's default) and the corrective coat keys (`ACTOR` D103, only on the base).
 class_name ActorMesh3D
 extends Node3D
@@ -246,6 +246,8 @@ var drum_turns_per_s: float = 4.0
 var _attach_node: Node3D = null      ## its model, a child of the holder beside the weapon's
 var _throw: ActorAimPoseRef = null   ## the throw's path layer (null: the figure has no throw timeline)
 var _throw_seq: AimSequenceRef = null
+var _throw_sets: Dictionary = {}     ## posture kind ("standing", "crouch": `KneelDraw.throw_of`) -> [its layer, its timeline]; the two above are the one in use
+var _throw_kind: String = "standing"
 var _throw_w: float = 0.0            ## where along the throw's timeline the body is, 0..1
 var _throw_phase: String = ""        ## "", "raise", "cancel", "release", "recover"
 var _throw_grenade: Node3D = null    ## the grenade in the right hand (a BoneAttachment3D) and its placement holder
@@ -1262,6 +1264,12 @@ func _build_throw_layer() -> void:
 	if _throw == null:
 		return
 	_throw_seq = seq
+	_throw_sets = {"standing": [_throw, seq]}
+	if _lib.has_animation(CROUCH_CLIP):   ## `_crouch` itself is read after the arms are built
+		var low: AimSequenceRef = KneelDrawRef.throw_of(seq, _figure, AimSequenceRef.THROW_OVERHAND, _skeleton, _lib)
+		var layer: ActorAimPoseRef = _path_layer(_stops_of(low, AimSequenceRef.THROW_OVERHAND), AimSequenceRef.THROW_OVERHAND + "/kneeling", _throw) if low != null else null
+		if layer != null:
+			_throw_sets["crouch"] = [layer, low]
 	var hand: int = TripoFigureRef.find_bone(_skeleton, seq.gun_bone())
 	var model: String = TripoFigureRef.prop_model(seq.prop)
 	var scene := load(model) as PackedScene
@@ -1292,6 +1300,13 @@ func _update_throw(state: Dictionary) -> void:
 	var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
 	var released: float = _throw_seq.marker_weight("release", 0.56)
 	var seq: String = String(state["throw"])
+	var kind: String = _posture_kind(state) if _throw_sets.has(_posture_kind(state)) else "standing"
+	if kind != _throw_kind and _throw_w <= 0.0:
+		_throw.weight = 0.0
+		_throw.active = false
+		_throw_kind = kind
+		_throw = _throw_sets[kind][0]
+		_throw_seq = _throw_sets[kind][1]
 	if seq == ActorPose.THROW_RAISE:
 		_throw_phase = "cancel" if bool(state["throw_reversed"]) else "raise"
 	elif seq == ActorPose.THROW_RELEASE:
@@ -1301,9 +1316,9 @@ func _update_throw(state: Dictionary) -> void:
 		_throw_phase = "recover"
 	elif _throw_phase != "recover":
 		_throw_phase = "cancel" if _throw_w > 0.0 else ""
-	match _throw_phase:
+	match "cancel" if _throw_phase == "raise" and kind != _throw_kind else _throw_phase:   ## another posture asked for with the arm up: down first, as a gun goes away first
 		"raise":
-			if _aim_t <= 0.0:   ## the pistol is away first
+			if _aim_t <= 0.0 and (_crouch_t < 0.0 if kind == "standing" else _crouch_t >= float(_crouch["len"])):   ## the pistol is away first, and he is down on his knee, or up
 				_throw_w = move_toward(_throw_w, cocked, pace * dt)
 		"cancel":
 			_throw_w = move_toward(_throw_w, 0.0, pace * dt)
@@ -1337,8 +1352,8 @@ func _update_throw(state: Dictionary) -> void:
 		if _throw_grenade.visible and _throw_grenade_holder.is_inside_tree():
 			_throw_last_hand = _throw_grenade_holder.global_position
 	for key: String in _throw_morphs:
-		if _throw_w <= 0.0 and _coat_keys.has(key):
-			continue   ## outside the throw a shared key (IdleFix) is `_update_run_coat`'s
+		if (_throw_w <= 0.0 or _throw_kind == "crouch") and _coat_keys.has(key):
+			continue   ## outside the throw, and all along on the knee, a shared key (IdleFix) is `_update_run_coat`'s
 		_set_coat_shape(int(_throw_morphs[key]), float((here.get("morphs", {}) as Dictionary).get(key, 0.0)))
 
 
@@ -2078,7 +2093,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var crouched: bool = not walking and not _crouch.is_empty() and String(state["posture"]) == "crouch"
 	## The gun goes back into the coat BEFORE the kneel or the rise (Director, 2026-11-17): while the other posture's aim is still up, the body waits
 	## (`_update_aim` lowers it the moment the posture changes, then the new posture's own aim takes over, raised again if the aim is still held).
-	var gun_first: bool = _aim_t > 0.0 and not _aim_kind.ends_with(":" + _posture_kind(state))
+	var gun_first: bool = (_aim_t > 0.0 and not _aim_kind.ends_with(":" + _posture_kind(state))) or (_throw_w > 0.0 and _throw_sets.has(_posture_kind(state)) and _throw_kind != _posture_kind(state))
 	if gun_first and (crouched or (_crouch_t >= 0.0 and not walking)):
 		pass   ## the kneel (or the rise) holds where it is
 	elif crouched:

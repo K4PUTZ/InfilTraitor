@@ -329,12 +329,12 @@ func head_offset_px() -> Vector2:
 	return Vector2.ZERO
 
 
-## A one-shot the player triggered, which outranks the walk and the idle pose while it plays. Standing only.
+## A one-shot the player triggered, which outranks the walk and the idle pose while it plays. Standing or kneeling.
 func play_throw(sequence: String, seconds: float, hold: bool = false, reversed_playback: bool = false) -> bool:
 	if sequence != THROW_RAISE and sequence != THROW_RELEASE:
 		return false
-	if _posture != "standing":
-		_warn_once("throw:" + _posture, "[ActorPose] no '%s' throw in the live rig (standing only, as the bake was)" % _posture)
+	if _posture == "prone":
+		_warn_once("throw:" + _posture, "[ActorPose] no '%s' throw in the live rig" % _posture)
 		return false
 	_throw_seq = sequence
 	_throw_seconds = maxf(seconds, 0.001)

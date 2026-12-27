@@ -18,6 +18,10 @@ const LEAN: float = 12.0           ## degrees his trunk goes forward over the gu
 const LEAN_STEP: float = 3.0       ## less of it, that many at a time, for a gun his left hand does not reach like that
 const KEPT: float = 0.85           ## how much of the way round a frame hands to the one before it
 
+const THROW_UP: float = 25.0       ## degrees his trunk stays higher at the end of a throw than standing
+const PALM: float = 0.06           ## the hand, past its wrist
+const ON_THE_LEG: float = 0.01     ## how far a forearm at rest on a leg is into it
+
 var _own: RefCounted = null
 static var _made: Dictionary = {}  ## "<figure>/<timeline>" -> its draw from the knee, null when it has none
 
@@ -31,19 +35,92 @@ static func of(own: RefCounted, figure: String, name: String, skeleton: Skeleton
 	return _made[key]
 
 
+## The throw from the knee of the standing one `own`: the same, on the kneel's legs, and back to the kneel's own pose at the end (its first is the clip's, as every raise).
+static func throw_of(own: RefCounted, figure: String, name: String, skeleton: Skeleton3D, lib: AnimationLibrary) -> RefCounted:
+	var key: String = "%s/%s" % [figure, name]
+	if not _made.has(key):
+		var throw := new()
+		_made[key] = throw if throw._make_throw(own, name, skeleton, lib) else null
+	return _made[key]
+
+
+func _make_throw(own: RefCounted, name: String, skeleton: Skeleton3D, lib: AnimationLibrary) -> bool:
+	if not lib.has_animation(KNEEL):
+		push_error("[KneelDraw] '%s': no '%s' in the game set (tripo_game_clips.gd)" % [name, KNEEL])
+		return false
+	_take(own)
+	var kneel: Animation = lib.get_animation(KNEEL)
+	var legs: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, kneel.length)
+	var seat: Vector3 = _hips(kneel, kneel.length, skeleton)
+	var keys: Array = [[0.0, legs, false]]   ## [weight, its rotations on the knee, passing]
+	for stop: Dictionary in own.stops:
+		var rots: Dictionary = legs
+		if float(stop["weight"]) < 1.0:
+			var pose: Animation = lib.get_animation("pose_" + String(stop["id"]))
+			if pose == null:
+				push_error("[KneelDraw] '%s': the game set has no '%s'" % [name, stop["id"]])
+				return false
+			rots = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("idle"), IDLE_T)
+			rots.merge(TripoPoseKitRef.bone_rotations(skeleton, pose, 0.0), true)
+			rots = _on_the_knee(skeleton, rots, legs, 0.0)
+			if float(stop["weight"]) > own.marker_weight("release", 1.0) + 1e-4:   ## his knee is where his chest comes down to, standing
+				for spine: String in TRUNK:
+					TripoPoseKitRef.turn_bone(skeleton, rots, TripoPoseKitRef.find_bone(skeleton, spine), Basis(Vector3.RIGHT, deg_to_rad(-THROW_UP / TRUNK.size())))
+		keys.append([float(stop["weight"]), rots, bool(stop["passing"])])
+	## A key a frame, each arm round his legs: standing, they swing where his raised knee is now.
+	var limbs: Array = LEG_CAPSULES.map(func(row: Array) -> Array: return [_joint(skeleton, row[0], legs, seat), _joint(skeleton, row[1], legs, seat), row[2]])
+	for frame in range(first + 1, last + 1):
+		var weight: float = float(frame - first) / float(last - first)
+		var row: Array = _key_at(keys, weight)
+		var posed: Dictionary = (row[1] if not row.is_empty() else _between(keys, weight)).duplicate()
+		if frame < last:
+			for side: String in ["Left", "Right"]:
+				_arm_round(skeleton, posed, side, limbs, seat)
+		stops.append({"id": "%s_kneel_f%02d" % [name, frame], "weight": weight, "passing": row.is_empty() or bool(row[2]), "pose": _written(skeleton, posed, seat)})
+	return true
+
+
+## Takes the forearm and the hand of `side` out of his legs, but for what they rest on them (ON_THE_LEG).
+static func _arm_round(skeleton: Skeleton3D, rots: Dictionary, side: String, limbs: Array, seat: Vector3) -> void:
+	var hand: int = TripoPoseKitRef.find_bone(skeleton, side + "Hand")
+	var elbow: int = TripoPoseKitRef.find_bone(skeleton, side + "ForeArm")
+	var sunk: Vector3 = seat - skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "Hips")).origin
+	for _i in range(12):
+		var at: Transform3D = TripoPoseKitRef.bone_global(skeleton, hand, rots, {})
+		var from: Vector3 = TripoPoseKitRef.bone_global(skeleton, elbow, rots, {}).origin
+		var push := Vector3.ZERO
+		for limb: Array in limbs:
+			var near: PackedVector3Array = Geometry3D.get_closest_points_between_segments(from + sunk, at.origin + (at.origin - from).normalized() * PALM + sunk, limb[0], limb[1])
+			var away: Vector3 = near[0] - near[1]
+			var deep: float = float(limb[2]) - ON_THE_LEG - away.length()
+			if deep > push.length():
+				push = (Vector3(away.x, maxf(away.y, 0.0), away.z).normalized() if away.y > -away.length() * 0.9 and away.length() > 1e-4 else Vector3.UP) * deep
+		if push.length() < 5e-4:
+			return
+		var moved: Dictionary = rots.duplicate()
+		if not TripoPoseKitRef.reach(skeleton, hand, moved, Transform3D(at.basis, at.origin + push * 1.5)):
+			return
+		rots.merge(moved, true)
+
+
+## Its length, its markers and what it holds are `own`'s.
+func _take(own: RefCounted) -> void:
+	_own = own
+	fps = own.fps
+	first = own.first
+	last = own.last
+	markers = own.markers.duplicate()
+	prop = own.prop
+
+
 func _make(own: RefCounted, figure: String, name: String, skeleton: Skeleton3D, lib: AnimationLibrary) -> bool:
 	if not own.markers.has("hip"):
 		return false
 	if not lib.has_animation(KNEEL):
 		push_error("[KneelDraw] '%s': no '%s' in the game set (tripo_game_clips.gd)" % [name, KNEEL])
 		return false
-	_own = own
-	fps = own.fps
-	first = own.first
-	last = own.last
-	markers = own.markers.duplicate()
+	_take(own)
 	markers.erase("hip")   ## nothing stops there on the way to the shoulder: kneeling he has the aimed shot alone
-	prop = own.prop
 	var kneel: Animation = lib.get_animation(KNEEL)
 	var legs: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, kneel.length)
 	var seat: Vector3 = _hips(kneel, kneel.length, skeleton)

@@ -89,7 +89,10 @@ func _test_refusals() -> void:
 	s.set_grip("_aimed")
 	_check(s.grip == "_aimed", "the aimed grip is taken")
 	s.set_posture_name("crouch")
-	_check(not s.play_throw(ActorPoseRef.THROW_RAISE, 0.2, true), "no crouched throw (standing only, as the bake was)")
+	_check(s.play_throw(ActorPoseRef.THROW_RAISE, 0.2, true), "a throw is raised kneeling (2026-12-26)")
+	s.stop_throw()
+	s.set_posture_name("prone")
+	_check(not s.play_throw(ActorPoseRef.THROW_RAISE, 0.2, true), "no throw lying down")
 	s.free()
 
 

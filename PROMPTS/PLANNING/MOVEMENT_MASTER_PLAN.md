@@ -2,7 +2,7 @@
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
 > ⏭️ **2026-12-26 (night) — THE 24 LONG GUNS KNEELING: draw, aim, shot and holster, on both Agents, in the coat and in black, in the game.** Each is the gun's own standing draw over the
-> kneel's legs (`KneelDraw`, §11.6 step 4), so no gun needs a timeline for it. Next: the grenade from the knee, and which cover is on each side (§11.10). Record:
+> kneel's legs (`KneelDraw`, §11.6 step 4), so no gun needs a timeline for it. The grenade is thrown from the knee too, provisional until his reference (step 7). Next: which cover is on each side (§11.10). Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-26_LONG_GUNS_KNEELING.md`.
 
 > ⏭️ **2026-12-26 (evening) — the milestone EVALUATED at the Director's request: the basic moves are closed, COVER (B3-B6) is next, and all that is left is §11.10.** His two rulings on it: the
@@ -1416,7 +1416,10 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    `AttachmentDef` widens the model across its bore, its length and muzzle unchanged).
 
 6. **The cover bodies B3-B6,** then the pistol's lean-out on each, then the other families on them.
-7. **The throws left:** from the kneel; the bowl (standing).
+7. **The throws left:** the bowl (standing). **From the kneel: in the game 2026-12-26, PROVISIONAL** (both figures, coat and black). It is the standing overhand over the kneel's legs
+   (`KneelDraw.throw_of`): the same timeline and release, his trunk 25° higher at the end, each forearm round the raised leg, back to the kneel's own pose. The Director, the same day: *"O
+   movimento é ligeiramente diferente. Vou ver se encontro alguma referencia."* The gesture is remade on his reference. If the posture changes while he aims, the arm comes down first, then
+   he kneels or rises, then it goes up again. Left: after that change the arc and the range drawn stay the old posture's until the aim moves. Takes `grenade_throw_crouch`, `grenade_aim_then_kneel`.
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
 9. **H8, the paired takedowns** (credits; §4.1's ranking).
 10. **Moving with a weapon in the hands (B7): BUILT 2026-12-25, the short weapons and, in a fight, the long guns.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
@@ -1647,7 +1650,7 @@ cover in one take (§2).
 
 **C. The kneel's holes, which half cover needs filled.**
 - *Long guns (step 4).* ✅ Built the same day (§11.6 step 4).
-- *The grenade (step 7).* Kneeling, it leaves from in front of his hat and no arm moves. Filmed: `posture crouch`, `aim 29,9`, `throw 0 29,9`.
+- *The grenade (step 7).* Built the same day, provisional: the gesture waits for the Director's reference.
 - *A crouched move (§4.1, P1).* There is none: he stands up, walks and kneels again, so he shows above a low object on the way. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a
   cell for it and nothing reads it.
 
@@ -1667,7 +1670,7 @@ cover in one take (§2).
 
 The guards' turns on their rounds, their aim's turn and the sling are `ENEMIES_MASTER_PLAN`'s. Prone stays suspended (§11.1).
 
-**Order proposed by Claude, not ruled:** (1) C's long guns (done) and grenade, and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
+**Order proposed by Claude, not ruled:** (1) C's long guns (done) and grenade (provisional), and B's first question: none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
 (4) the other families on the four, the run between covers, the throw from cover; (5) D.
 
 **To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?

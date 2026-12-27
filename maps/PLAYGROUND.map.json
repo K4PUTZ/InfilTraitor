@@ -1670,6 +1670,43 @@
           "note": "The agent draws the pistol (the arms come up, the gun appears in the fist), holds, and puts it away; once per camera view S, E, N, W. Needs the Tripo agent (the default)."
         },
         {
+          "id": "grenade_throw_crouch",
+          "profile": "engine",
+          "rail": "agent_throw_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.0",
+            "aim 29,11",
+            "wait 1.0",
+            "throw 0 29,9",
+            "wait 2.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 330,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: kneeling, the grenade raised, thrown and the arm back on his knee (KneelDraw.throw_of); run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "grenade_aim_then_kneel",
+          "profile": "engine",
+          "rail": "agent_throw_rail",
+          "steps": [
+            "dress black",
+            "aim 29,9",
+            "wait 1.0",
+            "posture crouch",
+            "wait 2.5",
+            "throw 0 29,9",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 420,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: in black he aims the grenade standing, kneels (the arm down first, the kneel, the arm up again) and throws from the knee; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "grenade_throw",
           "profile": "engine",
           "rail": "agent_throw_rail",

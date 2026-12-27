@@ -89,6 +89,33 @@ func _test_kneeling_draws(figure: String, lib: AnimationLibrary, skeleton: Skele
 	_check(guns >= 24 and clubs >= 7 and wrong.is_empty(), "%s: %d long guns drawn from the knee, coat and black, no club of %d %s" % [figure, guns, clubs, wrong])
 
 
+## The throw from the knee: the same markers, his legs still all along, the hand up at the release and the kneel's own pose at the end.
+func _test_kneeling_throw(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
+	var own: RefCounted = AimSequenceRef.shared(figure, AimSequenceRef.THROW_OVERHAND)
+	var low: RefCounted = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib)
+	_check(low != null and low.markers == own.markers and is_equal_approx(low.raise_seconds(), own.raise_seconds()), "%s: a throw from the knee, as long as the standing one" % figure)
+	if low == null:
+		return
+	var kneel: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("crouch"), lib.get_animation("crouch").length)
+	var hand: int = TripoPoseKitRef.find_bone(skeleton, "RightHand")
+	var head: int = TripoPoseKitRef.find_bone(skeleton, "Head")
+	var legs_off: float = 0.0
+	var end_off: float = 0.0
+	var above: float = -INF
+	for stop: Dictionary in low.stops:
+		var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stop["pose"], 0.0)
+		for name: String in KneelDrawRef.LEGS:
+			var bone: int = TripoPoseKitRef.find_bone(skeleton, name)
+			if kneel.has(bone):
+				legs_off = maxf(legs_off, _qdiff(rots[bone], kneel[bone]))
+		if is_equal_approx(float(stop["weight"]), low.marker_weight("release", 0.0)):
+			above = TripoPoseKitRef.bone_global(skeleton, hand, rots, {}).origin.y - TripoPoseKitRef.bone_global(skeleton, head, rots, {}).origin.y
+		if is_equal_approx(float(stop["weight"]), 1.0):
+			for bone: int in kneel:
+				end_off = maxf(end_off, _qdiff(rots[bone], kneel[bone]))
+	_check(legs_off < 0.0001 and end_off < 0.0001 and above > 0.0, "%s: thrown from the knee his legs stay (%.6f), he ends in the kneel (%.6f), the hand %.3f m over the head's joint at the release" % [figure, legs_off, end_off, above])
+
+
 func _hips_track(anim: Animation) -> int:
 	for t in range(anim.get_track_count()):
 		if anim.track_get_type(t) == Animation.TYPE_POSITION_3D and String(anim.track_get_path(t)).ends_with(TripoFigureRef.HIPS):
@@ -126,6 +153,7 @@ func _test_figure(figure: String) -> void:
 	if lib != null:
 		_test_joins(figure, lib, skeleton)
 		_test_kneeling_draws(figure, lib, skeleton)
+		_test_kneeling_throw(figure, lib, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])
 	if lib == null:

@@ -413,9 +413,9 @@
           "id": "start_rail",
           "keys": [
             {
-              "frame": "detail",
+              "frame": "close",
               "target": "@start",
-              "view": "W",
+              "view": "E",
               "hold": 420
             }
           ]

@@ -206,7 +206,7 @@ func _show_shields() -> void:
 			if cell != origin_cell and get_ap_cost(cell) <= _highlighted_ap:
 				cells.append(cell)
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(_costs[a]) < int(_costs[b]) if _costs[a] != _costs[b] else a < b)
-	_shields.show_on(cells, _zone_color(), cover_reader, world_revision.call())
+	_shields.show_on(cells, origin_cell, _zone_color(), cover_reader, world_revision.call())
 
 
 ## Zone 1 turns orange when only 1 AP remains (already spent 1)

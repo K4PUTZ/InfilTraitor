@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**390 scripts · 114843 lines total** (under `godot/scripts/`)
+**390 scripts · 114842 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -1295,7 +1295,7 @@ extends `Node3D` · 3718 lines
 
 ### `cover_shields3d.gd`
 
-extends `Node3D` · 137 lines
+extends `Node3D` · 136 lines
 
 `godot/scripts/geometry/cover_shields3d.gd`
 
@@ -1315,7 +1315,7 @@ extends `Node3D` · 137 lines
 - `OUTLINE` = `[Vector2(0.0, 0.5), Vector2(0.18, 0.43), Vector2(0.4, 0.38), Vector2(0.4, 0.05), Vector2(0.34, -0.17), Vector2(0.2, -0.36), Vector2(0.0, -0.5)]`
 
 **Public API**
-- `func show_on(cells: Array[Vector2i], color: Color, reader: Callable, revision: int) -> void:`
+- `func show_on(cells: Array[Vector2i], centre: Vector2i, color: Color, reader: Callable, revision: int) -> void:`
 - `func count(kind: int) -> int:`
 - `func busy() -> bool:`
 

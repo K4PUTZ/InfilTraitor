@@ -569,6 +569,22 @@
           "env": {
             "AGENT_START_GU": "6,3"
           }
+        },
+        {
+          "id": "shields",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "wait 4.0"
+          ],
+          "at_key": 0,
+          "after_hold": 0,
+          "length": 250,
+          "seed": 1,
+          "note": "INTERFACE Part 9: the shields breathing by the dither in waves from the Agent",
+          "env": {
+            "AGENT_START_GU": "10,5"
+          }
         }
       ]
     }

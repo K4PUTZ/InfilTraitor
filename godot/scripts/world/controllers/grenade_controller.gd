@@ -1173,6 +1173,11 @@ func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, la
 	_start_detonation_sequence(job, target_gu, anchor, grenade)
 
 
+## The GU chosen for it to land on; his own while none is.
+func chosen_cell() -> Vector2i:
+	return _chosen_gu if _chosen_gu != NO_CELL else room.agent.cell
+
+
 ## T-BUBBLE: Check if currently in targeting mode
 func is_in_targeting_mode() -> bool:
 	return _targeting_mode

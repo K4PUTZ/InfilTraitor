@@ -52,6 +52,7 @@ func _make(throw: RefCounted, draw: RefCounted, held: Dictionary, skeleton: Skel
 	for marker: String in ["release", "follow"]:
 		markers[marker] = _cocked + roundi(throw.markers[marker]) - _own_cocked
 	markers["cocked"] = _cocked
+	markers["changed"] = first + _from
 	var idle: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("idle"), IDLE_T)
 	var keys: Array = []   ## [frame, its pose, passing]
 	for stop: Dictionary in reach:

@@ -30,30 +30,56 @@ func tick(delta: float) -> void:
 		_out_for = 0.0
 		agent.leave_cover()
 		return
-	var target: Vector2i = room._agent_shot_controller.target_cell()
+	var throws: bool = _throws()
+	if pose.is_throwing() and not throws:
+		return   ## the grenade is leaving his hand: he is where he throws it from until it has
+	var target: Vector2i = room._grenade_controller.chosen_cell() if throws else room._agent_shot_controller.target_cell()
 	var marked: bool = target != agent.cell
 	_out_for = stay_out_s if marked and pose.cover_out else maxf(0.0, _out_for - delta)
 	if not marked and pose.cover_out and _out_for > 0.0:
 		return
 	var threat: Vector2i = target if marked else _nearest_seen(agent)
-	var key: Array = [agent.cell, room._world_revision, target, threat]
+	var knee: bool = pose.is_crouched()
+	var key: Array = [agent.cell, room._world_revision, target, threat, knee, throws]
 	if key == _asked:
 		return
 	_asked = key
-	var plan: Dictionary = shot_plan(target) if marked else _wait_at(agent, threat)
+	var plan: Dictionary = throw_plan(target) if throws else (shot_plan(target) if marked else _wait_at(agent, threat))
 	if plan.is_empty():
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], marked, plan["low"], plan["face"]):
+	elif not agent.take_cover(plan["step"], plan["end"], marked and not throws, plan["low"], plan["face"], knee and not plan["low"]):
 		_asked = []
 
 
 ## In black or in a fight, standing still, nothing in his hands that is not held against a wall yet.
 func _may(agent) -> bool:
 	var pose: ActorPose = agent.pose
-	return not agent.is_moving and pose.is_standing() and not pose.wants_the_body() and not pose.is_throwing() \
-		and (room._grenade_controller == null or not room._grenade_controller.is_in_targeting_mode()) \
+	return not agent.is_moving and (pose.is_standing() or pose.is_crouched()) and not pose.wants_the_body() \
+		and (not (pose.is_throwing() or _aims_grenade()) or pose.kneels_at_cover()) \
 		and room._agent_shot_controller.fits_a_wall() \
 		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())
+
+
+func _aims_grenade() -> bool:
+	return room._grenade_controller != null and room._grenade_controller.is_in_targeting_mode()
+
+
+## A grenade (not a launcher's) is aimed from his knee at a cover.
+func _throws() -> bool:
+	return _aims_grenade() and room.agent.pose.kneels_at_cover()
+
+
+## Where he throws a grenade from to `target`: the cover he kneels at, when it is the one before it. From on his feet he leaves the wall for it, as he always has.
+func throw_plan(target: Vector2i) -> Dictionary:
+	var agent = room.agent
+	var pose: ActorPose = agent.pose
+	var cover: Dictionary = room.cover_at(agent.cell)
+	var way := Vector2(target - agent.cell)
+	if room._grenade_controller.launcher_held() or not cover.has(pose.cover_step):
+		return {}
+	if way != Vector2.ZERO and way.normalized().dot(Vector2(pose.cover_step)) < cos(deg_to_rad(OUT_MOST_DEG)) - 0.001:
+		return {}
+	return {"step": pose.cover_step, "end": pose.cover_end, "low": pose.cover_low, "face": pose.cover_face}
 
 
 ## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low", "face"}; {} when none he is at serves.

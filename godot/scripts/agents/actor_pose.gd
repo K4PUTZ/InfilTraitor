@@ -83,6 +83,8 @@ var cover_end: Vector2i = Vector2i.ZERO
 var cover_out: bool = false
 ## The cover is a low one: he is on one knee behind it, and `cover_out` is him risen over it.
 var cover_low: bool = false
+## The cover is a tall one and he is on one knee behind it, by the player's order (`posture` "crouch"): `cover_out` is him leaned out past its end from there.
+var cover_knee: bool = false
 ## How far from the middle of his GU its near face is, in GU (`CoverQuery.face`): he goes up to it.
 var cover_face: float = 0.375
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
@@ -218,6 +220,10 @@ func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 
 func is_crouched() -> bool:
 	return _posture == "crouch"
+
+
+func kneels_at_cover() -> bool:
+	return cover_step != Vector2i.ZERO and (cover_low or cover_knee)
 
 
 func is_standing() -> bool:
@@ -408,6 +414,7 @@ func mesh_state() -> Dictionary:
 		"cover_end": cover_end,
 		"cover_out": cover_out,
 		"cover_low": cover_low,
+		"cover_knee": cover_knee,
 		"cover_face": cover_face,
 		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,

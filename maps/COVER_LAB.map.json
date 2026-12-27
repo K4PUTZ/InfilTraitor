@@ -697,6 +697,119 @@
             "AGENT_START_GU": "12,11"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: his back on the crate itself, whose face is further off than a wall's; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_knee",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.4",
+            "posture crouch",
+            "wait 1.8",
+            "draw pistol",
+            "wait 0.4",
+            "shot_aim 0",
+            "wait 1.6",
+            "trigger",
+            "wait 2.0",
+            "new_turn",
+            "posture standing",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 690,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: ordered to kneel at the wall he does it by its end, leans out from the knee to shoot, goes back, and rises to the wall; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "throw_knee",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.4",
+            "posture crouch",
+            "wait 1.8",
+            "draw pistol",
+            "wait 0.4",
+            "aim 16,4",
+            "wait 2.2",
+            "throw 0 16,4",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 690,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: from the knee at a wall's end, the pistol in his other hand, he throws over it; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "throw_low",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.0",
+            "aim 13,8",
+            "wait 2.2",
+            "throw 0 13,8",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 700,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: from his knee behind the table, his hands empty, he throws over it; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "throw_low_pistol",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.0",
+            "draw pistol",
+            "wait 0.4",
+            "aim 13,8",
+            "wait 2.2",
+            "throw 0 13,8",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 700,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol out; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

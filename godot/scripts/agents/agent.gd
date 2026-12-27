@@ -603,7 +603,7 @@ func turn_to(step: Vector2i) -> void:
 	_turned_at = Engine.get_process_frames()
 
 
-## THE COVER (MOVEMENT §11.10; `AgentCoverController` says when): pressed to the wall that is toward `step`, by its end toward `end`; `out` at that end, to shoot; or, `low`, on one knee behind it, and risen over it to shoot. He faces the wall as far as his
+## THE COVER (MOVEMENT §11.10; `AgentCoverController` says when): pressed to the wall that is toward `step`, by its end toward `end`; `out` at that end, to shoot; or, `low`, on one knee behind it, and risen over it to shoot; or, `knee`, on one knee by the end of a tall one, and leaned out from there. He faces the wall as far as his
 ## orders go, whichever way his back is. A turn asked meanwhile is made as he comes off it.
 const COVER_WAIT_MAX_S: float = 3.0
 var _past_cover: Vector2i = Vector2i.ZERO
@@ -611,7 +611,7 @@ var _turned_at: int = -2   ## the frame his last turn on the spot ended on: the 
 
 
 ## False while he is turning, and until that is drawn: asked again, he goes then.
-func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375) -> bool:
+func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false) -> bool:
 	if _turning or Engine.get_process_frames() - _turned_at < 2:
 		return false
 	if pose.cover_step != step:
@@ -621,6 +621,7 @@ func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, fac
 	pose.cover_end = end
 	pose.cover_out = out
 	pose.cover_low = low
+	pose.cover_knee = knee
 	pose.cover_face = face
 	return true
 
@@ -632,6 +633,7 @@ func leave_cover() -> void:
 	pose.cover_end = Vector2i.ZERO
 	pose.cover_out = false
 	pose.cover_low = false
+	pose.cover_knee = false
 	if _past_cover != Vector2i.ZERO:
 		pose.turned_to(_past_cover)
 	_past_cover = Vector2i.ZERO

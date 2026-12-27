@@ -15,6 +15,8 @@ const KNEES: PackedStringArray = ["LeftLeg", "RightLeg"]   ## read for how far a
 const HIPS: PackedStringArray = ["LeftUpLeg", "RightUpLeg"]
 const ARMS: PackedStringArray = ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHandMiddle1", "RightHandMiddle1"]
 const ARM_CLEAR: float = 0.03   ## the middle of an arm to the wall at the least: at 0.034 the skin of the sleeve, measured, is still 0.010 off it
+const HAND_CLEAR: float = 0.08   ## the same of his knuckles as he throws, his fingers straight ahead of them
+const FIST_CLEAR: float = 0.04   ## and closed on something
 const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
 const SAMPLES: int = 40
 const LEG_SAMPLES: int = 20
@@ -54,6 +56,17 @@ class ShotStub:
 		return fits
 
 
+class GrenadeStub:
+	var aims: bool = false
+	var gu := Vector2i(5, 5)
+	func is_in_targeting_mode() -> bool:
+		return aims
+	func chosen_cell() -> Vector2i:
+		return gu
+	func launcher_held() -> bool:
+		return false
+
+
 class TurnStub:
 	var fight: bool = false
 	func guards_in_combat() -> bool:
@@ -64,7 +77,7 @@ class RoomStub extends Node:
 	var agent = null
 	var _agent_shot_controller = ShotStub.new()
 	var _turn_controller = TurnStub.new()
-	var _grenade_controller = null
+	var _grenade_controller = GrenadeStub.new()
 	var _world_revision: int = 0
 	var _guards: Array = []
 	var cover: Dictionary = {}
@@ -77,6 +90,9 @@ var _posed: Dictionary = {}
 
 
 func _init() -> void:
+	Engine.max_fps = 0   ## nothing is drawn: it need not wait between frames
+	OS.low_processor_usage_mode = false
+	OS.low_processor_usage_mode_sleep_usec = 0
 	_go.call_deferred()
 
 
@@ -118,6 +134,9 @@ func _go() -> void:
 		for end: int in [-1, 1]:
 			await _test_body(fig, agent, figure, end)
 		await _test_arms(fig, agent, figure)
+		await _test_arms(fig, agent, figure, true)
+		await _test_knee(fig, agent, figure)
+		await _test_throw(fig, agent, figure)
 		await _test_low(fig, agent, figure)
 		await _test_legs(fig, agent, figure)
 		Engine.time_scale = 1.0
@@ -247,12 +266,13 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 
 ## Out at a wall's end, whichever of the targets he may shoot from there he aims at, his arms go past the wall and not through it (Director, 2026-12-27: *"os punhos estão entrando ligeiramente
 ## na parede"*).
-func _test_arms(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+func _test_arms(fig: String, agent: Agent, figure: ActorMesh3D, knee: bool = false) -> void:
 	var pose: ActorPose = agent.pose
 	for end: int in [-1, 1]:
 		pose.cover_step = NORTH
 		pose.cover_end = WEST * end
 		pose.cover_out = true
+		pose.cover_knee = knee
 		var to_end := Vector3(pose.cover_end.x, 0.0, pose.cover_end.y)
 		var least: float = INF
 		var whose: String = ""
@@ -276,14 +296,165 @@ func _test_arms(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 						if clear < least:
 							least = clear
 							whose = "%s, the target %.0f degrees aside" % [side, aside]
-		_check(least >= ARM_CLEAR, "%s, out, the end on his %s: his arms are clear of the wall (%.3f, %s)" % [fig, "left" if end > 0 else "right", least, whose])
+		_check(least >= ARM_CLEAR, "%s, out%s, the end on his %s: his arms are clear of the wall (%.3f, %s)" % [fig, " from the knee" if knee else "", "left" if end > 0 else "right", least, whose])
 	pose.shot_aim_dir = Vector2.ZERO
 	pose.cover_step = Vector2i.ZERO
 	pose.cover_end = Vector2i.ZERO
 	pose.cover_out = false
+	pose.cover_knee = false
 	Engine.time_scale = 20.0
 	var began: int = Time.get_ticks_msec()
 	while not figure.cover_settled() and Time.get_ticks_msec() - began < 8000:
+		await process_frame
+
+
+## On one knee by a tall wall's end (Director, 2026-12-27): down from standing, out past the end and back with no jump, his feet where they were, behind the end; hidden while he waits.
+func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	var layer: Stance = figure._cover
+	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
+	var wall: float = pose.cover_face / figure._tripo_units
+	for end: int in [-1, 1]:
+		var who: String = "%s on his knee, the end on his %s" % [fig, "left" if end > 0 else "right"]
+		var to_end := Vector3(WEST.x * end, 0.0, 0.0)
+		pose.cover_step = NORTH
+		pose.cover_end = WEST * end
+		pose.cover_knee = true
+		pose.cover_out = false
+		Engine.time_scale = 20.0
+		var began: int = Time.get_ticks_msec()
+		while (not figure._cover_live or not layer.there()) and Time.get_ticks_msec() - began < 15000:
+			await process_frame
+		_check(layer.there() and layer.goal["kind"] == Stance.LOW, "%s: he gets there" % who)
+		Engine.time_scale = 0.00001
+		for i in range(3):
+			await process_frame
+		var over: Dictionary = Stance.low_place("up", wall_yaw, wall, end)
+		var low: Dictionary = Stance.low_place("low", wall_yaw, wall, end)
+		var round_at: Dictionary = Stance.low_place("round", wall_yaw, wall, end)
+		var knelt: Dictionary = {}
+		for way: Array in [[Stance.place("pressed", 0.0, wall_yaw, end, wall), over], [over, low], [low, round_at], [round_at, low], [low, over]]:
+			pose.cover_out = way[1]["kind"] == "round"
+			for i in range(2):
+				await process_frame
+			var was: Dictionary = {}
+			var worst: float = 0.0
+			var whose: String = ""
+			for i in range(SAMPLES + 1):
+				layer._undone = false
+				layer.from = way[0]
+				layer.to = way[1]
+				layer.goal = way[1]
+				layer.u = float(i) / SAMPLES
+				var now: Dictionary = await _joints(figure)
+				for joint: String in JOINTS:
+					if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
+						worst = (now[joint] as Vector3).distance_to(was[joint])
+						whose = "%s at %.2f" % [joint, layer.u]
+				was = now
+			_check(not was.is_empty() and worst < JUMP, "%s: %s to %s with no jump (%.3f, %s)" % [who, way[0]["kind"], way[1]["kind"], worst, whose])
+			var muzzle: float = ((figure.muzzle_global() - figure.global_position) / figure._tripo_units).dot(to_end)
+			if way[1]["kind"] == "low":
+				knelt = was
+				_check(maxf((was["Head"] as Vector3).dot(to_end), muzzle) < layer.edge, "%s: waiting, his head and his gun are behind the end (%.3f, %.3f of %.3f)" % [who, (was["Head"] as Vector3).dot(to_end), muzzle, layer.edge])
+			elif way[1]["kind"] == "round":
+				var slid: float = 0.0
+				var feet: float = -INF
+				for joint: String in ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase"]:
+					slid = maxf(slid, (was[joint] as Vector3).distance_to(knelt[joint]))
+					feet = maxf(feet, (was[joint] as Vector3).dot(to_end))
+				_check(slid < 0.003 and feet < layer.edge, "%s: out, his feet have not moved and are behind the end (%.4f, %.3f)" % [who, slid, feet])
+				_check(muzzle > layer.edge, "%s: out, the gun is past the end (%.3f of %.3f)" % [who, muzzle, layer.edge])
+		pose.cover_out = false
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_knee = false
+	Engine.time_scale = 20.0
+	var began: int = Time.get_ticks_msec()
+	while not figure.cover_settled() and Time.get_ticks_msec() - began < 8000:
+		await process_frame
+
+
+## From his knee at a cover, low or a wall's end, the pistol in his other hand or away: the throw begins and ends in what he waits in, with no jump on the way and his feet and knee where they were.
+func _test_throw(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	for case: Array in [["behind a table, the pistol out", true, true], ["at a wall's end, the pistol out", false, true], ["behind a table, his hands free", true, false]]:
+		var who: String = "%s throws %s" % [fig, case[0]]
+		agent.set_grip("_aimed" if case[2] else "")
+		pose.cover_step = NORTH
+		pose.cover_low = case[1]
+		pose.cover_knee = not case[1]
+		pose.cover_end = Vector2i.ZERO if case[1] else EAST
+		pose.cover_out = false
+		Engine.time_scale = 10.0
+		for i in range(3):
+			await process_frame
+		var began: int = Time.get_ticks_msec()
+		while not (figure._cover_live and figure._cover.there() and (agent.weapon_at_stance() if case[2] else not agent.weapon_out())) and Time.get_ticks_msec() - began < 8000:
+			await process_frame
+		Engine.time_scale = 0.00001
+		for i in range(3):
+			await process_frame
+		var waits: Dictionary = await _joints(figure)
+		pose.throws_from_cover = true
+		agent.play_throw_raise()
+		Engine.time_scale = 1.0
+		began = Time.get_ticks_msec()
+		while figure._throw_w < 0.05 and Time.get_ticks_msec() - began < 4000:
+			await process_frame
+		Engine.time_scale = 0.00001
+		for i in range(3):
+			await process_frame
+		_check(figure._cover_throws and figure._throw_w > 0.0 and figure._throw_kind.contains("|cover"), "%s: from his knee, the throw over a cover (%s)" % [who, figure._throw_kind])
+		var was: Dictionary = waits
+		var worst: float = 0.0
+		var whose: String = ""
+		var slid: float = 0.0
+		var least: float = INF
+		var deepest: String = ""
+		var n: int = SAMPLES * 10   ## fine enough for an arm that throws: a quick one goes half as far in half the time, a jump does not
+		for i in range(1, n + 1):
+			figure._throw_w = clampf(float(i) / n, 0.001, 0.999)
+			var now: Dictionary = await _joints(figure)
+			for joint: String in JOINTS:
+				var gone: float = (now[joint] as Vector3).distance_to(was[joint])
+				if gone > worst:
+					worst = gone
+					whose = "%s at %.2f" % [joint, figure._throw_w]
+				if joint.ends_with("ToeBase"):
+					slid = maxf(slid, (now[joint] as Vector3).distance_to(waits[joint]))
+			was = now
+			for joint: String in ARMS + PackedStringArray(["Head"]):
+				var clear: float = maxf((now[joint] as Vector3).x - figure._cover.edge, pose.cover_face / figure._tripo_units + (now[joint] as Vector3).z)
+				if joint == "RightHandMiddle1" and figure._throw_w > figure._throw_seq.marker_weight("cocked", 0.32) and figure._throw_w <= figure._throw_seq.marker_weight("follow", 0.8):
+					clear -= HAND_CLEAR - FIST_CLEAR   ## open as it lets go
+				if clear < least:
+					least = clear
+					deepest = "%s at %.2f" % [joint, figure._throw_w]
+			var muzzle: Vector3 = (figure.muzzle_global() - figure.global_position) / figure._tripo_units
+			if case[2] and maxf(muzzle.x - figure._cover.edge, pose.cover_face / figure._tripo_units + muzzle.z) < least:
+				least = maxf(muzzle.x - figure._cover.edge, pose.cover_face / figure._tripo_units + muzzle.z)
+				deepest = "the muzzle at %.2f" % figure._throw_w
+		_check(case[1] or least >= FIST_CLEAR, "%s: nothing of his arms goes into the wall (%.3f, %s)" % [who, least, deepest])
+		var back: float = 0.0
+		for joint: String in JOINTS:
+			back = maxf(back, (was[joint] as Vector3).distance_to(waits[joint]))
+		_check(worst < JUMP and slid < 0.03, "%s: no jump and his feet stay (%.3f, %s; %.3f)" % [who, worst, whose, slid])
+		_check(back < 0.02, "%s: he ends as he waited (%.3f)" % [who, back])
+		pose.throws_from_cover = false
+		agent.play_throw_cancel()
+		Engine.time_scale = 10.0
+		began = Time.get_ticks_msec()
+		while figure._throwing() and Time.get_ticks_msec() - began < 8000:
+			await process_frame
+	agent.set_grip("_aimed")
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_low = false
+	pose.cover_knee = false
+	Engine.time_scale = 20.0
+	var began: int = Time.get_ticks_msec()
+	while not (figure.cover_settled() and agent.weapon_at_stance()) and Time.get_ticks_msec() - began < 8000:
 		await process_frame
 
 
@@ -434,6 +605,12 @@ func _test_rules(agent: Agent) -> void:
 	for i in range(8):
 		rules.tick(0.1)
 	_check(pose.cover_step == NORTH and not pose.cover_out, "and is back at the wall after it")
+	pose.set_posture_name("crouch")
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and pose.cover_knee and not pose.cover_low, "ordered to kneel at a tall wall he kneels at its end")
+	pose.set_posture_name("standing")
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not pose.cover_knee, "ordered up he is pressed to it again")
 	room._agent_shot_controller.target = Vector2i(5, 9)
 	rules.tick(0.1)
 	_check(pose.cover_step == Vector2i.ZERO, "a target on his own side of the wall: he leaves it to shoot")
@@ -457,6 +634,20 @@ func _test_rules(agent: Agent) -> void:
 		rules.tick(0.1)
 	_check(pose.cover_low and pose.cover_out and rules.shot_cell(Vector2i(5, 1)) == Vector2i(5, 4), "a target marked over it: up he goes, and the round leaves from over it")
 	room._agent_shot_controller.target = Vector2i(5, 5)
+	for i in range(8):
+		rules.tick(0.1)
+	room._grenade_controller.aims = true
+	rules.tick(0.1)
+	var waits: bool = pose.cover_low and not pose.cover_out
+	room._grenade_controller.gu = Vector2i(5, 1)
+	rules.tick(0.1)
+	_check(waits and pose.cover_step == NORTH and pose.cover_low and not pose.cover_out, "a grenade aimed over it: he throws it from his knee")
+	room._grenade_controller.gu = Vector2i(5, 9)
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "aimed the other way: he leaves it to throw")
+	room._grenade_controller.aims = false
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and pose.cover_low, "and goes back to it when the grenade is put away")
 	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": [], "face": 0.375}, NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}}
 	guard.visible = false
 	room._world_revision += 1

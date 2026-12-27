@@ -1310,7 +1310,10 @@ func _throw_set(key: String) -> Array:
 		if stops.is_empty():
 			return []
 		var there: Dictionary = _sequence.at(_aim_target)
-		held = {"pose": stops[0][1], "bone": there["bone"], "gun": there["gun"], "pistol": _aim_family == "pistol"}
+		var pose: Animation = stops[0][1]
+		if _cover_throws:   ## at a cover it waits by his face: it leaves from there and comes back there
+			pose = _pose_at_cover(pose)
+		held = {"pose": pose, "bone": there["bone"], "gun": there["gun"], "pistol": _aim_family == "pistol"}
 	var whole: AimSequenceRef = GrenadeDrawRef.made(own, draw["seq"], held, _skeleton, _lib)
 	var layer: ActorAimPoseRef = _path_layer(_stops_of(whole, key), "%s|%s" % [AimSequenceRef.THROW_OVERHAND, key], (_throw_sets["standing"] as Array)[0]) if whole != null else null
 	if layer != null:
@@ -1318,10 +1321,27 @@ func _throw_set(key: String) -> Array:
 	return _throw_sets[key]
 
 
-## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one>".
+## What he is on his knee at a cover with the weapon he aims in `aimed`, as a pose the throw's path can start from and end in.
+func _pose_at_cover(aimed: Animation) -> Animation:
+	var live: Dictionary = {}
+	for bone in range(_skeleton.get_bone_count()):
+		live[bone] = _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+	live.merge(_cover.idle, true)
+	live.merge(TripoPoseKitRef.bone_rotations(_skeleton, aimed, 0.0), true)
+	var drawn: float = _cover.drawn
+	var armed: float = _cover.armed
+	_cover.drawn = 1.0
+	_cover.armed = 1.0
+	var body: Dictionary = _cover.on_the_knee(_skeleton, live)
+	_cover.drawn = drawn
+	_cover.armed = armed
+	return KneelDrawRef._written(_skeleton, body["rots"], _skeleton.get_bone_rest(TripoPoseKitRef.find_bone(_skeleton, "Hips")).origin + (body["at"] as Vector3))
+
+
+## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one; and with a weapon there, which end of it he waits by>".
 func _throw_key(state: Dictionary) -> String:
 	return "%s|%s|%s|%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else "",
-		"cover" if _source.throws_from_cover and _source.is_crouched() else ""]
+		("cover%d" % int(_cover.to["end"]) if _cover_throws and _keeps_weapon() else "cover") if _source.throws_from_cover and _posture_kind(state) == "crouch" else ""]
 
 
 ## A weapon he has out stays out while he throws, in his other hand (Director, 2026-12-26): a gun, not a club nor a launcher, whose own grenades these are not. Whoever wants it away first
@@ -1347,7 +1367,9 @@ func _update_throw(state: Dictionary) -> void:
 	var keeps: bool = _keeps_weapon()
 	if String(state["throw"]) != "" and (not keeps or _weapon_up() or _throw_w > 0.0):
 		kind = _throw_key(state)
-	if kind != _throw_kind and _throw_w <= 0.0 and not _throw_set(kind).is_empty():
+	if _throw_w > 0.0 and _cover_throws and state["cover"] == Vector2i.ZERO:
+		kind = ""   ## what he aims at now is not over this cover: the arm down, and he gets up for it
+	if kind != "" and kind != _throw_kind and _throw_w <= 0.0 and not _throw_set(kind).is_empty():
 		_throw.weight = 0.0
 		_throw.active = false
 		_throw_kind = kind
@@ -1368,7 +1390,7 @@ func _update_throw(state: Dictionary) -> void:
 		_throw_phase = "cancel" if _throw_w > 0.0 else ""
 	match "cancel" if _throw_phase == "raise" and kind != _throw_kind else _throw_phase:   ## another posture asked for with the arm up: down first, as a gun goes away first
 		"raise":
-			if (_weapon_up() if keeps else _aim_t <= 0.0) and (_crouch_t < 0.0 if _posture_kind(state) == "standing" else _crouch_t >= float(_crouch["len"])):   ## the weapon is away first, or up, and he is down on his knee, or up
+			if (_weapon_up() if keeps else _aim_t <= 0.0) and (not _cover_live or _cover_throws) and (_crouch_t < 0.0 if _posture_kind(state) == "standing" else _crouch_t >= float(_crouch["len"])):   ## the weapon is away first, or up, and he is down on his knee, or up
 				_throw_w = move_toward(_throw_w, cocked, pace * dt)
 		"cancel":
 			_throw_w = move_toward(_throw_w, 0.0, pace * dt)
@@ -1831,7 +1853,7 @@ func weapon_at_stance() -> bool:
 ## A weapon he has a draw for has been asked of him: it is out, on its way, or has yet to begin (a turn on the spot or a throw's arm is over first).
 func _asked_to_draw() -> bool:
 	return _armed and _source.grip == "_aimed" and not _source.stow_weapon and (_source.is_standing() or _source.is_crouched()) \
-		and not _aim_set(_set_key_for(_row_asked(), _source.weapon, "crouch" if _source.is_crouched() else "standing")).is_empty()
+		and not _aim_set(_set_key_for(_row_asked(), _source.weapon, "crouch" if _source.is_crouched() and _source.cover_step == Vector2i.ZERO and not _cover_live else "standing")).is_empty()
 
 
 ## The row of the weapon he is asked to hold; with none named (`ActorPose.weapon_id`), the grip's default: its family's reference row, `pistol` / `shotgun`.
@@ -1967,6 +1989,9 @@ func _sync() -> void:
 		_stand_y = move_toward(_stand_y, target, dt * (FALL_GU_S if target < _stand_y else CLIMB_GU_S))
 	position.y += _stand_y
 	var state: Dictionary = _source.mesh_state()
+	if String(state["posture"]) == "crouch" and (state["cover"] != Vector2i.ZERO or _cover_live):
+		state["posture"] = "standing"   ## there his knee is the cover's (`ActorCoverStance3D`), and what he holds is as he holds it on his feet
+	var body: Dictionary = _throw_at_cover(state)
 	if _dress != String(state["dress"]):
 		_dress = String(state["dress"])
 		TripoFigureRef.wear(_body, _figure, _dress)
@@ -1997,9 +2022,9 @@ func _sync() -> void:
 	var body_yaw: float = _shown_yaw
 	if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
 		_build_arms()
-	_show_tripo(float(state["walk"]) >= 0.0, ground, state)
+	_show_tripo(float(state["walk"]) >= 0.0, ground, body)
 	_update_aim(state)
-	_update_throw(state)
+	_update_throw(body)
 	_update_cover(state)
 	_update_stance_turn(state, aim_dir if on_feet else Vector2.ZERO)
 	_update_carry(float(state["walk"]) >= 0.0)
@@ -2035,13 +2060,31 @@ func _sync() -> void:
 		_head.active = not is_zero_approx(_head_yaw - trunk)
 
 
+## A grenade in his hand while he is on his knee behind a cover: he throws it from there (Director, 2026-12-26: *"Esse arremeso é pra quando estamos atrás do cover"*), so under the throw his body
+## is the kneel's own clip, down, and the cover says only where. The state the clip and the throw go by: `state` itself at any other moment.
+func _throw_at_cover(state: Dictionary) -> Dictionary:
+	var asked: bool = String(state["throw"]) != "" and state["cover"] != Vector2i.ZERO and (bool(state["cover_low"]) or bool(state["cover_knee"]))
+	var ready_: bool = _cover_live and _cover.there() and _cover.goal["kind"] == ActorCoverStanceRef.LOW
+	var was: bool = _cover_throws
+	_cover_throws = ready_ and (_throw_w > 0.0 or (asked and String(state["turn_clip"]) == ""))
+	if not _cover_throws:
+		if was:
+			_crouch_t = -1.0
+			_idle_t = IDLE_REFERENCE_FRAME / 24.0
+		return state
+	_crouch_t = float(_crouch["len"])
+	var body: Dictionary = state.duplicate()
+	body["posture"] = "crouch"
+	return body
+
+
 ## He turns on his feet: the turn in progress under what he holds up, and his trunk to `aim_dir`, past the way he faces or is about to (`ActorTurnStance3D`).
 func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 	if _stance_turn == null:
 		return
 	var turning: bool = String(state["turn_clip"]) != ""
 	var want: float = 0.0
-	if _cover_live and aim_dir != Vector2.ZERO and not (_cover.there() and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP]):
+	if _cover_live and aim_dir != Vector2.ZERO and not _cover_throws and not (_cover.there() and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND]):
 		_facing_aim = false   ## on his way to the end of the wall, or up
 	elif aim_dir != Vector2.ZERO:
 		want = wrapf(yaw_for_direction(aim_dir) - yaw_for_direction(Vector2(state["turn_step"] if turning else state["step"])), -PI, PI)
@@ -2064,7 +2107,11 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 func _update_cover(state: Dictionary) -> void:
 	var step: Vector2i = state["cover"]
 	var long_gun: bool = _aim_kind != "" and _aim_t > 0.0 and _low_t < 1.0 and _aim_family != "pistol"
-	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and _crouch_t < 0.0 and float(state["walk"]) < 0.0 and not long_gun and not _throwing()
+	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws) and float(state["walk"]) < 0.0 and not long_gun
+	if _throwing() and not _cover_throws:
+		asked = false
+	if _cover_throws and _throw_w > 0.0 and not asked:
+		return   ## his arm comes down first
 	if not _cover_live:
 		if not asked:
 			_clear_yaw = _shown_yaw
@@ -2081,6 +2128,8 @@ func _update_cover(state: Dictionary) -> void:
 	var side: int = 0 if end == Vector2i.ZERO else (1 if end == Vector2i(step.y, -step.x) else -1)
 	if not asked:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
+	elif bool(state["cover_knee"]):
+		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.ROUND if bool(state["cover_out"]) and side != 0 and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall, side)
 	elif bool(state["cover_low"]):
 		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.UP if bool(state["cover_out"]) and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall)
 	elif bool(state["cover_out"]) and side != 0 and not arms_busy():
@@ -2089,6 +2138,23 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
+	_cover.thrown = 0.0
+	_cover.held_tip = Vector3.INF
+	_cover.throwing = 0.0
+	if _cover_throws and _throw_w > 0.0:
+		var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
+		var follow: float = _throw_seq.marker_weight("follow", 0.8)
+		_cover.thrown = smoothstep(cocked * 0.8, cocked, _throw_w) * (1.0 - smoothstep(follow, lerpf(follow, 1.0, 0.6), _throw_w)) if bool(state["cover_knee"]) else 0.0
+		var weapon: Dictionary = _throw_seq.at(_throw.eased_weight(_throw_w)).get("weapon", {})
+		var tip: Vector3 = _held_muzzle() if bool(state["cover_knee"]) and String(weapon.get("bone", "")) == "LeftHand" else Vector3.INF
+		if tip != Vector3.INF:
+			_cover.held_tip = (weapon["gun"] as Transform3D) * tip
+		## With a gun its path starts and ends in what he is in; without, he goes over to it and back
+		_cover.throwing = float(_throw_w > _throw_seq.marker_weight("changed", 0.0)) if _throw_kind.get_slice("|", 2) != "" else smoothstep(0.0, 0.12, _throw_w) * (1.0 - smoothstep(0.88, 1.0, _throw_w))
+	var on_knee: bool = _cover.to["kind"] in [ActorCoverStanceRef.LOW, ActorCoverStanceRef.ROUND]
+	_cover.hips_aim = 0.0 if on_knee else COVER_HIPS_AIM   ## on his knee he turns from the waist
+	if _stance_turn != null:
+		_stance_turn.hips_aim = _cover.hips_aim
 	_cover.aims = _aim_yaw
 	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
 	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
@@ -2101,9 +2167,13 @@ func _update_cover(state: Dictionary) -> void:
 		_clear_yaw = _shown_yaw
 
 
+var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw_at_cover`)
+
+
 ## What stands narrow in the middle of the next GU he goes up to only so far (from the middle of his own): his body stays in his GU.
 const COVER_WALL_MOST_GU: float = 0.625
 const COVER_LOW_MOST_GU: float = 0.8
+const COVER_HIPS_AIM: float = 0.4   ## `ActorTurnStance3D.hips_aim` on his feet
 const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall
 
 
@@ -2127,8 +2197,8 @@ func _build_cover() -> void:
 ## Whether he is where a cover asks him to be, or off it when none does.
 func cover_settled() -> bool:
 	if not _cover_live:
-		return _source.cover_step == Vector2i.ZERO or not _source.is_standing()
-	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
+		return _source.cover_step == Vector2i.ZERO or not (_source.is_standing() or _source.is_crouched())
+	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,

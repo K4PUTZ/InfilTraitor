@@ -2076,16 +2076,17 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.to = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, _clear_yaw)
 		_cover.u = 1.0
 	var wall_yaw: float = yaw_for_direction(Vector2(step))
+	var wall: float = minf(float(state["cover_face"]), COVER_LOW_MOST_GU if bool(state["cover_low"]) else COVER_WALL_MOST_GU) / _tripo_units
 	var end: Vector2i = state["cover_end"]
 	var side: int = 0 if end == Vector2i.ZERO else (1 if end == Vector2i(step.y, -step.x) else -1)
 	if not asked:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
 	elif bool(state["cover_low"]):
-		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.UP if bool(state["cover_out"]) and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw)
+		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.UP if bool(state["cover_out"]) and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall)
 	elif bool(state["cover_out"]) and side != 0 and not arms_busy():
-		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side)
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side, wall)
 	else:
-		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side)
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
 	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
@@ -2093,10 +2094,15 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
 	_cover_live = not _cover.over()
 	_cover.active = _cover_live
+	var under: Vector3 = to_local(_skeleton.global_transform * _cover.under) if _cover_live else Vector3.ZERO
+	_contact_shadow.position = Vector3(under.x, 0.0, under.z)
 	if not _cover_live:
 		_clear_yaw = _shown_yaw
 
 
+## What stands narrow in the middle of the next GU he goes up to only so far (from the middle of his own): his body stays in his GU.
+const COVER_WALL_MOST_GU: float = 0.625
+const COVER_LOW_MOST_GU: float = 0.8
 const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall
 
 
@@ -2111,7 +2117,6 @@ func _build_cover() -> void:
 		_cover.idle_at = (at as Vector3) - _skeleton.get_bone_rest(TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)).origin
 	_cover.kneel = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, CROUCH_CLIP])
 	_cover.kneel_s = float(_crouch["len"])
-	_cover.wall = WALL_FACE_GU / _tripo_units
 	_cover.edge = 0.5 / _tripo_units
 	_add_arm_layer(_cover)
 	if _stance_turn != null:
@@ -2735,7 +2740,8 @@ func set_status_tint(color: Color, pulse: float) -> void:
 func _build_contact_shadow(actor: Node) -> void:
 	if actor == null:
 		return
-	add_child(contact_shadow_node())
+	_contact_shadow = contact_shadow_node()
+	add_child(_contact_shadow)
 	if actor.has_method("set_board3d"):
 		actor.call("set_board3d", _board)
 
@@ -2755,6 +2761,7 @@ static func contact_shadow_node() -> MeshInstance3D:
 	return node
 
 
+var _contact_shadow: MeshInstance3D = null
 static var _shadow_mesh: ArrayMesh = null           ## the one disc every contact shadow draws, and its material
 static var _shadow_material: ShaderMaterial = null
 

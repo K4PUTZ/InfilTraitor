@@ -43,7 +43,7 @@ func tick(delta: float) -> void:
 	var plan: Dictionary = shot_plan(target) if marked else _wait_at(agent, threat)
 	if plan.is_empty():
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], marked, plan["low"]):
+	elif not agent.take_cover(plan["step"], plan["end"], marked, plan["low"], plan["face"]):
 		_asked = []
 
 
@@ -56,7 +56,7 @@ func _may(agent) -> bool:
 		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())
 
 
-## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low"}; {} when none he is at serves.
+## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low", "face"}; {} when none he is at serves.
 func shot_plan(target: Vector2i) -> Dictionary:
 	var agent = room.agent
 	if not _may(agent):
@@ -83,10 +83,11 @@ func shot_cell(target: Vector2i) -> Vector2i:
 	return past if past != target else room.agent.cell
 
 
-## `CoverQuery.toward`'s answer and whether that cover is a low one, over which he goes at no end.
+## `CoverQuery.toward`'s answer, how far that cover's face is, and whether it is a low one, over which he goes at no end.
 static func _toward(cover: Dictionary, way: Vector2) -> Dictionary:
 	var plan: Dictionary = CoverQueryRef.toward(cover, way)
 	if not plan.is_empty():
+		plan["face"] = cover[plan["step"]]["face"]
 		plan["low"] = cover[plan["step"]]["kind"] == CoverQueryRef.Kind.HALF
 		if plan["low"]:
 			plan["end"] = Vector2i.ZERO
@@ -111,7 +112,7 @@ func _wait_at(agent, threat: Vector2i) -> Dictionary:
 			score = worth
 			best = step
 	if best == pose.cover_step and not pose.cover_low and (cover[best]["ends"] as Array).has(pose.cover_end):
-		return {"step": best, "end": pose.cover_end, "low": false}
+		return {"step": best, "end": pose.cover_end, "low": false, "face": cover[best]["face"]}
 	return _toward({best: cover[best]}, Vector2(best))
 
 

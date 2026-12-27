@@ -5243,7 +5243,13 @@ func cover_reader() -> Callable:
 	var edges: Dictionary = _movement_edge_set()
 	var open := func(from: Vector2i, to: Vector2i) -> bool:
 		return not _blocked_cells.has(to) and GroundGridRef.has_cell(to, _room_size) and not WallEdgeData.is_edge_blocked(from, to, edges)
-	return func(cell: Vector2i) -> Dictionary: return CoverQueryRef.around(solid, open, cell)
+	return func(cell: Vector2i) -> Dictionary:
+		var cover: Dictionary = CoverQueryRef.around(solid, open, cell)
+		for step: Vector2i in cover:
+			if boxes.has(cell + step) and float(cover[step]["face"]) >= 0.5:   ## a mesh's own face, not the nearest voxel's
+				var size: Vector3 = boxes[cell + step]
+				cover[step]["face"] = 1.0 - (size.x if step.x != 0 else size.z) * 0.5 / float(GeometryCoords.VOXELS_PER_UNIT_AXIS)
+		return cover
 
 
 ## Whether a guard or the agent stands on `cell` (the one asking, `who`, does not count): a wall act that talks to a neighbour needs one.

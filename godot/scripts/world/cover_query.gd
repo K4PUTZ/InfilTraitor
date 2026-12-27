@@ -47,7 +47,22 @@ static func _top(solid: Callable, cell: Vector2i, step: Vector2i, column: int) -
 	return top
 
 
-## Every side of `cell` that covers him: {step: {"kind", "ends"}}. "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
+## How far from the middle of `cell` the near face of what covers him on that side is, in GU: 0.375 for a wall (its skin is in his own GU), 0.5 for what fills the next one, more for less.
+static func face(solid: Callable, cell: Vector2i, step: Vector2i, kind: Kind) -> float:
+	for deep in range(-1, N - 1):
+		for column in range(N):
+			var at: Vector2i = cell * N + Vector2i(column, column)
+			if step.x != 0:
+				at.x = cell.x * N + (N + deep if step.x > 0 else -1 - deep)
+			else:
+				at.y = cell.y * N + (N + deep if step.y > 0 else -1 - deep)
+			for level in range(HALF_LEVELS if kind == Kind.HALF else FULL_LEVELS):
+				if solid.call(at.x, at.y, level):
+					return 0.5 + float(deep) / N
+	return 0.5
+
+
+## Every side of `cell` that covers him: {step: {"kind", "ends", "face"}} (`face()`). "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
 ## `func(from, to) -> bool`, whether he could step from one GU to the next; what he can walk through covers nobody.
 static func around(solid: Callable, open: Callable, cell: Vector2i) -> Dictionary:
 	var out: Dictionary = {}
@@ -59,7 +74,7 @@ static func around(solid: Callable, open: Callable, cell: Vector2i) -> Dictionar
 		for along: Vector2i in [Vector2i(-step.y, step.x), Vector2i(step.y, -step.x)]:
 			if open.call(cell, cell + along) and (open.call(cell + along, cell + along + step) or side(solid, cell + along, step) < kind):
 				ends.append(along)
-		out[step] = {"kind": kind, "ends": ends}
+		out[step] = {"kind": kind, "ends": ends, "face": face(solid, cell, step, kind)}
 	return out
 
 

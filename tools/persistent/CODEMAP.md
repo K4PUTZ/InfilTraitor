@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**390 scripts · 115046 lines total** (under `godot/scripts/`)
+**390 scripts · 115116 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 438 lines
+`class_name ActorPose` · extends `Node` · 441 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -72,6 +72,7 @@
 - `var cover_end: Vector2i = Vector2i.ZERO`
 - `var cover_out: bool = false`
 - `var cover_low: bool = false`
+- `var cover_face: float = 0.375`
 - `var muzzle_attachment: String = ""`
 - `var shot_stance: String = "hip"`
 - `var stow_weapon: bool = false`
@@ -130,7 +131,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 787 lines
+`class_name Agent` · extends `Node2D` · 788 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -207,7 +208,7 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i) -> void:`
-- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false) -> bool:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375) -> bool:`
 - `func leave_cover() -> void:`
 - `func turn_toward(dir: Vector2i) -> void:`
 - `func faces() -> Vector2i:`
@@ -715,11 +716,11 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 464 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 488 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
-> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards. But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}: "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
+> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards. But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end", "wall"}: `wall` is how far the cover's near face is, and he goes up to it (Director, 2026-12-27: *"colada na parede (edge) da GU, conforme a situação"*); "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
 
 **Constants / tuning**
 - `STAND` = `"stand"`
@@ -736,18 +737,19 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 464 lines
 - `var kneel_s: float = 0.625`
 - `var armed: float = 0.0`
 - `var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}`
-- `var out: Dictionary = {"side": 0.30, "most": 0.375, "off": -0.02, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
+- `var out: Dictionary = {"side": 0.30, "most": 0.375, "gap": 0.21, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
 - `var clear: float = 0.045`
 - `var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)`
 - `var ready_pitch: float = 74.0`
-- `var seconds: Dictionary = {"stand": 0.85, "out": 0.7, "along": 0.7}`
+- `var knee_off: float = 0.042`
+- `var seconds: Dictionary = {"stand": 0.85, "up": 0.5, "out": 0.7, "along": 0.7}`
 - `var idle: Dictionary = {}`
 - `var idle_at: Vector3 = Vector3.ZERO`
-- `var wall: float = 0.37`
 - `var back: float = 0.09`
 - `var edge: float = 0.408`
 - `var body_yaw: float = 0.0`
 - `var drawn: float = 0.0`
+- `var under: Vector3 = Vector3.ZERO`
 - `var from: Dictionary = {}`
 - `var to: Dictionary = {}`
 - `var u: float = 1.0`
@@ -808,7 +810,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 464 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2832 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2839 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -928,6 +930,8 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 464 lines
 - `FALL_GU_S` = `3.0`
 - `CLIMB_GU_S` = `1.5`
 - `REVEAL_PALETTES` = `{ &"agent": {"stripe_a": Color(0.86, 0.96, 1.0), "stripe_b": Color(0.16, 0.28, 0.38), "outline_color": Color(1.0, 1.0, 1.0)}, &"agency": {"stripe_a": Color(0.46, 0.64, 1.0), "stripe_b": Color(0.08, 0.14, 0.40), "outline_color": Color(0.30, 0.56, 1.0)}, &"militia": {"stripe_a": Color(1.0, 0.52, 0.36), "stripe_b": Color(0.40, 0.10, 0.06), "outline_color": Color(1.0, 0.34, 0.18)}, &"corporation": {"stripe_a": Color(1.0, 0.84, 0.30), "stripe_b": Color(0.38, 0.28, 0.04), "outline_color": Color(1.0, 0.74, 0.12)}, &"network": {"stripe_a": Color(0.46, 0.96, 0.62), "stripe_b": Color(0.06, 0.30, 0.14), "outline_color": Color(0.28, 0.90, 0.46)}, }`
+- `COVER_WALL_MOST_GU` = `0.625`
+- `COVER_LOW_MOST_GU` = `0.8`
 - `COVER_READY_FROM` = `0.55`
 
 **Public vars**
@@ -6670,7 +6674,7 @@ extends `SceneTree` · 31 lines
 
 ### `cover_query_selftest.gd`
 
-extends `SceneTree` · 87 lines
+extends `SceneTree` · 91 lines
 
 `godot/scripts/tools/cover_query_selftest.gd`
 
@@ -6688,7 +6692,7 @@ extends `SceneTree` · 87 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 364 lines
+extends `SceneTree` · 373 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -6704,6 +6708,7 @@ extends `SceneTree` · 364 lines
 - `EAST` = `Vector2i(1, 0)`
 - `WEST` = `Vector2i(-1, 0)`
 - `JOINTS` = `["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]`
+- `KNEES` = `["LeftLeg", "RightLeg"]`
 - `JUMP` = `0.05`
 - `SAMPLES` = `40`
 
@@ -9024,7 +9029,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 129 lines
+extends `RefCounted` · 130 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -9520,7 +9525,7 @@ extends `Node` · 1118 lines
 
 ### `cover_query.gd`
 
-extends `RefCounted` · 89 lines
+extends `RefCounted` · 104 lines
 
 `godot/scripts/world/cover_query.gd`
 
@@ -9784,7 +9789,7 @@ extends `RefCounted` · 89 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10632 lines
+extends `Node2D` · 10638 lines
 
 `godot/scripts/world/room.gd`
 

@@ -55,6 +55,10 @@ func _test_sides() -> void:
 		for box: Array in row[1]:
 			_put(HERE + NORTH, box[0], box[1])
 		_check(Cover.side(_solid, HERE, NORTH) == row[2] and Cover.side(_solid, HERE, SOUTH) == Cover.Kind.NONE, "%s: %d" % [row[0], row[2]])
+	for row: Array in [[Vector3i.ZERO, Vector3i(8, 8, 8), 0.5], [Vector3i(1, 1, 0), Vector3i(6, 6, 8), 0.625], [Vector3i(0, 0, 0), Vector3i(8, 5, 8), 0.875]]:
+		_boxes = []
+		_put(HERE + NORTH, row[0], row[1])
+		_check(is_equal_approx(Cover.face(_solid, HERE, NORTH, Cover.Kind.FULL), row[2]), "its near face is %.3f GU from the middle of his" % row[2])
 	for step: Vector2i in ActorPose.STEPS:
 		_boxes = []
 		var skin := Vector3i(7 if step.x > 0 else 0, 7 if step.y > 0 else 0, 0)
@@ -67,7 +71,7 @@ func _test_ends() -> void:
 	for x in range(3, 6):   ## a wall three GU long, he is at its east end
 		_put(Vector2i(x, 4), Vector3i(0, 7, 0), Vector3i(8, 1, 8))
 		_put(Vector2i(x, 5), Vector3i(0, 0, 0), Vector3i(8, 1, 8))
-	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i]}}, "at the end of a wall: it ends to the east")
+	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i], "face": 0.375}}, "at the end of a wall: it ends to the east")
 	_check((Cover.around(_solid, _open, Vector2i(4, 5))[NORTH]["ends"] as Array).is_empty(), "in the middle of it: it ends nowhere")
 	_shut = {[HERE, HERE + EAST]: true}
 	_check((Cover.around(_solid, _open, HERE)[NORTH]["ends"] as Array).is_empty(), "with the way out shut there is no corner")

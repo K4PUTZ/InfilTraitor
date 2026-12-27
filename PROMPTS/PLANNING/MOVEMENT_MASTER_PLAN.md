@@ -2,7 +2,7 @@
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
 > ⏭️ **2026-12-27 — HALF COVER WITH THE PISTOL (§11.10 A, the second of the order), and the shields stand still and breathe by the dither.** Down on one knee behind a table by himself, straight up to shoot
-> over it, down again; both Agents. Next: the corner kneeling. Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_HALF_COVER_SHIELDS_BREATHE.md`.
+> over it, down again; both Agents. He goes up to the real face of whatever covers him, at the edge of the GU (`CoverQuery.face`), never waits in the middle of it. Next: the corner kneeling. Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_HALF_COVER_SHIELDS_BREATHE.md`.
 
 > ⏭️ **2026-12-26 (after the sheets) — BEHIND A TALL COVER WITH THE PISTOL (§11.10 A, the first of the order).** By himself, in black or in a fight, he presses himself to the wall as he stops, comes round its
 > end to shoot and goes back; both Agents, both ends (`ActorCoverStance3D`, `AgentCoverController`). Next: half cover. Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COVER_CORNER_PISTOL.md`.

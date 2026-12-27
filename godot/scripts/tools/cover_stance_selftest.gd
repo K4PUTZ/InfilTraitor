@@ -11,6 +11,7 @@ const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const WEST := Vector2i(-1, 0)
 const JOINTS: PackedStringArray = ["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]
+const KNEES: PackedStringArray = ["LeftLeg", "RightLeg"]   ## read for how far ahead they go, not for jumps: a stepping leg's knee is quick
 const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
 const SAMPLES: int = 40
 
@@ -126,7 +127,7 @@ func _joints(figure: ActorMesh3D) -> Dictionary:
 	var sk: Skeleton3D = figure._skeleton
 	_posed = {}
 	var read := func() -> void:
-		for joint: String in JOINTS:
+		for joint: String in JOINTS + KNEES:
 			_posed[joint] = (sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin - figure.global_position) / figure._tripo_units
 	sk.skeleton_updated.connect(read)
 	await process_frame
@@ -170,9 +171,10 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 	var who: String = "%s, the end on his %s" % [fig, "left" if end > 0 else "right"]
 	var layer: Stance = figure._cover
 	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
+	var wall: float = pose.cover_face / figure._tripo_units
 	var to_wall := Vector3(NORTH.x, 0.0, NORTH.y)
 	var to_end := Vector3(pose.cover_end.x, 0.0, pose.cover_end.y)
-	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "pressed": Stance.place("pressed", 0.0, wall_yaw, end), "out": Stance.place("out", 0.0, wall_yaw, end)}
+	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "pressed": Stance.place("pressed", 0.0, wall_yaw, end, wall), "out": Stance.place("out", 0.0, wall_yaw, end, wall)}
 	for names: Array in [["stand", "pressed"], ["pressed", "out"], ["out", "pressed"], ["pressed", "stand"]]:
 		var was: Dictionary = {}
 		var worst: float = 0.0
@@ -186,7 +188,7 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 		for i in range(SAMPLES + 1):
 			layer.u = float(i) / SAMPLES
 			var now: Dictionary = await _joints(figure)
-			for joint: String in now:
+			for joint: String in JOINTS:
 				if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
 					worst = (now[joint] as Vector3).distance_to(was[joint])
 					whose = "%s at %.2f" % [joint, layer.u]
@@ -224,7 +226,7 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 		if name == "pressed":
 			var head: float = (there["Head"] as Vector3).dot(to_end)
 			_check(maxf(head, muzzle.dot(to_end)) < layer.edge and muzzle.y > (there["RightHand"] as Vector3).y, "%s, pressed: head and gun behind it, the muzzle up (%.3f, %.3f)" % [who, head, muzzle.dot(to_end)])
-			_check((there["Hips"] as Vector3).dot(to_wall) > 0.1 and (there["Head"] as Vector3).dot(to_wall) < layer.wall, "%s, pressed: against the wall and not in it" % who)
+			_check((there["Hips"] as Vector3).dot(to_wall) > 0.1 and (there["Head"] as Vector3).dot(to_wall) < wall, "%s, pressed: against the wall and not in it" % who)
 		else:
 			_check(muzzle.dot(to_end) >= layer.edge, "%s, out: the gun is past the end (%.3f of %.3f)" % [who, muzzle.dot(to_end), layer.edge])
 	pose.cover_step = Vector2i.ZERO
@@ -252,7 +254,8 @@ func _test_low(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 		await process_frame
 	var layer: Stance = figure._cover
 	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
-	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "up": Stance.low_place("up", wall_yaw), "low": Stance.low_place("low", wall_yaw)}
+	var wall: float = pose.cover_face / figure._tripo_units
+	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "up": Stance.low_place("up", wall_yaw, wall), "low": Stance.low_place("low", wall_yaw, wall)}
 	var top: float = 0.5 / figure._tripo_units   ## a table's, four voxels
 	var stood: Dictionary = {}
 	for names: Array in [["stand", "up"], ["up", "low"], ["low", "up"], ["up", "stand"]]:
@@ -267,18 +270,24 @@ func _test_low(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 		var was: Dictionary = {}
 		var worst: float = 0.0
 		var whose: String = ""
+		var nearest: float = 0.0
 		for i in range(SAMPLES + 1):
 			layer.u = float(i) / SAMPLES
 			var now: Dictionary = await _joints(figure)
-			for joint: String in now:
+			for joint: String in JOINTS:
 				if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
 					worst = (now[joint] as Vector3).distance_to(was[joint])
 					whose = "%s at %.2f" % [joint, layer.u]
 			was = now
+			var ahead: float = 0.0
+			for joint: String in ["LeftLeg", "RightLeg", "LeftToeBase", "RightToeBase"]:
+				ahead = maxf(ahead, (now[joint] as Vector3).dot(Vector3(NORTH.x, 0.0, NORTH.y)))
+			nearest = maxf(nearest, ahead)
 		_check(not was.is_empty() and worst < JUMP, "%s: %s to %s with no jump (%.3f, %s)" % [fig, names[0], names[1], worst, whose])
 		if names[0] == "stand":
 			stood = was
 		if names[1] == "low":
+			_check(nearest < wall - 0.03 and nearest > wall - 0.08, "%s: he goes down up against it, a knee or his toes at its face and not in it (%.3f of %.3f)" % [fig, nearest, wall])
 			_check((was["Hips"] as Vector3).y < top and (was["Hips"] as Vector3).y > 0.0, "%s: on his knee his hips are under a table's top" % fig)
 		elif names[0] == "low":
 			var back: float = maxf((was["LeftFoot"] as Vector3).distance_to(stood["LeftFoot"]), (was["RightFoot"] as Vector3).distance_to(stood["RightFoot"]))
@@ -294,7 +303,7 @@ func _test_rules(agent: Agent) -> void:
 	var room := RoomStub.new()
 	root.add_child(room)
 	room.agent = agent
-	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST]}}
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST], "face": 0.375}}
 	var guard := GuardStub.new()
 	room.add_child(guard)
 	room._guards = [guard]
@@ -334,7 +343,7 @@ func _test_rules(agent: Agent) -> void:
 	rules.tick(0.1)
 	_check(pose.cover_step == Vector2i.ZERO, "a target on his own side of the wall: he leaves it to shoot")
 	room._agent_shot_controller.target = Vector2i(5, 5)
-	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": []}, EAST: {"kind": Cover.Kind.FULL, "ends": []}}
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}, EAST: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}}
 	pose.turned_to(NORTH)
 	guard.cell = Vector2i(9, 5)
 	rules.tick(0.1)
@@ -342,7 +351,7 @@ func _test_rules(agent: Agent) -> void:
 	guard.visible = true
 	rules.tick(0.1)
 	_check(unseen == NORTH and pose.cover_step == EAST, "a guard he does not see changes nothing; seen, the wall between them is the one he is at")
-	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST]}}
+	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST], "face": 0.375}}
 	room._world_revision += 1
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_low and not pose.cover_out, "the wall shot down to half: he is on his knee behind it")
@@ -353,7 +362,7 @@ func _test_rules(agent: Agent) -> void:
 		rules.tick(0.1)
 	_check(pose.cover_low and pose.cover_out and rules.shot_cell(Vector2i(5, 1)) == Vector2i(5, 4), "a target marked over it: up he goes, and the round leaves from over it")
 	room._agent_shot_controller.target = Vector2i(5, 5)
-	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": []}, NORTH: {"kind": Cover.Kind.FULL, "ends": []}}
+	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": [], "face": 0.375}, NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375}}
 	guard.visible = false
 	room._world_revision += 1
 	agent.leave_cover()

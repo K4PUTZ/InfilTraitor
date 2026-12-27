@@ -451,6 +451,22 @@
           "tags": [
             "detail"
           ]
+        },
+        {
+          "id": "crate",
+          "at": [
+            12.5,
+            7.75,
+            0.5
+          ],
+          "extent": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
         }
       ]
     },
@@ -498,6 +514,17 @@
               "target": "@desk",
               "view": "E",
               "hold": 720
+            }
+          ]
+        },
+        {
+          "id": "crate_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@crate",
+              "view": "W",
+              "hold": 700
             }
           ]
         }
@@ -641,6 +668,35 @@
             "AGENT_START_GU": "8,10"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: in black he goes down on one knee behind the table as he stops, draws there, rises straight up to shoot, goes down again, and leaves; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_crate",
+          "profile": "engine",
+          "rail": "crate_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 17,8",
+            "wait 0.3",
+            "walk 17,13",
+            "wait 2.6",
+            "draw pistol",
+            "wait 0.2",
+            "shot_aim 1",
+            "wait 1.6",
+            "trigger",
+            "wait 1.8",
+            "walk 17,15",
+            "wait 1.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 640,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "12,11"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: his back on the crate itself, whose face is further off than a wall's; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

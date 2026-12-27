@@ -1707,6 +1707,29 @@
           "note": "MOVEMENT 2026-12-26: in black he aims the grenade standing, kneels (the arm down first, the kneel, the arm up again) and throws from the knee; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "grenade_throw_armed",
+          "profile": "engine",
+          "rail": "agent_close_rail",
+          "steps": [
+            "dress black",
+            "place_guard 5 31,10",
+            "weapon shotgun",
+            "posture crouch",
+            "wait 1.0",
+            "shot_aim 5",
+            "wait 2.2",
+            "aim 32,8",
+            "wait 1.6",
+            "throw 0 32,8",
+            "wait 2.6"
+          ],
+          "at_key": 0,
+          "after_hold": 30,
+          "length": 560,
+          "seed": 1,
+          "note": "MOVEMENT 2026-12-26: kneeling with the shotgun out he takes the grenade from under the pack, the gun in his left hand, throws and aims again (GrenadeDraw); run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "grenade_throw",
           "profile": "engine",
           "rail": "agent_throw_rail",

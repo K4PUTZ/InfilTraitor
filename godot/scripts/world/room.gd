@@ -10511,12 +10511,11 @@ func _on_grenade_mode_requested() -> void:
 	## PERF-F7: the grenade's fire is still resolving — see is_resolving_action().
 	if is_resolving_action() or is_agent_acting():
 		return
-	## The grenade is another item: a weapon still out after a shot goes back into the coat first (the shot's fourth stage, Director
-	## 2026-11-23); the throw's raise waits for it (`ActorMesh3D`).
+	## A gun still out goes to his other hand (Director, 2026-12-26), anything else back into the coat; the throw's raise waits for it (`ActorMesh3D`).
 	if _agent_shot_controller != null:
 		if not await _agent_shot_controller.arrived():
 			return
-		_agent_shot_controller.put_away()
+		_agent_shot_controller.make_way_for_grenade()
 	if _grenade_controller != null:
 		_grenade_controller.enter_grenade_mode()
 

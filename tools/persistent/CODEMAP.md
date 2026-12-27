@@ -8,14 +8,14 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**383 scripts · 113120 lines total** (under `godot/scripts/`)
+**384 scripts · 113481 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
@@ -750,7 +750,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2702 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2755 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -816,6 +816,7 @@ extends `ConfirmationDialog` · 64 lines
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
 - `ActorTurnStanceRef` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `GrenadeDrawRef` = `preload("res://godot/scripts/geometry/grenade_draw.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `KneelDrawRef` = `preload("res://godot/scripts/geometry/kneel_draw.gd")`
 - `AIM_STOPS` = `[["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]`
@@ -1508,6 +1509,32 @@ extends `Node3D` · 3718 lines
 
 ---
 
+### `grenade_draw.gd`
+
+extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 188 lines
+
+`godot/scripts/geometry/grenade_draw.gd`
+
+> GrenadeDraw: the whole throw as he plays it (Director, 2026-12-26: *"o saque da granada pode ser o mesmo da pistola com casaco e o mesmo da pistola com mochila"*; *"Se ele estiver com alguma arma ela fica empunhada pela outra mão"*). No timeline of its own, three put end to end: the PISTOL's draw of his posture and dress, up to where it comes out of the coat or from under the pack, with the grenade in the hand the throw from its cocked pose on: his standing one, or `KneelDraw.throw_of` with a weapon out, his left hand on it all along and the pose he aimed it in at the end. A long gun is there already, by its fore-end; a pistol changes hands first and last No `class_name`, as `AimSequence`: preload it.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `IDLE_T` = `90.0 / 24.0`
+- `TO_COCKED` = `7`
+- `CHANGE` = `5`
+- `FLIP` = `Basis(Vector3(1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0))`
+- `MIRROR` = `Basis(Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, 1.0))`
+- `HELD_WAY` = `Vector3(0.35, -0.7, 0.62)`
+- `HELD_REACH` = `0.72`
+- `HELD_ELBOW` = `Vector3(0.8, -0.6, -0.4)`
+- `HELD_BARREL` = `Vector3(0.3, -0.6, 0.74)`
+
+**Public API**
+- `func at(weight: float) -> Dictionary:`
+- `func gun_bone() -> String:`
+
+---
+
 ### `ground_canvas3d.gd`
 
 `class_name GroundCanvas3D` · extends `RefCounted` · 278 lines
@@ -1668,11 +1695,11 @@ extends `Node3D` · 3718 lines
 
 ### `kneel_draw.gd`
 
-extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 326 lines
+extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 380 lines
 
 `godot/scripts/geometry/kneel_draw.gd`
 
-> KneelDraw: a long gun's draw when he is on one knee (MOVEMENT §11.6 step 4; `DESIGN` §8.2: *"the crouched shot keeps the kneeling legs under the standing draw / aim's upper body"*). No long gun has a timeline for it: this is the weapon's own standing draw (`AimSequence`, or `PackDraw` in black), its length, its stops and its gun, with the Hips and the legs of the kneel (the last frame of `crouch`) under every stop. Everything above the Hips keeps the place it has standing against his chest and against the world, so the barrel comes out as level as the standing one and the hands are where the weapon's own timeline put them. No `class_name`, as `AimSequence`: preload it.
+> KneelDraw: a long gun's draw when he is on one knee (MOVEMENT §11.6 step 4; `DESIGN` §8.2: *"the crouched shot keeps the kneeling legs under the standing draw / aim's upper body"*). (`throw_of`: the grenade thrown from the same knee.) No long gun has a timeline for it: this is the weapon's own standing draw (`AimSequence`, or `PackDraw` in black), its length, its stops and its gun, with the Hips and the legs of the kneel (the last frame of `crouch`) under every stop. Everything above the Hips keeps the place it has standing against his chest and against the world, so the barrel comes out as level as the standing one and the hands are where the weapon's own timeline put them. No `class_name`, as `AimSequence`: preload it.
 
 **Constants / tuning**
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
@@ -1686,7 +1713,13 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 326 lines
 - `LEAN` = `12.0`
 - `LEAN_STEP` = `3.0`
 - `KEPT` = `0.85`
-- `THROW_UP` = `25.0`
+- `THROW_TRUNK` = `[[9.0, Vector3(-14.0, -62.0, 0.0)], [12.0, Vector3(-12.0, -42.0, -6.0)], [15.0, Vector3(4.0, 5.0, -10.0)], [18.0, Vector3(18.0, 24.0, -4.0)]]`
+- `THROW_ARM` = `[[9.0, Vector3(50.0, -0.25, 0.97)], [12.0, Vector3(122.0, -0.25, 0.93)], [15.0, Vector3(188.0, -0.05, 0.98)], [18.0, Vector3(285.0, 0.12, 0.92)]]`
+- `THROW_PALM` = `[[9.0, Vector3(-1.0, 0.2, 0.0)], [12.0, Vector3(-0.8, 0.4, 0.6)], [15.0, Vector3(0.0, 0.0, 1.0)], [18.0, Vector3(0.0, -1.0, 0.2)]]`
+- `THROW_ELBOW` = `[[9.0, Vector3(-0.3, -1.0, 0.0)], [12.0, Vector3(-0.8, -0.5, -0.2)], [15.0, Vector3(-1.0, 0.0, 0.4)], [18.0, Vector3(-1.0, -0.4, 0.0)]]`
+- `FREE_ARM` = `[[9.0, Vector3(0.05, 0.38, 0.92)], [12.0, Vector3(0.3, 0.15, 0.9)], [15.0, Vector3(0.55, -0.5, 0.5)], [18.0, Vector3(0.45, -0.75, 0.4)]]`
+- `FREE_REACH` = `[[9.0, 0.97], [12.0, 0.9], [15.0, 0.65], [18.0, 0.62]]`
+- `SHOULDER_RISE` = `22.0`
 - `PALM` = `0.06`
 - `ON_THE_LEG` = `0.01`
 
@@ -8222,7 +8255,7 @@ extends `SceneTree` · 390 lines
 
 ### `tripo_figure_selftest.gd`
 
-extends `SceneTree` · 439 lines
+extends `SceneTree` · 491 lines
 
 `godot/scripts/tools/tripo_figure_selftest.gd`
 
@@ -8235,6 +8268,7 @@ extends `SceneTree` · 439 lines
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `KneelDrawRef` = `preload("res://godot/scripts/geometry/kneel_draw.gd")`
+- `GrenadeDrawRef` = `preload("res://godot/scripts/geometry/grenade_draw.gd")`
 - `LEG_MAX_M` = `0.03`
 - `DRIFT_MAX_M` = `0.001`
 - `MATCH_MAX_M` = `0.0001`
@@ -8855,7 +8889,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1007 lines
+`class_name AgentShotController` · 1021 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8897,6 +8931,7 @@ extends `Node2D` · 63 lines
 - `func choose_weapon(weapon_id: String) -> void:`
 - `func arrived() -> bool:`
 - `func put_away() -> void:`
+- `func make_way_for_grenade() -> void:`
 - `func free_hands() -> bool:`
 - `func held_launcher() -> bool:`
 - `func is_targeting() -> bool:`
@@ -9125,7 +9160,7 @@ extends `RefCounted` · 404 lines
 
 ### `scenario_steps.gd`
 
-extends `Node` · 1094 lines
+extends `Node` · 1095 lines
 
 `godot/scripts/world/controllers/scenario_steps.gd`
 
@@ -9567,7 +9602,7 @@ extends `Node` · 1094 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10593 lines
+extends `Node2D` · 10592 lines
 
 `godot/scripts/world/room.gd`
 

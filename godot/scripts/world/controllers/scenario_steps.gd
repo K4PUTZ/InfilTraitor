@@ -960,6 +960,7 @@ func scenario_aim(cell: Vector2i) -> bool:
 	var agent_xy: PackedStringArray = room._dev_flag("SHOT_AGENT_CELL", "").split(",")
 	if agent_xy.size() == 2 and agent_xy[0].is_valid_int() and agent_xy[1].is_valid_int():
 		room.agent.set_cell(Vector2i(agent_xy[0].to_int(), agent_xy[1].to_int()))
+	room._agent_shot_controller.make_way_for_grenade()
 	room._grenade_controller.enter_grenade_mode()
 	if not room._grenade_controller.is_in_targeting_mode():
 		push_error("[Room] scenario_aim: targeting did not open")

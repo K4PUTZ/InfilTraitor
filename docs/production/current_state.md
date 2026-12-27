@@ -112,7 +112,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 271
+- GDScript modules: 272
 - Test scripts: 102
 - Known maps: 3
 - Shipped facade files: 0

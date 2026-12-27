@@ -212,6 +212,20 @@ func put_away() -> void:
 		agent.pose.shot_aim_dir = Vector2.ZERO
 
 
+## The grenade is chosen: a gun he has out stays in his other hand (Director, 2026-12-26), one held low coming up first; a club or a launcher goes away.
+func make_way_for_grenade() -> void:
+	var agent = room.agent
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if agent == null or not is_instance_valid(agent) or agent.pose == null or not (_is_drawn() or agent.pose.weapon_low) or row == null or row.is_melee() or row.is_launcher():
+		put_away()
+		return
+	_close_flow_menu()
+	cancel_active()
+	agent.set_grip(GRIP_AIMED)
+	agent.pose.weapon_low = false
+	agent.pose.shot_aim_dir = Vector2.ZERO
+
+
 ## His hands are free for something else (his change of dress): what is in them goes away first, a weapon or the grenade of a raised arm, and he waits for it. False when he is
 ## firing or changing weapons, or when he has gone meanwhile.
 func free_hands() -> bool:

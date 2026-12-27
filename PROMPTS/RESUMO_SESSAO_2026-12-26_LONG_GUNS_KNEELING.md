@@ -14,8 +14,8 @@ the long barrels up to 23 cm under the floor; after it, 1 to 4 cm at a few momen
 - The family's timeline names one gun but holds eight: the way round is made for the longest of them.
 - Two keys of a timeline need not hold the same joints (a finger's last).
 
-**The grenade from the knee (same day), PROVISIONAL.** `KneelDraw.throw_of`; `ActorMesh3D` keeps a throw a posture (`_throw_sets`); `ActorPose.play_throw` refuses only prone. The Director finds the
-real gesture slightly different and is looking for a reference: `MOVEMENT` §11.6 step 7. A bench that reads a viewport calls `RenderingServer.force_draw()` first: a covered window draws nothing and
-hands back the old picture.
+**The grenade (same day).** First as the standing throw over the kneel's legs, refused as a gesture (*"ligeiramente diferente"*); then from the Director's photographs, with the pistol's draw
+and the gun kept in the other hand: `KneelDraw.throw_of`, `GrenadeDraw`, `ActorMesh3D._throw_set` (one throw a posture, dress and weapon, made when first asked for), `MOVEMENT` §11.6 step 7.
+Traps: from an aim to under the pack the short way takes the arm over his head, so the path passes by his side; a bench that reads a viewport calls `RenderingServer.force_draw()` first.
 
-**Next.** The throw's gesture, on his reference; the question "which cover is on each side" (`MOVEMENT` §11.10 B); then the poses, on his references.
+**Next.** The question "which cover is on each side" (`MOVEMENT` §11.10 B); then the poses, on his references.

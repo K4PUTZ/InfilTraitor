@@ -1,5 +1,5 @@
 ## KneelDraw: a long gun's draw when he is on one knee (MOVEMENT §11.6 step 4; `DESIGN` §8.2: *"the crouched shot keeps the kneeling legs under the standing draw / aim's upper body"*).
-## No long gun has a timeline for it: this is the weapon's own standing draw (`AimSequence`, or `PackDraw` in black), its length, its stops and its gun, with the Hips and the legs of the
+## (`throw_of`: the grenade thrown from the same knee.) No long gun has a timeline for it: this is the weapon's own standing draw (`AimSequence`, or `PackDraw` in black), its length, its stops and its gun, with the Hips and the legs of the
 ## kneel (the last frame of `crouch`) under every stop. Everything above the Hips keeps the place it has standing against his chest and against the world, so the barrel comes out as level as
 ## the standing one and the hands are where the weapon's own timeline put them.
 ## No `class_name`, as `AimSequence`: preload it.
@@ -18,7 +18,14 @@ const LEAN: float = 12.0           ## degrees his trunk goes forward over the gu
 const LEAN_STEP: float = 3.0       ## less of it, that many at a time, for a gun his left hand does not reach like that
 const KEPT: float = 0.85           ## how much of the way round a frame hands to the one before it
 
-const THROW_UP: float = 25.0       ## degrees his trunk stays higher at the end of a throw than standing
+## The throw from the knee, key by key on the standing timeline's frames (9 cocked, 15 let go, 18 followed through); he faces +Z, his right is -X.
+const THROW_TRUNK: Array = [[9.0, Vector3(-14.0, -62.0, 0.0)], [12.0, Vector3(-12.0, -42.0, -6.0)], [15.0, Vector3(4.0, 5.0, -10.0)], [18.0, Vector3(18.0, 24.0, -4.0)]]   ## degrees: forward, to his left, to his right side
+const THROW_ARM: Array = [[9.0, Vector3(50.0, -0.25, 0.97)], [12.0, Vector3(122.0, -0.25, 0.93)], [15.0, Vector3(188.0, -0.05, 0.98)], [18.0, Vector3(285.0, 0.12, 0.92)]]   ## degrees round from hanging, backward and over; how far aside; how straight
+const THROW_PALM: Array = [[9.0, Vector3(-1.0, 0.2, 0.0)], [12.0, Vector3(-0.8, 0.4, 0.6)], [15.0, Vector3(0.0, 0.0, 1.0)], [18.0, Vector3(0.0, -1.0, 0.2)]]
+const THROW_ELBOW: Array = [[9.0, Vector3(-0.3, -1.0, 0.0)], [12.0, Vector3(-0.8, -0.5, -0.2)], [15.0, Vector3(-1.0, 0.0, 0.4)], [18.0, Vector3(-1.0, -0.4, 0.0)]]
+const FREE_ARM: Array = [[9.0, Vector3(0.05, 0.38, 0.92)], [12.0, Vector3(0.3, 0.15, 0.9)], [15.0, Vector3(0.55, -0.5, 0.5)], [18.0, Vector3(0.45, -0.75, 0.4)]]
+const FREE_REACH: Array = [[9.0, 0.97], [12.0, 0.9], [15.0, 0.65], [18.0, 0.62]]
+const SHOULDER_RISE: float = 22.0  ## degrees his shoulder goes up with a raised arm
 const PALM: float = 0.06           ## the hand, past its wrist
 const ON_THE_LEG: float = 0.01     ## how far a forearm at rest on a leg is into it
 
@@ -35,7 +42,8 @@ static func of(own: RefCounted, figure: String, name: String, skeleton: Skeleton
 	return _made[key]
 
 
-## The throw from the knee of the standing one `own`: the same, on the kneel's legs, and back to the kneel's own pose at the end (its first is the clip's, as every raise).
+## The throw from the knee (the Director's photographs, 2026-12-26), as long as the standing one `own` and with its markers, its grenade and its grip; its body is its own (THROW_*): the free
+## hand points where it goes while the grenade is held out behind him on a long arm, the arm comes over his head and lets go at its highest, and he is back on the kneel's own pose.
 static func throw_of(own: RefCounted, figure: String, name: String, skeleton: Skeleton3D, lib: AnimationLibrary) -> RefCounted:
 	var key: String = "%s/%s" % [figure, name]
 	if not _made.has(key):
@@ -52,32 +60,78 @@ func _make_throw(own: RefCounted, name: String, skeleton: Skeleton3D, lib: Anima
 	var kneel: Animation = lib.get_animation(KNEEL)
 	var legs: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, kneel.length)
 	var seat: Vector3 = _hips(kneel, kneel.length, skeleton)
-	var keys: Array = [[0.0, legs, false]]   ## [weight, its rotations on the knee, passing]
+	var idle: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("idle"), IDLE_T)
+	var grips: Array = [[0.0, idle, false]]   ## the standing throw's poses: its fingers round the grenade
 	for stop: Dictionary in own.stops:
-		var rots: Dictionary = legs
-		if float(stop["weight"]) < 1.0:
-			var pose: Animation = lib.get_animation("pose_" + String(stop["id"]))
-			if pose == null:
-				push_error("[KneelDraw] '%s': the game set has no '%s'" % [name, stop["id"]])
-				return false
-			rots = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("idle"), IDLE_T)
-			rots.merge(TripoPoseKitRef.bone_rotations(skeleton, pose, 0.0), true)
-			rots = _on_the_knee(skeleton, rots, legs, 0.0)
-			if float(stop["weight"]) > own.marker_weight("release", 1.0) + 1e-4:   ## his knee is where his chest comes down to, standing
-				for spine: String in TRUNK:
-					TripoPoseKitRef.turn_bone(skeleton, rots, TripoPoseKitRef.find_bone(skeleton, spine), Basis(Vector3.RIGHT, deg_to_rad(-THROW_UP / TRUNK.size())))
-		keys.append([float(stop["weight"]), rots, bool(stop["passing"])])
-	## A key a frame, each arm round his legs: standing, they swing where his raised knee is now.
+		var pose: Animation = lib.get_animation("pose_" + String(stop["id"]))
+		if pose == null:
+			push_error("[KneelDraw] '%s': the game set has no '%s'" % [name, stop["id"]])
+			return false
+		var rots: Dictionary = idle.duplicate()
+		rots.merge(TripoPoseKitRef.bone_rotations(skeleton, pose, 0.0), true)
+		grips.append([float(stop["weight"]), rots, bool(stop["passing"])])
 	var limbs: Array = LEG_CAPSULES.map(func(row: Array) -> Array: return [_joint(skeleton, row[0], legs, seat), _joint(skeleton, row[1], legs, seat), row[2]])
+	var up: Dictionary = _on_the_knee(skeleton, idle, legs, 0.0)
+	var from: int = roundi(own.markers["cocked"])
+	var to: int = roundi(own.markers["follow"])
 	for frame in range(first + 1, last + 1):
 		var weight: float = float(frame - first) / float(last - first)
-		var row: Array = _key_at(keys, weight)
-		var posed: Dictionary = (row[1] if not row.is_empty() else _between(keys, weight)).duplicate()
+		var posed: Dictionary = _thrown(skeleton, up, _between(grips, weight), float(clampi(frame, from, to)))
+		var kneeling: float = 1.0 - smoothstep(float(first), float(from), float(frame)) if frame < from else smoothstep(float(to), float(last), float(frame))
+		if kneeling > 0.0:
+			posed = _between([[0.0, posed, false], [1.0, legs, false]], kneeling)
 		if frame < last:
 			for side: String in ["Left", "Right"]:
 				_arm_round(skeleton, posed, side, limbs, seat)
-		stops.append({"id": "%s_kneel_f%02d" % [name, frame], "weight": weight, "passing": row.is_empty() or bool(row[2]), "pose": _written(skeleton, posed, seat)})
+		stops.append({"id": "%s_kneel_f%02d" % [name, frame], "weight": weight, "passing": frame != from and frame != last, "pose": _written(skeleton, posed, seat)})
 	return true
+
+
+## His body at `frame` of the throw, `up` being him upright on the knee and `grip` the pose his right fingers come from.
+static func _thrown(skeleton: Skeleton3D, up: Dictionary, grip: Dictionary, frame: float) -> Dictionary:
+	var out: Dictionary = up.duplicate()
+	var turn: Vector3 = TripoPoseKitRef.curve(THROW_TRUNK, frame) * (PI / 180.0)
+	var whole: Quaternion = Quaternion(Vector3.RIGHT, turn.x) * Quaternion(Vector3.BACK, turn.z) * Quaternion(Vector3.UP, turn.y)
+	for spine: String in TRUNK:
+		TripoPoseKitRef.turn_bone(skeleton, out, TripoPoseKitRef.find_bone(skeleton, spine), Basis(Quaternion.IDENTITY.slerp(whole, 1.0 / TRUNK.size())))
+	for row: Array in [["Neck", 0.5], ["Head", 0.9]]:   ## he looks where it goes
+		var bone: int = TripoPoseKitRef.find_bone(skeleton, row[0])
+		var ahead: Quaternion = TripoPoseKitRef.bone_global(skeleton, bone, up, {}).basis.get_rotation_quaternion()
+		var carried: Quaternion = TripoPoseKitRef.bone_global(skeleton, bone, out, {}).basis.get_rotation_quaternion()
+		out[bone] = _local(skeleton, bone, Basis(carried.slerp(ahead, row[1])), out)
+	for bone: int in grip:
+		if skeleton.get_bone_name(bone).contains("RightHand"):
+			out[bone] = grip[bone]
+	for bone in range(skeleton.get_bone_count()):
+		if skeleton.get_bone_name(bone).contains("LeftHand") and out.has(bone):   ## an open hand
+			out[bone] = (out[bone] as Quaternion).slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), 0.7)
+	var swing: Vector3 = TripoPoseKitRef.curve(THROW_ARM, frame)
+	var round_: float = deg_to_rad(swing.x)
+	_arm_to(skeleton, out, "Right", Vector3(swing.y, -cos(round_), -sin(round_)).normalized(), swing.z, TripoPoseKitRef.curve(THROW_PALM, frame), TripoPoseKitRef.curve(THROW_ELBOW, frame))
+	_arm_to(skeleton, out, "Left", (TripoPoseKitRef.curve(FREE_ARM, frame) as Vector3).normalized(), TripoPoseKitRef.curve(FREE_REACH, frame), Vector3(-0.5, -0.8, 0.0), Vector3(0.6, -1.0, 0.0))
+	return out
+
+
+## The arm of `side` along `way` from its shoulder, `reach` of its length, the palm toward `palm`; the shoulder rises with it and the forearm takes half the hand's twist.
+static func _arm_to(skeleton: Skeleton3D, rots: Dictionary, side: String, way: Vector3, reach: float, palm: Vector3, elbow: Vector3) -> void:
+	var arm: int = TripoPoseKitRef.find_bone(skeleton, side + "Arm")
+	var fore: int = TripoPoseKitRef.find_bone(skeleton, side + "ForeArm")
+	var hand: int = TripoPoseKitRef.find_bone(skeleton, side + "Hand")
+	var clavicle: int = TripoPoseKitRef.find_bone(skeleton, side + "Shoulder")
+	var along: Vector3 = (TripoPoseKitRef.bone_global(skeleton, arm, rots, {}).origin - TripoPoseKitRef.bone_global(skeleton, clavicle, rots, {}).origin).normalized()
+	var rise: float = SHOULDER_RISE * clampf(way.y + 0.3, 0.0, 1.0)
+	TripoPoseKitRef.turn_bone(skeleton, rots, clavicle, Basis(along.cross(way).normalized(), deg_to_rad(rise)))
+	var length: float = skeleton.get_bone_rest(fore).origin.length() + skeleton.get_bone_rest(hand).origin.length()
+	var target: Vector3 = TripoPoseKitRef.bone_global(skeleton, arm, rots, {}).origin + way * length * reach
+	var inside: Vector3 = (palm - way * palm.dot(way)).normalized() * (1.0 if side == "Right" else -1.0)   ## the rig's palms: +Z on the right hand, -Z on the left
+	var solved: Dictionary = TripoPoseKitRef.solve_arm(skeleton, side, rots, target, Basis(way.cross(inside), way, inside), elbow)
+	if solved.is_empty():
+		return
+	var wrist: Quaternion = solved["Hand"]
+	var twist: Quaternion = Quaternion.IDENTITY.slerp(Quaternion(0.0, wrist.y, 0.0, wrist.w).normalized(), 0.5) if absf(wrist.w) + absf(wrist.y) > 1e-3 else Quaternion.IDENTITY
+	rots[arm] = solved["Arm"]
+	rots[fore] = ((solved["ForeArm"] as Quaternion) * twist).normalized()
+	rots[hand] = (twist.inverse() * wrist).normalized()
 
 
 ## Takes the forearm and the hand of `side` out of his legs, but for what they rest on them (ON_THE_LEG).

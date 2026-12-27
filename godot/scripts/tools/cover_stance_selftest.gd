@@ -12,8 +12,10 @@ const EAST := Vector2i(1, 0)
 const WEST := Vector2i(-1, 0)
 const JOINTS: PackedStringArray = ["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]
 const KNEES: PackedStringArray = ["LeftLeg", "RightLeg"]   ## read for how far ahead they go, not for jumps: a stepping leg's knee is quick
+const HIPS: PackedStringArray = ["LeftUpLeg", "RightUpLeg"]
 const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
 const SAMPLES: int = 40
+const LEG_SAMPLES: int = 20
 
 
 class BoardStub extends Node3D:
@@ -114,6 +116,7 @@ func _go() -> void:
 		for end: int in [-1, 1]:
 			await _test_body(fig, agent, figure, end)
 		await _test_low(fig, agent, figure)
+		await _test_legs(fig, agent, figure)
 		Engine.time_scale = 1.0
 		figure.queue_free()
 		agent.queue_free()
@@ -127,7 +130,7 @@ func _joints(figure: ActorMesh3D) -> Dictionary:
 	var sk: Skeleton3D = figure._skeleton
 	_posed = {}
 	var read := func() -> void:
-		for joint: String in JOINTS + KNEES:
+		for joint: String in JOINTS + KNEES + HIPS:
 			_posed[joint] = (sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin - figure.global_position) / figure._tripo_units
 	sk.skeleton_updated.connect(read)
 	await process_frame
@@ -295,6 +298,53 @@ func _test_low(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 			var muzzle: Vector3 = (figure.muzzle_global() - figure.global_position) / figure._tripo_units
 			_check(muzzle.y > top + 0.1 and muzzle.dot(Vector3(NORTH.x, 0.0, NORTH.y)) > 0.25, "%s: risen, the gun is over it and past its near face" % fig)
 	pose.cover_step = Vector2i.ZERO
+	pose.cover_low = false
+	pose.cover_out = false
+
+
+## However he stood when he goes to a cover or leaves it, his legs do not cross on the way (Director, 2026-12-27: *"Durante os giros, as pernas estão se trançando as vezes"*).
+func _test_legs(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	var layer: Stance = figure._cover
+	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
+	var wall: float = pose.cover_face / figure._tripo_units
+	var ways: Array = []
+	for end: int in [-1, 1]:
+		var pressed: Dictionary = Stance.place("pressed", 0.0, wall_yaw, end, wall)
+		ways.append([pressed, Stance.place("out", 0.0, wall_yaw, end, wall)])
+		ways.append([pressed, Stance.place("pressed", 0.0, wall_yaw, -end, wall)])
+		for turned: float in [0.0, 90.0, 180.0, -90.0]:
+			ways.append([Stance.place("stand", wall_yaw + deg_to_rad(turned)), pressed])
+			ways.append([pressed, Stance.place("stand", wall_yaw + deg_to_rad(turned))])
+	for turned: float in [90.0, 180.0, -90.0]:
+		ways.append([Stance.place("stand", wall_yaw + deg_to_rad(turned)), Stance.low_place("up", wall_yaw, wall)])
+	Engine.time_scale = 0.00001
+	var crossed: PackedStringArray = []
+	for way: Array in ways:
+		var least: float = INF
+		var apart: float = INF
+		for i in range(LEG_SAMPLES + 1):
+			layer.active = true
+			figure._cover_live = true
+			layer._undone = false
+			layer.from = way[0]
+			layer.to = way[1]
+			layer.u = float(i) / LEG_SAMPLES * 0.999
+			pose.cover_step = NORTH if way[1]["kind"] != "stand" else Vector2i.ZERO
+			pose.cover_end = WEST * int(way[1]["end"])
+			pose.cover_low = way[1]["kind"] == "up"
+			pose.cover_out = way[1]["kind"] in ["up", "out"]
+			var now: Dictionary = await _joints(figure)
+			var left: Vector3 = now["LeftUpLeg"] - now["RightUpLeg"]
+			left.y = 0.0
+			least = minf(least, (now["LeftFoot"] as Vector3 - now["RightFoot"] as Vector3).dot(left.normalized()))
+			var near: PackedVector3Array = Geometry3D.get_closest_points_between_segments(now["LeftLeg"], now["LeftFoot"], now["RightLeg"], now["RightFoot"])
+			apart = minf(apart, near[0].distance_to(near[1]))
+		if least < 0.0 or apart < 0.05:
+			crossed.append("%s %.0f end %d to %s %.0f (%.3f, %.3f)" % [way[0]["kind"], rad_to_deg(way[0]["yaw"]), way[0]["end"], way[1]["kind"], rad_to_deg(way[1]["yaw"]), least, apart])
+	_check(crossed.is_empty(), "%s: in none of %d passages do his legs cross %s" % [fig, ways.size(), crossed])
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
 	pose.cover_low = false
 	pose.cover_out = false
 

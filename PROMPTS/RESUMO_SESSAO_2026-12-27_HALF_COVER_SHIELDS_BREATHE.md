@@ -17,6 +17,11 @@ crate or a desk; more for a narrow table, a mesh's by its own size), and a place
 instead of in the middle of the GU; behind a low one so that the knee or the toe the crouch takes furthest ahead is at its face. The contact shadow goes with him. His CELL is the same: nothing of the rules moved.
 Take `cover_crate`. The blue spot left in the middle of the GU is the dev vision's cover ring.
 
+**And his legs no longer cross as he turns** (Director: *"Durante os giros, as pernas estão se trançando as vezes"*). The foot with the most way to go stepped first, in a straight line, through the other
+leg: of the bench's 72 passages (both Agents) 48 touched or crossed. Now the foot on the side he turns to opens first, the two alternate, and each goes round him on its own side
+(`ActorCoverStance3D._way` / `_stepped`). None crosses; `cover_stance_selftest` holds 23 of them on each figure (red on the old code). The turns on the spot away from a cover (quarters, halves, empty hands or
+pistol up) were measured too: none crosses. The turns take 0.1 to 0.15 s longer.
+
 **Traps.**
 - A round stops at any GU a prop stands in, however low: from behind a table it hit his own table. The round leaves from the GU over it (`AgentCoverController.shot_cell`), as at a corner it leaves from past
   the end. Only his OWN cover is passed over: another table further on, or the next one of a row at a slant, still stops it (the shot's heights are GAMEPLAY-01's, with `DESIGN` §8.2).

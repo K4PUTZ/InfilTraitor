@@ -32,7 +32,7 @@ var clear: float = 0.045                               ## how far past the wall'
 var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)   ## where the right wrist waits, from the middle of his shoulders: to his left, up, ahead
 var ready_pitch: float = 74.0                          ## how far up the muzzle is
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
-var seconds: Dictionary = {"stand": 0.85, "up": 0.5, "out": 0.7, "along": 0.7}   ## "up": a step to a low cover he already faces
+var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7}   ## "up": a step to a low cover he already faces
 
 ## Set by the owner: the idle's rotations every place is made from, how far off the wall his hips are (his back and what he wears on it), the way the body node faces,
 ## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
@@ -402,8 +402,8 @@ func _arm(skeleton: Skeleton3D, rots: Dictionary, side: String, hand: Transform3
 			rots[bone] = (rots[bone] as Quaternion).slerp(solved[part], drawn)
 
 
-## Between the two bodies, `_t` of the way: his weight goes over smoothly; the foot that ends nearest the wall's end steps first and the other follows, twice over in a turn of about
-## half a circle.
+## Between the two bodies, `_t` of the way: his weight goes over smoothly; the foot on the side he turns to opens first and the other follows it, twice over in a wide
+## turn, each going round him and not across (Director, 2026-12-27: *"as pernas estão se trançando"*).
 func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 	var turn: float = _round(float(b["heading"]) - float(a["heading"]), by)
 	var w: float = smoothstep(0.0, 1.0, _t)
@@ -415,16 +415,29 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 		rots[bone] = (a["rots"].get(bone, b["rots"][bone]) as Quaternion).slerp(b["rots"][bone], reach if _arm_bones.has(bone) else w)
 	var now: Dictionary = {"rots": rots, "heading": float(a["heading"]) + turn * w, "pelvis": Basis((a["pelvis"] as Basis).get_rotation_quaternion().slerp((b["pelvis"] as Basis).get_rotation_quaternion(), w)),
 		"offset": (a["offset"] as Vector3).lerp(b["offset"], w)}
-	var far: Dictionary = {}
+	var rest: Vector3 = get_skeleton().get_bone_rest(_bone["Hips"]).origin
+	var way: Vector3 = Basis(Vector3.UP, -float(a["heading"])) * ((b["offset"] as Vector3) - (a["offset"] as Vector3))
+	var opens: float = turn if absf(turn) > TURNS else way.x
+	var first: String = "Left" if opens > 0.0 else "Right"
 	for side: String in SIDES:
-		far[side] = (a[side]["ball"] as Vector3).distance_to(b[side]["ball"])
-	var first: String = "Left" if far["Left"] > far["Right"] else "Right"
-	for side: String in SIDES:
-		var steps: Array = [[0.05, 0.55, 1.0]] if side == first else [[0.45, 0.95, 1.0]]
-		if absf(turn) > deg_to_rad(110.0):
-			steps = [[0.12, 0.58, 1.0]] if side == first else [[0.0, 0.3, 0.45], [0.55, 0.95, 1.0]]
-		now[side] = _stepped(a[side], b[side], turn, steps)
+		var steps: Array = [[0.05, 0.52, 1.0]] if side == first else [[0.48, 0.95, 1.0]]
+		if absf(turn) > turns_wide:
+			steps = wide[0] if side == first else wide[1]
+		now[side] = _stepped(a[side], b[side], turn, steps, [_about(a, side, rest), _about(b, side, rest)], 1.0 if side == "Left" else -1.0)
 	return now
+
+
+const TURNS: float = 0.35        ## less than this is a step to the side, radians
+var turns_wide: float = 0.6     ## more takes two steps of each foot
+var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.8, 1.0]], [[0.16, 0.52, 0.5], [0.62, 1.0, 1.0]]]   ## and these are they, the one that opens first
+var clear_of_leg: float = 0.09   ## a foot in the air passes this far to its own side of the middle of him, or as near as it stands
+
+
+## Where a foot is about him: {"middle": what of the floor his hips are over, "heading", "local": the foot from there as he faces}.
+static func _about(body: Dictionary, side: String, rest: Vector3) -> Dictionary:
+	var middle: Vector3 = (body["offset"] as Vector3) + rest
+	middle.y = 0.0
+	return {"middle": middle, "heading": body["heading"], "local": Basis(Vector3.UP, -float(body["heading"])) * ((body[side]["ball"] as Vector3) - middle)}
 
 
 ## `angle` as the turn that goes the way of `by` when it is about half a circle, the shortest otherwise.
@@ -436,7 +449,7 @@ static func _round(angle: float, by: float) -> float:
 
 
 ## A foot on its way: `steps` are [from, to, how much of the way is done by then]; between them it is planted.
-func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array) -> Dictionary:
+func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array, about: Array, own: float) -> Dictionary:
 	var gone: float = 0.0
 	var lift: float = 0.0
 	for row: Array in steps:
@@ -445,7 +458,10 @@ func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array) -> Dictio
 		var t: float = clampf((_t - float(row[0])) / (float(row[1]) - float(row[0])), 0.0, 1.0)
 		lift = sin(PI * t) if t < 1.0 else 0.0
 		gone = lerpf(gone, float(row[2]), smoothstep(0.0, 1.0, t))
-	var ball: Vector3 = (a["ball"] as Vector3).lerp(b["ball"], gone)
+	var local: Vector3 = (about[0]["local"] as Vector3).lerp(about[1]["local"], gone)
+	var aside: float = own * local.x
+	local.x += own * maxf(0.0, clear_of_leg - aside) * sin(PI * gone)
+	var ball: Vector3 = (about[0]["middle"] as Vector3).lerp(about[1]["middle"], gone) + Basis(Vector3.UP, float(about[0]["heading"]) + turn * gone) * local
 	ball.y += foot_lift * lift
 	var points: float = wrapf(float(b["heading"]) - float(a["heading"]) - turn, -PI, PI) + turn
 	var knee: float = wrapf(float(b["knee"]) - float(a["knee"]) - turn, -PI, PI) + turn

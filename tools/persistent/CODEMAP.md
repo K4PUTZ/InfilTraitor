@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**390 scripts · 115116 lines total** (under `godot/scripts/`)
+**390 scripts · 115182 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -716,7 +716,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 488 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -731,6 +731,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 488 lines
 - `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
 - `OUT_AIMS` = `0.62`
 - `HEAD` = `["Neck", "Head"]`
+- `TURNS` = `0.35`
 
 **Public vars**
 - `var kneel: Animation = null`
@@ -742,7 +743,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 488 lines
 - `var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)`
 - `var ready_pitch: float = 74.0`
 - `var knee_off: float = 0.042`
-- `var seconds: Dictionary = {"stand": 0.85, "up": 0.5, "out": 0.7, "along": 0.7}`
+- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7}`
 - `var idle: Dictionary = {}`
 - `var idle_at: Vector3 = Vector3.ZERO`
 - `var back: float = 0.09`
@@ -754,6 +755,9 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 488 lines
 - `var to: Dictionary = {}`
 - `var u: float = 1.0`
 - `var goal: Dictionary = {}`
+- `var turns_wide: float = 0.6`
+- `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.8, 1.0]], [[0.16, 0.52, 0.5], [0.62, 1.0, 1.0]]]`
+- `var clear_of_leg: float = 0.09`
 - `var foot_lift: float = 0.035`
 
 **Public API**
@@ -6692,7 +6696,7 @@ extends `SceneTree` · 91 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 373 lines
+extends `SceneTree` · 423 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -6709,8 +6713,10 @@ extends `SceneTree` · 373 lines
 - `WEST` = `Vector2i(-1, 0)`
 - `JOINTS` = `["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]`
 - `KNEES` = `["LeftLeg", "RightLeg"]`
+- `HIPS` = `["LeftUpLeg", "RightUpLeg"]`
 - `JUMP` = `0.05`
 - `SAMPLES` = `40`
+- `LEG_SAMPLES` = `20`
 
 ---
 

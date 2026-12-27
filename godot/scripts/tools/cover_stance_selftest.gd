@@ -1,0 +1,296 @@
+## The Agent behind a cover (MOVEMENT §11.10), on both figures: the passages of `ActorCoverStance3D` end where the next begins and undo themselves with no jump; pressed he is behind the
+## wall's end and out his gun is past it with his feet still behind it; and `AgentCoverController` puts him there only when it should, with nothing a guard he cannot see would give away.
+extends SceneTree
+
+const Stance = preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")
+const Controller = preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")
+const Cover = preload("res://godot/scripts/world/cover_query.gd")
+const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
+const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")
+const NORTH := Vector2i(0, -1)
+const EAST := Vector2i(1, 0)
+const WEST := Vector2i(-1, 0)
+const JOINTS: PackedStringArray = ["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]
+const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
+const SAMPLES: int = 40
+
+
+class BoardStub extends Node3D:
+	func ground_affine() -> Transform2D:
+		return Transform2D(Vector2(0.5, -0.5) / GroundGridRef.HALF_W, Vector2(0.5, 0.5) / GroundGridRef.HALF_H, Vector2(-0.5, 0.5))
+	func ground_origin() -> Vector2:
+		return Vector2.ZERO
+	func ground_point(p: Vector2) -> Vector3:
+		var gu: Vector2 = ground_affine() * p
+		return Vector3(gu.x, 0.0, gu.y)
+	func stand_height(_p: Vector3, _actor: Node = null) -> float:
+		return 0.0
+	func lattice_basis() -> Basis:
+		return Basis.IDENTITY
+	func px_per_unit() -> float:
+		return 1.0
+	func register_prop_light_material(_m: ShaderMaterial) -> void:
+		pass
+	func unregister_prop_light_material(_m: ShaderMaterial) -> void:
+		pass
+
+
+class GuardStub extends Node2D:
+	var cell := Vector2i.ZERO
+	var knocked_out: bool = false
+
+
+class ShotStub:
+	var target := Vector2i(5, 5)
+	var fits: bool = true
+	func target_cell() -> Vector2i:
+		return target
+	func fits_a_wall() -> bool:
+		return fits
+
+
+class TurnStub:
+	var fight: bool = false
+	func guards_in_combat() -> bool:
+		return fight
+
+
+class RoomStub extends Node:
+	var agent = null
+	var _agent_shot_controller = ShotStub.new()
+	var _turn_controller = TurnStub.new()
+	var _grenade_controller = null
+	var _world_revision: int = 0
+	var _guards: Array = []
+	var cover: Dictionary = {}
+	func cover_at(_cell: Vector2i) -> Dictionary:
+		return cover
+
+
+var _fails: int = 0
+var _posed: Dictionary = {}
+
+
+func _init() -> void:
+	_go.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_fails += 1
+		push_error("[COVER-STANCE] FAIL: " + what)
+	print("[COVER-STANCE] %s %s" % ["✅" if ok else "❌", what])
+
+
+func _go() -> void:
+	var board := BoardStub.new()
+	root.add_child(board)
+	for fig: String in ["female", "male"]:
+		var agent := Agent.new()
+		board.add_child(agent)
+		agent.setup(Vector2.ZERO, Vector2i(5, 5))
+		agent.attach_pose(board)
+		OS.set_environment("INFILTRAITOR_TRIPO_FIGURE", fig)
+		var figure := ActorMesh3D.new()
+		board.add_child(figure)
+		figure.setup_actor(board, agent.pose)
+		agent.pose.set_meta("figure3d", figure)
+		agent.set_dress("black")
+		agent.pose.face_step(NORTH)
+		for i in range(5):
+			await process_frame
+		if fig == "male":
+			_test_rules(agent)
+		agent.pose.turned_to(NORTH)
+		agent.pose.set_weapon("pistol")
+		agent.set_grip("_aimed")
+		Engine.time_scale = 20.0
+		var began: int = Time.get_ticks_msec()
+		while not agent.weapon_at_stance() and Time.get_ticks_msec() - began < 15000:
+			await process_frame
+		_check(agent.weapon_at_stance(), "%s: the pistol is drawn" % fig)
+		await _test_turn_then_wall(fig, agent, figure)
+		for end: int in [-1, 1]:
+			await _test_body(fig, agent, figure, end)
+		Engine.time_scale = 1.0
+		figure.queue_free()
+		agent.queue_free()
+		await process_frame
+	print("[COVER-STANCE] RESULT: %s" % ("PASS" if _fails == 0 else "FAIL"))
+	quit(1 if _fails > 0 else 0)
+
+
+## The joints as the layers leave them, in the 1 m figure's metres from the middle of his GU.
+func _joints(figure: ActorMesh3D) -> Dictionary:
+	var sk: Skeleton3D = figure._skeleton
+	_posed = {}
+	var read := func() -> void:
+		for joint: String in JOINTS:
+			_posed[joint] = (sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin - figure.global_position) / figure._tripo_units
+	sk.skeleton_updated.connect(read)
+	await process_frame
+	await process_frame
+	sk.skeleton_updated.disconnect(read)
+	return _posed.duplicate()
+
+
+## Ordered to face the wall as he stops by it: his turn on the spot, then to the wall, from where the turn left him.
+func _test_turn_then_wall(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	agent.pose.turned_to(EAST)
+	Engine.time_scale = 1.0
+	for i in range(3):
+		await process_frame
+	agent.turn_to(NORTH)
+	Engine.time_scale = 4.0
+	var began: int = Time.get_ticks_msec()
+	while (not agent.take_cover(NORTH, EAST, false) or figure._cover == null or figure._cover.from.is_empty()) and Time.get_ticks_msec() - began < 8000:
+		await process_frame
+	var yaw: float = float(figure._cover.from.get("yaw", INF)) if figure._cover != null else INF
+	_check(is_finite(yaw) and absf(wrapf(yaw - ActorMesh3D.yaw_for_direction(Vector2(NORTH)), -PI, PI)) < 0.01, "%s: after a turn on the spot he goes to the wall from where it left him" % fig)
+	agent.leave_cover()
+	Engine.time_scale = 20.0
+	began = Time.get_ticks_msec()
+	while not figure.cover_settled() and Time.get_ticks_msec() - began < 8000:
+		await process_frame
+
+
+func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> void:
+	var pose: ActorPose = agent.pose
+	Engine.time_scale = 20.0
+	pose.cover_step = NORTH
+	pose.cover_end = WEST * end   ## facing north his left is west
+	pose.cover_out = false
+	var began: int = Time.get_ticks_msec()
+	while (figure._cover == null or not figure._cover.there()) and Time.get_ticks_msec() - began < 15000:
+		await process_frame
+	Engine.time_scale = 0.00001
+	for i in range(3):   ## the frame that was under way still counts fast
+		await process_frame
+	var who: String = "%s, the end on his %s" % [fig, "left" if end > 0 else "right"]
+	var layer: Stance = figure._cover
+	var wall_yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
+	var to_wall := Vector3(NORTH.x, 0.0, NORTH.y)
+	var to_end := Vector3(pose.cover_end.x, 0.0, pose.cover_end.y)
+	var places: Dictionary = {"stand": Stance.place("stand", wall_yaw), "pressed": Stance.place("pressed", 0.0, wall_yaw, end), "out": Stance.place("out", 0.0, wall_yaw, end)}
+	for names: Array in [["stand", "pressed"], ["pressed", "out"], ["out", "pressed"], ["pressed", "stand"]]:
+		var was: Dictionary = {}
+		var worst: float = 0.0
+		var whose: String = ""
+		layer._undone = false
+		layer.from = places[names[0]]
+		layer.to = places[names[1]]
+		layer.goal = layer.to
+		pose.cover_out = names[1] == "out"
+		pose.cover_step = NORTH if names[1] != "stand" else Vector2i.ZERO   ## the figure asks the layer for what the pose says, every frame
+		for i in range(SAMPLES + 1):
+			layer.u = float(i) / SAMPLES
+			var now: Dictionary = await _joints(figure)
+			for joint: String in now:
+				if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
+					worst = (now[joint] as Vector3).distance_to(was[joint])
+					whose = "%s at %.2f" % [joint, layer.u]
+			was = now
+		_check(not was.is_empty() and worst < JUMP, "%s: %s to %s with no jump (%.3f, %s)" % [who, names[0], names[1], worst, whose])
+	## He changes his mind in the middle of a step.
+	pose.cover_step = NORTH
+	pose.cover_out = true
+	for i in range(2):
+		await process_frame
+	layer.from = places["pressed"]
+	layer.to = places["out"]
+	layer.goal = places["out"]
+	layer._undone = false
+	layer.u = 0.3
+	var before: Dictionary = await _joints(figure)
+	pose.cover_out = false
+	var after: Dictionary = await _joints(figure)
+	var moved: float = 0.0
+	for joint: String in before:
+		moved = maxf(moved, (before[joint] as Vector3).distance_to(after[joint]))
+	_check(layer._undone and moved < 0.004, "%s: turning back in the middle of a step moves nothing (%.4f)" % [who, moved])
+	## Where he is at the wall, and out of it.
+	layer._undone = false
+	for name: String in ["pressed", "out"]:
+		layer.from = places[name]
+		layer.to = places[name]
+		layer.goal = places[name]
+		layer.u = 1.0
+		pose.cover_out = name == "out"
+		var there: Dictionary = await _joints(figure)
+		var muzzle: Vector3 = (figure.muzzle_global() - figure.global_position) / figure._tripo_units
+		var feet: float = maxf((there["LeftToeBase"] as Vector3).dot(to_end), (there["RightToeBase"] as Vector3).dot(to_end))
+		_check(feet < layer.edge, "%s, %s: his feet are behind the wall's end (%.3f of %.3f)" % [who, name, feet, layer.edge])
+		if name == "pressed":
+			var head: float = (there["Head"] as Vector3).dot(to_end)
+			_check(maxf(head, muzzle.dot(to_end)) < layer.edge and muzzle.y > (there["RightHand"] as Vector3).y, "%s, pressed: head and gun behind it, the muzzle up (%.3f, %.3f)" % [who, head, muzzle.dot(to_end)])
+			_check((there["Hips"] as Vector3).dot(to_wall) > 0.1 and (there["Head"] as Vector3).dot(to_wall) < layer.wall, "%s, pressed: against the wall and not in it" % who)
+		else:
+			_check(muzzle.dot(to_end) >= layer.edge, "%s, out: the gun is past the end (%.3f of %.3f)" % [who, muzzle.dot(to_end), layer.edge])
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_out = false
+	Engine.time_scale = 20.0
+	began = Time.get_ticks_msec()
+	while not figure.cover_settled() and Time.get_ticks_msec() - began < 15000:
+		await process_frame
+	_check(figure.cover_settled(), "%s: he comes off the wall" % who)
+
+
+func _test_rules(agent: Agent) -> void:
+	var room := RoomStub.new()
+	root.add_child(room)
+	room.agent = agent
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST]}}
+	var guard := GuardStub.new()
+	room.add_child(guard)
+	room._guards = [guard]
+	guard.cell = Vector2i(5, 9)
+	guard.visible = false
+	var rules := Controller.new(room)
+	var pose: ActorPose = agent.pose
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and pose.cover_end == EAST and not pose.cover_out, "in black, stopped by a wall, he presses himself to it by its end")
+	agent.set_dress("uniform")
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "in the coat and no one after him he stands as anyone does")
+	room._turn_controller.fight = true
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH, "in the coat with a guard after him he takes cover")
+	room._turn_controller.fight = false
+	agent.set_dress("black")
+	room._agent_shot_controller.fits = false
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "with a long gun raised he stands off the wall")
+	room._agent_shot_controller.fits = true
+	for row: Array in [[Vector2i(6, 1), true, "past the end"], [Vector2i(5, 1), true, "straight ahead"], [Vector2i(9, 1), true, "at 45 degrees on the open side"],
+			[Vector2i(11, 1), false, "too far to the side"], [Vector2i(2, 1), false, "behind the wall's own side"], [Vector2i(5, 9), false, "on his own side of it"]]:
+		_check((not rules.shot_plan(row[0]).is_empty()) == row[1], "a target %s: %s" % [row[2], "from the wall's end" if row[1] else "not from it"])
+	_check(rules.shot_cell(Vector2i(6, 1)) == Vector2i(6, 5) and rules.shot_cell(Vector2i(5, 9)) == Vector2i(5, 5), "the round leaves from past the end he leans out at, from his own cell otherwise")
+	room._agent_shot_controller.target = Vector2i(6, 1)
+	for i in range(2):
+		rules.tick(0.1)
+	_check(pose.cover_step == NORTH and pose.cover_out, "a target marked round the end: out he comes")
+	room._agent_shot_controller.target = Vector2i(5, 5)
+	rules.tick(0.1)
+	_check(pose.cover_out, "let go, he stays out for the shot's kick")
+	for i in range(8):
+		rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not pose.cover_out, "and is back at the wall after it")
+	room._agent_shot_controller.target = Vector2i(5, 9)
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "a target on his own side of the wall: he leaves it to shoot")
+	room._agent_shot_controller.target = Vector2i(5, 5)
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": []}, EAST: {"kind": Cover.Kind.FULL, "ends": []}}
+	pose.turned_to(NORTH)
+	guard.cell = Vector2i(9, 5)
+	rules.tick(0.1)
+	var unseen: Vector2i = pose.cover_step
+	guard.visible = true
+	rules.tick(0.1)
+	_check(unseen == NORTH and pose.cover_step == EAST, "a guard he does not see changes nothing; seen, the wall between them is the one he is at")
+	room.cover = {NORTH: {"kind": Cover.Kind.HALF, "ends": [EAST]}}
+	room._world_revision += 1
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "the wall shot down to half: he is not pressed to it")
+	agent.leave_cover()
+	room.queue_free()

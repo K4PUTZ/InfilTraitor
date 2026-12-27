@@ -403,6 +403,38 @@
           "tags": [
             "detail"
           ]
+        },
+        {
+          "id": "wall_end",
+          "at": [
+            10.5,
+            3.0,
+            0.5
+          ],
+          "extent": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "wall_end_left",
+          "at": [
+            8.0,
+            3.0,
+            0.5
+          ],
+          "extent": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
         }
       ]
     },
@@ -417,6 +449,28 @@
               "target": "@start",
               "view": "E",
               "hold": 420
+            }
+          ]
+        },
+        {
+          "id": "wall_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@wall_end",
+              "view": "N",
+              "hold": 700
+            }
+          ]
+        },
+        {
+          "id": "wall_rail_left",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@wall_end_left",
+              "view": "N",
+              "hold": 760
             }
           ]
         }
@@ -457,6 +511,64 @@
           "length": 400,
           "seed": 1,
           "note": "The same place, the other way: nothing between him and it, so the throw of the open"
+        },
+        {
+          "id": "cover_corner_right",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "draw pistol",
+            "wait 0.2",
+            "shot_aim 0",
+            "wait 1.6",
+            "trigger",
+            "wait 1.6",
+            "walk 15,10",
+            "wait 1.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 640,
+          "seed": 1,
+          "note": "MOVEMENT §11.10, 2026-12-26: in black he presses himself to the brick wall as he stops, draws there, comes out at its end to shoot, goes back, and leaves; run with INFILTRAITOR_TRIPO_FIGURE=male|female",
+          "env": {
+            "AGENT_START_GU": "10,5"
+          }
+        },
+        {
+          "id": "cover_corner_left",
+          "profile": "engine",
+          "rail": "wall_rail_left",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 12,4",
+            "wait 0.3",
+            "walk 13,8",
+            "wait 3.4",
+            "draw pistol",
+            "wait 0.2",
+            "shot_aim 0",
+            "wait 1.6",
+            "trigger",
+            "wait 1.6",
+            "walk 11,8",
+            "wait 1.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 730,
+          "seed": 1,
+          "note": "MOVEMENT §11.10, 2026-12-26: in black he presses himself to the brick wall as he stops, draws there, comes out at its end to shoot, goes back, and leaves; run with INFILTRAITOR_TRIPO_FIGURE=male|female",
+          "env": {
+            "AGENT_START_GU": "6,3"
+          }
         }
       ]
     }

@@ -48,6 +48,8 @@ const DRESSES: Dictionary = {
 	OWN_DRESS: {"maps": {}, "coat": true},
 	"black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false},
 }
+## How far off a wall his Hips are when he is pressed to it in each dress: his back, and the coat or the pack on it (`ActorCoverStance3D`; the 1 m figure's metres).
+const COVER_BACK: Dictionary = {"female": {OWN_DRESS: 0.10, "black": 0.16}, "male": {OWN_DRESS: 0.10, "black": 0.16}}
 ## The black pack, a piece on his own skeleton (`agent_backpack.py`): on his back whenever the coat is not.
 const PACK_FILE := "BACKPACK_%s.glb"
 const PACK_PIECE := "Outfit_Backpack"

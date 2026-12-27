@@ -8,20 +8,20 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**387 scripts · 113928 lines total** (under `godot/scripts/`)
+**390 scripts · 114843 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, cover_shields3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, cover_shields3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
-- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, cover_query_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
+- **tools/** — actor_decisions_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, cosmetic_density_selftest.gd, cover_query_selftest.gd, cover_stance_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, event_card.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
-- **world/** — room_builder.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, cover_query.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
+- **world/** — room_builder.gd, agent_cover_controller.gd, agent_shot_controller.gd, capture_controller.gd, debug_tools_controller.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, world_markers_overlay_controller.gd, cover_query.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
 ---
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 427 lines
+`class_name ActorPose` · extends `Node` · 435 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -68,6 +68,9 @@
 - `var alert: bool = false`
 - `var lean_step: Vector2i = Vector2i.ZERO`
 - `var lean_side: bool = false`
+- `var cover_step: Vector2i = Vector2i.ZERO`
+- `var cover_end: Vector2i = Vector2i.ZERO`
+- `var cover_out: bool = false`
 - `var muzzle_attachment: String = ""`
 - `var shot_stance: String = "hip"`
 - `var stow_weapon: bool = false`
@@ -126,7 +129,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 736 lines
+`class_name Agent` · extends `Node2D` · 785 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -152,6 +155,7 @@
 - `THROW_RAISE_SECONDS` = `0.18`
 - `THROW_RELEASE_SECONDS` = `0.40`
 - `THROW_CANCEL_SECONDS` = `0.12`
+- `COVER_WAIT_MAX_S` = `3.0`
 - `STOW_WAIT_MAX_S` = `2.0`
 - `COVER_RING_RADIUS_PX` = `30.0`
 - `COVER_RING_SEGMENTS` = `32`
@@ -202,6 +206,8 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i) -> void:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool) -> bool:`
+- `func leave_cover() -> void:`
 - `func turn_toward(dir: Vector2i) -> void:`
 - `func faces() -> Vector2i:`
 - `func frame_seconds() -> float:`
@@ -706,6 +712,50 @@ extends `ConfirmationDialog` · 64 lines
 
 ---
 
+### `actor_cover_stance3d.gd`
+
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 350 lines
+
+`godot/scripts/geometry/actor_cover_stance3d.gd`
+
+> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. No clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}: "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
+
+**Constants / tuning**
+- `STAND` = `"stand"`
+- `PRESSED` = `"pressed"`
+- `OUT` = `"out"`
+- `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
+- `OUT_AIMS` = `0.62`
+- `HEAD` = `["Neck", "Head"]`
+
+**Public vars**
+- `var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}`
+- `var out: Dictionary = {"side": 0.30, "most": 0.375, "off": -0.02, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
+- `var clear: float = 0.045`
+- `var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)`
+- `var ready_pitch: float = 74.0`
+- `var seconds: Dictionary = {"stand": 0.85, "out": 0.7, "along": 0.7}`
+- `var idle: Dictionary = {}`
+- `var idle_at: Vector3 = Vector3.ZERO`
+- `var wall: float = 0.37`
+- `var back: float = 0.09`
+- `var edge: float = 0.408`
+- `var body_yaw: float = 0.0`
+- `var drawn: float = 0.0`
+- `var from: Dictionary = {}`
+- `var to: Dictionary = {}`
+- `var u: float = 1.0`
+- `var goal: Dictionary = {}`
+- `var foot_lift: float = 0.035`
+
+**Public API**
+- `func there() -> bool:`
+- `func over() -> bool:`
+- `func step(delta: float) -> void:`
+- `func apply_to(skeleton: Skeleton3D) -> void:`
+
+---
+
 ### `actor_head_turn3d.gd`
 
 `class_name ActorHeadTurn3D` · extends `SkeletonModifier3D` · 27 lines
@@ -751,7 +801,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2756 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2824 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -815,6 +865,7 @@ extends `ConfirmationDialog` · 64 lines
 - `IdleActsRef` = `preload("res://godot/scripts/geometry/idle_acts.gd")`
 - `WallVisitRef` = `preload("res://godot/scripts/geometry/wall_visit.gd")`
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
+- `ActorCoverStanceRef` = `preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")`
 - `ActorTurnStanceRef` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
 - `GrenadeDrawRef` = `preload("res://godot/scripts/geometry/grenade_draw.gd")`
@@ -870,6 +921,7 @@ extends `ConfirmationDialog` · 64 lines
 - `FALL_GU_S` = `3.0`
 - `CLIMB_GU_S` = `1.5`
 - `REVEAL_PALETTES` = `{ &"agent": {"stripe_a": Color(0.86, 0.96, 1.0), "stripe_b": Color(0.16, 0.28, 0.38), "outline_color": Color(1.0, 1.0, 1.0)}, &"agency": {"stripe_a": Color(0.46, 0.64, 1.0), "stripe_b": Color(0.08, 0.14, 0.40), "outline_color": Color(0.30, 0.56, 1.0)}, &"militia": {"stripe_a": Color(1.0, 0.52, 0.36), "stripe_b": Color(0.40, 0.10, 0.06), "outline_color": Color(1.0, 0.34, 0.18)}, &"corporation": {"stripe_a": Color(1.0, 0.84, 0.30), "stripe_b": Color(0.38, 0.28, 0.04), "outline_color": Color(1.0, 0.74, 0.12)}, &"network": {"stripe_a": Color(0.46, 0.96, 0.62), "stripe_b": Color(0.06, 0.30, 0.14), "outline_color": Color(0.28, 0.90, 0.46)}, }`
+- `COVER_READY_FROM` = `0.55`
 
 **Public vars**
 - `var eyes_at := Vector3.INF`
@@ -901,6 +953,7 @@ extends `ConfirmationDialog` · 64 lines
 - `func fire_kick() -> bool:`
 - `func muzzle_global() -> Vector3:`
 - `func hand_grenade_world() -> Vector3:`
+- `func cover_settled() -> bool:`
 - `func head_offset_px() -> Vector2:`
 - `func chest_global() -> Vector3:`
 - `func follow_eyes() -> void:`
@@ -2529,7 +2582,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 118 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 961 lines
+`class_name TripoFigure` · extends `RefCounted` · 963 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2550,6 +2603,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 118 lines
 - `SHEEN` = `{"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}`
 - `OWN_DRESS` = `"uniform"`
 - `DRESSES` = `{ OWN_DRESS: {"maps": {}, "coat": true}, "black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false}, }`
+- `COVER_BACK` = `{"female": {OWN_DRESS: 0.10, "black": 0.16}, "male": {OWN_DRESS: 0.10, "black": 0.16}}`
 - `PACK_FILE` = `"BACKPACK_%s.glb"`
 - `PACK_PIECE` = `"Outfit_Backpack"`
 - `PACK_BUMP_SHAPE` = `&"PackBump"`
@@ -6625,6 +6679,29 @@ extends `SceneTree` · 87 lines
 
 ---
 
+### `cover_stance_selftest.gd`
+
+extends `SceneTree` · 296 lines
+
+`godot/scripts/tools/cover_stance_selftest.gd`
+
+> The Agent behind a cover (MOVEMENT §11.10), on both figures: the passages of `ActorCoverStance3D` end where the next begins and undo themselves with no jump; pressed he is behind the wall's end and out his gun is past it with his feet still behind it; and `AgentCoverController` puts him there only when it should, with nothing a guard he cannot see would give away.
+
+**Constants / tuning**
+- `Stance` = `preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")`
+- `Controller` = `preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")`
+- `Cover` = `preload("res://godot/scripts/world/cover_query.gd")`
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
+- `NORTH` = `Vector2i(0, -1)`
+- `EAST` = `Vector2i(1, 0)`
+- `WEST` = `Vector2i(-1, 0)`
+- `JOINTS` = `["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]`
+- `JUMP` = `0.05`
+- `SAMPLES` = `40`
+
+---
+
 ### `detonation_plan_selftest.gd`
 
 extends `SceneTree` · 998 lines
@@ -8938,9 +9015,33 @@ extends `Node2D` · 63 lines
 
 ---
 
+### `agent_cover_controller.gd`
+
+extends `RefCounted` · 120 lines
+
+`godot/scripts/world/controllers/agent_cover_controller.gd`
+
+> AgentCoverController: when the Agent puts himself behind a cover, which one, and when he comes out at its end (MOVEMENT §11.10; Director, 2026-12-26). By himself, as he stops beside a wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there; back once he has fired or let it go. What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s. Built so far: the full cover, with a pistol or with nothing raised. No `class_name`: preload it.
+
+**Constants / tuning**
+- `CoverQueryRef` = `preload("res://godot/scripts/world/cover_query.gd")`
+- `OUT_MOST_DEG` = `45.0`
+- `OUT_BACK_DEG` = `15.0`
+
+**Public vars**
+- `var room = null`
+- `var stay_out_s: float = 0.5`
+
+**Public API**
+- `func tick(delta: float) -> void:`
+- `func shot_plan(target: Vector2i) -> Dictionary:`
+- `func shot_cell(target: Vector2i) -> Vector2i:`
+
+---
+
 ### `agent_shot_controller.gd`
 
-`class_name AgentShotController` · 1021 lines
+`class_name AgentShotController` · 1038 lines
 
 `godot/scripts/world/controllers/agent_shot_controller.gd`
 
@@ -8985,6 +9086,8 @@ extends `Node2D` · 63 lines
 - `func make_way_for_grenade() -> void:`
 - `func free_hands() -> bool:`
 - `func held_launcher() -> bool:`
+- `func target_cell() -> Vector2i:`
+- `func fits_a_wall() -> bool:`
 - `func is_targeting() -> bool:`
 - `func click_enemy(index: int) -> void:`
 - `func trigger() -> bool:`
@@ -9674,7 +9777,7 @@ extends `RefCounted` · 89 lines
 
 ### `room.gd`
 
-extends `Node2D` · 10627 lines
+extends `Node2D` · 10632 lines
 
 `godot/scripts/world/room.gd`
 
@@ -9683,6 +9786,7 @@ extends `Node2D` · 10627 lines
 
 **Constants / tuning**
 - `GroundGridRef` = `preload("res://godot/scripts/geometry/ground_grid.gd")`
+- `AgentCoverRef` = `preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")`
 - `CoverQueryRef` = `preload("res://godot/scripts/world/cover_query.gd")`
 - `VoxelWeaknessRef` = `preload("res://godot/scripts/systems/destruction/voxel_weakness.gd")`
 - `ScenarioDrawRef` = `preload("res://godot/scripts/systems/scenario_draw.gd")`
@@ -9829,6 +9933,7 @@ extends `Node2D` · 10627 lines
 
 **Public vars**
 - `var map_layout: RefCounted = null`
+- `var agent_cover: AgentCoverRef = null`
 - `var vision_bonus_tiles: int = 0`
 - `var vfx_dust_chance: float = 0.4`
 - `var vfx_spark_chance: float = 0.65`

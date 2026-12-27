@@ -103,6 +103,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-24_CHOOSE_TURN_ACT.md
 - RESUMO_SESSAO_2026-12-25_STEALTH_WALK.md
 - RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md
+- RESUMO_SESSAO_2026-12-26_COVER_CORNER_PISTOL.md
 - RESUMO_SESSAO_2026-12-26_COVER_SIDES_SHIELDS.md
 - RESUMO_SESSAO_2026-12-26_LONG_GUNS_KNEELING.md
 - THROW_STUDY_2026-11-12.md
@@ -113,8 +114,8 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 274
-- Test scripts: 103
+- GDScript modules: 276
+- Test scripts: 104
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 216

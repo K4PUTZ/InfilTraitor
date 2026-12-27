@@ -1,5 +1,6 @@
 extends Node2D
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
+const AgentCoverRef = preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")
 const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")  ## which cover an actor has on each side of his GU
 const VoxelWeaknessRef = preload("res://godot/scripts/systems/destruction/voxel_weakness.gd")  ## M6: voxels a corrosive weakened
 const ScenarioDrawRef = preload("res://godot/scripts/systems/scenario_draw.gd")  ## waits for a drawn frame, never forever (an occluded harness window draws nothing)
@@ -1907,6 +1908,7 @@ var _selection_controller: SelectionControllerClass = null
 
 ## TEST-ZONE placeholder (2026-07-21): right-click "Detonar" on a test prop.
 var _grenade_controller: GrenadeControllerClass = null
+var agent_cover: AgentCoverRef = null   ## when the Agent presses himself to a wall, and the end he shoots from
 ## HERITAGE T2 W3: the map's pickups (`_spawn_pickups`), each a weapon floating over its cell.
 var _collectibles: Array[Node] = []
 ## §6c: right-click an ENEMY to open "Atirar" (B1, Director 2026-08-19 — the
@@ -2939,6 +2941,7 @@ func _ready() -> void:
 	## §6c: the same shared menu instance carries the agent's shot as a second verb.
 	_shot_resolver = ShotResolverClass.new(self)
 	_agent_shot_controller = AgentShotControllerClass.new(self)
+	agent_cover = AgentCoverRef.new(self)
 	_context_menu = DetonateContextMenuClass.new()
 	$HUD.add_child(_context_menu)
 	_context_menu.cancelled.connect(_cancel_prop_menus)
@@ -9083,6 +9086,8 @@ func _process(_delta: float) -> void:
 	if _grenade_controller != null:
 		_grenade_controller.fuse_fx_tick(_delta)
 		_grenade_controller.launcher_arc_tick()
+	if agent_cover != null:
+		agent_cover.tick(_delta)
 	_tick_liquid_fire_lights(_delta)
 	for k in range(_liquid_flames.size()):    ## M6 F5: the flame balls of every burning body
 		var flame_sheet = _liquid_fire_sheets[k]

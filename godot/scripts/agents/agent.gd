@@ -517,6 +517,8 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 			pose.weapon_low = with_him
 		pose.shot_aim_dir = Vector2.ZERO
 	_turn_goal = path[1] - path[0]   ## a turn still to begin is to the way he goes now
+	_past_cover = _turn_goal
+	leave_cover()
 	if not in_hand:
 		await _weapon_settled()
 	await turn_to(path[1] - path[0])
@@ -552,6 +554,9 @@ var _turning: bool = false
 func turn_to(step: Vector2i) -> void:
 	if pose == null or absi(step.x) + absi(step.y) != 1:
 		return
+	if pose.cover_step != Vector2i.ZERO:   ## he stays at the wall until he does what he chose: he comes off it facing there
+		_past_cover = step
+		return
 	_turn_goal = step
 	if _turning:
 		while _turning:
@@ -560,8 +565,16 @@ func turn_to(step: Vector2i) -> void:
 	_turning = true
 	pose.turn_aim_dir = Vector2.ZERO
 	var waited: float = 0.0
-	while pose.facing_step() != _turn_goal:
+	while pose.facing_step() != _turn_goal or not _off_the_wall():
 		var figure: ActorMesh3D = pose.figure()
+		if not _off_the_wall():
+			await get_tree().process_frame
+			waited += frame_seconds()
+			if waited < COVER_WAIT_MAX_S:
+				continue
+			push_warning("[Agent] he was still coming off the wall after %.1f s: he goes on anyway" % COVER_WAIT_MAX_S)
+			if pose.facing_step() == _turn_goal:
+				break
 		var clip: String = figure.turn_clip_for(pose.quarters_to(_turn_goal)) if figure != null and pose.is_standing() else ""
 		if clip == "":
 			pose.turned_to(_turn_goal)
@@ -587,6 +600,42 @@ func turn_to(step: Vector2i) -> void:
 			break
 		waited = 0.0
 	_turning = false
+	_turned_at = Engine.get_process_frames()
+
+
+## THE COVER (MOVEMENT §11.10; `AgentCoverController` says when): pressed to the wall that is toward `step`, by its end toward `end`; `out` at that end, to shoot. He faces the wall as far as his
+## orders go, whichever way his back is. A turn asked meanwhile is made as he comes off it.
+const COVER_WAIT_MAX_S: float = 3.0
+var _past_cover: Vector2i = Vector2i.ZERO
+var _turned_at: int = -2   ## the frame his last turn on the spot ended on: the figure draws him facing there on it, and goes to a wall from what it drew
+
+
+## False while he is turning, and until that is drawn: asked again, he goes then.
+func take_cover(step: Vector2i, end: Vector2i, out: bool) -> bool:
+	if _turning or Engine.get_process_frames() - _turned_at < 2:
+		return false
+	if pose.cover_step != step:
+		_past_cover = Vector2i.ZERO
+		pose.turned_to(step)
+	pose.cover_step = step
+	pose.cover_end = end
+	pose.cover_out = out
+	return true
+
+
+func leave_cover() -> void:
+	if pose == null or pose.cover_step == Vector2i.ZERO:
+		return
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_out = false
+	if _past_cover != Vector2i.ZERO:
+		pose.turned_to(_past_cover)
+	_past_cover = Vector2i.ZERO
+
+
+func _off_the_wall() -> bool:
+	return pose.figure() == null or pose.cover_step != Vector2i.ZERO or pose.figure().cover_settled()
 
 
 ## Toward `dir`, any grid direction (what he aims at less where he is): on his feet to the nearest of the four ways he may face; the rest is his trunk's

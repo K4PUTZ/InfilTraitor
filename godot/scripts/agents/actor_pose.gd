@@ -76,6 +76,11 @@ var alert: bool = false
 ## back. The mesh takes him there and brings him back (`WallVisit`).
 var lean_step: Vector2i = Vector2i.ZERO
 var lean_side: bool = false
+## Behind a cover (the Agent, MOVEMENT §11.10): the BASE grid step to the wall he is pressed to, ZERO = none; the step along it to the end he looks round, ZERO = it ends on neither side of him;
+## and whether he is out at that end, to look or to shoot. The mesh takes him there and back (`ActorCoverStance3D`).
+var cover_step: Vector2i = Vector2i.ZERO
+var cover_end: Vector2i = Vector2i.ZERO
+var cover_out: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)
@@ -395,6 +400,9 @@ func mesh_state() -> Dictionary:
 		"shot_dir": shot_aim_dir,
 		"launch": launch_elevation,
 		"lean": lean_step,
+		"cover": cover_step,
+		"cover_end": cover_end,
+		"cover_out": cover_out,
 		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}

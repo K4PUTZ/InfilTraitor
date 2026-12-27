@@ -1,0 +1,350 @@
+## ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end
+## he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist.
+##
+## No clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him.
+## Drawn, the gun waits by his face with the muzzle up. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back.
+##
+## The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end"}:
+## "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither.
+## No `class_name`: preload it.
+extends "res://godot/scripts/geometry/actor_turn_stance3d.gd"
+
+const STAND := "stand"
+const PRESSED := "pressed"
+const OUT := "out"
+const ARMS: Array[String] = ["Shoulder", "Arm", "ForeArm", "Hand"]
+const OUT_AIMS: float = 0.62   ## how much of the way out is gone when the gun starts up
+const HEAD: PackedStringArray = ["Neck", "Head"]
+
+## The numbers of the two bodies: lengths the 1 m figure's, angles degrees. `side`: how far toward the end his hips are; `apart`: half of what is between his feet.
+var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}
+var out: Dictionary = {"side": 0.30, "most": 0.375, "off": -0.02, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}
+var clear: float = 0.045                               ## how far past the wall's end the gun goes
+var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)   ## where the right wrist waits, from the middle of his shoulders: to his left, up, ahead
+var ready_pitch: float = 74.0                          ## how far up the muzzle is
+var seconds: Dictionary = {"stand": 0.85, "out": 0.7, "along": 0.7}
+
+## Set by the owner: the idle's rotations every place is made from, how far the wall is and how far off it his hips are (his back and what he wears on it), the way the body node faces,
+## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
+var idle: Dictionary = {}
+var idle_at: Vector3 = Vector3.ZERO   ## and where it has the Hips, from their rest
+var wall: float = 0.37
+var back: float = 0.09
+var edge: float = 0.408   ## and how far to the side its end is
+var body_yaw: float = 0.0
+var drawn: float = 0.0
+
+var _arm_bones: Dictionary = {}   ## the bones from the shoulders to the fingertips
+var from: Dictionary = {}
+var to: Dictionary = {}
+var u: float = 1.0
+var _undone: bool = false   ## he changed his mind on the way: the passage is played backwards, the same steps the other way
+var _a: Dictionary = {}     ## the passage as it is drawn: from `_a` to `_b`, `_t` of the way
+var _b: Dictionary = {}
+var _t: float = 1.0
+
+
+## Where he is asked to be; he gets there by `step`.
+var goal: Dictionary = {}
+
+
+static func place(kind: String, yaw: float, wall_yaw: float = 0.0, end: int = 0) -> Dictionary:
+	return {"kind": kind, "yaw": yaw, "wall_yaw": wall_yaw, "end": end}
+
+
+## Whether he is where he was asked to be.
+func there() -> bool:
+	return u >= 1.0 and _same(to, goal)
+
+
+## He is not at a wall, and nothing asks him to be.
+func over() -> bool:
+	return goal.is_empty() or (there() and to["kind"] == STAND)
+
+
+static func _same(a: Dictionary, b: Dictionary) -> bool:
+	if a.is_empty() or b.is_empty() or a["kind"] != b["kind"]:
+		return false
+	return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01 if a["kind"] == STAND else a["end"] == b["end"] and absf(wrapf(float(a["wall_yaw"]) - float(b["wall_yaw"]), -PI, PI)) < 0.01
+
+
+## On toward `goal`, a passage at a time: stand, pressed, out.
+func step(delta: float) -> void:
+	if u < 1.0:
+		if _same(from, goal) or (not _same(to, goal) and _next(from) == from):
+			var was: Dictionary = from
+			from = to
+			to = was
+			u = 1.0 - u
+			_undone = not _undone
+		u = minf(1.0, u + delta / _seconds())
+	elif not _same(to, goal):
+		from = to
+		to = _next(to)
+		u = 0.0
+		_undone = false
+
+
+func _seconds() -> float:
+	if from["kind"] == STAND or to["kind"] == STAND:
+		return seconds["stand"]
+	return seconds["out"] if OUT in [from["kind"], to["kind"]] else seconds["along"]
+
+
+## The place after `at` on the way to `goal`.
+func _next(at: Dictionary) -> Dictionary:
+	var same_wall: bool = at["kind"] != STAND and goal["kind"] != STAND and absf(wrapf(float(at["wall_yaw"]) - float(goal["wall_yaw"]), -PI, PI)) < 0.01
+	match String(at["kind"]):
+		OUT:
+			return place(PRESSED, 0.0, at["wall_yaw"], at["end"])
+		PRESSED:
+			if goal["kind"] == STAND:
+				return goal
+			if same_wall and at["end"] == goal["end"]:
+				return goal
+			return place(PRESSED, 0.0, goal["wall_yaw"], goal["end"])
+	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"])
+
+
+func _process_modification_with_delta(_delta: float) -> void:
+	var skeleton: Skeleton3D = get_skeleton()
+	if skeleton != null and not to.is_empty():
+		apply_to(skeleton)
+
+
+func apply_to(skeleton: Skeleton3D) -> void:
+	if _bone.is_empty():
+		_find_bones(skeleton)
+		for bone: String in HEAD:
+			_bone[bone] = TripoPoseKitRef.find_bone(skeleton, bone)
+		for bone in range(skeleton.get_bone_count()):
+			var name: String = skeleton.get_bone_name(bone)
+			if (name.contains("Left") or name.contains("Right")) and ARMS.any(func(part: String) -> bool: return name.contains(part)):
+				_arm_bones[bone] = true
+	var live: Dictionary = {}
+	for bone in range(skeleton.get_bone_count()):
+		live[bone] = skeleton.get_bone_pose_rotation(bone)
+	var hips: int = _bone["Hips"]
+	var rest: Vector3 = skeleton.get_bone_rest(hips).origin
+	var offset: Vector3 = skeleton.get_bone_pose_position(hips) - rest
+	var frame: float = float(to["wall_yaw"]) if to["kind"] != STAND else float(from.get("wall_yaw", 0.0))
+	if u >= 1.0 and to["kind"] == STAND:
+		return
+	var now: Dictionary
+	if u >= 1.0 or from.is_empty():
+		now = _body(skeleton, to, live, offset, frame)
+	else:
+		_a = to if _undone else from
+		_b = from if _undone else to
+		_t = 1.0 - u if _undone else u
+		now = _way(_body(skeleton, _a, live, offset, frame), _body(skeleton, _b, live, offset, frame), _turn_by(frame))
+	var turn := Basis(Vector3.UP, frame - body_yaw)
+	_put(skeleton, now, live, rest, turn)
+
+
+## Which way round a turn of about half a circle goes: his face passes the end he will look round.
+func _turn_by(frame: float) -> float:
+	var end: int = int(_b["end"]) if _b["kind"] != STAND else int(_a["end"])
+	if end != 0:
+		return float(end) if _b["kind"] == PRESSED else -float(end)
+	return 1.0 if wrapf(float(_b["yaw"]) - frame, -PI, PI) >= 0.0 else -1.0
+
+
+## He at `at`, in the frame of the wall that is toward `frame`: {"rots": every bone's rotation, the pelvis's apart, "heading" and "pelvis": which way he faces and how his hips are but for
+## that, "offset": the Hips from their rest, "Left" / "Right": the feet {ball, heading, foot, toe, knee}}.
+func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vector3, frame: float) -> Dictionary:
+	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	if at["kind"] == STAND:
+		return _split(skeleton, _stand(skeleton, live, offset), live, wrapf(float(at["yaw"]) - frame, -PI, PI))
+	var own: Dictionary = _split(skeleton, _stand(skeleton, idle, idle_at), idle, 0.0)
+	var off: float = wrapf(float(at["wall_yaw"]) - frame, -PI, PI)   ## another wall than the frame's
+	var end: float = float(at["end"])
+	var body: Dictionary
+	if at["kind"] == PRESSED:
+		var rots: Dictionary = idle.duplicate()
+		for bone: int in live:
+			if _arm_bones.has(bone):
+				rots[bone] = live[bone]
+		if drawn > 0.0:
+			_at_ready(skeleton, rots, live)
+		for row: Array in [["Neck", 0.4], ["Head", 0.6]]:
+			TripoPoseKitRef.turn_bone(skeleton, rots, _bone[row[0]], Basis(Vector3.UP, -end * deg_to_rad(float(pressed["look"])) * float(row[1])))
+		body = {"rots": rots, "heading": PI - end * deg_to_rad(float(pressed["open"])), "pelvis": own["pelvis"],
+			"offset": Vector3(end * float(pressed["side"]), idle_at.y - float(pressed["drop"]), wall - back) - Vector3(rest.x, 0.0, rest.z)}
+		for side: String in SIDES:
+			var way: float = -1.0 if side == "Left" else 1.0   ## his back to the wall, his left is -X
+			var toes: float = float(pressed["near_foot"]) if way == end else (float(pressed["far_foot"]) if end != 0.0 else 0.0)
+			var heading: float = PI - end * deg_to_rad(toes) if end != 0.0 else PI - way * deg_to_rad(14.0)
+			var ahead: Vector3 = Vector3(sin(heading), 0.0, cos(heading))
+			var ankle := Vector3(end * float(pressed["side"]) + way * float(pressed["apart"]), 0.0, wall - back - float(pressed["ahead"]))
+			body[side] = _planted(own[side], ankle, ahead, heading)
+	else:
+		var rots: Dictionary = live.duplicate() if drawn > 0.0 else idle.duplicate()
+		var held: Dictionary = _split(skeleton, _stand(skeleton, rots, offset), rots, 0.0)
+		var lean: float = -end * deg_to_rad(float(out["lean"]))
+		for joint: String in TRUNK:
+			TripoPoseKitRef.turn_bone(skeleton, rots, _bone[joint], Basis(Vector3.BACK, lean / float(TRUNK.size())))
+		TripoPoseKitRef.turn_bone(skeleton, rots, _bone["Head"], Basis(Vector3.BACK, -lean * float(out["head_level"])))
+		var side_way: float = end * float(out["side"])
+		if drawn > 0.0:   ## the gun clear of the wall
+			var hand: float = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), rots, {}).origin.x - rest.x
+			side_way = lerpf(side_way, end * clampf(edge + clear - end * hand, float(out["feet"]), float(out["most"])), drawn)
+		body = {"rots": rots, "heading": held["heading"], "pelvis": held["pelvis"],
+			"offset": Vector3(side_way, idle_at.y - float(out["drop"]), float(out["off"])) - Vector3(rest.x, 0.0, rest.z)}
+		for side: String in SIDES:
+			var way: float = 1.0 if side == "Left" else -1.0
+			var heading: float = way * deg_to_rad(float(out["toes"]))
+			var ankle := Vector3(end * float(out["feet"]) + way * float(out["apart"]), 0.0, float(out["off"]) + (float(out["stagger"]) if way == end else -float(out["stagger"])) - 0.04)
+			body[side] = _planted(own[side], ankle, Vector3(sin(heading), 0.0, cos(heading)), heading)
+	if off != 0.0:
+		var round_ := Basis(Vector3.UP, off)
+		body["heading"] = float(body["heading"]) + off
+		body["offset"] = round_ * ((body["offset"] as Vector3) + rest) - rest
+		for side: String in SIDES:
+			body[side]["ball"] = round_ * (body[side]["ball"] as Vector3)
+			for key: String in ["heading", "knee"]:
+				body[side][key] = float(body[side][key]) + off
+	return body
+
+
+## A foot of the idle's (`foot`) set down with its heel's joint over `ankle`, pointing to `heading`.
+static func _planted(foot: Dictionary, ankle: Vector3, ahead: Vector3, heading: float) -> Dictionary:
+	var planted: Dictionary = foot.duplicate()
+	planted["ball"] = Vector3(ankle.x, (foot["ball"] as Vector3).y, ankle.z) + ahead * float(foot["long"])
+	planted["knee"] = heading + wrapf(float(foot["knee"]) - float(foot["heading"]), -PI, PI) * 0.5
+	planted["heading"] = heading
+	return planted
+
+
+## `_stand`'s answer turned by `yaw`, each heading apart from the rest of its orientation.
+func _split(skeleton: Skeleton3D, stood: Dictionary, rots: Dictionary, yaw: float) -> Dictionary:
+	var round_ := Basis(Vector3.UP, yaw)
+	var hips: Basis = stood["hips"]
+	var faces: float = _heading(hips * _front(skeleton))
+	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	var body: Dictionary = {"rots": rots, "heading": faces + yaw, "pelvis": Basis(Vector3.UP, -faces) * hips, "offset": round_ * ((stood["offset"] as Vector3) + rest) - rest}
+	for side: String in SIDES:
+		var foot: Basis = stood[side]["foot"]
+		var along: Vector3 = foot * skeleton.get_bone_rest(_bone[side + "ToeBase"]).origin
+		var points: float = _heading(along)
+		var straight := Basis(Vector3.UP, -points)
+		body[side] = {"ball": round_ * (stood[side]["ball"] as Vector3), "heading": points + yaw, "foot": straight * foot, "toe": straight * (stood[side]["toe"] as Basis),
+			"knee": float(stood[side]["knee"]) + yaw, "long": Vector2(along.x, along.z).length()}
+	return body
+
+
+## The front of the Hips in their own frame.
+func _front(skeleton: Skeleton3D) -> Vector3:
+	return skeleton.get_bone_rest(_bone["Hips"]).basis.orthonormalized().transposed() * Vector3.BACK
+
+
+static func _heading(way: Vector3) -> float:
+	return atan2(way.x, way.z)
+
+
+## The aimed gun brought to his face, the muzzle up, as far as it is drawn: the right hand goes there and the left keeps its place on it.
+func _at_ready(skeleton: Skeleton3D, rots: Dictionary, live: Dictionary) -> void:
+	var cache: Dictionary = {}
+	var right: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), live, cache)
+	var left: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "LeftHand"), live, cache)
+	var now: Dictionary = {}
+	var middle: Vector3 = (TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightArm"), rots, now).origin
+		+ TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "LeftArm"), rots, now).origin) * 0.5
+	var face := Basis(Vector3.UP, _heading(TripoPoseKitRef.bone_global(skeleton, _bone["Hips"], rots, now).basis * _front(skeleton)))
+	var hand := Transform3D(face * Basis(Vector3.RIGHT, -deg_to_rad(ready_pitch)) * right.basis, middle + face * ready_hands)
+	var held: Transform3D = right.affine_inverse() * left
+	_arm(skeleton, rots, "Right", hand, face * Vector3(-0.55, -1.0, 0.1))
+	_arm(skeleton, rots, "Left", hand * held, face * Vector3(0.55, -1.0, 0.1))
+
+
+func _arm(skeleton: Skeleton3D, rots: Dictionary, side: String, hand: Transform3D, elbow: Vector3) -> void:
+	var solved: Dictionary = TripoPoseKitRef.solve_arm(skeleton, side, rots, hand.origin, hand.basis, elbow)
+	for part: String in ["Arm", "ForeArm", "Hand"]:
+		if solved.has(part):
+			var bone: int = TripoPoseKitRef.find_bone(skeleton, side + part)
+			rots[bone] = (rots[bone] as Quaternion).slerp(solved[part], drawn)
+
+
+## Between the two bodies, `_t` of the way: his weight goes over smoothly; the foot that ends nearest the wall's end steps first and the other follows, twice over in a turn of about
+## half a circle.
+func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
+	var turn: float = _round(float(b["heading"]) - float(a["heading"]), by)
+	var w: float = smoothstep(0.0, 1.0, _t)
+	var reach: float = w
+	if OUT in [_a["kind"], _b["kind"]]:   ## the gun goes up to his eye once he is past the wall, and comes down before he is behind it
+		reach = smoothstep(OUT_AIMS, 1.0, _t) if _b["kind"] == OUT else smoothstep(0.0, 1.0 - OUT_AIMS, _t)
+	var rots: Dictionary = {}
+	for bone: int in b["rots"]:
+		rots[bone] = (a["rots"].get(bone, b["rots"][bone]) as Quaternion).slerp(b["rots"][bone], reach if _arm_bones.has(bone) else w)
+	var now: Dictionary = {"rots": rots, "heading": float(a["heading"]) + turn * w, "pelvis": Basis((a["pelvis"] as Basis).get_rotation_quaternion().slerp((b["pelvis"] as Basis).get_rotation_quaternion(), w)),
+		"offset": (a["offset"] as Vector3).lerp(b["offset"], w)}
+	var far: Dictionary = {}
+	for side: String in SIDES:
+		far[side] = (a[side]["ball"] as Vector3).distance_to(b[side]["ball"])
+	var first: String = "Left" if far["Left"] > far["Right"] else "Right"
+	for side: String in SIDES:
+		var steps: Array = [[0.05, 0.55, 1.0]] if side == first else [[0.45, 0.95, 1.0]]
+		if absf(turn) > deg_to_rad(110.0):
+			steps = [[0.12, 0.58, 1.0]] if side == first else [[0.0, 0.3, 0.45], [0.55, 0.95, 1.0]]
+		now[side] = _stepped(a[side], b[side], turn, steps)
+	return now
+
+
+## `angle` as the turn that goes the way of `by` when it is about half a circle, the shortest otherwise.
+static func _round(angle: float, by: float) -> float:
+	var turn: float = wrapf(angle, -PI, PI)
+	if absf(turn) > deg_to_rad(120.0) and turn * by < 0.0:
+		turn += TAU * signf(by)
+	return turn
+
+
+## A foot on its way: `steps` are [from, to, how much of the way is done by then]; between them it is planted.
+func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array) -> Dictionary:
+	var gone: float = 0.0
+	var lift: float = 0.0
+	for row: Array in steps:
+		if _t <= float(row[0]):
+			break
+		var t: float = clampf((_t - float(row[0])) / (float(row[1]) - float(row[0])), 0.0, 1.0)
+		lift = sin(PI * t) if t < 1.0 else 0.0
+		gone = lerpf(gone, float(row[2]), smoothstep(0.0, 1.0, t))
+	var ball: Vector3 = (a["ball"] as Vector3).lerp(b["ball"], gone)
+	ball.y += foot_lift * lift
+	var points: float = wrapf(float(b["heading"]) - float(a["heading"]) - turn, -PI, PI) + turn
+	var knee: float = wrapf(float(b["knee"]) - float(a["knee"]) - turn, -PI, PI) + turn
+	return {"ball": ball, "heading": float(a["heading"]) + points * gone, "knee": float(a["knee"]) + knee * gone,
+		"foot": Basis((a["foot"] as Basis).get_rotation_quaternion().slerp((b["foot"] as Basis).get_rotation_quaternion(), gone)),
+		"toe": Basis((a["toe"] as Basis).get_rotation_quaternion().slerp((b["toe"] as Basis).get_rotation_quaternion(), gone))}
+
+
+var foot_lift: float = 0.035
+
+
+## The body onto the skeleton, all of it turned by `turn` (the wall's frame into the body node's): the hips as high as both legs let them, the legs to their feet.
+func _put(skeleton: Skeleton3D, body: Dictionary, live: Dictionary, rest: Vector3, turn: Basis) -> void:
+	var rots: Dictionary = body["rots"].duplicate()
+	var hips: int = _bone["Hips"]
+	var pelvis: Basis = turn * Basis(Vector3.UP, float(body["heading"])) * (body["pelvis"] as Basis)
+	var offset: Vector3 = turn * ((body["offset"] as Vector3) + rest) - rest
+	rots[hips] = pelvis.get_rotation_quaternion()
+	var ankles: Dictionary = {}
+	var feet: Dictionary = {}
+	for side: String in SIDES:
+		var points := turn * Basis(Vector3.UP, float(body[side]["heading"]))
+		var foot: Basis = points * (body[side]["foot"] as Basis)
+		var ankle: Vector3 = turn * (body[side]["ball"] as Vector3) - foot * skeleton.get_bone_rest(_bone[side + "ToeBase"]).origin
+		var hip: Vector3 = rest + pelvis * skeleton.get_bone_rest(_bone[side + "UpLeg"]).origin + offset
+		var long: float = LEG_REACH * (skeleton.get_bone_rest(_bone[side + "Leg"]).origin.length() + skeleton.get_bone_rest(_bone[side + "Foot"]).origin.length())
+		var away: float = Vector2(ankle.x - hip.x, ankle.z - hip.z).length()
+		offset.y -= maxf(0.0, hip.y - ankle.y - sqrt(maxf(long * long - away * away, 0.0)))
+		ankles[side] = ankle
+		feet[side] = [foot, points * (body[side]["toe"] as Basis)]
+	var swing: float = _yaw(turn)
+	for side: String in SIDES:
+		var looks: float = float(body[side]["knee"]) + swing
+		if TripoPoseKitRef.solve_leg(skeleton, side, idle, rots, (ankles[side] as Vector3) - offset, feet[side][0], Vector3(sin(looks), 0.0, cos(looks))):
+			rots[_bone[side + "ToeBase"]] = ((feet[side][0] as Basis).transposed() * (feet[side][1] as Basis)).get_rotation_quaternion()
+	for bone: int in rots:
+		if live.has(bone):
+			skeleton.set_bone_pose_rotation(bone, rots[bone])
+	skeleton.set_bone_pose_position(hips, rest + offset)

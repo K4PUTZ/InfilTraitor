@@ -130,6 +130,7 @@ const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose
 const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
+const ActorCoverStanceRef = preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")
 const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const GrenadeDrawRef = preload("res://godot/scripts/geometry/grenade_draw.gd")
@@ -260,6 +261,9 @@ var _throw_at_rest: bool = false     ## the grenade is hidden and the throw's co
 var _shown_yaw: float = NAN          ## the body's yaw on screen: the grid facing's, or eased toward it or toward what it aims at in place
 var _throw_turning_back: bool = false   ## the body is still turning back to its grid facing
 var _stance_turn: ActorTurnStanceRef = null   ## the turn on the spot under what he holds up, and his aim off the way he faces (null: a guard)
+var _cover: ActorCoverStanceRef = null         ## how he stands behind a cover (null until he first does)
+var _cover_live: bool = false                  ## he is at one, or on his way to it or from it
+var _clear_yaw: float = 0.0                    ## the way he faced the last time he was at none
 var _aim_yaw: float = 0.0            ## how far off that is now
 var _facing_aim: bool = true         ## the body faces the shot's target (or is aiming at none): `facing_aim()`
 var _coat: MeshInstance3D = null     ## the figure's coat (null: it wears none); its keys are written by `_set_coat_shape` alone
@@ -1996,6 +2000,7 @@ func _sync() -> void:
 	_show_tripo(float(state["walk"]) >= 0.0, ground, state)
 	_update_aim(state)
 	_update_throw(state)
+	_update_cover(state)
 	_update_stance_turn(state, aim_dir if on_feet else Vector2.ZERO)
 	_update_carry(float(state["walk"]) >= 0.0)
 	_update_impact()
@@ -2036,7 +2041,9 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 		return
 	var turning: bool = String(state["turn_clip"]) != ""
 	var want: float = 0.0
-	if aim_dir != Vector2.ZERO:
+	if _cover_live and aim_dir != Vector2.ZERO and not (_cover.there() and _cover.goal["kind"] == ActorCoverStanceRef.OUT):
+		_facing_aim = false   ## on his way to the end of the wall
+	elif aim_dir != Vector2.ZERO:
 		want = wrapf(yaw_for_direction(aim_dir) - yaw_for_direction(Vector2(state["turn_step"] if turning else state["step"])), -PI, PI)
 		_facing_aim = not turning and absf(want - _aim_yaw) <= AIM_FACING_EPS_RAD and not _throw_turning_back
 		if absf(want) > AIM_TRUNK_MOST_RAD:
@@ -2050,6 +2057,67 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 	_stance_turn.t = state["turn_t"]
 	_stance_turn.aim = _aim_yaw
 	_stance_turn.active = _stance_turn.clip != null or _aim_yaw != 0.0
+
+
+## He behind a cover (`ActorPose.cover_step`), a frame of it: to the wall, out to its end once his arms are over with the draw, and off it the way he faces then. A long gun raised is not
+## held against a wall yet: he stands off it (MOVEMENT §11.10, the order).
+func _update_cover(state: Dictionary) -> void:
+	var step: Vector2i = state["cover"]
+	var long_gun: bool = _aim_kind != "" and _aim_t > 0.0 and _low_t < 1.0 and _aim_family != "pistol"
+	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and _crouch_t < 0.0 and float(state["walk"]) < 0.0 and not long_gun and not _throwing()
+	if not _cover_live:
+		if not asked:
+			_clear_yaw = _shown_yaw
+			return
+		if _cover == null:
+			_build_cover()
+		_cover_live = true
+		_cover.from = {}
+		_cover.to = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, _clear_yaw)
+		_cover.u = 1.0
+	var wall_yaw: float = yaw_for_direction(Vector2(step))
+	var end: Vector2i = state["cover_end"]
+	var side: int = 0 if end == Vector2i.ZERO else (1 if end == Vector2i(step.y, -step.x) else -1)
+	if not asked:
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
+	elif bool(state["cover_out"]) and side != 0 and not arms_busy():
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side)
+	else:
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side)
+	_cover.step(get_process_delta_time())
+	_cover.body_yaw = _shown_yaw
+	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
+	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
+	_cover_live = not _cover.over()
+	_cover.active = _cover_live
+	if not _cover_live:
+		_clear_yaw = _shown_yaw
+
+
+const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall
+
+
+func _build_cover() -> void:
+	if not _arms_built:
+		_build_arms()
+	_cover = ActorCoverStanceRef.new()
+	var clip: Animation = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE])
+	_cover.idle = TripoPoseKitRef.bone_rotations(_skeleton, clip, IDLE_REFERENCE_FRAME / 24.0)
+	var at: Variant = TripoFigureRef._hips_at(clip, IDLE_REFERENCE_FRAME / 24.0)
+	if at != null:
+		_cover.idle_at = (at as Vector3) - _skeleton.get_bone_rest(TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)).origin
+	_cover.wall = WALL_FACE_GU / _tripo_units
+	_cover.edge = 0.5 / _tripo_units
+	_add_arm_layer(_cover)
+	if _stance_turn != null:
+		_skeleton.move_child(_cover, _stance_turn.get_index())
+
+
+## Whether he is where a cover asks him to be, or off it when none does.
+func cover_settled() -> bool:
+	if not _cover_live:
+		return _source.cover_step == Vector2i.ZERO or not _source.is_standing()
+	return _cover.there() and (_cover.goal["kind"] == ActorCoverStanceRef.OUT) == (_source.cover_out and _source.cover_end != Vector2i.ZERO)
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,

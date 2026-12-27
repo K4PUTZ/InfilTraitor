@@ -244,6 +244,22 @@ func held_launcher() -> bool:
 	return row != null and row.is_launcher() and _is_drawn()
 
 
+## The cell of the enemy marked or being fired at; the agent's own when there is none.
+func target_cell() -> Vector2i:
+	return room._guards[_active_guard_index].cell if _valid_guard(_active_guard_index) else room.agent.cell
+
+
+## Whether what he has in his hands can be held against a wall (MOVEMENT §11.10, the order: the pistols first): a pistol, or nothing raised.
+func fits_a_wall() -> bool:
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	return not _is_drawn() or (row != null and row.held_as == "pistol")
+
+
+## The GU the rounds leave from: past the end of the wall he comes out at, his own otherwise.
+func _origin_for(target: Vector2i) -> Vector2i:
+	return room.agent_cover.shot_cell(target) if room.get("agent_cover") != null else room.agent.cell
+
+
 ## Whether stage 2 is open: a target is marked and its trigger is up (room.gd lets a click on an enemy through the menu then).
 func is_targeting() -> bool:
 	return _flow == Flow.TARGET
@@ -588,7 +604,8 @@ func _begin_precook(guard) -> void:
 	if weapon_def == null:
 		return
 	var shots = _resolver()
-	var plan: Dictionary = shots.build_plan(agent.cell, guard.cell, weapon_def, shots.salt_for(SHOOTER_TAG, agent.cell, guard.cell))
+	var from: Vector2i = _origin_for(guard.cell)
+	var plan: Dictionary = shots.build_plan(from, guard.cell, weapon_def, shots.salt_for(SHOOTER_TAG, from, guard.cell))
 	if plan.is_empty():
 		return
 	room.begin_shot_precook(plan["destroyed"], room.shot_repaint_scope(plan["impact_gus"]))
@@ -651,7 +668,7 @@ func fire_at_active(stance: String = "") -> void:
 		cancel_active()
 		return
 
-	var origin_gu: Vector2i = agent.cell
+	var origin_gu: Vector2i = _origin_for(guard.cell)
 	var target_gu: Vector2i = guard.cell
 	if origin_gu == target_gu:
 		push_warning("[AgentShotController] shooter and target share a GU — no aim direction exists.")

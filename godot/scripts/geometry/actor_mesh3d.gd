@@ -2089,6 +2089,7 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
+	_cover.aims = _aim_yaw
 	_cover.drawn = (1.0 - _lowered()) if _low_t > 0.0 else (smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0)
 	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])

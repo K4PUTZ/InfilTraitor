@@ -27,8 +27,9 @@ var armed: float = 0.0           ## how much his arms are the ones with a weapon
 
 ## The numbers of the two bodies: lengths the 1 m figure's, angles degrees. `side`: how far toward the end his hips are; `apart`: half of what is between his feet.
 var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}
-var out: Dictionary = {"side": 0.30, "most": 0.375, "gap": 0.21, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}
+var out: Dictionary = {"side": 0.30, "most": 0.44, "arm": 0.075, "gap": 0.245, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}
 var clear: float = 0.045                               ## how far past the wall's end the gun goes
+var aims: float = 0.0                                  ## set by the owner: how far his trunk is turned to what he aims at (`ActorTurnStance3D.aim`, which acts after this)
 var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)   ## where the right wrist waits, from the middle of his shoulders: to his left, up, ahead
 var ready_pitch: float = 74.0                          ## how far up the muzzle is
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
@@ -325,7 +326,14 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 		var ahead_: float = float(at["wall"]) - float(out["gap"])
 		if drawn > 0.0:   ## the gun clear of the wall
 			var hand: float = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), rots, {}).origin.x - rest.x
-			side_way = lerpf(side_way, end * clampf(edge + clear - end * hand, float(out["feet"]), float(out["most"])), drawn)
+			var past: float = maxf(edge + clear - end * hand, _arms_past(skeleton, rots, end, float(out["gap"])))
+			var hips_past: float = clampf(past, float(out["feet"]), float(out["most"]))
+			if past > hips_past:   ## the rest of it from the waist
+				var more: float = -end * minf((past - hips_past) / LEAN_ARM, LEAN_MORE) * drawn
+				for joint: String in TRUNK:
+					TripoPoseKitRef.turn_bone(skeleton, rots, _bone[joint], Basis(Vector3.BACK, more / float(TRUNK.size())))
+				TripoPoseKitRef.turn_bone(skeleton, rots, _bone["Head"], Basis(Vector3.BACK, -more * float(out["head_level"])))
+			side_way = lerpf(side_way, end * hips_past, drawn)
 		body = {"rots": rots, "heading": held["heading"], "pelvis": held["pelvis"],
 			"offset": Vector3(side_way, idle_at.y - float(out["drop"]), ahead_) - Vector3(rest.x, 0.0, rest.z)}
 		for side: String in SIDES:
@@ -342,6 +350,34 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 			for key: String in ["heading", "knee"]:
 				body[side][key] = float(body[side][key]) + off
 	return body
+
+
+const LEAN_ARM: float = 0.2      ## how high over the waist his elbows are as he aims, for what a lean moves them
+const LEAN_MORE: float = 0.53    ## and the most he leans for it past `out`'s own, radians
+
+
+## How far to the end's side his hips must be for both his arms, turned to what he aims at, to pass the wall's end and not go through it (Director, 2026-12-27: *"os punhos estão entrando
+## ligeiramente na parede"*): of each arm, what is ahead of the wall's face, `gap` from him, and `out.arm` clear of it.
+func _arms_past(skeleton: Skeleton3D, rots: Dictionary, end: float, gap: float) -> float:
+	var turned: Dictionary = rots.duplicate()
+	var twist: float = aims * (1.0 - hips_aim) / float(TRUNK.size())
+	turned[_bone["Hips"]] = (Basis(Vector3.UP, aims * hips_aim) * Basis(rots[_bone["Hips"]] as Quaternion)).get_rotation_quaternion()
+	for joint: String in TRUNK:
+		TripoPoseKitRef.turn_bone(skeleton, turned, _bone[joint], Basis(Vector3.UP, twist))
+	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	var cache: Dictionary = {}
+	var wall: float = gap - float(out["arm"])
+	var inmost: float = INF
+	for side: String in SIDES:
+		var from_: Vector3 = Vector3.INF
+		for part: String in ["Arm", "ForeArm", "Hand", "HandMiddle1"]:
+			var at: Vector3 = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, side + part), turned, cache).origin - rest
+			if at.z > wall:
+				inmost = minf(inmost, end * at.x)
+			if from_ != Vector3.INF and (at.z > wall) != (from_.z > wall):
+				inmost = minf(inmost, end * from_.lerp(at, (wall - from_.z) / (at.z - from_.z)).x)
+			from_ = at
+	return edge + float(out["arm"]) - inmost if is_finite(inmost) else -INF
 
 
 ## A foot of the idle's (`foot`) set down with its heel's joint over `ankle`, pointing to `heading`.
@@ -429,7 +465,7 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 
 const TURNS: float = 0.35        ## less than this is a step to the side, radians
 var turns_wide: float = 0.6     ## more takes two steps of each foot
-var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.8, 1.0]], [[0.16, 0.52, 0.5], [0.62, 1.0, 1.0]]]   ## and these are they, the one that opens first
+var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]   ## and these are they, the one that opens first
 var clear_of_leg: float = 0.09   ## a foot in the air passes this far to its own side of the middle of him, or as near as it stands
 
 

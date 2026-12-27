@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**390 scripts · 115182 lines total** (under `godot/scripts/`)
+**390 scripts · 115264 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -716,7 +716,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 540 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -731,6 +731,8 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
 - `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
 - `OUT_AIMS` = `0.62`
 - `HEAD` = `["Neck", "Head"]`
+- `LEAN_ARM` = `0.2`
+- `LEAN_MORE` = `0.53`
 - `TURNS` = `0.35`
 
 **Public vars**
@@ -738,8 +740,9 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
 - `var kneel_s: float = 0.625`
 - `var armed: float = 0.0`
 - `var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}`
-- `var out: Dictionary = {"side": 0.30, "most": 0.375, "gap": 0.21, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
+- `var out: Dictionary = {"side": 0.30, "most": 0.44, "arm": 0.075, "gap": 0.245, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6}`
 - `var clear: float = 0.045`
+- `var aims: float = 0.0`
 - `var ready_hands: Vector3 = Vector3(0.0, 0.02, 0.145)`
 - `var ready_pitch: float = 74.0`
 - `var knee_off: float = 0.042`
@@ -756,7 +759,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
 - `var u: float = 1.0`
 - `var goal: Dictionary = {}`
 - `var turns_wide: float = 0.6`
-- `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.8, 1.0]], [[0.16, 0.52, 0.5], [0.62, 1.0, 1.0]]]`
+- `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]`
 - `var clear_of_leg: float = 0.09`
 - `var foot_lift: float = 0.035`
 
@@ -814,7 +817,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 504 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 2839 lines
+`class_name ActorMesh3D` · extends `Node3D` · 2840 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -6696,7 +6699,7 @@ extends `SceneTree` · 91 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 423 lines
+extends `SceneTree` · 468 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -6714,6 +6717,8 @@ extends `SceneTree` · 423 lines
 - `JOINTS` = `["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]`
 - `KNEES` = `["LeftLeg", "RightLeg"]`
 - `HIPS` = `["LeftUpLeg", "RightUpLeg"]`
+- `ARMS` = `["LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHandMiddle1", "RightHandMiddle1"]`
+- `ARM_CLEAR` = `0.03`
 - `JUMP` = `0.05`
 - `SAMPLES` = `40`
 - `LEG_SAMPLES` = `20`

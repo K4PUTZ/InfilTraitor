@@ -22,6 +22,13 @@ leg: of the bench's 72 passages (both Agents) 48 touched or crossed. Now the foo
 (`ActorCoverStance3D._way` / `_stepped`). None crosses; `cover_stance_selftest` holds 23 of them on each figure (red on the old code). The turns on the spot away from a cover (quarters, halves, empty hands or
 pistol up) were measured too: none crosses. The turns take 0.1 to 0.15 s longer.
 
+**And his arms no longer go into the corner as he shoots** (Director: *"No momento do tiro os punhos estão entrando ligeiramente na parede. Precisamos dar uma folguinha ali, não precisa ficar tão
+colado na quina"*). His place out at the end went by the right wrist alone, and before his trunk turned to the target: the fists and the forearms were 0.02 to 0.04 (of the 1 m figure) inside with the target
+straight ahead, up to 0.09 with it on the wall's own side. Now both arms count, turned to what he aims at (`ActorCoverStance3D._arms_past`, `aims`): his hips go further out, the rest is a lean from the waist,
+his feet stay behind the end, and he stands 0.245 off the wall there instead of 0.21. Measured on the skin of both Agents at both ends, target from -15 to 45 degrees, held and through the kick: nothing inside,
+0.014 clear at the least. `cover_stance_selftest` holds it (red on the old code). A LONG gun is not held at a corner yet (step 5 of the order): he stands off the wall, his arms are clear of it, but with the
+shotgun aimed along or toward the wall the barrel goes up to 0.09 into it: for that step.
+
 **Traps.**
 - A round stops at any GU a prop stands in, however low: from behind a table it hit his own table. The round leaves from the GU over it (`AgentCoverController.shot_cell`), as at a corner it leaves from past
   the end. Only his OWN cover is passed over: another table further on, or the next one of a row at a slant, still stops it (the shot's heights are GAMEPLAY-01's, with `DESIGN` §8.2).

@@ -13,6 +13,8 @@ const WEST := Vector2i(-1, 0)
 const JOINTS: PackedStringArray = ["Head", "Hips", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand"]
 const KNEES: PackedStringArray = ["LeftLeg", "RightLeg"]   ## read for how far ahead they go, not for jumps: a stepping leg's knee is quick
 const HIPS: PackedStringArray = ["LeftUpLeg", "RightUpLeg"]
+const ARMS: PackedStringArray = ["LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHandMiddle1", "RightHandMiddle1"]
+const ARM_CLEAR: float = 0.03   ## the middle of an arm to the wall at the least: at 0.034 the skin of the sleeve, measured, is still 0.010 off it
 const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
 const SAMPLES: int = 40
 const LEG_SAMPLES: int = 20
@@ -115,6 +117,7 @@ func _go() -> void:
 		await _test_turn_then_wall(fig, agent, figure)
 		for end: int in [-1, 1]:
 			await _test_body(fig, agent, figure, end)
+		await _test_arms(fig, agent, figure)
 		await _test_low(fig, agent, figure)
 		await _test_legs(fig, agent, figure)
 		Engine.time_scale = 1.0
@@ -130,7 +133,7 @@ func _joints(figure: ActorMesh3D) -> Dictionary:
 	var sk: Skeleton3D = figure._skeleton
 	_posed = {}
 	var read := func() -> void:
-		for joint: String in JOINTS + KNEES + HIPS:
+		for joint: String in JOINTS + KNEES + HIPS + ARMS:
 			_posed[joint] = (sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin - figure.global_position) / figure._tripo_units
 	sk.skeleton_updated.connect(read)
 	await process_frame
@@ -240,6 +243,48 @@ func _test_body(fig: String, agent: Agent, figure: ActorMesh3D, end: int) -> voi
 	while not figure.cover_settled() and Time.get_ticks_msec() - began < 15000:
 		await process_frame
 	_check(figure.cover_settled(), "%s: he comes off the wall" % who)
+
+
+## Out at a wall's end, whichever of the targets he may shoot from there he aims at, his arms go past the wall and not through it (Director, 2026-12-27: *"os punhos estão entrando ligeiramente
+## na parede"*).
+func _test_arms(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	for end: int in [-1, 1]:
+		pose.cover_step = NORTH
+		pose.cover_end = WEST * end
+		pose.cover_out = true
+		var to_end := Vector3(pose.cover_end.x, 0.0, pose.cover_end.y)
+		var least: float = INF
+		var whose: String = ""
+		for aside: float in [-Controller.OUT_BACK_DEG, 0.0, 20.0, Controller.OUT_MOST_DEG]:
+			var angle: float = deg_to_rad(aside)
+			pose.shot_aim_dir = (Vector2(NORTH) * cos(angle) + Vector2(pose.cover_end) * sin(angle)) * 10.0
+			Engine.time_scale = 20.0
+			var began: int = Time.get_ticks_msec()
+			while not (figure.cover_settled() and figure.facing_aim()) and Time.get_ticks_msec() - began < 8000:
+				await process_frame
+			for i in range(3):
+				await process_frame
+			var now: Dictionary = await _joints(figure)
+			var face: float = pose.cover_face / figure._tripo_units
+			for side: String in ["Left", "Right"]:
+				var line: Array = ["Arm", "ForeArm", "Hand", "HandMiddle1"].map(func(part: String) -> Vector3: return now[side + part])
+				for k in range(line.size() - 1):
+					for i in range(11):
+						var at: Vector3 = (line[k] as Vector3).lerp(line[k + 1], i / 10.0)
+						var clear: float = maxf(at.dot(to_end) - figure._cover.edge, face - at.dot(Vector3(NORTH.x, 0.0, NORTH.y)))
+						if clear < least:
+							least = clear
+							whose = "%s, the target %.0f degrees aside" % [side, aside]
+		_check(least >= ARM_CLEAR, "%s, out, the end on his %s: his arms are clear of the wall (%.3f, %s)" % [fig, "left" if end > 0 else "right", least, whose])
+	pose.shot_aim_dir = Vector2.ZERO
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_out = false
+	Engine.time_scale = 20.0
+	var began: int = Time.get_ticks_msec()
+	while not figure.cover_settled() and Time.get_ticks_msec() - began < 8000:
+		await process_frame
 
 
 ## Behind a low cover: down on a knee, straight up to shoot, down again, his feet back where they were.

@@ -1687,4 +1687,17 @@ The guards' turns on their rounds, their aim's turn and the sling are `ENEMIES_M
 **Order proposed by Claude, not ruled:** (1) C's long guns and grenade, and B's first question (all done): none of them waits for the references; (2) B3 and B5 with the pistol, once they come; (3) B4 and B6 with the pistol;
 (4) the other families on the four, the run between covers, the throw from cover; (5) D.
 
+**The Director's references (2026-12-26, `REFERENCES/movement/cover/`, local: `unnarmed`, `pistols`, `bigguns`, `stealth`), as Claude reads them.** Four sheets of the same four bodies: half
+cover on one knee, full cover standing, the corner standing and the corner kneeling. The legs are the same in all four sheets; the arms change.
+
+| | Unarmed | Stealth (short weapon) | Pistol, fight | Long gun, fight |
+|---|---|---|---|---|
+| Half cover (B4) | one hand on the top, the other hanging, head low | both hands, muzzle up by the face | aimed over the edge; the rise to shoot is straight up | the same |
+| Full cover (B3) | one forearm across the chest, the other hand down by the wall | both hands low, muzzle down | aimed round the edge, the lean from the waist only | the same |
+| Corner standing (B5) | one hand on the wall, the other at the chest | muzzle up by the face | aimed round it | the same |
+| Corner kneeling (B6) | hands low, on the knee | both hands low, muzzle down | aimed round it | the same |
+
+The feet stay behind the cover in all of them, and the wall is about 1 m off (a GU is 1.6 m). Two men at one corner, one high and one low, is the guards' case, not the Agent's. **Not settled:** the sheets keep
+him 1 m off the wall and turned to its edge, his earlier words were *"colada na parede"*.
+
 **To settle when B3 is built:** does he press himself to a wall whenever he stops beside one (M2's words), or, as his walk does (`DESIGN` §8.11), only in black and in a fight?

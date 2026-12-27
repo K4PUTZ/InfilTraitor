@@ -1,6 +1,9 @@
 # WEAPON_MASTER_PLAN
 ## The Arsenal — What Weapons Exist, and What Each Does to the Scenario — v1.2
 
+> 🟡 **2026-12-27 — A SHOT AGAINST COVER: PROPOSED, NOTHING RULED (§5d).** Asked by the Director as a middle ground between X-COM and Phoenix Point: one die a round against the % shown, with three ends (it reaches
+> him, the cover holds it, it goes wide); what the cover holds breaks the cover's own voxels, for good; and when the enemies shoot back. Read in five other games, tried with the game's own damage ladder. For GAMEPLAY-01 to build once he rules.
+
 > ⏭️ **2026-10-17 — a SHOT ON CLOTH AND CARDBOARD, and why panels must `block` (`ROOF_MASTER_PLAN` v0.43).** A half-thickness `panel` never blocked a round (nor movement, nor sight): only glass has its own path, so a shotgun round at a guard behind a stall's cloth wall passed through it untouched. A panel may now carry `"blocks": true` (`MapCompiler` adds the edge to `blocked_edges`; off by default, so curtains authored before are still walked through) and the stall's panels do: three shots at a guard behind the fabric quitanda broke 9, 1 and 1 voxels (passage CROUCH), each redrew the cloth with the hole (`Board3DLive.shot_touched` -> `Room._on_shot_touched`) and a little soot on its edge. A cloth or cardboard wall is a SHEET (`SoftSheet3D`): its holes are redrawn by swapping the skin, never by a flat face. Per-material shot and blast videos: `tools/persistent/material_videos.py`.
 
 > ⏭️ **2026-10-12 — HOLE-ONLY MATERIALS TEAR (Director).** A hit on plywood, cardboard or fabric destroys an irregular patch (`ShotPunchTable.TEAR_SIZE` 4 / 5 / 6 cells besides the struck one, a hashed random walk, the SAME cells on both slices), so a shotgun's pellets sum to a CROUCH passage (`[SHOT-PASSAGE]`: measured 52-72% removed against the 50% bar, plywood, one boot per aim); plain wood keeps clean holes. The middle of the break is cut out and thrown with the shot (`RubblePresets.ZONE_RADIUS`). Record: `ROOF_MASTER_PLAN` v0.17-v0.19.
@@ -691,6 +694,99 @@ cancel, confirm, and pre-production during the throw. Aim mode should be read
 against it before anything is written: the two are the same shape with a
 different selection domain (GU cells vs. actors), and one of them already works.
 
+---
+
+## 5d. A shot against cover — 🟡 PROPOSED by Claude 2026-12-27, NOTHING RULED, nothing built
+
+**Asked (Director, 2026-12-27):** a middle ground between X-COM (percentages) and Phoenix Point (the round really flies): *"garantindo que a mecânica do gameplay fique fluída, mas efetivamente destruindo a
+parede no processo e cause efeitos permanentes (alguns pellets poderiam destruir o primeiro voxel da quina e também acertar o agente com dano reduzido por exemplo)"*; and a way for the enemies to shoot back:
+overwatch answering the Agent's shot, and in their own turn *"flankear se possível e atirar na GU do agente na esquina"*. It is the design GAMEPLAY-01 would build; until then every round of either side is forced to MISS.
+
+### What the other games do (read 2026-12-27)
+
+| Game | How a shot is decided | What cover does | Shooting out of turn |
+|---|---|---|---|
+| **XCOM** (2012, and 2) | a shown %, rolled first; the round only acts it out | −20 half, −40 full, on the chance alone; flanked = none, and more criticals. **A missed round does break cover**: that much of the Director's reading is off ([cover](https://ufopaedia.org/index.php/Cover_(EU2012))) | overwatch answers MOVEMENT, at 0.7 of the aim, no critical, one shot; answering a shot is one class's skill ([overwatch](https://ufopaedia.org/Overwatch_(EU2012))) |
+| **Phoenix Point** | every round flies, inside two circles the player places | an object in the way, nothing else, and it [breaks](https://www.gamewatcher.com/news/2017-01-09-julian-gollop-s-xcom-successor-phoenix-point-shows-off-its-geoscape-map-4x-style-exploration-and-realistic-ballistics). The shooter steps out of tall cover, fires, and is answered in the open ([guide](https://steamah.com/phoenix-point-year-one-edition-helpful-hints-for-xcom-players/)) | a cone the player draws; return fire is a skill some have ([wiki](https://phoenixpoint.wiki.fextralife.com/Return+Fire)) |
+| **Jagged Alliance 3** | a hidden roll first, then the round flies: true on a hit, bent on a miss as far as the roll missed | it stops rounds; most hits on a man in cover become grazes ([dev diary](https://community.jaggedalliance.com/index/dev-diaries/devdiary-6-combat-part-one-r10), [review](https://www.pcgamer.com/uk/jagged-alliance-3-review/)) | overwatch cones |
+| **Warhounds** (before release) | a shown %, rolled per round of the burst | a hit through tall cover can be a graze; the rounds that miss fly on into what is there ([PCGamesN](https://www.pcgamesn.com/warhounds/xcom-successor-accuracy-rng)) | — |
+
+The lesson of the two ends: XCOM's shot is quick to read and its picture sometimes contradicts the result ([Gameranx](https://gameranx.com/features/id/10420/article/on-being-and-nothingness-how-targeting-in-xcom-subtly-shifts-the-entire-tactics-genre/));
+Phoenix Point's picture never lies, and the player can no longer tell how much his aim mattered ([PCGamesN](https://www.pcgamesn.com/phoenix-point/review)). (Jagged Alliance 3's row was read from search extracts: its pages refuse automated reading.)
+
+### The rule proposed: the die says WHAT, the line says HOW, the wall pays
+
+1. **One die a round, against the one % shown.** The chance in the open (skill, distance) times what `DESIGN` §8.2 and §8.3 leave of it: full 25 %, half 50 %, out to shoot 60 %. The die has THREE ends, not two:
+   **it reaches him** (the % shown) · **the cover holds it** (what the cover took off the chance) · **it goes wide** (what the shooter's own aim lacked).
+
+   | 80 % in the open | reaches him | the cover holds it | wide |
+   |---|---|---|---|
+   | behind full cover | 20 | 60 | 20 |
+   | behind half cover | 40 | 40 | 20 |
+   | out at the corner to shoot | 48 | 32 | 20 |
+
+2. **What the cover holds, the cover pays for.** That round flies the true line from the muzzle to a place of his body the cover hides, and the first voxel standing on it takes the hit by the material's own ladder
+   (`plan_point_impact`). Breaking it spends the round. If the place is open already, by an earlier hole, the round goes through and reaches him.
+3. **What reaches a man who shows nothing comes through the edge:** it breaks the voxel or two that hid the place nearest the cover's edge, the corner's first, whatever the weapon.
+4. **The cover sets the most a hit can do** (`DESIGN` §9.3's die): 1 behind full cover, a graze; 2 behind half; 3 in the open. It is §8.2's "damage taken" column in whole points.
+5. **A shotgun's pellets roll one by one, and how many reach him IS its damage die:** under a quarter of the 24, 1; under a half, 2; more, 3; point 4's ceiling still holds. At 80 %: in the open 3, always; out at the corner, 2 or 3
+   evenly; behind full cover, 1 (none reach him one time in two hundred). So §7c's Q3 answers itself: a shotgun shows the damage to expect, not a chance.
+6. **Wide** is today's miss: it breaks what is behind him.
+7. **The cover left is read again after every shot, off the voxels that stand** (`CoverQuery`): whole, half, none; the shield says it and the % follows. The hole stays for the rest of the mission.
+
+**What it would do, run with the game's own ladder** (80 % in the open, full cover, a wall shot from straight ahead, 60 draws a row; the 4 x 4 voxels before his chest). How much of them is open right through after 1, 3 and 5 attacks:
+
+| | pistol | submachine gun | shotgun | rifle, burst of 3 | sniper |
+|---|---|---|---|---|---|
+| brick | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 (the outer skin 16, 43, 58) | 19, 45, 61 | 19, 50, 64 |
+| concrete | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 (14, 37, 55) | 16, 37, 52 | 24, 47, 62 |
+| wood | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 (15, 35, 50) | 31, 60, 75 | 23, 49, 68 |
+| metal | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 (nor the outer skin) | 4, 12, 19 | 6, 17, 29 |
+| stone | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 (nor the outer skin) | 1, 6, 11 | 13, 38, 50 |
+| plywood | 17, 44, 56 | 42, 73, 82 | 91, 99, 100 | 49, 77, 85 | 31, 57, 68 |
+
+Against brick the rounds that come through a hole are 0.1 a burst at the first burst, 0.7 at the third, 0.8 at the fifth. So a wall is shelter for good from a pistol or a shotgun, for two or three bursts from a rifle, and a plywood one is
+shelter from nobody: the shotgun's FIRST shot sends 9 of its 24 pellets through the hole the others make. ⚠️ **Why breaking a voxel must spend the round:** by today's ladder a rifle's round breaks BOTH skins of a brick, concrete or wood
+wall every time. If it went on and grazed him, no wall would be cover from a rifle.
+
+The corner itself, by the same rule, with the Agent behind it: [`Screenshots/history/weapon_5d_corner_wear.png`](../../Screenshots/history/weapon_5d_corner_wear.png).
+
+**What our poses really show a shooter** (62 points of the body, a line to each through the voxels; the two Agents within 5 points of each other, `COVER_LAB`), against the numbers `DESIGN` already has:
+
+| Pose | In the open | `DESIGN` |
+|---|---|---|
+| Pressed at a wall's end, the guard on the diagonal past it | 0 % | 25 % |
+| The same, the guard at a flatter angle | 32 to 35 % | 25 %, and §8.4's partial flank |
+| Out at the end, standing, looking | 71 to 73 % on the diagonal, 100 % flatter | 60 % |
+| The same, shooting | 85 to 87 %, 100 % | 60 % |
+| On his knee at the wall's end, waiting | 48 %, 82 % | 25 % |
+| Out from the knee, shooting | 89 to 90 %, 95 % | 60 % |
+| On his knee behind a table | 37 to 48 % | 50 % |
+| Up over the table, shooting | 84 % | no number |
+
+They part in three places. The man who shows nothing is hit one time in four: point 3's case, and the reason it breaks the corner. On his knee at a wall's end he shows half of himself while he waits, because he waits there 0.2 GU
+nearer the end than when he stands pressed. And out at the end he shows more than the 60 % says. The last two are for the calibration of the poses (`MOVEMENT` §11.10, step 6).
+
+### When the enemies shoot back
+
+8. **A guard HOLDS a corner (his overwatch).** One who knows where the Agent is and has his weapon up may spend his turn watching that end instead of firing. He answers the Agent's coming out in his sight, to look or to shoot, and his leaving,
+   once, at 0.7 of his chance and never better than a direct hit. He wastes his turn if the Agent stays in: `DESIGN` §8.3's duel of patience.
+9. **The Agent's shot goes first, the answer comes before he is back behind the wall.** Bringing the watcher down cancels it. One answer for each time he comes out, the nearest watcher's: with 3 points of life (§9.1) more would close every corner.
+10. **The player knows before he confirms:** a held corner has its mark on the shield, and the order's text says who is watching. An ambush he could not have seen breaks §11.4's rule of fairness.
+11. **The enemy's own turn, in this order:** (a) FLANK: a GU in his reach from which no cover stands between them, or a lesser one (`Room.cover_at`, `CoverQuery.toward`, the same reading as the shields), and D43's play from there; (b) a weapon that breaks
+    that material: SHOOT AT THE CORNER, which costs the Agent his cover even when nothing reaches him; (c) otherwise HOLD it. A pistol on brick holds, a rifle fires. The guard's profile leans the choice (§12.7): a rookie fires, a veteran flanks.
+12. **Two together**, one holding the end while the other goes round, is a trained enemy's play: §11.3's fifth counter. It is also where `ENEMIES` §12.23's pair at one corner belongs.
+13. **What the Agent has against it:** stay in and make him waste the turn; the other end of the wall; the throw over the cover from his knee, for which he need not come out; smoke; a noise.
+
+### What it needs (GAMEPLAY-01), and what is there already
+
+- **There:** one shot path for both sides (`ShotResolver`), a round that travels and stops, the ladder by material, cover read off the standing voxels, the shields, damage that lasts and is saved, the round leaving from the corner (`AgentCoverController.shot_cell`).
+- **To build:** the die's third end (`ShotHitRoll` has HIT and MISS, and HIT has no path); the true line, voxel by voxel, from the muzzle to a place of the body: today `_walk_pellet_ray` stops at the GU's edge and `resolve_pellet_voxel` puts the hole
+  about the middle of its face, never at the corner; the cover counted over the columns before HIS body (today a side is whole while any 4 of its 8 columns stand: after the five rifle bursts of the picture, with 48 % of him in the open, `cover_at` still says full); the watcher and his answer; the guard's choice.
+- **Open numbers, GAMEPLAY's:** the chance in the open; what the second and third hits of one burst add; 0.7; the reach of a flank; what wears down a cover that is a mesh, a table, and has no voxels to lose.
+
+**The ruling asked of the Director:** points 1 to 7 as the rule of a shot against cover, and 8 to 13 as how the enemies answer, for GAMEPLAY-01 to build; or what to change in them.
+
 ## 6. Parts
 
 ### Part 0 — The test bench — ✅ DONE 2026-07-29 (`e98ad25`)
@@ -1293,7 +1389,7 @@ are targetable), the bound is real and the pre-production budget is
 `N × one plan`. **This one has teeth** — it is the difference between a bounded
 and an unbounded pre-production problem.
 
-**Q3. What single number does the shotgun show?** D32 shows "the hit percentage"
+**Q3. What single number does the shotgun show?** *(An answer is proposed in §5d, point 5: the damage to expect, not a chance.)* D32 shows "the hit percentage"
 per target; D14/D27/D35 make a shotgun N independent rolls. So a shotgun's
 displayed percentage is one of: chance at least one pellet connects, expected
 pellets on target, or chance of some threshold damage. Each teaches the player
@@ -1312,7 +1408,7 @@ costs AP, opening it to read percentages and backing out is a real decision; if
 it is free, it is an information window and the player will always open it.
 Related: whether cancelling after cycling to a second target has any cost at all.
 
-**Q6. Does aim mode exist for guards too?** Every ratified piece of this
+**Q6. Does aim mode exist for guards too?** *(The guards fire through the Agent's own path since 2026-12-20, `ENEMIES` §12.21; when they do is §5d's points 8 to 12, proposed.)* Every ratified piece of this
 (D25's "origin is whichever actor is shooting") is symmetric between the agent
 and an enemy. Guards firing at the agent presumably resolve through the same
 hit/miss/backdrop pipeline with no UI at all — worth confirming, because if so

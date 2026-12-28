@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**396 scripts · 118297 lines total** (under `godot/scripts/`)
+**396 scripts · 118428 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -726,11 +726,11 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1262 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
-> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards. Kneeling by the player's order behind a TALL cover he waits on the same knee by its end (LOW with an `end`), and to shoot leans out past it from there (ROUND). But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, a pistol waits by his face with the muzzle up, a long gun upright before him. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back; on his way from cover to cover it is made while he already goes, or still comes to a halt. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end", "wall"}: `wall` is how far the cover's near face is, and he goes up to it (Director, 2026-12-27: *"colada na parede (edge) da GU, conforme a situação"*); "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
+> ActorCoverStance3D: how he stands behind a cover (MOVEMENT §11.10, the Director's four sheets, 2026-12-26): PRESSED to the wall while he waits, his back on it and his eyes toward the end he would look round; OUT to look or to shoot, turned to that end a short step off, his feet still behind the wall and his trunk leaned past it from the waist. Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards. Kneeling by the player's order behind a TALL cover he waits on the same knee in the middle of his GU (LOW with an `end`), where no guard on the diagonal past that end sees him (Director, 2026-12-28: *"Sim, mais pra dentro"*); to look or to shoot he goes along the wall to it, a step of each foot, and leans out past it (ROUND), and to throw he goes there too (BRINK). But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him. Drawn, a pistol waits by his face with the muzzle up, a long gun upright before him. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it is the way back; on his way from cover to cover it is made while he already goes, or still comes to a halt. The cover's frame: +Z is the way to the wall, +X is his left when he faces it, the origin the middle of his GU, lengths the 1 m figure's. A PLACE is {"kind", "yaw", "wall_yaw", "end", "wall"}: `wall` is how far the cover's near face is, and he goes up to it (Director, 2026-12-27: *"colada na parede (edge) da GU, conforme a situação"*); "stand" is he as the layers have him, facing `yaw`; the two others face by the wall (`wall_yaw`) and by `end`: 1 it ends on his left as he faces it, -1 on his right, 0 on neither. No `class_name`: preload it.
 
 **Constants / tuning**
 - `CoverHandsRef` = `preload("res://godot/scripts/geometry/cover_hands.gd")`
@@ -740,12 +740,16 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
 - `LOW` = `"low"`
 - `UP` = `"up"`
 - `ROUND` = `"round"`
+- `BRINK` = `"brink"`
 - `ASIDE` = `"aside"`
 - `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
 - `OUT_AIMS` = `0.62`
 - `LONG_UP` = `0.4`
 - `HEAD` = `["Neck", "Head"]`
 - `LETS_GO` = `0.45`
+- `ON_KNEE` = `[LOW, BRINK, ROUND]`
+- `LEANS_FROM` = `0.42`
+- `THERE_BY` = `0.6`
 - `GUN_OFF` = `0.02`
 - `WRIST_OFF` = `0.035`
 - `HAND_OFF_WALL` = `0.085`
@@ -780,9 +784,9 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
 - `var long_reach: float = 0.05`
 - `var long_side: Dictionary = {"at": Vector3(-0.1, -0.24, 0.05), "room": 0.1, "wide": 0.6, "leaves": 0.45, "comes": 0.2}`
 - `var long_closer: float = 0.024`
-- `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "tuck": 9.0, "eyes": 0.03}`
+- `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "eyes": 0.03, "rises": 0.05}`
 - `var knee_off: float = 0.042`
-- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.55, "go": 0.95}`
+- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}`
 - `var idle: Dictionary = {}`
 - `var idle_at: Vector3 = Vector3.ZERO`
 - `var back: float = 0.09`
@@ -831,6 +835,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
 - `func there() -> bool:`
 - `func over() -> bool:`
 - `func step(delta: float) -> void:`
+- `func down_there() -> bool:`
 - `func down() -> float:`
 - `func apply_to(skeleton: Skeleton3D) -> void:`
 - `func on_the_knee(skeleton: Skeleton3D, live: Dictionary) -> Dictionary:`
@@ -882,7 +887,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3027 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3032 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -6892,7 +6897,7 @@ extends `SceneTree` · 335 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 792 lines
+extends `SceneTree` · 844 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -9246,7 +9251,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 255 lines
+extends `RefCounted` · 261 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 

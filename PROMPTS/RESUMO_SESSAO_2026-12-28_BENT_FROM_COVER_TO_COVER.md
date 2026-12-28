@@ -13,7 +13,8 @@
 **Checked.** `cover_run_selftest`, both figures: empty hands in black, the pistol in the uniform, the shotgun (upright), each in a fight, from a wall to a table or back: the gait, planted feet, no legs crossed, no jump, nothing inside a cover.
 Smoke tier passed. Filmed on `COVER_LAB`: `cover_walk`, `cover_walk_pistol`, both figures.
 
-**Trap.** A scenario's `guard_state 0 chase` does not last: the guard sees nobody, and each GU the Agent walks takes him back toward his patrol. It is set again before each walk, or the uniform walks upright. In these films the fight
-lapses by the time he stops, so in his uniform he stands beside the cover instead of taking it; the fight that holds is in the selftest.
+**Trap** (corrected the next round, read off the running game). A scenario's `guard_state 0 chase` holds through the whole of the Agent's walk and drops in the ENEMY PHASE that follows it, when that guard sees nobody. It is set again
+before each walk, or the uniform walks upright. In these films he therefore starts to take the cover and rises off it again: the Director saw it, and since then the cover he took is his
+(`PROMPTS/RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md`).
 
 **Not done.** No cost measured (a gait that is there already). The light gate not run.

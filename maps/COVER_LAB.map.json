@@ -786,30 +786,28 @@
           "steps": [
             "dress black",
             "place_guard 1 22,16",
-            "place_guard 0 16,4",
-            "wait 0.3",
-            "walk 15,8",
-            "wait 1.4",
+            "place_guard 0 18,5",
+            "wait 1.6",
             "posture crouch",
-            "wait 1.8",
+            "wait 1.4",
             "draw pistol",
             "wait 0.4",
             "shot_aim 0",
-            "wait 1.6",
+            "wait 2.4",
             "trigger",
-            "wait 2.0",
+            "wait 2.6",
             "new_turn",
             "posture standing",
-            "wait 1.8"
+            "wait 1.4"
           ],
           "at_key": 0,
           "after_hold": 20,
-          "length": 690,
+          "length": 620,
           "seed": 1,
           "env": {
-            "AGENT_START_GU": "10,5"
+            "AGENT_START_GU": "10,3"
           },
-          "note": "MOVEMENT §11.10, 2026-12-27: ordered to kneel at the wall he does it by its end, leans out from the knee to shoot, goes back, and rises to the wall; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+          "note": "MOVEMENT §11.10, 2026-12-27/28: ordered to kneel at the wall he does it in the middle of his GU, where the guard past its end cannot see him; to shoot he goes along the wall to that end and leans out past it, goes back, and rises to the wall; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "throw_knee",
@@ -1170,6 +1168,33 @@
             "MOVE_POINTS_PER_AP": "4"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: a guard after him, he runs from the brick wall's end to the table and walks from there to the crate: off the cover on the move, at the next one as he halts; with a long gun: up by his face at each, at his hip on the way; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_keeps",
+          "profile": "engine",
+          "rail": "run_rail",
+          "steps": [
+            "place_guard 1 6,18",
+            "guard_state 1 suspicious",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "guard_state 0 chase",
+            "walk 13,13",
+            "wait 2.9",
+            "end_turn",
+            "wait 1.8",
+            "walk 17,13",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 600,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10",
+            "MOVE_POINTS_PER_AP": "4"
+          },
+          "note": "MOVEMENT §11.10 step 6, 2026-12-28: in his uniform with a guard after him he goes down behind the table and stays there when the guard loses him; then, with no one after him, he walks to the crate and stands beside it; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "cover_walk",

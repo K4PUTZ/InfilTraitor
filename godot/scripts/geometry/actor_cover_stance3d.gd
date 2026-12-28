@@ -3,7 +3,8 @@
 ##
 ## Behind a LOW cover he waits on one knee, facing it (LOW), and to shoot goes straight up (UP) and down again: that passage is the crouch's own clip, forwards and backwards.
 ##
-## Kneeling by the player's order behind a TALL cover he waits on the same knee by its end (LOW with an `end`), and to shoot leans out past it from there (ROUND).
+## Kneeling by the player's order behind a TALL cover he waits on the same knee in the middle of his GU (LOW with an `end`), where no guard on the diagonal past that end sees him (Director, 2026-12-28:
+## *"Sim, mais pra dentro"*); to look or to shoot he goes along the wall to it, a step of each foot, and leans out past it (ROUND), and to throw he goes there too (BRINK).
 ##
 ## But for that one no clip and no pose file: it takes what the layers under it hold (the idle, a gun low in both hands, a gun aimed) and stands that body somewhere else, so whatever he holds comes with him.
 ## Drawn, a pistol waits by his face with the muzzle up, a long gun upright before him. A passage goes from one place to the next with the feet planted but for the one that steps, and backwards it
@@ -22,6 +23,7 @@ const OUT := "out"
 const LOW := "low"
 const UP := "up"
 const ROUND := "round"
+const BRINK := "brink"   ## on his knee at the wall's end, with nothing of him past it
 const ASIDE := "aside"   ## on his feet as the layers have him, stepped along the wall to its end: from there a grenade goes past it
 const ARMS: Array[String] = ["Shoulder", "Arm", "ForeArm", "Hand"]
 const OUT_AIMS: float = 0.62   ## how much of the way out is gone when the gun starts up
@@ -51,9 +53,9 @@ var long_reach: float = 0.05     ## how far off the wall his back comes for its 
 var long_side: Dictionary = {"at": Vector3(-0.1, -0.24, 0.05), "room": 0.1, "wide": 0.6, "leaves": 0.45, "comes": 0.2}   ## half way up from there: where the gun is from his right shoulder as he faces, level, its barrel to that side; and how much further before him with room
 var long_closer: float = 0.024   ## and how much closer to him it is with a tall wall just before him
 var _looks: int = 0
-var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "tuck": 9.0, "eyes": 0.03}   ## out from the knee: how far his hips go over, the most he leans (radians), how much of it he would rather not go past with a long gun, and the least (degrees); how far behind the end his feet stay; how far he leans away from it while he waits; and how far past it his head goes to look
+var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "eyes": 0.03, "rises": 0.05}   ## out from the knee: how far his hips go over, the most he leans (radians), how much of it he would rather not go past with a long gun, and the least (degrees); how far behind the end his feet stay; how far past it his head goes to look; and how far up off his knee he comes on his way there
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
-var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.55, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
+var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
 
 ## Set by the owner: the idle's rotations every place is made from, how far off the wall his hips are (his back and what he wears on it), the way the body node faces,
 ## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
@@ -144,20 +146,23 @@ static func _same(a: Dictionary, b: Dictionary) -> bool:
 		return false
 	if a.has("home") and b.has("home") and not (a["home"] as Vector3).is_equal_approx(b["home"]):
 		return false
-	return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01 if a["kind"] == STAND else a["end"] == b["end"] and _same_wall(a, b) and is_equal_approx(a["wall"], b["wall"])
+	if a["kind"] == STAND:
+		return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01
+	var by_end: bool = (int(a["end"]) == 0) == (int(b["end"]) == 0) if a["kind"] in [LOW, UP] else a["end"] == b["end"]   ## in the middle of his GU he is at neither
+	return by_end and _same_wall(a, b) and is_equal_approx(a["wall"], b["wall"])
 
 
 static func _same_wall(a: Dictionary, b: Dictionary) -> bool:
 	return a["kind"] != STAND and b["kind"] != STAND and absf(wrapf(float(a["wall_yaw"]) - float(b["wall_yaw"]), -PI, PI)) < 0.01
 
 
-## Behind the cover that is toward `wall_yaw`: on his knee, or risen over it; by the end of a tall one, `end`, where he also leans out from the knee.
+## Behind the cover that is toward `wall_yaw`: on his knee, or risen over it; and by the end of a tall one, `end`, there on his knee or leaned out from it.
 static func low_place(kind: String, wall_yaw: float, wall: float, end: int = 0) -> Dictionary:
 	return place(kind, wall_yaw, wall_yaw, end, wall)
 
 
 static func _is_low(at: Dictionary) -> bool:
-	return at["kind"] in [LOW, UP, ROUND]
+	return at["kind"] in [LOW, UP, ROUND, BRINK]
 
 
 ## The place on his feet he goes down from to `at`.
@@ -187,9 +192,11 @@ func step(delta: float) -> void:
 
 func _seconds() -> float:
 	if ROUND in [from["kind"], to["kind"]]:
-		return seconds["round"]
+		return seconds["round"] * (1.0 if LOW in [from["kind"], to["kind"]] else 1.0 - LEANS_FROM)
 	if _on_the_go():
 		return seconds["go"]
+	if BRINK in [from["kind"], to["kind"]]:
+		return seconds["brink"]
 	if _kneeling():
 		return kneel_s
 	if (_is_low(from) or _is_low(to)) and absf(wrapf(float(from["yaw"]) - float(to["yaw"]), -PI, PI)) < 0.6 and PRESSED not in [from["kind"], to["kind"]]:
@@ -213,15 +220,19 @@ func _next(at: Dictionary) -> Dictionary:
 func _after(at: Dictionary) -> Dictionary:
 	var same_wall: bool = _same_wall(at, goal)
 	match String(at["kind"]):
-		ROUND:
+		ROUND, BRINK:
+			if moving and goal["kind"] == STAND:   ## off from where he is
+				return goal if at["kind"] == BRINK else low_place(BRINK, at["wall_yaw"], at["wall"], at["end"])
+			if goal["kind"] in [ROUND, BRINK] and same_wall and at["end"] == goal["end"]:
+				return goal
 			return low_place(LOW, at["wall_yaw"], at["wall"], at["end"])
 		LOW:
 			if moving and goal["kind"] == STAND:
 				return goal
-			return goal if goal["kind"] == ROUND and _same(at, low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])) else _over(at)
+			return goal if goal["kind"] in [ROUND, BRINK] and _same(at, low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])) else _over(at)
 		UP:
 			if _is_low(goal) and _same(at, _over(goal)):
-				return goal if goal["kind"] != ROUND else low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])
+				return goal if goal["kind"] not in [ROUND, BRINK] else low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])
 			if goal["kind"] == STAND:
 				return goal
 			return _over(goal) if _is_low(goal) else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
@@ -243,14 +254,22 @@ func _after(at: Dictionary) -> Dictionary:
 	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
 
 
+const ON_KNEE: Array[String] = [LOW, BRINK, ROUND]
+
+
 ## Whether he is on his knee or on the way to it or from it.
 func _kneeling() -> bool:
-	return to["kind"] in [LOW, ROUND] or (u < 1.0 and not from.is_empty() and from["kind"] in [LOW, ROUND])
+	return to["kind"] in ON_KNEE or (u < 1.0 and not from.is_empty() and from["kind"] in ON_KNEE)
+
+
+## Whether he is down on his knee behind the cover, in the middle of his GU, at the wall's end or between them: a grenade is raised and thrown there.
+func down_there() -> bool:
+	return to["kind"] in [LOW, BRINK] and (u >= 1.0 or (not from.is_empty() and from["kind"] in [LOW, BRINK]))
 
 
 ## Between his knee and a gait, on his way.
 func _on_the_go() -> bool:
-	return u < 1.0 and not from.is_empty() and STAND in [from["kind"], to["kind"]] and LOW in [from["kind"], to["kind"]]
+	return u < 1.0 and not from.is_empty() and STAND in [from["kind"], to["kind"]] and (from["kind"] in ON_KNEE or to["kind"] in ON_KNEE)
 
 
 ## How far down he is, 0 to 1 (his coat's keys go by it).
@@ -262,11 +281,28 @@ func down() -> float:
 	return u if u < 1.0 and not from.is_empty() and from["kind"] in [UP, STAND] else 1.0
 
 
+const LEANS_FROM: float = 0.42   ## how much of the way out from the middle of his GU is gone when he starts to lean, and by when he is at the end
+const THERE_BY: float = 0.6
+
+
 ## How far out of the wall's end he is, from the knee, 0 to 1.
 func _leaned() -> float:
-	if to["kind"] == ROUND:
+	var out_: float = _way_to(ROUND)
+	return clampf((out_ - LEANS_FROM) / (1.0 - LEANS_FROM), 0.0, 1.0) if LOW in [to["kind"], from.get("kind", "")] else out_
+
+
+## How far along the wall he is, on his knee, from the middle of his GU to its end, 0 to 1; back is the same way backwards.
+func _gone_along() -> float:
+	if u >= 1.0 or from.is_empty() or LOW not in [from["kind"], to["kind"]]:
+		return float(to["kind"] in [BRINK, ROUND] or (u < 1.0 and not from.is_empty() and from["kind"] in [BRINK, ROUND]))
+	return _way_to(BRINK) if BRINK in [from["kind"], to["kind"]] else minf(_way_to(ROUND) / THERE_BY, 1.0)
+
+
+## How much of the passage to a place of `kind`, or from it, he is away from its other side.
+func _way_to(kind: String) -> float:
+	if to["kind"] == kind:
 		return u
-	return 1.0 - u if u < 1.0 and not from.is_empty() and from["kind"] == ROUND else 0.0
+	return 1.0 - u if u < 1.0 and not from.is_empty() and from["kind"] == kind else 0.0
 
 
 func _process_modification_with_delta(_delta: float) -> void:
@@ -354,6 +390,8 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 		_off_the_wall(skeleton, body, "Right", Vector3.INF, HAND_OFF_WALL, thrown)
 		_off_the_wall(skeleton, body, "Left", held_tip, TIP_OFF_WALL if holds else HAND_OFF_WALL, other)
 	_out_past_the_end(skeleton, live, body)
+	var closer: Vector3 = _to_cover(skeleton, to)
+	closer.x = _along_the_wall(skeleton, body)
 	var leaned: float = _leaned()
 	if leaned > 0.0:
 		body = _round_the_end(skeleton, live, body, leaned)
@@ -361,7 +399,7 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 	var turn := Basis(Vector3.UP, float(to["wall_yaw"]) - body_yaw)
 	var hips: int = _bone["Hips"]
 	rots[hips] = (turn * Basis(rots[hips] as Quaternion)).get_rotation_quaternion()
-	var closer: Vector3 = turn * _to_cover(skeleton, to)
+	closer = turn * closer
 	if leaned <= 0.0:
 		_gun_out(skeleton, rots, turn * (rest + (body["at"] as Vector3)) + closer - rest, turn)
 	closer -= turn * _from_home(to, float(to["wall_yaw"]))
@@ -369,6 +407,26 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 		skeleton.set_bone_pose_rotation(bone, rots[bone])
 	skeleton.set_bone_pose_position(hips, turn * (rest + (body["at"] as Vector3)) + closer)
 	under = closer
+
+
+## His feet and his hips on their way along the wall, on his knee: up off it a little, the foot nearest the end first and the other after it. Where his hips are by then, from the middle of his GU.
+func _along_the_wall(skeleton: Skeleton3D, body: Dictionary) -> float:
+	var end: int = int(to["end"]) if to["kind"] != LOW or from.is_empty() or u >= 1.0 else int(from["end"])
+	var far: float = _to_end(skeleton, end)
+	var gone: float = _gone_along()
+	if gone <= 0.0 or gone >= 1.0:
+		return far * gone
+	var hips: float = smoothstep(0.0, 1.0, gone)
+	var rises: float = float(round_["rises"]) * sin(PI * gone)
+	var by: Dictionary = {}
+	for side: String in SIDES:
+		var t: float = clampf((gone - (0.02 if (side == "Left") == (end > 0) else 0.5)) / 0.48, 0.0, 1.0)
+		by[side] = Vector3(far * (hips - smoothstep(0.0, 1.0, t)), rises - foot_lift * sin(PI * t), 0.0)
+	_step_the_feet(skeleton, {"rots": (body["rots"] as Dictionary).duplicate()}, body["rots"], by)
+	body["at"] += Vector3(0.0, rises, 0.0)
+	if armed < 1.0 and throwing <= 0.0:   ## his hand stays on his knee
+		CoverHandsRef.empty(skeleton, body["rots"], (body["at"] as Vector3) + _to_cover(skeleton, to), low_place(LOW, 0.0, to["wall"], end), edge, top, idle, 1.0 - armed)
+	return far * hips
 
 
 const GUN_OFF: float = 0.02      ## a long gun's two ends from a cover's face and from the floor at the least, as he draws it, puts it away or takes it there; and the wrist of the hand that has it
@@ -523,10 +581,6 @@ func _lowered(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 			down_[bone] = (from_up[bone] as Quaternion).slerp(goes, takes)
 	for joint: String in TRUNK:
 		down_[_bone[joint]] = (from_up[_bone[joint]] as Quaternion).slerp(clip.get(_bone[joint], from_up[_bone[joint]]), trunk)
-	if end != 0:
-		for joint: String in TRUNK:
-			TripoPoseKitRef.turn_bone(skeleton, down_, _bone[joint], Basis(Vector3.BACK, end * deg_to_rad(float(round_["tuck"])) * trunk / float(TRUNK.size())))
-		TripoPoseKitRef.turn_bone(skeleton, down_, _bone["Head"], Basis(Vector3.BACK, -end * deg_to_rad(float(round_["tuck"])) * trunk))
 	var at: Vector3 = (up["offset"] as Vector3).lerp(_hips_down(t) - rest, takes)
 	if end != 0:
 		_at_a_wall(skeleton, down_, live, at + _to_cover(skeleton, there_), trunk)
@@ -589,7 +643,7 @@ func _round_the_end(skeleton: Skeleton3D, live: Dictionary, knelt: Dictionary, t
 ## Out there his feet and his knee stay, his hips go over a little and his trunk leans until his eyes are past the end, or, as he `shoots`, turned as it is standing, until both his arms are
 ## clear of it. The gun goes up to his eye once he is out and comes down before he is in, as standing.
 func _lean_out(skeleton: Skeleton3D, live: Dictionary, knelt: Dictionary, t: float, shoots: bool) -> Dictionary:
-	var end: float = float(to["end"])
+	var end: float = float(to["end"] if to["kind"] == ROUND else from["end"])
 	var hips: int = _bone["Hips"]
 	var rots: Dictionary = (knelt["rots"] as Dictionary).duplicate()
 	if shoots:
@@ -603,7 +657,7 @@ func _lean_out(skeleton: Skeleton3D, live: Dictionary, knelt: Dictionary, t: flo
 	for joint: String in TRUNK:
 		ways[_bone[joint]] = rots[_bone[joint]]
 	var sway: float = end * float(round_["sway" if shoots else "sway_to_look"])
-	var closer: Vector3 = _to_cover(skeleton, to)
+	var closer := Vector3(_to_end(skeleton, int(end)), 0.0, _closer(skeleton, to))
 	var aside: float = closer.x + (knelt["at"] as Vector3).x + sway
 	var gap: float = float(to["wall"]) - closer.z - (knelt["at"] as Vector3).z
 	var lean: float = deg_to_rad(float(round_["lean"]))
@@ -668,36 +722,50 @@ func _lean(skeleton: Skeleton3D, rots: Dictionary, ways: Dictionary, by: float) 
 
 ## His legs in `rots` from the hips gone `by`, to where his feet are in `low`, each knee over where it was.
 func _keep_the_feet(skeleton: Skeleton3D, low: Dictionary, rots: Dictionary, by: Vector3) -> void:
+	_step_the_feet(skeleton, low, rots, {"Left": by, "Right": by})
+
+
+## The same, from the hips gone `by[side]` of each foot.
+func _step_the_feet(skeleton: Skeleton3D, low: Dictionary, rots: Dictionary, by: Dictionary) -> void:
 	var cache: Dictionary = {}
 	for side: String in SIDES:
 		var foot: Transform3D = TripoPoseKitRef.bone_global(skeleton, _bone[side + "Foot"], low["rots"], cache)
 		var hip: Vector3 = TripoPoseKitRef.bone_global(skeleton, _bone[side + "UpLeg"], low["rots"], cache).origin
 		var knee: Vector3 = TripoPoseKitRef.bone_global(skeleton, _bone[side + "Leg"], low["rots"], cache).origin
 		var bends: Vector3 = knee - hip.lerp(foot.origin, 0.5)
-		TripoPoseKitRef.solve_leg(skeleton, side, low["rots"], rots, foot.origin - by, foot.basis.orthonormalized(), bends.normalized())
+		TripoPoseKitRef.solve_leg(skeleton, side, low["rots"], rots, foot.origin - (by[side] as Vector3), foot.basis.orthonormalized(), bends.normalized())
 
 
-## From the middle of his GU to where he is behind `at`, in its frame: up to its face, and toward its end as far as his feet stay behind it.
+## From the middle of his GU to where he is behind `at`, in its frame: up to its face, and at its end as far toward it as his feet stay behind it.
 func _to_cover(skeleton: Skeleton3D, at: Dictionary) -> Vector3:
 	var closer: float = _closer(skeleton, at)
-	var end: int = int(at["end"])
-	return Vector3(end * maxf(0.0, edge - float(round_["behind"]) - float(_wide[end])) if end != 0 else 0.0, 0.0, closer)
+	return Vector3(_to_end(skeleton, int(at["end"])) if at["kind"] in [BRINK, ROUND] else 0.0, 0.0, closer)
+
+
+func _to_end(skeleton: Skeleton3D, end: int) -> float:
+	if _reach < 0.0:
+		_measure_the_kneel(skeleton)
+	return end * maxf(0.0, edge - float(round_["behind"]) - float(_wide[end])) if end != 0 else 0.0
 
 
 ## How far up to the low cover he goes: until what the crouch puts furthest ahead, a knee on its way down or his toes, is at its face.
 func _closer(skeleton: Skeleton3D, at: Dictionary) -> float:
 	if _reach < 0.0:
-		var hips: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
-		for i in range(13):
-			var t: float = kneel_s * i / 12.0
-			var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, t)
-			for side: String in SIDES:
-				for part: String in ["Leg", "ToeBase"]:
-					var joint: Vector3 = TripoPoseKitRef.bone_global(skeleton, _bone[side + part], rots, {}).origin + _hips_down(t) - hips
-					_reach = maxf(_reach, joint.z)
-					for way: int in [1, -1]:
-						_wide[way] = maxf(float(_wide.get(way, 0.0)), way * joint.x)
+		_measure_the_kneel(skeleton)
 	return maxf(0.0, float(at["wall"]) - knee_off - _reach)
+
+
+func _measure_the_kneel(skeleton: Skeleton3D) -> void:
+	var hips: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	for i in range(13):
+		var t: float = kneel_s * i / 12.0
+		var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, t)
+		for side: String in SIDES:
+			for part: String in ["Leg", "ToeBase"]:
+				var joint: Vector3 = TripoPoseKitRef.bone_global(skeleton, _bone[side + part], rots, {}).origin + _hips_down(t) - hips
+				_reach = maxf(_reach, joint.z)
+				for way: int in [1, -1]:
+					_wide[way] = maxf(float(_wide.get(way, 0.0)), way * joint.x)
 
 
 func _hips_down(t: float) -> Vector3:
@@ -719,7 +787,7 @@ func _turn_by(frame: float) -> float:
 ## that, "offset": the Hips from their rest, "Left" / "Right": the feet {ball, heading, foot, toe, knee}}.
 func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vector3, frame: float) -> Dictionary:
 	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
-	if at["kind"] in [UP, LOW]:
+	if at["kind"] in [UP, LOW, BRINK]:
 		var risen: Dictionary
 		if at["kind"] == UP:
 			risen = _risen(skeleton, live, offset, int(at["end"]))

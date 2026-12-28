@@ -16,6 +16,7 @@ var _asked: Array = []              ## what the last answer was given for
 var _out_for: float = 0.0
 var _looks: float = 0.0             ## how much of a look is left, and round which end
 var _looks_at: Vector2i = Vector2i.ZERO
+var _took: Array = []               ## the GU and the dress he took his cover in: it is his until he walks or changes dress
 
 
 func _init(room_ref) -> void:
@@ -53,6 +54,8 @@ func tick(delta: float) -> void:
 		_asked = []
 		_out_for = 0.0
 		_looks = 0.0
+		if agent.is_moving:
+			_took = []
 		agent.leave_cover()
 		return
 	var throws: bool = _throws()
@@ -70,7 +73,7 @@ func tick(delta: float) -> void:
 	var threat: Vector2i = target if marked else _nearest_seen(agent)
 	var knee: bool = pose.is_crouched()
 	var looks: bool = _looks > 0.0
-	var key: Array = [agent.cell, room._world_revision, target, threat, knee, throws, looks, _looks_at]
+	var key: Array = [agent.cell, agent.dress, room._world_revision, target, threat, knee, throws, looks, _looks_at]
 	if key == _asked:
 		return
 	_asked = key
@@ -78,8 +81,10 @@ func tick(delta: float) -> void:
 	if plan.is_empty():
 		_looks = 0.0
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan),
+	elif agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan),
 			throws and marked and not plan["low"] and plan["end"] != Vector2i.ZERO):
+		_took = [agent.cell, agent.dress]
+	else:
 		_asked = []
 
 
@@ -89,12 +94,13 @@ func _may(agent) -> bool:
 	return _at_covers(agent) and not pose.wants_the_body() and (not (pose.is_throwing() or _aims_grenade()) or pose.kneels_at_cover() or _throws_past_an_end())
 
 
-## He is one who uses covers, whatever his hands are at.
+## He is one who uses covers, whatever his hands are at. The one he took he keeps until he walks or changes dress, the guard still after him or not (Director, 2026-12-28: *"agacha e assume as
+## consequências de ficar ali"*).
 func _at_covers(agent) -> bool:
 	var pose: ActorPose = agent.pose
 	return (not agent.is_moving or agent.arriving()) and (pose.is_standing() or pose.is_crouched()) \
 		and room._agent_shot_controller.fits_a_wall() \
-		and _goes_to_covers(agent)
+		and (_goes_to_covers(agent) or _took == [agent.cell, agent.dress])
 
 
 ## In black, or whatever he wears with a guard after him.

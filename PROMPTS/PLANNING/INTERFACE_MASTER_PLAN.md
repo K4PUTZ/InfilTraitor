@@ -489,6 +489,23 @@ filled = half cover; blue or orange as the perimeter. World objects, hidden by w
 kept until the world changes. **2026-12-27 (Director: *"deixa os escudos fixos [...] aplicar o dither e deixar eles respirando levemente, sumindo/aparecendo junto com as ondas"*):** they stand still and breathe by the
 cutaway's Bayer dots, in waves that go out from him over the perimeter (3 s apart, 7 GU long); the rim never thins past half, so a shield can always be read. **Owed by the INTERFACE milestone:** its finish, and a mark for a cover an enemy in sight sees round (X-COM's flanked shield).
 
+### Part 10 — The moment of rupture: how the fight begins and ends (*the Director's, 2026-12-28; planned, the INTERFACE milestone details it*)
+
+The rule is `DESIGN` §8.1's: once the enemies detect him there is a fight, stealth is closed to him until it is resolved or he has lost them, and both ends are marked. *"Vamos detalhar isso melhor na milestone de INTERFACE."* What the
+interface owes to it:
+
+| Moment | What the player gets |
+|---|---|
+| It begins | the fight's music; **a card with the enemies that were activated**; the enemies' health on them; more marks on the board; the buttons that choose the weapon |
+| While it lasts | all of that stays; what belongs to stealth is not offered (the change into black, in the Agent's menu and on the bar) |
+| It ends | the usual music; **a card with how it went**: the spoils of a victory, the losses of a defeat; the fight's elements leave |
+
+**What is there to build it on.** The two cards are two more kinds of Part 8's event card (`HudController.show_event_card()`: a title, lines, a picture; it needs a row per enemy, and one per thing won or lost). Part 5's bar already takes
+the Agent's own list, so what is closed leaves both at once. The weapons' icons and the marks of a shot are Part 5's and `WEAPON` D43's.
+
+**What it waits for.** The fight as one state with a signal at each end (`DESIGN` §8.1, GAME-01); the interface only listens to it (rule 11). Outside the fight, if the turns stay (`DESIGN` §3.5, open), the ring round the End Turn button
+(2026-10-07's concept B, above) is the sign that something is happening somewhere.
+
 ## 5. Prompt Sequence
 
 ```

@@ -935,6 +935,10 @@ detecção, etc."* (Director, 2026-08-14)
   at the shooter's GU at a fixed height. A future round.
 - **The grenade in 3D** (HERITAGE T2 W5): its flight, hop and roll as world state, out of the 2D parabola. A future round.
 
+**⏳ Owed here (Director, 2026-12-28):**
+- **The turn outside a fight.** Turns, or none until the fight: `DESIGN_MASTER_PLAN` §3.5 has both, what each asks of the build and Claude's recommendation (turns); the Director has not chosen.
+- **The moment of rupture** between the two (`DESIGN_MASTER_PLAN` §8.1): the rule and its one state are here and GAME-01's, the music, the cards and the fight's interface are `INTERFACE_MASTER_PLAN` Part 10's.
+
 **⏳ Owed here (Director, 2026-11-16, MOVEMENT):**
 - **Everyone carries everything (Director, 2026-11-16):** *"Todos podem carregar todas as armas, vamos usar as mesmas animações pros
   inimigos e agentes, mudando somente os modelos."* Who carries what in a mission is a loadout / faction rule decided here, not a limit of
@@ -1000,7 +1004,7 @@ which makes `GuardKnowledge` (§12.2) the system these verbs actually target.
 - Combat resolution (hit/miss)
 - Damage calculation
 - Health tracking
-- Combat state machine (pre-combat, in-combat, post-combat)
+- Combat state machine (pre-combat, in-combat, post-combat): `DESIGN_MASTER_PLAN` §8.1's moment of rupture, one state with a signal at each end
 - Basic enemy tactics (flanking, covering)
 - Firearm aim mode — weapon slots, target cycling, hit %, pre-resolution
   (`WEAPON_MASTER_PLAN` §5c / D31–D36)

@@ -311,7 +311,8 @@ func _test_arms(fig: String, agent: Agent, figure: ActorMesh3D, knee: bool = fal
 		await process_frame
 
 
-## On one knee by a tall wall's end (Director, 2026-12-27): down from standing, out past the end and back with no jump, his feet where they were, behind the end; hidden while he waits.
+## On one knee at a tall wall (Director, 2026-12-27): he waits in the middle of his GU (2026-12-28: *"mais pra dentro"*), goes along the wall to its end a foot at a time, and out past it with his
+## feet behind it; back the same way; no jump in any of it.
 func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 	var pose: ActorPose = agent.pose
 	var layer: Stance = figure._cover
@@ -334,15 +335,20 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 			await process_frame
 		var over: Dictionary = Stance.low_place("up", wall_yaw, wall, end)
 		var low: Dictionary = Stance.low_place("low", wall_yaw, wall, end)
+		var brink: Dictionary = Stance.low_place("brink", wall_yaw, wall, end)
 		var round_at: Dictionary = Stance.low_place("round", wall_yaw, wall, end)
 		var knelt: Dictionary = {}
-		for way: Array in [[Stance.place("pressed", 0.0, wall_yaw, end, wall), over], [over, low], [low, round_at], [round_at, low], [low, over]]:
+		for way: Array in [[Stance.place("pressed", 0.0, wall_yaw, end, wall), over], [over, low], [low, brink], [brink, round_at], [round_at, brink], [brink, low], [low, round_at], [round_at, low], [low, over]]:
 			pose.cover_out = way[1]["kind"] == "round"
+			pose.cover_throw = way[1]["kind"] == "brink"
 			for i in range(2):
 				await process_frame
 			var was: Dictionary = {}
 			var worst: float = 0.0
 			var whose: String = ""
+			var slides: float = 0.0   ## of the foot that is planted
+			var lowest: float = INF   ## of his knees and ankles
+			var crossed: float = INF  ## his left foot to the left of his right one, at the least
 			for i in range(SAMPLES + 1):
 				layer._undone = false
 				layer.from = way[0]
@@ -354,12 +360,22 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 					if was.has(joint) and (now[joint] as Vector3).distance_to(was[joint]) > worst:
 						worst = (now[joint] as Vector3).distance_to(was[joint])
 						whose = "%s at %.2f" % [joint, layer.u]
+				if not was.is_empty():
+					slides = maxf(slides, minf((now["LeftToeBase"] as Vector3).distance_to(was["LeftToeBase"]), (now["RightToeBase"] as Vector3).distance_to(was["RightToeBase"])))
+				for joint: String in ["LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]:
+					lowest = minf(lowest, (now[joint] as Vector3).y)
+				crossed = minf(crossed, ((now["LeftFoot"] as Vector3) - (now["RightFoot"] as Vector3)).dot(Vector3(WEST.x, 0.0, 0.0)))
 				was = now
 			_check(not was.is_empty() and worst < JUMP, "%s: %s to %s with no jump (%.3f, %s)" % [who, way[0]["kind"], way[1]["kind"], worst, whose])
+			if way[0]["kind"] in Stance.ON_KNEE and way[1]["kind"] in Stance.ON_KNEE:
+				_check(slides < 0.002 and lowest > 0.02 and crossed > 0.05, "%s: %s to %s, a foot always planted, his knees off the floor and his legs apart (%.4f, %.3f, %.3f)" % [who, way[0]["kind"], way[1]["kind"], slides, lowest, crossed])
 			var muzzle: float = ((figure.muzzle_global() - figure.global_position) / figure._tripo_units).dot(to_end)
 			if way[1]["kind"] == "low":
+				var widest: float = Array(JOINTS).map(func(joint: String) -> float: return (was[joint] as Vector3).dot(to_end)).max()
+				_check(absf((was["Hips"] as Vector3).x) < 0.02 and maxf(widest, muzzle) < layer.edge - 0.25, "%s: waiting, he is in the middle of his GU and nothing of him near the end (%.3f, %.3f, %.3f of %.3f)" % [who, (was["Hips"] as Vector3).x, widest, muzzle, layer.edge])
+			elif way[1]["kind"] == "brink":
 				knelt = was
-				_check(maxf((was["Head"] as Vector3).dot(to_end), muzzle) < layer.edge, "%s: waiting, his head and his gun are behind the end (%.3f, %.3f of %.3f)" % [who, (was["Head"] as Vector3).dot(to_end), muzzle, layer.edge])
+				_check(maxf((was["Head"] as Vector3).dot(to_end), muzzle) < layer.edge, "%s: at the end, his head and his gun are behind it (%.3f, %.3f of %.3f)" % [who, (was["Head"] as Vector3).dot(to_end), muzzle, layer.edge])
 			elif way[1]["kind"] == "round":
 				var slid: float = 0.0
 				var feet: float = -INF
@@ -369,6 +385,7 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 				_check(slid < 0.003 and feet < layer.edge, "%s: out, his feet have not moved and are behind the end (%.4f, %.3f)" % [who, slid, feet])
 				_check(muzzle > layer.edge, "%s: out, the gun is past the end (%.3f of %.3f)" % [who, muzzle, layer.edge])
 		pose.cover_out = false
+		pose.cover_throw = false
 	pose.cover_step = Vector2i.ZERO
 	pose.cover_end = Vector2i.ZERO
 	pose.cover_knee = false
@@ -407,7 +424,7 @@ func _test_throw_past_an_end(fig: String, agent: Agent, figure: ActorMesh3D) -> 
 				await process_frame
 			while not (figure.cover_settled() and agent.facing_aim()) and Time.get_ticks_msec() - began < 16000:
 				await process_frame
-			_check(figure._cover.goal["kind"] == (Stance.LOW if knee else Stance.ASIDE) and figure.cover_settled(), "%s: he is there with the grenade up (%s)" % [who, figure._cover.goal["kind"]])
+			_check(figure._cover.goal["kind"] == (Stance.BRINK if knee else Stance.ASIDE) and figure.cover_settled(), "%s: he is there with the grenade up (%s)" % [who, figure._cover.goal["kind"]])
 			Engine.time_scale = 0.00001
 			for i in range(3):
 				await process_frame
@@ -683,6 +700,41 @@ func _test_rules(agent: Agent) -> void:
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH, "in the coat with a guard after him he takes cover")
 	room._turn_controller.fight = false
+	for i in range(3):
+		rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not rules.looks().is_empty(), "the guard loses him: he keeps the cover he took, and may look round it")
+	room._agent_shot_controller.target = Vector2i(5, 9)
+	rules.tick(0.1)
+	var left: bool = pose.cover_step == Vector2i.ZERO
+	room._agent_shot_controller.target = Vector2i(5, 5)
+	for i in range(8):
+		rules.tick(0.1)
+	_check(left and pose.cover_step == NORTH, "off it for a target behind him, he is back at it when that is let go")
+	agent.is_moving = true
+	rules.tick(0.1)
+	agent.is_moving = false
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "he walks, and at a wall with no one after him he stands")
+	room._turn_controller.fight = true
+	rules.tick(0.1)
+	room._turn_controller.fight = false
+	agent.cell = Vector2i(6, 5)
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "the cover he keeps is the one of its own GU")
+	agent.cell = Vector2i(5, 5)
+	agent.set_dress("black")
+	rules.tick(0.1)
+	room._turn_controller.fight = true
+	agent.set_dress("uniform")
+	rules.tick(0.1)
+	room._turn_controller.fight = false
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH, "the coat put on in a fight, he keeps it too")
+	agent.set_dress("black")
+	rules.tick(0.1)
+	agent.set_dress("uniform")
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "put on with no one after him, he comes off the wall")
 	agent.set_dress("black")
 	room._agent_shot_controller.fits = false
 	rules.tick(0.1)

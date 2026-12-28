@@ -751,21 +751,20 @@ wall every time. If it went on and grazed him, no wall would be cover from a rif
 
 The corner itself, by the same rule, with the Agent behind it: [`Screenshots/history/weapon_5d_corner_wear.png`](../../Screenshots/history/weapon_5d_corner_wear.png).
 
-**What our poses really show a shooter** (62 points of the body, a line to each through the voxels; the two Agents within 5 points of each other, `COVER_LAB`), against the numbers `DESIGN` already has:
+**What our poses really show a shooter** (62 points of the body, a line to each through the voxels; `COVER_LAB`; the wall's rows measured again on 2026-12-28, both Agents at both ends), against the numbers `DESIGN` already has:
 
-| Pose | In the open | `DESIGN` |
+| Pose | In the open: the guard on the diagonal past the end, and at a flatter angle | `DESIGN` |
 |---|---|---|
-| Pressed at a wall's end, the guard on the diagonal past it | 0 % | 25 % |
-| The same, the guard at a flatter angle | 32 to 35 % | 25 %, and §8.4's partial flank |
-| Out at the end, standing, looking | 71 to 73 % on the diagonal, 100 % flatter | 60 % |
-| The same, shooting | 85 to 87 %, 100 % | 60 % |
-| On his knee at the wall's end, waiting | 48 %, 82 % | 25 % |
-| Out from the knee, shooting | 89 to 90 %, 95 % | 60 % |
+| Pressed at a wall's end | 0 to 2 %, 26 to 34 % | 25 %, and §8.4's partial flank |
+| Out at the end, standing, looking | 92 to 94 %, 100 % | 60 % |
+| The same, shooting | 100 %, 100 % | 60 % |
+| On his knee at the wall, waiting | 0 %, 10 to 24 % | 25 % |
+| Out from the knee, shooting | 92 to 100 %, 100 % | 60 % |
 | On his knee behind a table | 37 to 48 % | 50 % |
 | Up over the table, shooting | 84 % | no number |
 
-They part in three places. The man who shows nothing is hit one time in four: point 3's case, and the reason it breaks the corner. On his knee at a wall's end he shows half of himself while he waits, because he waits there 0.2 GU
-nearer the end than when he stands pressed. And out at the end he shows more than the 60 % says. The last two are for the calibration of the poses (`MOVEMENT` §11.10, step 6).
+They part in two places. The man who shows nothing is hit one time in four: point 3's case, and the reason it breaks the corner. And out at the end he shows nearly all of himself, where §8.3 says 60 %: more than on the 27th (71 to 90 %),
+since he comes out at the corner where the wall really ends. It is for the calibration of the poses (`MOVEMENT` §11.10, step 6). The third place, the knee at the wall's end that showed half of him and then 90 %, is closed: he waits further in.
 
 ### When the enemies shoot back
 

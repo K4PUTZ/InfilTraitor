@@ -2072,7 +2072,7 @@ func _sync() -> void:
 ## is the kneel's own clip, down, and the cover says only where. The state the clip and the throw go by: `state` itself at any other moment.
 func _throw_at_cover(state: Dictionary) -> Dictionary:
 	var asked: bool = String(state["throw"]) != "" and state["cover"] != Vector2i.ZERO and (bool(state["cover_low"]) or bool(state["cover_knee"]))
-	var ready_: bool = _cover_live and _cover.there() and _cover.goal["kind"] == ActorCoverStanceRef.LOW
+	var ready_: bool = _cover_live and _cover.down_there() and _cover.goal["kind"] in [ActorCoverStanceRef.LOW, ActorCoverStanceRef.BRINK]
 	var was: bool = _cover_throws
 	_cover_throws = ready_ and (_throw_w > 0.0 or (asked and String(state["turn_clip"]) == ""))
 	if not _cover_throws:
@@ -2142,7 +2142,12 @@ func _update_cover(state: Dictionary) -> void:
 	elif aside:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.ASIDE, wall_yaw, wall_yaw, side, wall)
 	elif bool(state["cover_knee"]):
-		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.ROUND if bool(state["cover_out"]) and side != 0 and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall, side)
+		var on_knee_at: String = ActorCoverStanceRef.LOW
+		if side != 0 and _cover_out_throws:
+			on_knee_at = ActorCoverStanceRef.BRINK
+		elif side != 0 and bool(state["cover_out"]) and not arms_busy():
+			on_knee_at = ActorCoverStanceRef.ROUND
+		_cover.goal = ActorCoverStanceRef.low_place(on_knee_at, wall_yaw, wall, side)
 	elif bool(state["cover_low"]):
 		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.UP if bool(state["cover_out"]) and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall)
 	elif bool(state["cover_out"]) and side != 0 and not arms_busy():
@@ -2188,7 +2193,7 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.other = smoothstep(changed, changed + 0.03, _throw_w) * (1.0 - smoothstep(0.97, 1.0, _throw_w)) if keeps else smoothstep(0.0, 0.3, _cover.throwing)
 		if keeps and tip == Vector3.INF:
 			_cover.other = 0.0   ## a pistol on its way from one hand to the other
-	var on_knee: bool = _cover.to["kind"] in [ActorCoverStanceRef.LOW, ActorCoverStanceRef.ROUND]
+	var on_knee: bool = _cover.to["kind"] in ActorCoverStanceRef.ON_KNEE
 	_cover.hips_aim = 0.0 if on_knee else COVER_HIPS_AIM   ## on his knee he turns from the waist
 	if _stance_turn != null:
 		_stance_turn.hips_aim = _cover.hips_aim

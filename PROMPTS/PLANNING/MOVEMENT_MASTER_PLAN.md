@@ -1,6 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (last of the day) — ON HIS KNEE AT A WALL HE WAITS WHERE NOBODY SEES HIM, AND A COVER ONCE TAKEN IS KEPT (§11.10, step 6).** He kneels in the middle of his GU and goes along the wall to its end only to look, shoot or
+> throw; in his uniform he keeps the cover he took when the guard loses him. The turn outside a fight (turns or none) and the moment the fight begins are open or designed in `DESIGN` §3.5 and §8.1. Record:
+> `PROMPTS/RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md`.
+
 > ⏭️ **2026-12-28 (night) — FROM ONE COVER TO ANOTHER NEAR IT HE GOES BENT, IN A FIGHT TOO (§11.10, step 6).** The stealth walk, with a short weapon or his hands empty; a long gun at his hip walks upright as before. Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-28_BENT_FROM_COVER_TO_COVER.md`.
 
@@ -1744,15 +1748,16 @@ decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What
 | Standing in the GU | pressed to the wall | 0.97 |
 | Standing in the GU | on his knee behind a low cover | 1.20 |
 | Pressed | out at the end, looking (he stays 1.2), and back | 0.86, 0.87 |
-| Pressed | on his knee at the wall's end, and back | 1.40, 1.40 |
-| On his knee at the end | out from the knee, looking (he stays 1.2), and back | 0.57, 0.57 |
+| Pressed | on his knee at the wall, and back | 1.40, 1.40 |
+| On his knee at the wall, in the middle of his GU (2026-12-28; before, by its end) | along it and out past its end, looking (he stays 1.2), and back | 0.95, 0.95 (0.57 from the end) |
+| The same | along it to its end, to throw, and back | 0.57, 0.57 |
 | On his knee behind a low cover | up to shoot over it, and down | 0.63, 0.64 |
 | A short weapon low in both hands | up to his eye | 0.55 |
 | At a cover, ordered to another | he sets off, already half off it | 0.45 |
 | At a cover, ordered to one 6 or 7 GU away, on the run | there, still | 3.4 to 3.75 |
 
 Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over a low cover from his knee; past a tall one's end, on his feet or from his knee). For the
-calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; **on his knee at the end, only waiting, 48 %**, because he waits there 0.2 GU nearer the end; out, 71 to 90 %,
+calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; ✅ on his knee, only waiting, 0 % too since 2026-12-28 (below); out, 92 to 100 %,
 where `DESIGN` §8.3 says 60.
 Seen while the long guns were made, for the same calibration, none of it decided but the first: ✅ a way of one AP to the next cover he walked upright, in a fight too (ruled and built 2026-12-28, below); with anything raised he waits without the least movement, in the open as
 at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).
@@ -1764,8 +1769,17 @@ at a cover, and at a cover with his hands empty as well (measured: his head move
 - ✅ **A grenade past a wall's end** (ruled and built the same day; Director: *"Ela sai pela quina, como o tiro, e a mira nunca aceita o próprio pé"*). It landed at his own feet: the line of the throw started from the middle of
   his GU and stopped at the wall. Now, from 45° on the open side to 15° on the wall's (the shot's own limits), it leaves from the GU past the end (`AgentCoverController.throw_plan()` / `throw_cell()`), for the aim, the reach, the
   arc and the props it flies over. Where nothing but his own GU is open there is no dome, a click chooses nothing and nothing is thrown (`GrenadeController._landing()`; a launcher's aim too).
-  *His body.* The GU chosen, on his feet he steps along the wall to its end and a little back (`ActorCoverStance3D.ASIDE`), the grenade up, throws the same throw as ever and goes back to the wall; from his knee he stays
-  where he waits and leans out as it leaves his hand. Measured on both figures at both ends: his hand 3 to 14 cm (of the 1 m figure) past the end as it leaves, no arm in the wall, his feet still (`cover_stance_selftest`).
+  *His body.* The GU chosen, on his feet he steps along the wall to its end and a little back (`ActorCoverStance3D.ASIDE`), the grenade up, throws the same throw as ever and goes back to the wall; from his knee he
+  goes along it to the end (since the waiting moved further in, below) and leans out as it leaves his hand. Measured on both figures at both ends: his hand 3 to 14 cm (of the 1 m figure) past the end as it leaves, no arm in the wall, his feet still (`cover_stance_selftest`).
   Takes `throw_corner`, `throw_corner_left`, `throw_knee`, `throw_knee_left`, `aim_own_feet`: the second click is the player's. The scenario's `throw` step still asks no limit.
+- ✅ **On his knee at a wall he waits further in** (ruled and built the same day; Director: *"Sim, mais pra dentro"*). By its end he showed a guard on the diagonal past it about 90 % of himself (48 % on 2026-12-27; the corner found
+  one voxel further on since, he had knelt further out with it); in the middle of his GU, nothing. So he kneels there, and goes along the wall to its end only to look, to shoot or to throw: his hips up a little, a step of the foot
+  nearest the end, then of the other, down again and out past it, in one go; back the same way. A place of its own, `ActorCoverStance3D.BRINK`, on his knee at the end. A foot is always planted and no knee goes into the floor
+  (`cover_stance_selftest`); takes `cover_knee`, `throw_knee`, `throw_knee_left`.
+- ✅ **The cover he took is his** (ruled and built the same day; Director: *"o agente de casaco chega na cobertura, parece que vai entrar em low cover mas aparentemente desiste [...] seria melhor ele não tentar agachar e ficar de
+  pé mesmo. Ou então agacha e assume as consequências de ficar ali"*). In his uniform he takes a cover only with a guard after him; the guard lost him in the enemies' turn that came half a second after he arrived, and he rose again,
+  half way down. Now it is decided once, as he arrives: with a guard after him he goes down (or to the wall) and stays there when the guard loses him; with nobody after him he stands. He leaves it by walking or by a change of dress
+  (`AgentCoverController._took`). Take `cover_keeps`. Behind a low cover the menu has no "stand up": he rises as he walks.
+- To LOOK round an end he shows 92 to 94 % of himself, as much as to shoot. A look that takes only his head past it would show far less.
 - Behind a low cover there is no look over it: the look is for the ends of a wall only.
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

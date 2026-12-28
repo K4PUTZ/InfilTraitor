@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (later) — THE CALIBRATION OF THE FLOW OPENED WITH THE AGENT'S MENU (§11.10, step 6).** A click or a tap on him lists what he can do where he is (`INTERFACE` Part 5), so each position's
+> possibilities can be played one after the other, on a phone too. No speed and no possibility was changed; what waits for the Director is listed at the end of step 6. Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_AGENT_MENU.md`.
+
 > ⏭️ **2026-12-28 — THE CORNER HE COMES OUT AT IS WHERE THE WALL REALLY ENDS (§11.10 A).** Standing at an end, a long gun's barrel went into the wall (Director). A wall goes on one voxel past the edge of his
 > GU, its end column, and the pose took the edge of the GU for the corner. It is asked now (`CoverQuery.past`, `cover_at`'s "past" -> `ActorPose.cover_past` -> `ActorCoverStance3D.past` / `edge`): 0.125 GU at a wall, 0 at
 > a crate, and he comes out, standing or from his knee, as much further along, with a pistol too. Record: the last block of `PROMPTS/RESUMO_SESSAO_2026-12-27_LONG_GUNS_COVER_TO_COVER.md`. Next: the calibration (step 6).
@@ -1747,3 +1750,10 @@ calibration too, how much of him a guard on the diagonal past the end sees (meas
 where `DESIGN` §8.3 says 60.
 Seen while the long guns were made, for the same calibration, none of it decided: a way of one AP to the next cover he walks, upright, in a fight too; with anything raised he waits without the least movement, in the open as
 at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).
+
+**2026-12-28 — played through the Agent's menu** (`INTERFACE` Part 5; `COVER_LAB` takes `menu`, `menu_low`), three more, none decided:
+- **A grenade aimed at a place behind a tall wall lands at his own feet.** The line of the throw stops at a wall (ruled 2026-09-07) and starts from the middle of his GU, so from (15,8) the aim at (16,4) comes back to
+  (15,8), and the second click throws it there. A shot has no such case: it leaves from the GU he comes out at (`shot_cell()`). The take `throw_knee` of 2026-12-27 hid it: the scenario's `throw` step does not ask the aim's
+  limit, so its grenade over the wall is one the player cannot throw.
+- Behind a low cover there is no look over it: the look is for the ends of a wall only.
+- In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

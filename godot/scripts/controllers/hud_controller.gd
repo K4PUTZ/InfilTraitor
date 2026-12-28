@@ -274,6 +274,15 @@ func is_capture_hidden() -> bool:
 	return _capture_hidden
 
 
+## The part of the screen the top bar leaves to the board, for what comes up over it (the Agent's menu); the whole of it while there is no bar.
+func board_rect() -> Rect2:
+	var screen := get_viewport().get_visible_rect()
+	if _toolbar_row == null or not _toolbar_row.is_visible_in_tree():
+		return screen
+	var under: float = clampf((_toolbar_row.get_parent() as Control).get_global_rect().end.y, screen.position.y, screen.end.y)
+	return Rect2(screen.position.x, under, screen.size.x, screen.end.y - under)
+
+
 func set_perspective_pad_visible(is_visible: bool) -> void:
 	if _perspective_pad:
 		_perspective_pad.visible = is_visible

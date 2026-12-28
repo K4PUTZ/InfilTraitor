@@ -96,6 +96,8 @@
 ##   turn <x,y>                           the FIRST tap on a destination: the idle agent turns toward the cell (no move)
 ##   click <left|right> <x,y>             the mouse button pressed and let go over a cell, through the game's own input, as a player's
 ##   key <action>                         the key bound to an input action (`ui_grenade_mode`, `ui_weapon_pistol`, `ui_accept`), pressed the same way
+##   menu <row>                           a row of the context menu that is up, clicked where it is drawn (`look`, `grenade`, `weapon`, `pistol`... of `AgentMenuController`; `action`, `second` of
+##                                        the shot's and the strike's; `cancel`); fails when no such row is up
 ##   dress <uniform|black>                the Agent in that dress at once, with no card over him (`key ui_dress` changes it as a player does)
 ##   actor_bench <agent|agent_*> <n>     dev viability test: n live rigs of the shipped agent or a Tripo Agent on
 ##                                        the board, lit its way (`ActorViabilityBench`), draw calls printed after 30 frames
@@ -118,7 +120,7 @@ const ARITY: Dictionary = {
 	"mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0,
 	"probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1,
 	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
-	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "posture": 1, "dress": 1, "cover_dump": 1, "actor_bench": 2, "decal_wall": 2,
+	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "menu": 1, "posture": 1, "dress": 1, "cover_dump": 1, "actor_bench": 2, "decal_wall": 2,
 	"skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1,
 }
 ## CAPTURE_RAILS §7.5 — the cell arguments an `@id` may name, by op and token index (0 = the op). `substitute_anchors()` turns each
@@ -325,6 +327,8 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 			if not InputMap.has_action(arg):
 				return "no input action '%s'" % arg
 			step["action"] = arg
+		"menu":
+			step["row"] = arg
 		"cover_dump":
 			step["file"] = arg
 		"posture":
@@ -652,6 +656,9 @@ func _execute(room: Node, step: Dictionary) -> bool:
 		"key":
 			if not bool(steps.call("scenario_key", String(step["action"]))):
 				return _fail(step, "no key is bound to that action")
+		"menu":
+			if not bool(await steps.call("scenario_menu", String(step["row"]))):
+				return _fail(step, "no such row is up")
 		"posture":
 			if not bool(steps.call("scenario_agent_posture", String(step["posture"]))):
 				return _fail(step, "the agent's posture did not change (see the error above)")

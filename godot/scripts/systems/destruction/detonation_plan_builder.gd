@@ -2161,8 +2161,9 @@ static func _phase_package(s: Dictionary, deadline: int) -> void:
 						s["debris_policy"], voxel_board, epicenter)
 			elif state == Voxel.DamageState.DENTED or state == Voxel.DamageState.CRACKED:
 				## RF-S: a few marked wall voxels trickle sand like a bullet hole (hashed pick, B4; capped).
+				## Only one THIS blast marks: a voxel a shot marked before it is no part of the Delta, and has no projection to read.
 				if container is Slice and RubblePresetsRef.BLAST_TRICKLE_MATERIALS.has(container.material) \
-						and delta.blast_trickles.size() < RubblePresetsRef.BLAST_MAX_TRICKLES:
+						and not delta.projection_of(voxel).is_empty() and delta.blast_trickles.size() < RubblePresetsRef.BLAST_MAX_TRICKLES:
 					var th: int = FacadeSampler._fnv1a_hash("TRICKLE|%d,%d,%d" % [key.x, key.y, key.z])
 					if float(th % 1000) / 1000.0 < float(RubblePresetsRef.BLAST_TRICKLE_SHARE_OF.get(container.material, RubblePresetsRef.BLAST_TRICKLE_SHARE)):
 						delta.blast_trickles.append({"grid_pos": voxel.grid_pos, "level": voxel.level, "material": container.material,

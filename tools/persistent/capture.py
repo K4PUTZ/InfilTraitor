@@ -281,7 +281,8 @@ def main() -> int:
                         shutil.copy(f, keep / f.name)
                 out = VIDEOS / ("%s_%s%s.mp4" % (args.map, args.take.replace(":", "_"), suffix))
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "60", "-i", str(Path(tmp) / "f%08d.png"),
-                                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18" if args.profile == "showcase" else "24", str(out)], check=True)
+                                "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2",   ## the portrait window is 449 wide: H.264 takes even sizes only
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18" if args.profile == "showcase" else "24", str(out)], check=True)
                 print("[CAPTURE] video %s" % out.relative_to(ROOT))
                 if args.realtime:
                     realtime(args, shape, suffix, window, Path(tmp), movie_log)

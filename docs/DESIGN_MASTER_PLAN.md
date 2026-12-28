@@ -1443,6 +1443,9 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
 - He turns on his feet, a quarter or half way round; the rest of the way to a target off those four is his trunk's, on planted feet. Kneeling he goes round
   in place, as before.
 - An enemy marked before a change of weapon stays marked, and what is chosen while he walks waits for him to be there.
+- **The agent has a menu of his own** (Director, 2026-12-28: *"um menu contextual no proprio agente, que permita escolher coisas tipo 'espiar' e outras atividades que já existem como lançar
+  granadas"*): a click or a tap on him lists what he can do where he is, first what the place gives him (to look round a wall's end), then aim or strike, throw a grenade, bring out, change or put away
+  a weapon, kneel or stand up, change his dress. It is a way to choose, never a rule of its own: every row is the order its key gives (`INTERFACE` Part 5).
 
 ### 8.11 Moving with a weapon — `BUILT` *(Director, 2026-12-25)*
 

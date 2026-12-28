@@ -900,14 +900,35 @@ func scenario_turn_agent(cell: Vector2i) -> void:
 ## The scenario's `click <left|right> <x,y>`: the button pressed and let go over the cell through the viewport, so the HUD, the menu and `Room._unhandled_input`
 ## take it as they take a player's.
 func scenario_click(button: String, cell: Vector2i) -> void:
-	var at: Vector2 = room.board3d().cell_screen_center(cell)
+	_click_at(room.board3d().cell_screen_center(cell), MOUSE_BUTTON_LEFT if button == "left" else MOUSE_BUTTON_RIGHT)
+
+
+func _click_at(at: Vector2, button: MouseButton) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT if button == "left" else MOUSE_BUTTON_RIGHT
+		event.button_index = button
 		event.position = at
 		event.global_position = at
 		event.pressed = pressed
 		room.get_viewport().push_input(event, true)
+
+
+## The scenario's `menu <row>`: that row of the context menu that is up, clicked where it is drawn.
+func scenario_menu(row: String) -> bool:
+	var at: Rect2 = room._context_menu.row_rect(row)
+	if at.size == Vector2.ZERO:
+		push_error("[ScenarioSteps] menu: no row '%s' is up (have %s)" % [row, room._context_menu.row_ids()])
+		return false
+	var over := InputEventMouseMotion.new()   ## the pointer goes over it first: a film shows which one it is
+	over.position = at.get_center()
+	over.global_position = over.position
+	room.get_viewport().push_input(over, true)
+	await room.get_tree().create_timer(MENU_READ_S).timeout
+	_click_at(at.get_center(), MOUSE_BUTTON_LEFT)
+	return true
+
+
+const MENU_READ_S: float = 0.35
 
 
 ## The scenario's `key <action>`: the first key bound to the input action, pressed.

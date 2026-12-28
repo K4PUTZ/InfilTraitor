@@ -22,15 +22,21 @@ func _init(room_ref) -> void:
 	room = room_ref
 
 
-## He looks round the end of the wall he is at, the one toward `way` when it has two, standing or from his knee, and comes back. False when he is at none, or that is not one of its ends.
-func look(way: Vector2i = Vector2i.ZERO) -> bool:
+## The ends of the wall he is at that he can look round, standing or from his knee: the ways along it. None behind a low cover, or away from any.
+func looks() -> Array[Vector2i]:
+	var ends: Array[Vector2i] = []
 	var agent = room.agent
-	if agent == null or agent.pose == null or not _may(agent):
-		return false
-	var pose: ActorPose = agent.pose
-	var end: Vector2i = way if way != Vector2i.ZERO else pose.cover_end
-	var cover: Dictionary = room.cover_at(agent.cell)
-	if pose.cover_low or end == Vector2i.ZERO or not cover.has(pose.cover_step) or not (cover[pose.cover_step]["ends"] as Array).has(end):
+	if agent == null or agent.pose == null or not _may(agent) or agent.pose.cover_low:
+		return ends
+	ends.assign(room.cover_at(agent.cell).get(agent.pose.cover_step, {}).get("ends", []))
+	return ends
+
+
+## He looks round one of them, the one toward `way` when it has two, and comes back. False when that is not one.
+func look(way: Vector2i = Vector2i.ZERO) -> bool:
+	var ends: Array[Vector2i] = looks()
+	var end: Vector2i = way if way != Vector2i.ZERO or ends.is_empty() else room.agent.pose.cover_end
+	if not ends.has(end):
 		return false
 	_looks = look_s
 	_looks_at = end

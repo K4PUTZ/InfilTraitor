@@ -71,6 +71,12 @@ func _test_capture_hidden() -> void:
 	_hud_controller.set_capture_hidden(true)
 	_hud_controller.set_capture_hidden(false)
 	_check(_hud.visible and not _hud_controller.is_capture_hidden(), "hiding twice then showing once restores the HUD")
+	var screen: Rect2 = _hud_controller.get_viewport().get_visible_rect()
+	var left: Rect2 = _hud_controller.board_rect()
+	_check(left.position.y >= 100.0 and left.end == screen.end and left.size.x == screen.size.x, "board_rect() is the screen under the top bar: %s of %s" % [left, screen])
+	_hud_controller.set_capture_hidden(true)
+	_check(_hud_controller.board_rect() == screen, "and the whole of it with the HUD hidden")
+	_hud_controller.set_capture_hidden(false)
 
 
 ## TEST 1 — every widget the engine depends on was found in the real scene.

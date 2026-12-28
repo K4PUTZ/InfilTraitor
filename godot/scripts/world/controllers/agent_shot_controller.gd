@@ -299,6 +299,34 @@ func is_firing() -> bool:
 	return _flow == Flow.FIRING
 
 
+## Whether he takes no other order about his weapons now: a shot is under way, or one weapon is on its way back for another.
+func is_busy() -> bool:
+	return _flow == Flow.FIRING or _switching
+
+
+## The weapon chosen last, in his hands or away.
+func weapon_id() -> String:
+	return _weapon_id
+
+
+## Whether that weapon is in his hands: held up, or low as he goes about with it.
+func in_hand() -> bool:
+	return _is_drawn() or room.agent.pose.weapon_low
+
+
+func holds_club() -> bool:
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	return row != null and row.is_melee()
+
+
+## Whether there is something to use it on: a guard within a strike's reach for a club, any enemy for a gun; a launcher aims at the floor.
+func has_target() -> bool:
+	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
+	if row == null or row.is_launcher():
+		return row != null
+	return (_held_melee() and _nearest_to_strike() >= 0) if row.is_melee() else _nearest_guard() >= 0
+
+
 ## The attachment on the muzzle (Director, 2026-11-17: the suppressor is a mountable accessory, on the bullet pistols only).
 ## "" takes it off; one that does not fit the held weapon is refused loudly.
 var _attachment_id: String = ""

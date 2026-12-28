@@ -1,6 +1,7 @@
 extends Node2D
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
 const AgentCoverRef = preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")
+const AgentMenuRef = preload("res://godot/scripts/world/controllers/agent_menu_controller.gd")
 const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")  ## which cover an actor has on each side of his GU
 const VoxelWeaknessRef = preload("res://godot/scripts/systems/destruction/voxel_weakness.gd")  ## M6: voxels a corrosive weakened
 const ScenarioDrawRef = preload("res://godot/scripts/systems/scenario_draw.gd")  ## waits for a drawn frame, never forever (an occluded harness window draws nothing)
@@ -1909,6 +1910,8 @@ var _selection_controller: SelectionControllerClass = null
 ## TEST-ZONE placeholder (2026-07-21): right-click "Detonar" on a test prop.
 var _grenade_controller: GrenadeControllerClass = null
 var agent_cover: AgentCoverRef = null   ## when the Agent presses himself to a wall, and the end he shoots from
+var agent_menu: AgentMenuRef = null   ## what he can do where he is, over him when he is clicked
+var _menu_shut_on_him: bool = false   ## the press that shut that menu was on him: its release does not bring it up again
 ## HERITAGE T2 W3: the map's pickups (`_spawn_pickups`), each a weapon floating over its cell.
 var _collectibles: Array[Node] = []
 ## §6c: right-click an ENEMY to open "Atirar" (B1, Director 2026-08-19 — the
@@ -2949,6 +2952,7 @@ func _ready() -> void:
 	## what _unhandled_input's outside-click path and Cancelar already do).
 	_context_menu.opened.connect(func(): _modal_stack.push(_cancel_context_menu))
 	_context_menu.closed.connect(func(): _modal_stack.remove(_cancel_context_menu))
+	agent_menu = AgentMenuRef.new(self)
 	_populate_test_zone_if_playground()
 
 	## §6c Part D: the tracer overlay. Added to the ROOM rather than the HUD so
@@ -9095,6 +9099,8 @@ func _process(_delta: float) -> void:
 		_grenade_controller.aim_tick(_delta)
 	if agent_cover != null:
 		agent_cover.tick(_delta)
+	if agent_menu != null:
+		agent_menu.tick()
 	_tick_liquid_fire_lights(_delta)
 	for k in range(_liquid_flames.size()):    ## M6 F5: the flame balls of every burning body
 		var flame_sheet = _liquid_fire_sheets[k]
@@ -9768,6 +9774,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_agent_shot_controller.click_enemy(enemy)
 					get_viewport().set_input_as_handled()
 					return
+			_menu_shut_on_him = agent_menu.is_open() and _screen_to_tile((event as InputEventMouseButton).position) == agent.cell
 			_cancel_context_menu()
 			get_viewport().set_input_as_handled()
 		return
@@ -9840,6 +9847,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		var move_target := _screen_to_tile(mb.position)
+		if move_target == agent.cell:   ## he is nowhere to go to: his own menu, as the left button gives
+			agent_menu.open()
+			get_viewport().set_input_as_handled()
+			return
 		Telemetry.event("input.move", {"cell": move_target})
 		if move_target != INVALID_CELL:
 			_selection_controller.handle_move_click(move_target)
@@ -9850,7 +9861,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 
-	if not mb.pressed:
+	if mb.pressed:
+		_menu_shut_on_him = false
+	else:
 		## Left mouse released: check if it was just a click (not a drag handled by CameraController)
 		var cell := _screen_to_tile(mb.position)
 		Telemetry.event("input.tap", {"cell": cell, "aiming": _grenade_controller != null
@@ -9876,6 +9889,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_handle_tile_click(cell)
 			else:
 				_set_selected_cell(cell)
+			## What the Agent can do where he is comes up over him (Director, 2026-12-28), on either kind of device; a click on him while it is up shuts it.
+			if cell == agent.cell and not _menu_shut_on_him:
+				agent_menu.open()
 
 
 ## One named pane's slices, for a capture that has to land on a SPECIFIC pane

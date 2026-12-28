@@ -17,6 +17,9 @@
 ## MOVEMENT §11.6 step 3 (2026-11-22): an optional SECOND action under the first, for a long gun's two
 ## shots (from the hip / aimed). Hidden unless open_at() names it; Enter still fires the first.
 ##
+## 2026-12-28: a LIST of actions of any length (`open_rows`), for what the Agent can do where he is (`AgentMenuController`); `open_at`'s one
+## or two are a list too. Whoever opens it over another's closes that one first, so each knows by `closed` that the box is no longer its own.
+##
 ## The class and file name are now historical — this is no longer detonation
 ## specific. Renaming both is a follow-up, not a silent partial rename that
 ## would leave the file and the class disagreeing.
@@ -31,19 +34,21 @@ signal cancelled
 signal opened
 signal closed
 
+const EDGE_PX: float = 8.0       ## the box stays this far inside the screen
+const ASIDE: float = 0.45        ## beside whoever it is over it is this much of their height from their middle: clear of their arms
+const ONE_COLUMN_MOST: int = 3   ## a longer list goes in two columns
+
 @onready var _panel := PanelContainer.new()
 @onready var _vbox := VBoxContainer.new()
-@onready var _btn_action := Button.new()
-@onready var _btn_second := Button.new()
+@onready var _grid := GridContainer.new()
 @onready var _sep := HSeparator.new()
 @onready var _btn_cancel := Button.new()
 
-## WEAPON-FIRE-01: what the action button should do for the prop this open()
-## was for. Cleared on close so a stale handler can never fire against a prop
-## that is no longer selected.
-var _on_confirm: Callable = Callable()
-## The second action's handler (an empty Callable while the menu shows one action).
-var _on_second: Callable = Callable()
+## A button for each action of the longest list so far, each hidden while the list that is up is shorter.
+var _buttons: Array[Button] = []
+## The list that is up: {"id", "label": a localization key, "call": what the button does}. Cleared on close so a stale handler can never fire against
+## something that is no longer selected.
+var _rows: Array = []
 
 
 func _ready() -> void:
@@ -67,19 +72,9 @@ func _ready() -> void:
 	_vbox.add_theme_constant_override("separation", 6)
 	_panel.add_child(_vbox)
 
-	## Text is set per-open (open_at); this is only the pre-open default so the
-	## button is never blank if something opens it without a label.
-	_btn_action.text = tr("ui.context_menu.detonate")
-	_btn_action.flat = true
-	_btn_action.focus_mode = Control.FOCUS_ALL
-	_btn_action.pressed.connect(_on_action_pressed)
-	_vbox.add_child(_btn_action)
-
-	_btn_second.flat = true
-	_btn_second.focus_mode = Control.FOCUS_ALL
-	_btn_second.pressed.connect(_on_second_pressed)
-	_btn_second.visible = false
-	_vbox.add_child(_btn_second)
+	_grid.add_theme_constant_override("h_separation", 6)
+	_grid.add_theme_constant_override("v_separation", 6)
+	_vbox.add_child(_grid)
 
 	## Explicit line style — HSeparator's default theme color is too close to
 	## the panel's own black background to read as a divider at this size.
@@ -89,7 +84,6 @@ func _ready() -> void:
 	_sep.add_theme_stylebox_override("separator", sep_style)
 	_vbox.add_child(_sep)
 
-	_btn_cancel.text = tr("ui.context_menu.cancel")
 	_btn_cancel.flat = true
 	_btn_cancel.focus_mode = Control.FOCUS_ALL
 	_btn_cancel.pressed.connect(_on_cancel_pressed)
@@ -98,63 +92,92 @@ func _ready() -> void:
 	visible = false
 
 
-## Show the box with its BOTTOM edge `gap_above_px` above `top_anchor_screen_pos`
-## (already converted to screen/canvas space by the caller), horizontally
-## centered on it. The action button starts focused so Enter fires it
-## immediately.
-##
-## action_key: a localization key ("ui.context_menu.detonate"/".fire"). Never a
-## literal string — CLAUDE.md bans hardcoded player-facing text.
-## on_confirm: invoked when that button is pressed. Defaults to an empty
-## Callable, in which case the button only closes the menu.
-## second_key / on_second: an optional second action under the first ("" = none).
+## The list `rows` ({"id", "label": a localization key, never a literal string (CLAUDE.md bans hardcoded player-facing text), "call": what the button does, an
+## empty Callable = it only closes}), up in place of any other; `place` says where. The first row starts focused so Enter fires it.
+func open_rows(rows: Array) -> void:
+	close()
+	_rows = rows
+	while _buttons.size() < rows.size():
+		var button := Button.new()
+		button.flat = true
+		button.focus_mode = Control.FOCUS_ALL
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_on_row_pressed.bind(_buttons.size()))
+		_buttons.append(button)
+		_grid.add_child(button)
+	for i in range(_buttons.size()):
+		_buttons[i].visible = i < rows.size()
+		if i < rows.size():
+			_buttons[i].text = tr(rows[i]["label"])
+	_btn_cancel.text = tr("ui.context_menu.cancel")   ## here with the rest: the language may have changed since the last one
+	_grid.columns = 1 if rows.size() <= ONE_COLUMN_MOST else 2
+	visible = true
+	opened.emit()
+	if not rows.is_empty():
+		_buttons[0].grab_focus()
+
+
+## The box over `top` (already converted to screen/canvas space by the caller): its BOTTOM edge `gap_px` above it, centred on it. With no room up there and an
+## `under` given it goes the same way under that one, or, with none there either, beside the two, on the side with more of it. Always inside `within`, the
+## whole screen when none is given.
+func place(top: Vector2, gap_px: float, under: Vector2 = Vector2.INF, within: Rect2 = Rect2()) -> void:
+	_panel.reset_size()
+	var box: Vector2 = _panel.get_combined_minimum_size()
+	var inside: Rect2 = (within if within.has_area() else get_viewport_rect()).grow(-EDGE_PX)
+	var at := Vector2(top.x - box.x / 2.0, top.y - gap_px - box.y)
+	if at.y < inside.position.y and under != Vector2.INF:
+		if under.y + gap_px + box.y <= inside.end.y:
+			at.y = under.y + gap_px
+		else:
+			var aside: float = (under.y - top.y) * ASIDE
+			var right: bool = inside.end.x - under.x >= under.x - inside.position.x
+			at = Vector2(under.x + aside if right else under.x - aside - box.x, (top.y + under.y - box.y) / 2.0)
+	_panel.position = at.clamp(inside.position, (inside.end - box).max(inside.position))
+
+
+## One action, or two (`second_key` "" = one), over `top_anchor_screen_pos`: a list of its own.
 func open_at(top_anchor_screen_pos: Vector2, gap_above_px: float = 30.0,
 		action_key: String = "ui.context_menu.detonate",
 		on_confirm: Callable = Callable(), second_key: String = "",
 		on_second: Callable = Callable()) -> void:
-	_btn_action.text = tr(action_key)
-	_on_confirm = on_confirm
-	_btn_second.visible = second_key != ""
-	_btn_second.text = tr(second_key) if second_key != "" else ""
-	_on_second = on_second
-	visible = true
-	opened.emit()
-	## Reset to a known size before measuring — a stale size from a previous
-	## open() would otherwise mis-center this one for a single frame.
-	_panel.reset_size()
-	await get_tree().process_frame
-	var box_size: Vector2 = _panel.size
-	_panel.position = Vector2(
-		top_anchor_screen_pos.x - box_size.x / 2.0,
-		top_anchor_screen_pos.y - gap_above_px - box_size.y
-	)
-	_btn_action.grab_focus()
+	var rows: Array = [{"id": "action", "label": action_key, "call": on_confirm}]
+	if second_key != "":
+		rows.append({"id": "second", "label": second_key, "call": on_second})
+	open_rows(rows)
+	place(top_anchor_screen_pos, gap_above_px)
+
+
+## Where the row `id` of the list that is up is drawn ("cancel" is the last button); no size when it is not in it.
+func row_rect(id: String) -> Rect2:
+	if visible and id == "cancel":
+		return _btn_cancel.get_global_rect()
+	for i in range(_rows.size()):
+		if _rows[i]["id"] == id:
+			return _buttons[i].get_global_rect()
+	return Rect2()
+
+
+## The list that is up, by the ids of its rows.
+func row_ids() -> Array:
+	return _rows.map(func(row: Dictionary) -> String: return row["id"])
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
-	_on_confirm = Callable()
-	_on_second = Callable()
+	_rows = []
 	closed.emit()
 
 
-func _on_action_pressed() -> void:
+func _on_row_pressed(index: int) -> void:
 	## Capture before close() clears it — close() must run first so the menu is
 	## already gone by the time the action's own visuals (blast flash, muzzle
 	## flash) play.
-	var confirm := _on_confirm
+	var on_pressed: Callable = _rows[index]["call"]
 	close()
-	if confirm.is_valid():
-		confirm.call()
-
-
-func _on_second_pressed() -> void:
-	var confirm := _on_second
-	close()
-	if confirm.is_valid():
-		confirm.call()
+	if on_pressed.is_valid():
+		on_pressed.call()
 
 
 func _on_cancel_pressed() -> void:

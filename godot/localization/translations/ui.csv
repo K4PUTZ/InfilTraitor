@@ -38,6 +38,25 @@ ui.context_menu.strike,Strike: 1 AP (Enter),Golpear: 1 AP (Enter)
 ui.context_menu.strike_walk,Move in and strike: 2 AP (Enter),Chegar perto e golpear: 2 AP (Enter)
 ui.context_menu.strike_run,Run and strike: 2 AP (Enter),Correr e golpear: 2 AP (Enter)
 ui.context_menu.strike_super,Super strike: 2 AP (may kill),Super golpe: 2 AP (pode matar)
+ui.agent_menu.look,Peek,Espiar
+ui.agent_menu.look_left,Peek left,Espiar à esquerda
+ui.agent_menu.look_right,Peek right,Espiar à direita
+ui.agent_menu.aim,Aim,Mirar
+ui.agent_menu.strike,Strike,Golpear
+ui.agent_menu.grenade,Throw grenade,Lançar granada
+ui.agent_menu.weapon,Draw weapon,Sacar arma
+ui.agent_menu.change_weapon,Change weapon,Trocar de arma
+ui.agent_menu.put_away,Put away,Guardar arma
+ui.agent_menu.kneel,Kneel,Ajoelhar
+ui.agent_menu.stand,Stand up,Levantar
+ui.agent_menu.stealth,Stealth mode,Modo furtivo
+ui.agent_menu.uniform,Back in uniform,Voltar ao uniforme
+ui.agent_menu.pistol,Pistol,Pistola
+ui.agent_menu.shotgun,Shotgun,Espingarda
+ui.agent_menu.rifle,Assault rifle,Fuzil
+ui.agent_menu.sniper,Sniper rifle,Fuzil de precisão
+ui.agent_menu.launcher,Grenade launcher,Lança-granadas
+ui.agent_menu.club,Bat,Taco
 ui.options.title,OPTIONS,OPÇÕES
 ui.options.frame_rate,FRAME RATE,TAXA DE QUADROS
 ui.options.fps_n,%d FPS,%d FPS

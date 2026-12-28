@@ -1,6 +1,8 @@
 # INTERFACE_MASTER_PLAN
 ## Input Modularization, Panel Foundation & Menu-Ready Architecture — v1.3
 
+> ✅ **2026-12-28 — THE AGENT HAS A MENU OF HIS OWN (Part 5).** Director: *"Eu proponho que a gente crie um menu contextual no proprio agente, que permita escolher coisas tipo 'espiar' e outras atividades que já existem como lançar granadas."* A click or a tap on him lists what he can do where he is; every row makes the call its key makes, and the action bar will show the same list. With it a phone can choose a weapon and an enemy for the first time.
+
 > ⏭️ **2026-12-26 (later) — THE CARD STANDS IN THE MIDDLE OF THE SCREEN, the board dark round it, and one card tells the whole of STEALTH MODE (Part 8).** Director: *"A carta pode ficar no centro da tela, e a gente da uma escurecida ao redor. Depois vamos fazer alguma moldura mais estilizada. Pode colocar só 'STEALTH MODE' no título: vamos unificar mais de uma ação na mesma carta."* A more stylised frame joins what the INTERFACE milestone owes.
 
 > ✅ **2026-12-26 — THE EVENT CARD IS BUILT for the change of dress (Part 8).** The Director's idea of 2026-12-25, ruled the next day: *"Sim pode incluir a carta. Na milestone de INTERFACE vamos lapidar o visual das cartas e colocar os efeitos."* It comes out of the Agent, covers him while he changes, plays a slow picture of him pushing the coat into the pack, and leaves upward. **Owed by the INTERFACE milestone:** its finish, its effects, its sound, and the cards of a new weapon, an item and a reward. Not measured on the Moto.
@@ -318,7 +320,27 @@ context menu over the agent, and the trigger of stage 2 is the menu over the mar
 through the calls the keys and the mouse use, which turn him and bring the weapon out: `AgentShotController.choose_weapon` / `open_menu_for`,
 `GrenadeController.choose_target`, `SelectionController.select_cell`. A choice while he walks waits (`AgentShotController.arrived`); while he does what he was told
 nothing is taken (`Room.set_agent_acting`). On a desktop the grenade is aimed as on a phone: the dome follows the cursor until a first click chooses the cell, and
-the second throws. A phone still has no way to choose a weapon or an enemy (a tap picks a cell; the keys and the right button do the rest): this part's.
+the second throws. A phone had no way to choose a weapon or an enemy (a tap picks a cell; the keys and the right button do the rest): the Agent's menu, below, is one.
+
+**2026-12-28 — THE AGENT'S MENU (Director, his proposal: the words at the top of this file).** A click or a tap on the GU he stands in (the hitbox an enemy and a grenade have too), or the right
+button there, opens it over him; a second click on him, a click anywhere else, Cancel or Esc shuts it. `AgentMenuController.actions()` is the list, what he can do there and then and nothing else,
+as data: {id, label, call}. It is (c) of what the bar needs from the engine, for the actions; the bar shows this one, never a second.
+
+| Row | When it is there | What it calls |
+|---|---|---|
+| Peek (left / right with two ends beside him) | pressed to a wall, or on his knee at it, with an end to look round | `AgentCoverController.look` |
+| Aim / Strike | a weapon in his hands and something to use it on: a guard, one within reach for a club, the floor for a launcher | `AgentShotController.choose_weapon` |
+| Throw grenade | always | `Room._on_grenade_mode_requested` |
+| Draw weapon / Change weapon | always; it opens the list of his weapons, a list and never N slots | `AgentShotController.choose_weapon` |
+| Put away | a weapon in his hands | `AgentShotController.put_away` |
+| Kneel / Stand up | an AP left, and not behind a low cover, where he is on his knee by himself | the posture's two |
+| Stealth mode / Back in uniform | always | `Room._on_dress_change_requested` |
+
+- It is up only while he stands still in his own turn and does nothing he was told to; while it is up it is re-read whenever one of those things changes, and it keeps to him while the camera moves.
+- The box goes over his head; with no room there, under the top bar (`HudController.board_rect()`), under his feet; with none there either, beside him (`DetonateContextMenu.place`).
+- His weapons are one of each kind (`AgentMenuController.WEAPONS`) until there is an inventory (`ITEMS`); the submachine guns are not there because the female has no ready grip on any.
+- What it does not do, and the bar still has to: a visible Cancel while a grenade is aimed (a tap on him then aims at his own GU; the toolbar's "G" is the only way out on a phone).
+- The scenario's step `menu <row>` clicks a row where it is drawn; `agent_menu_selftest` holds the list for each place, each row's call and the box; `COVER_LAB` takes `menu` and `menu_low`.
 
 **⚠️ Engine side — NOT built yet, and JAMES must not build it** (he may not touch
 `room.gd`; `.README_WORKSPACE.md`): the HUD facade needs, from CLAUDE on `main`,

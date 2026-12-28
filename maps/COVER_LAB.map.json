@@ -483,6 +483,38 @@
           "tags": [
             "detail"
           ]
+        },
+        {
+          "id": "corner_fight",
+          "at": [
+            12.0,
+            2.0,
+            0.5
+          ],
+          "extent": [
+            2.5,
+            2.5,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
+        },
+        {
+          "id": "desk_fight",
+          "at": [
+            8.5,
+            5.75,
+            0.5
+          ],
+          "extent": [
+            3.0,
+            3.0,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
         }
       ]
     },
@@ -552,6 +584,28 @@
               "target": "@run",
               "view": "N",
               "hold": 900
+            }
+          ]
+        },
+        {
+          "id": "corner_fight_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@corner_fight",
+              "view": "N",
+              "hold": 1360
+            }
+          ]
+        },
+        {
+          "id": "desk_fight_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@desk_fight",
+              "view": "E",
+              "hold": 800
             }
           ]
         }
@@ -1105,6 +1159,80 @@
             "AGENT_START_GU": "8,10"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: a sniper rifle behind the table: drawn on his knee, held up, fired over it from his eye, put away; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "menu",
+          "profile": "ui",
+          "rail": "corner_fight_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 18,5",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "click left 15,8",
+            "wait 0.5",
+            "menu look",
+            "wait 3.2",
+            "click left 15,8",
+            "wait 0.5",
+            "menu weapon",
+            "wait 0.4",
+            "menu pistol",
+            "wait 1.8",
+            "menu action",
+            "wait 2.4",
+            "click left 15,8",
+            "wait 0.5",
+            "menu kneel",
+            "wait 1.6",
+            "click left 15,8",
+            "wait 0.5",
+            "menu grenade",
+            "wait 1.8",
+            "click left 18,5",
+            "wait 1.6",
+            "click left 18,5",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1360,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10 step 6, 2026-12-28: all of it by the Agent's menu (a click on him, then a row): pressed to the wall he looks round its end, draws, shoots, kneels and throws; run with --shape landscape|portrait and INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "menu_low",
+          "profile": "ui",
+          "rail": "desk_fight_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.4",
+            "click left 13,13",
+            "wait 0.6",
+            "menu grenade",
+            "wait 1.8",
+            "click left 13,8",
+            "wait 1.4",
+            "click left 13,8",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 780,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10 step 6, 2026-12-28: behind the table, the grenade by the Agent's menu, over it; run with --shape portrait|landscape and INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

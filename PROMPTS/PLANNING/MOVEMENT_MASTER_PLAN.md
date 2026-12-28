@@ -1,6 +1,11 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-27 (last) — THE LONG GUNS BEHIND EVERY COVER, AND FROM COVER TO COVER IN ONE GO (§11.10 A, the fifth of the order).** A long gun waits upright before him, comes out and goes away there without
+> touching the cover, and is fired round either end, from his knee and over a table; with it in one hand he throws a grenade with the other. Ordered from a cover to the next he is off the first as he sets off and at the
+> next one while he still comes to a halt, onto his knee with no standing up between; both Agents. **A shot against cover is RULED** (`WEAPON` §5d), planned, GAMEPLAY-01 builds it. Next: the calibration of the flow
+> (§11.10's sixth step). Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_LONG_GUNS_COVER_TO_COVER.md`.
+
 > ⏭️ **2026-12-27 (night) — STEALTH AND EMPTY HANDS BEHIND EVERY COVER (§11.10 A, the fourth of the order).** Empty, one hand steadies him, on the wall, the table's top or his knee; a short weapon stays low in
 > both as he waits and comes up by his face as he looks; both Agents. The peek's key makes him look round the end with his body. Next: the long guns, the run from cover to cover, then the calibration of the flow
 > (§11.10's sixth step). Record: `PROMPTS/RESUMO_SESSAO_2026-12-27_STEALTH_UNARMED_COVER_SHOT_PROPOSAL.md`.
@@ -1659,7 +1664,8 @@ weapon rows and both figures' clip sets; the kneel was filmed. **Closed, on both
 the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, moving with a weapon, the stealth walk, the draws from under the pack.
 
 **A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`); **B4 and B6 with the pistol 2026-12-27**, and the throw from the knee at either; **all four in stealth and with his hands empty the same day** (`CoverHands`), with the look round an end
-(`AgentCoverController.look`). The rest is not: the long guns on the four, with their shots, both sides, both figures; then cover -> run -> cover in one take (§2); then the flow (6, below).
+(`AgentCoverController.look`); **the long guns on the four, and cover -> run -> cover, the same day too**: that chain is made in code of the passages and the run's own start and stop, no take of §2 was generated for it
+(`ActorCoverStance3D.here` / `moving` / `lets_go`, `Agent.arriving`). What is left is the flow (6, below).
 
 **B. What those poses must ask the board, and it cannot answer yet.**
 - *Which cover is here, and on which side.* ✅ **Built 2026-12-26: `Room.cover_at(cell)` (`godot/scripts/world/cover_query.gd`)** answers, for each side that covers him, half or full and the ways it
@@ -1729,7 +1735,11 @@ decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What
 | On his knee at the end | out from the knee, looking (he stays 1.2), and back | 0.57, 0.57 |
 | On his knee behind a low cover | up to shoot over it, and down | 0.63, 0.64 |
 | A short weapon low in both hands | up to his eye | 0.55 |
+| At a cover, ordered to another | he sets off, already half off it | 0.45 |
+| At a cover, ordered to one 6 or 7 GU away, on the run | there, still | 3.4 to 3.75 |
 
 Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over the cover from his knee; standing, he leaves the wall for it). For the
 calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; **on his knee at the end, only waiting, 48 %**, because he waits there 0.2 GU nearer the end; out, 71 to 90 %,
 where `DESIGN` §8.3 says 60.
+Seen while the long guns were made, for the same calibration, none of it decided: a way of one AP to the next cover he walks, upright, in a fight too; with anything raised he waits without the least movement, in the open as
+at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).

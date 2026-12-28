@@ -1623,7 +1623,7 @@ temporary edit. Not exercised in game: a burst (assault rifle, SMG).
 **The Agent moves as they do (Director, 2026-12-25):** in a fight his long gun stays at the hip as he walks and runs (*"Os inimigos vão se locomover dessa forma e o agente
 apenas acompanha"*; `DESIGN` §8.11, `MOVEMENT` §11.6 step 10).
 
-**When they shoot at an Agent in cover, and when they answer his shot — 🟡 PROPOSED 2026-12-27, not ruled:** `WEAPON_MASTER_PLAN` §5d, points 8 to 12 (Director: *"Durante o tiro eles podem estar em overwatch e responder ao
+**When they shoot at an Agent in cover, and when they answer his shot — ✅ RULED 2026-12-27, built at GAMEPLAY-01:** `WEAPON_MASTER_PLAN` §5d, points 8 to 12 (Director: *"Durante o tiro eles podem estar em overwatch e responder ao
 ataque dos agentes. Mas no turno inimigo, eles vão querer flankear se possível e atirar na GU do agente na esquina"*).
 
 **Open (the prompt's D to G):** the chase run, the pose glossary, the Moto, and their records.
@@ -1670,4 +1670,4 @@ this milestone.
 From the Director's cover references (`MOVEMENT` §11.10): a corner held by two, one standing and one kneeling, firing side by side. His words: *"sua ideia de usar para os inimigos em dupla é boa. Cria uma situação
 bem difícil. Vamos deixar planejado."* It needs `MOVEMENT`'s two corner bodies (standing and kneeling) solved for the guards' body sizes, `CoverQuery.toward` for their side of the corner, and a rule of the ENEMIES
 milestone: who calls the other, when they hold a corner instead of chasing. A GU holds one actor today: either the two stand in the GUs on either side of the wall's end, or the rule of one per GU is opened here.
-When they would do it is proposed, not ruled, in `WEAPON_MASTER_PLAN` §5d, point 12.
+When they do it: one holds the end while the other goes round, a trained enemy's play (`WEAPON_MASTER_PLAN` §5d, point 12, ruled 2026-12-27).

@@ -108,6 +108,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-26_LONG_GUNS_KNEELING.md
 - RESUMO_SESSAO_2026-12-27_CORNER_KNEELING_THROW.md
 - RESUMO_SESSAO_2026-12-27_HALF_COVER_SHIELDS_BREATHE.md
+- RESUMO_SESSAO_2026-12-27_LONG_GUNS_COVER_TO_COVER.md
 - RESUMO_SESSAO_2026-12-27_STEALTH_UNARMED_COVER_SHOT_PROPOSAL.md
 - THROW_STUDY_2026-11-12.md
 <!-- AUTO:END pending_prompts -->
@@ -118,7 +119,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 **Code & Test Inventory**
 
 - GDScript modules: 277
-- Test scripts: 105
+- Test scripts: 107
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 216

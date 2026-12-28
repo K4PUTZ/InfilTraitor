@@ -523,12 +523,13 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 			pose.set_grip("")
 			pose.weapon_low = with_him
 		pose.shot_aim_dir = Vector2.ZERO
+		pose.under_way = true
 	_turn_goal = path[1] - path[0]   ## a turn still to begin is to the way he goes now
 	_past_cover = _turn_goal
 	leave_cover()
 	if not in_hand:
 		await _weapon_settled()
-	await turn_to(path[1] - path[0])
+	await turn_to(path[1] - path[0], true)
 	if pose != null:
 		pose.grip_moves = in_hand
 	_dashing = dash
@@ -558,7 +559,8 @@ var _turn_goal: Vector2i = Vector2i.ZERO
 var _turning: bool = false
 
 
-func turn_to(step: Vector2i) -> void:
+## `setting_off`: he is about to go that way, and what is left of coming off a wall is made as he goes.
+func turn_to(step: Vector2i, setting_off: bool = false) -> void:
 	if pose == null or absi(step.x) + absi(step.y) != 1:
 		return
 	if pose.cover_step != Vector2i.ZERO:   ## he stays at the wall until he does what he chose: he comes off it facing there
@@ -572,9 +574,9 @@ func turn_to(step: Vector2i) -> void:
 	_turning = true
 	pose.turn_aim_dir = Vector2.ZERO
 	var waited: float = 0.0
-	while pose.facing_step() != _turn_goal or not _off_the_wall():
+	while pose.facing_step() != _turn_goal or not _off_the_wall(setting_off):
 		var figure: ActorMesh3D = pose.figure()
-		if not _off_the_wall():
+		if not _off_the_wall(setting_off):
 			await get_tree().process_frame
 			waited += frame_seconds()
 			if waited < COVER_WAIT_MAX_S:
@@ -631,6 +633,7 @@ func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, fac
 	pose.cover_knee = knee
 	pose.cover_face = face
 	pose.cover_top = top
+	pose.cover_home = global_position + _cell_to_world(cell) - position
 	return true
 
 
@@ -649,8 +652,15 @@ func leave_cover() -> void:
 	_past_cover = Vector2i.ZERO
 
 
-func _off_the_wall() -> bool:
-	return pose.figure() == null or pose.cover_step != Vector2i.ZERO or pose.figure().cover_settled()
+func _off_the_wall(setting_off: bool = false) -> bool:
+	if pose.figure() == null or pose.cover_step != Vector2i.ZERO:
+		return true
+	return pose.figure().cover_lets_go() if setting_off else pose.figure().cover_settled()
+
+
+## He is coming to a halt in the GU his way ends in: a cover there is taken from now on.
+func arriving() -> bool:
+	return is_moving and _path_queue.is_empty() and pose != null and pose.stop_t >= 0.0
 
 
 ## Toward `dir`, any grid direction (what he aims at less where he is): on his feet to the nearest of the four ways he may face; the rest is his trunk's

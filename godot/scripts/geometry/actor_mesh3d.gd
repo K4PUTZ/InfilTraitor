@@ -384,6 +384,7 @@ var _club_ends: Array[Vector3] = []      ## the held club's head and middle, in 
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
+var _off_cover: bool = false         ## and as he comes off a cover, gone over to while he is still at it: his feet land where whatever he does next has them
 ## A wall is two voxels thick (D16, 1/8 GU each) and centred on its edge: its face is a quarter GU short of the edge, 0.375 GU from the cell's middle.
 const WALL_FACE_GU: float = 0.375
 const WALL_LONG_GUN_HOLD := "two_low"       ## how a long gun is held against a wall: a barrel on the shoulder would go through it
@@ -1313,7 +1314,7 @@ func _throw_set(key: String) -> Array:
 		var pose: Animation = stops[0][1]
 		if _cover_throws:   ## at a cover it waits by his face: it leaves from there and comes back there
 			pose = _pose_at_cover(pose)
-		held = {"pose": pose, "bone": there["bone"], "gun": there["gun"], "pistol": _aim_family == "pistol"}
+		held = {"pose": pose, "bone": there["bone"], "gun": there["gun"], "pistol": _aim_family == "pistol", "waits": _cover_throws}
 	var whole: AimSequenceRef = GrenadeDrawRef.made(own, draw["seq"], held, _skeleton, _lib)
 	var layer: ActorAimPoseRef = _path_layer(_stops_of(whole, key), "%s|%s" % [AimSequenceRef.THROW_OVERHAND, key], (_throw_sets["standing"] as Array)[0]) if whole != null else null
 	if layer != null:
@@ -1996,6 +1997,8 @@ func _sync() -> void:
 	var state: Dictionary = _source.mesh_state()
 	if String(state["posture"]) == "crouch" and (state["cover"] != Vector2i.ZERO or _cover_live):
 		state["posture"] = "standing"   ## there his knee is the cover's (`ActorCoverStance3D`), and what he holds is as he holds it on his feet
+		if _aim_hip_w < 1.0:
+			state["stance"] = "aimed"   ## but for a long gun with both shots: from his knee it has the one at his eye alone, and is there before he leans out
 	var body: Dictionary = _throw_at_cover(state)
 	if _dress != String(state["dress"]):
 		_dress = String(state["dress"])
@@ -2107,12 +2110,13 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 	_stance_turn.active = _stance_turn.clip != null or _aim_yaw != 0.0
 
 
-## He behind a cover (`ActorPose.cover_step`), a frame of it: to the wall, out to its end once his arms are over with the draw, and off it the way he faces then. A long gun raised is not
-## held against a wall yet: he stands off it (MOVEMENT §11.10, the order).
+## He behind a cover (`ActorPose.cover_step`), a frame of it: to the wall, out to its end once his arms are over with the draw, and off it the way he faces then. On his way he is off it once
+## `cover_lets_go`, and at the next one from his last step on (`ActorPose.stop_t`). A club he does not hold there.
 func _update_cover(state: Dictionary) -> void:
 	var step: Vector2i = state["cover"]
-	var long_gun: bool = _aim_kind != "" and _aim_t > 0.0 and _low_t < 1.0 and _aim_family != "pistol"
-	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws) and float(state["walk"]) < 0.0 and not long_gun
+	var club: bool = _aim_t > 0.0 and _held_def != null and _held_def.is_melee()
+	var walks: bool = float(state["walk"]) >= 0.0
+	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws) and (not walks or float(state["stop_t"]) >= 0.0) and not club
 	if _throwing() and not _cover_throws:
 		asked = false
 	if _cover_throws and _throw_w > 0.0 and not asked:
@@ -2141,6 +2145,11 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side, wall)
 	else:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
+	var home: Vector2 = state["cover_home"]
+	_cover.here = _on_the_ground(position)
+	_cover.moving = bool(state["under_way"])
+	if asked and home != Vector2.INF:
+		_cover.goal["home"] = _on_the_ground(_board.call("ground_point", home))
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
 	_cover.thrown = 0.0
@@ -2149,22 +2158,40 @@ func _update_cover(state: Dictionary) -> void:
 	if _cover_throws and _throw_w > 0.0:
 		var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
 		var follow: float = _throw_seq.marker_weight("follow", 0.8)
-		_cover.thrown = smoothstep(cocked * 0.8, cocked, _throw_w) * (1.0 - smoothstep(follow, lerpf(follow, 1.0, 0.6), _throw_w)) if bool(state["cover_knee"]) else 0.0
+		_cover.over_it = not bool(state["cover_knee"])
+		_cover.thrown = smoothstep(cocked * 0.8, cocked, _throw_w) * (1.0 - (smoothstep(0.92, 1.0, _throw_w) if _cover.over_it else smoothstep(follow, lerpf(follow, 1.0, 0.6), _throw_w)))
 		var weapon: Dictionary = _throw_seq.at(_throw.eased_weight(_throw_w)).get("weapon", {})
-		var tip: Vector3 = _held_muzzle() if bool(state["cover_knee"]) and String(weapon.get("bone", "")) == "LeftHand" else Vector3.INF
+		var tip: Vector3 = _held_muzzle() if String(weapon.get("bone", "")) == "LeftHand" else Vector3.INF
 		if tip != Vector3.INF:
-			_cover.held_tip = (weapon["gun"] as Transform3D) * tip
+			var in_hand: Transform3D = weapon["gun"]
+			_cover.held_tip = in_hand * tip
+			_cover.held_butt = in_hand.orthonormalized() * _cover.gun_ends[0] if _cover.long_gun else Vector3.ZERO
+			_cover.held_under = in_hand.orthonormalized() * _cover.gun_ends[2] if _cover.long_gun else _cover.held_tip
 		## With a gun its path starts and ends in what he is in; without, he goes over to it and back
-		_cover.throwing = float(_throw_w > _throw_seq.marker_weight("changed", 0.0)) if _throw_kind.get_slice("|", 2) != "" else smoothstep(0.0, 0.12, _throw_w) * (1.0 - smoothstep(0.88, 1.0, _throw_w))
+		var changed: float = _throw_seq.marker_weight("changed", 0.0)
+		var keeps: bool = _throw_kind.get_slice("|", 2) != ""
+		_cover.throwing = float(_throw_w > changed) if keeps else smoothstep(0.0, 0.12, _throw_w) * (1.0 - smoothstep(0.88, 1.0, _throw_w))
+		_cover.other = smoothstep(changed, changed + 0.03, _throw_w) * (1.0 - smoothstep(0.97, 1.0, _throw_w)) if keeps else smoothstep(0.0, 0.3, _cover.throwing)
+		if keeps and tip == Vector3.INF:
+			_cover.other = 0.0   ## a pistol on its way from one hand to the other
 	var on_knee: bool = _cover.to["kind"] in [ActorCoverStanceRef.LOW, ActorCoverStanceRef.ROUND]
 	_cover.hips_aim = 0.0 if on_knee else COVER_HIPS_AIM   ## on his knee he turns from the waist
 	if _stance_turn != null:
 		_stance_turn.hips_aim = _cover.hips_aim
 	_cover.aims = _aim_yaw
-	_cover.low = _lowered()
-	_cover.drawn = (1.0 - _cover.low) * smoothstep(COVER_READY_FROM, 1.0, _aim_t) if _aim != null else 0.0
+	_cover.long_gun = _aim_t > 0.0 and _aim_family != "pistol"
+	_cover.low = _lowered() if not _cover.long_gun else 0.0   ## carried or not, a long gun waits upright at a cover
+	var held_from: float = _aim_hip_w if _cover.long_gun else 1.0
+	_cover.reaching = _aim_t / held_from
+	var goes_from: float = (_aim_sets[_aim_kind]["seq"] as AimSequenceRef).shown_from() if _cover.long_gun else COVER_READY_FROM   ## a long one from where it shows
+	_cover.drawn = (1.0 - _cover.low) * smoothstep(goes_from, held_from, _aim_t) if _aim != null else 0.0
 	if _pistol_holder != null:
 		_cover.gun = _pistol_holder.transform.orthonormalized()
+		_cover.gun_hand = "Left" if _cover.long_gun and _gun_hand.contains("Left") else "Right"
+		_cover.gun_shown = _pistol.visible
+		_cover.gun_held = _aim_t >= _aim_hip_w - 1e-3
+		if _cover.long_gun:
+			_cover_long_gun()
 	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
 	_cover.top = float(state["cover_top"]) / _tripo_units
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
@@ -2176,6 +2203,11 @@ func _update_cover(state: Dictionary) -> void:
 		_clear_yaw = _shown_yaw
 
 
+## A point of the board as `ActorCoverStance3D.here` has it.
+func _on_the_ground(at: Vector3) -> Vector3:
+	return Basis(Vector3.UP, -_front_yaw) * Vector3(at.x, 0.0, at.z) / _tripo_units
+
+
 var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw_at_cover`)
 
 
@@ -2184,6 +2216,52 @@ const COVER_WALL_MOST_GU: float = 0.625
 const COVER_LOW_MOST_GU: float = 0.8
 const COVER_HIPS_AIM: float = 0.4   ## `ActorTurnStance3D.hips_aim` on his feet
 const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall
+
+
+## What the cover's layer goes by with a long gun: the way its barrel and its top go in its own frame, read at the hip it is drawn to, its two ends, how low what hangs under it goes, and where on it his hands are there.
+func _cover_long_gun() -> void:
+	var key: String = "%s/%s" % [_aim_kind, _held_id]
+	if key == _cover_gun_key:
+		return
+	_cover_gun_key = key
+	var seq: AimSequenceRef = _aim_sets[_aim_kind]["seq"]
+	var hip: Array = _stops_of(seq, _aim_kind).filter(func(stop: Array) -> bool: return is_equal_approx(float(stop[0]), _aim_hip_w))
+	var at_hip: Dictionary = seq.at(_aim_hip_w)
+	var muzzle: Vector3 = _held_muzzle()
+	if hip.is_empty() or muzzle == Vector3.INF:
+		push_warning("[ActorMesh3D] '%s' has no hip or no muzzle: at a cover its barrel is taken as its model's +X" % key)
+		_cover.gun_ahead = Vector3.RIGHT
+		_cover.gun_up = Vector3.UP
+		_cover.gun_ends = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+		return
+	var rots: Dictionary = TripoPoseKitRef.bone_rotations(_skeleton, _lib.get_animation(TRIPO_IDLE), IDLE_REFERENCE_FRAME / 24.0)
+	rots.merge(TripoPoseKitRef.bone_rotations(_skeleton, hip[0][1], 0.0), true)
+	var placed: Transform3D = TripoPoseKitRef.bone_global(_skeleton, TripoFigureRef.find_bone(_skeleton, String(at_hip["bone"])), rots, {}) * (at_hip["gun"] as Transform3D)
+	var frame: Basis = placed.basis.orthonormalized().transposed()
+	var ahead: Vector3 = frame * (placed * muzzle - placed.origin)
+	var along: Vector3 = ahead.normalized()
+	var top: Vector3 = frame * Vector3.UP
+	top = (top - along * top.dot(along)).normalized()
+	var box: AABB = DroppedWeaponsRef.box_of(_pistol_holder)
+	var scale: float = placed.basis.get_scale().x
+	var back: float = INF
+	var under: float = INF
+	var wide: float = 0.0
+	for i in range(8):
+		var corner: Vector3 = box.get_endpoint(i) * scale
+		back = minf(back, corner.dot(along))
+		under = minf(under, corner.dot(top))
+		wide = maxf(wide, absf(corner.dot(along.cross(top))))
+	_cover.gun_ahead = along
+	_cover.gun_up = top
+	_cover.gun_ends = [along * back, ahead, ahead.lerp(along * back, 0.5) + top * under]
+	_cover.gun_wide = wide
+	var gun: Transform3D = placed.orthonormalized().affine_inverse()
+	for side: String in ["Right", "Left"]:
+		_cover.gun_in[side] = gun * TripoPoseKitRef.bone_global(_skeleton, TripoFigureRef.find_bone(_skeleton, side + "Hand"), rots, {}).orthonormalized()
+
+
+var _cover_gun_key: String = ""
 
 
 func _build_cover() -> void:
@@ -2207,7 +2285,14 @@ func _build_cover() -> void:
 func cover_settled() -> bool:
 	if not _cover_live:
 		return _source.cover_step == Vector2i.ZERO or not (_source.is_standing() or _source.is_crouched())
+	if _source.cover_step == Vector2i.ZERO and _cover.goal["kind"] != ActorCoverStanceRef.STAND:   ## told since the last frame
+		return false
 	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
+
+
+## He may set off from the cover he was at: off it, or so far that the rest is made on the way.
+func cover_lets_go() -> bool:
+	return cover_settled() or (_cover_live and _cover.lets_go())
 
 
 ## Where the head is above the feet in 2D canvas pixels on the N lattice (what `ActorPose.head_offset_px()` answers,
@@ -2396,7 +2481,14 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 					_make_idle_deck()
 					_deal_idle_act()
 					_idle_t = float(floori(_idle_seed() / 7.0) % 1000) / 1000.0 * length   ## from the name: the same guard, the same phase, every run
-			if not _freeze_idle:
+			var leaves: bool = _cover_live and state["cover"] == Vector2i.ZERO
+			if leaves and not _off_cover and absf(_idle_t - IDLE_REFERENCE_FRAME / 24.0) > 0.02:
+				_take_over()
+			_off_cover = leaves
+			if leaves:
+				_idle_variant_live = false
+				_idle_t = minf(IDLE_REFERENCE_FRAME / 24.0, length)
+			elif not _freeze_idle:
 				if _idle_t + get_process_delta_time() >= length:
 					_idle_variant_live = true   ## the plain idle ran its loop out: a variant may take over from its start
 					if _idle_deck != null:

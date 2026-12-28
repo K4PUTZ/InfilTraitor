@@ -1347,7 +1347,7 @@ and breaks real voxels there, with material-specific response, bullet marks and
 face-local soot. `PROMPTS/PLANNING/WEAPON_MASTER_PLAN.md` §5b owns that half in
 full; this section stays the gameplay statement of it.
 
-**Against cover — 🟡 PROPOSED 2026-12-27, not ruled (`WEAPON_MASTER_PLAN` §5d):** the die has a third end, the round the cover holds, which breaks the
+**Against cover — `DESIGNED` *(Director, 2026-12-27; `WEAPON_MASTER_PLAN` §5d, GAMEPLAY-01 builds it)*:** the die has a third end, the round the cover holds, which breaks the
 cover for good; what gets through does less; and a guard may hold a corner and answer the peek (§8.3) or go round it (§8.4). The numbers above are unchanged by it.
 
 ### 8.7 Target selection — aim mode — `DESIGNED` *(Director, 2026-08-13)*
@@ -2441,8 +2441,8 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-27 (§8.3, §8.4, §8.6): a shot against cover and how the enemies answer it. The Director asked for a middle ground between X-COM's percentages and Phoenix Point's rounds that really fly; Claude's proposal
-  is `WEAPON_MASTER_PLAN` §5d, thirteen points, none of them ruled.
+- [ ] From 2026-12-27 (§8.3, §8.4, §8.6): the NUMBERS of a shot against cover. The mechanism is ruled (`WEAPON_MASTER_PLAN` §5d, a middle ground between X-COM's percentages and Phoenix Point's rounds that really fly); still open:
+  the chance in the open, what the second and third hits of one burst add, the 0.7 of the answering shot, the reach of a flank, what wears down a cover that is a mesh.
 - [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; what else the black dress changes for
   the guards (§4, §10.5). The balaclava of the first missions (`ACTOR` D70, 2026-10-23) has no model: in black he is bare-headed for now.
 - [ ] From 2026-12-03 (§10.2, `WEAPON` D45): the thrown melee weapon's damage and range; where a miss lands (Claude's reading: on the grenade's wall-aware throw line, at the target's GU or where a wall stops it).

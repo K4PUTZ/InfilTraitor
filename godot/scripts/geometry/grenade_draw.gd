@@ -10,6 +10,7 @@ const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd"
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
 const TO_COCKED: int = 7            ## frames from the last key of the draw to the cocked pose
 const CHANGE: int = 5               ## frames a pistol takes from one hand to the other
+const LEAVES: int = 1               ## and a long gun to be what the throw moves, where it waits otherwise than it is aimed (at a cover)
 const FLIP := Basis(Vector3(1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0))      ## a bone of one hand as the other's
 const MIRROR := Basis(Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, 1.0))
 ## Where the weapon hangs in his left hand: the wrist from the shoulder, how much of the arm's length, and where the barrel points.
@@ -17,20 +18,21 @@ const HELD_WAY := Vector3(0.35, -0.7, 0.62)
 const HELD_REACH: float = 0.72
 const HELD_ELBOW := Vector3(0.8, -0.6, -0.4)
 const HELD_BARREL := Vector3(0.3, -0.6, 0.74)
+const LEANT_BARREL := Vector3(0.2, -0.35, 0.92)   ## a long gun from where it waits upright at a cover: less far down, over its edge
 
 var _throw: RefCounted = null
 var _draw: RefCounted = null
 var _cocked: int = 0        ## the frame here
 var _own_cocked: int = 0    ## and on the throw's own timeline
 var _shown: int = 0         ## the grenade shows from this frame on
-var _from: int = 0          ## the draw begins here (after the pistol has changed hands)
+var _from: int = 0          ## the draw begins here (after the pistol has changed hands, or from where a long gun waits)
 var _aimed: Dictionary = {} ## the weapon as he aimed it: {"bone", "gun"}; {} = he has none out
 var _in_left := Transform3D.IDENTITY
 var _changes: bool = false  ## it is a pistol: the right hand has it until CHANGE, and again at the end
 
 
-## `throw` after the reach of `draw`. `held`: {"pose": the weapon's aimed pose, "bone": the hand it rides there, "gun": how, "pistol": bool}, {} with his hands free. Null (said) when a pose is
-## missing.
+## `throw` after the reach of `draw`. `held`: {"pose": the weapon's aimed pose, "bone": the hand it rides there, "gun": how, "pistol": bool, "waits": bool, that pose is where it waits, not the one it
+## is aimed in}, {} with his hands free. Null (said) when a pose is missing.
 static func made(throw: RefCounted, draw: RefCounted, held: Dictionary, skeleton: Skeleton3D, lib: AnimationLibrary) -> RefCounted:
 	var out := new()
 	return out if out._make(throw, draw, held, skeleton, lib) else null
@@ -43,7 +45,7 @@ func _make(throw: RefCounted, draw: RefCounted, held: Dictionary, skeleton: Skel
 	fps = throw.fps
 	prop = throw.prop
 	_own_cocked = roundi(throw.markers["cocked"])
-	_from = CHANGE if _changes else 0
+	_from = CHANGE if _changes else (LEAVES if held.get("waits", false) else 0)
 	var span: float = float(draw.last - draw.first)
 	var reach: Array = draw.stops.filter(func(stop: Dictionary) -> bool: return float(stop["weight"]) < 1.0)
 	_shown = _from + draw.first + roundi(float(reach[0]["weight"]) * span)
@@ -107,7 +109,7 @@ func _take_left(keys: Array, held: Dictionary, skeleton: Skeleton3D, idle: Dicti
 				var q: Quaternion = aimed[other]
 				fingers[bone] = Quaternion(-q.x, -q.y, q.z, q.w)
 	_in_left = Transform3D(left.basis.orthonormalized(), left.origin).affine_inverse() * gun
-	var hangs: Basis = Basis(Quaternion(Vector3.BACK, HELD_BARREL.normalized())) * left.basis.orthonormalized()
+	var hangs: Basis = Basis(Quaternion(Vector3.BACK, (LEANT_BARREL if not _changes and _from > 0 else HELD_BARREL).normalized())) * left.basis.orthonormalized()
 	var length: float = skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "LeftForeArm")).origin.length() + skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "LeftHand")).origin.length()
 	for key: Array in keys:
 		var rots: Dictionary = key[3]
@@ -119,6 +121,8 @@ func _take_left(keys: Array, held: Dictionary, skeleton: Skeleton3D, idle: Dicti
 		_hold(skeleton, both, left.origin, left.basis)
 		keys.push_front([first + CHANGE, held["pose"], false, both])
 		keys.append([last - CHANGE, held["pose"], false, both])
+	elif _from > 0:
+		keys.push_front([first + _from, held["pose"], false, aimed])
 	keys.append([last, held["pose"], false, aimed])
 
 

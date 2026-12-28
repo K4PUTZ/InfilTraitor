@@ -467,6 +467,22 @@
           "tags": [
             "detail"
           ]
+        },
+        {
+          "id": "run",
+          "at": [
+            9.5,
+            6.75,
+            0.5
+          ],
+          "extent": [
+            5.0,
+            5.0,
+            1.0
+          ],
+          "tags": [
+            "detail"
+          ]
         }
       ]
     },
@@ -525,6 +541,17 @@
               "target": "@crate",
               "view": "W",
               "hold": 700
+            }
+          ]
+        },
+        {
+          "id": "run_rail",
+          "keys": [
+            {
+              "frame": "close",
+              "target": "@run",
+              "view": "N",
+              "hold": 900
             }
           ]
         }
@@ -812,6 +839,33 @@
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol out; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "throw_low_long",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.0",
+            "draw shotgun",
+            "wait 0.4",
+            "aim 13,8",
+            "wait 2.2",
+            "throw 0 13,8",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 700,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: from his knee behind the table he throws over it with the shotgun kept in his other hand; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "look_unarmed",
           "profile": "engine",
           "rail": "wall_rail",
@@ -903,6 +957,154 @@
             "AGENT_START_GU": "8,10"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: he comes to the table with the pistol low, waits on his knee with it up by his face, and rises to shoot; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_run",
+          "profile": "engine",
+          "rail": "run_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "guard_state 0 chase",
+            "wait 1.6",
+            "walk 13,13",
+            "wait 3.4",
+            "new_turn",
+            "walk 17,13",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 620,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,3",
+            "MOVE_POINTS_PER_AP": "4"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: a guard after him, he runs from the brick wall's end to the table and walks from there to the crate: off the cover on the move, at the next one as he halts; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_run_long",
+          "profile": "engine",
+          "rail": "run_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "guard_state 0 chase",
+            "draw shotgun",
+            "wait 2.0",
+            "walk 13,13",
+            "wait 3.4",
+            "new_turn",
+            "walk 17,13",
+            "wait 3.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 680,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,3",
+            "MOVE_POINTS_PER_AP": "4"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: a guard after him, he runs from the brick wall's end to the table and walks from there to the crate: off the cover on the move, at the next one as he halts; with a long gun: up by his face at each, at his hip on the way; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_long",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "guard_state 1 chase",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "draw shotgun",
+            "wait 1.6",
+            "stance hip",
+            "wait 1.6",
+            "trigger",
+            "wait 1.8",
+            "posture crouch",
+            "wait 2.0",
+            "draw shotgun",
+            "wait 0.4",
+            "shot_aim 0",
+            "wait 1.8",
+            "trigger",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 1000,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: a long gun at a wall's end: drawn from under the pack with his back on the wall, held up, fired round the end from the hip, then from his knee at his eye; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_long_left",
+          "profile": "engine",
+          "rail": "wall_rail_left",
+          "steps": [
+            "place_guard 1 22,16",
+            "place_guard 0 12,4",
+            "guard_state 1 chase",
+            "wait 0.3",
+            "walk 13,8",
+            "wait 3.4",
+            "draw assault_rifle",
+            "wait 1.6",
+            "stance aimed",
+            "wait 1.8",
+            "trigger",
+            "wait 2.4",
+            "shot_cancel",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 860,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "6,3"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: the same in the coat at the wall's other end: the rifle out of the coat, fired from his eye, put away there; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "cover_long_low",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "place_guard 1 13,8",
+            "guard_state 0 chase",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.2",
+            "draw sniper_rifle",
+            "wait 1.6",
+            "stance aimed",
+            "wait 1.8",
+            "trigger",
+            "wait 2.0",
+            "shot_cancel",
+            "wait 1.8"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 800,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-27: a sniper rifle behind the table: drawn on his knee, held up, fired over it from his eye, put away; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

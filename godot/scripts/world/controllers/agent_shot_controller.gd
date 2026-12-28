@@ -249,10 +249,10 @@ func target_cell() -> Vector2i:
 	return room._guards[_active_guard_index].cell if _valid_guard(_active_guard_index) else room.agent.cell
 
 
-## Whether what he has in his hands can be held against a wall (MOVEMENT §11.10, the order: the pistols first): a pistol, or nothing raised.
+## Whether what he has in his hands can be held against a wall (MOVEMENT §11.10): any gun, or nothing raised; a club he takes off it.
 func fits_a_wall() -> bool:
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
-	return not _is_drawn() or (row != null and row.held_as == "pistol")
+	return not _is_drawn() or (row != null and not row.is_melee())
 
 
 ## The GU the rounds leave from: past the end of the wall he comes out at, his own otherwise.

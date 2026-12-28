@@ -17,6 +17,8 @@ const ARMS: PackedStringArray = ["LeftArm", "RightArm", "LeftForeArm", "RightFor
 const ARM_CLEAR: float = 0.03   ## the middle of an arm to the wall at the least: at 0.034 the skin of the sleeve, measured, is still 0.010 off it
 const HAND_CLEAR: float = 0.08   ## the same of his knuckles as he throws, his fingers straight ahead of them
 const FIST_CLEAR: float = 0.04   ## and closed on something
+const EDGE_CLEAR: float = 0.025  ## and of his arms and the pistol from the edge of a low thing he throws over
+const PALM_CLEAR: float = 0.01   ## but for the hand that rests on it, as it leaves
 const JUMP: float = 0.05   ## the 1 m figure's metres a joint may go in a 40th of a passage
 const SAMPLES: int = 40
 const LEG_SAMPLES: int = 20
@@ -378,11 +380,14 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 ## From his knee at a cover, low or a wall's end, the pistol in his other hand or away: the throw begins and ends in what he waits in, with no jump on the way and his feet and knee where they were.
 func _test_throw(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 	var pose: ActorPose = agent.pose
-	for case: Array in [["behind a table, the pistol out", true, true], ["at a wall's end, the pistol out", false, true], ["behind a table, his hands free", true, false]]:
+	var had: float = pose.cover_top
+	for case: Array in [["behind a table, the pistol out", true, true, 0.5], ["at a wall's end, the pistol out", false, true, 1.0], ["behind a high sill, the pistol out", true, true, 0.75],
+			["behind a table, his hands free", true, false, 0.5], ["at a wall's end, his hands free", false, false, 1.0], ["behind a high sill, his hands free", true, false, 0.75]]:
 		var who: String = "%s throws %s" % [fig, case[0]]
 		agent.set_grip("_aimed" if case[2] else "")
 		pose.cover_step = NORTH
 		pose.cover_low = case[1]
+		pose.cover_top = case[3]
 		pose.cover_knee = not case[1]
 		pose.cover_end = Vector2i.ZERO if case[1] else EAST
 		pose.cover_out = false
@@ -425,17 +430,20 @@ func _test_throw(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 					slid = maxf(slid, (now[joint] as Vector3).distance_to(waits[joint]))
 			was = now
 			for joint: String in ARMS + PackedStringArray(["Head"]):
-				var clear: float = maxf((now[joint] as Vector3).x - figure._cover.edge, pose.cover_face / figure._tripo_units + (now[joint] as Vector3).z)
+				var clear: float = maxf(((now[joint] as Vector3).y - figure._cover.top) if case[1] else ((now[joint] as Vector3).x - figure._cover.edge), pose.cover_face / figure._tripo_units + (now[joint] as Vector3).z)
 				if joint == "RightHandMiddle1" and figure._throw_w > figure._throw_seq.marker_weight("cocked", 0.32) and figure._throw_w <= figure._throw_seq.marker_weight("follow", 0.8):
-					clear -= HAND_CLEAR - FIST_CLEAR   ## open as it lets go
+					clear -= 0.0 if case[1] else HAND_CLEAR - FIST_CLEAR   ## open as it lets go, his fingers at the wall
+				if case[1] and not case[2] and joint.begins_with("Left") and figure._cover.throwing < 0.5:
+					clear += EDGE_CLEAR - PALM_CLEAR
 				if clear < least:
 					least = clear
 					deepest = "%s at %.2f" % [joint, figure._throw_w]
 			var muzzle: Vector3 = (figure.muzzle_global() - figure.global_position) / figure._tripo_units
-			if case[2] and maxf(muzzle.x - figure._cover.edge, pose.cover_face / figure._tripo_units + muzzle.z) < least:
-				least = maxf(muzzle.x - figure._cover.edge, pose.cover_face / figure._tripo_units + muzzle.z)
+			var ahead: float = maxf((muzzle.y - figure._cover.top) if case[1] else (muzzle.x - figure._cover.edge), pose.cover_face / figure._tripo_units + muzzle.z)
+			if case[2] and ahead < least:
+				least = ahead
 				deepest = "the muzzle at %.2f" % figure._throw_w
-		_check(case[1] or least >= FIST_CLEAR, "%s: nothing of his arms goes into the wall (%.3f, %s)" % [who, least, deepest])
+		_check(least >= (EDGE_CLEAR if case[1] else FIST_CLEAR), "%s: nothing of his arms goes into what is before him (%.3f, %s)" % [who, least, deepest])
 		var back: float = 0.0
 		for joint: String in JOINTS:
 			back = maxf(back, (was[joint] as Vector3).distance_to(waits[joint]))
@@ -447,6 +455,7 @@ func _test_throw(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 		began = Time.get_ticks_msec()
 		while figure._throwing() and Time.get_ticks_msec() - began < 8000:
 			await process_frame
+	pose.cover_top = had
 	agent.set_grip("_aimed")
 	pose.cover_step = Vector2i.ZERO
 	pose.cover_end = Vector2i.ZERO
@@ -589,8 +598,16 @@ func _test_rules(agent: Agent) -> void:
 	agent.set_dress("black")
 	room._agent_shot_controller.fits = false
 	rules.tick(0.1)
-	_check(pose.cover_step == Vector2i.ZERO, "with a long gun raised he stands off the wall")
+	_check(pose.cover_step == Vector2i.ZERO, "with a club in his hands he stands off the wall")
 	room._agent_shot_controller.fits = true
+	agent.is_moving = true
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "on his way past a wall he does not go to it")
+	pose.stop_t = 0.0
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH, "coming to a halt beside it he already does")
+	pose.stop_t = -1.0
+	agent.is_moving = false
 	for row: Array in [[Vector2i(6, 1), true, "past the end"], [Vector2i(5, 1), true, "straight ahead"], [Vector2i(9, 1), true, "at 45 degrees on the open side"],
 			[Vector2i(11, 1), false, "too far to the side"], [Vector2i(2, 1), false, "behind the wall's own side"], [Vector2i(5, 9), false, "on his own side of it"]]:
 		_check((not rules.shot_plan(row[0]).is_empty()) == row[1], "a target %s: %s" % [row[2], "from the wall's end" if row[1] else "not from it"])

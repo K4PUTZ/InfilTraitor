@@ -2,7 +2,7 @@
 ## wall as tall as he is, in black or with a guard after him: pressed to it, by the end he would look round. Out at that end only for a target he can shoot from there, back once he has
 ## fired or let it go; or for a look, when he is told to (`look`). What he does with his body is the figure's (`ActorCoverStance3D`), what covers him is `CoverQuery`'s.
 ## Behind a low one (a table, a sill) he waits on one knee, and goes straight up to shoot over it.
-## Built so far: with a pistol or with nothing raised. No `class_name`: preload it.
+## With his hands empty or with any gun; from cover to cover he is at the next one while he still comes to a halt there. No `class_name`: preload it.
 extends RefCounted
 
 const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")
@@ -76,10 +76,10 @@ func tick(delta: float) -> void:
 		_asked = []
 
 
-## In black or in a fight, standing still, nothing in his hands that is not held against a wall yet.
+## In black or in a fight, standing still or coming to a halt, no club in his hands.
 func _may(agent) -> bool:
 	var pose: ActorPose = agent.pose
-	return not agent.is_moving and (pose.is_standing() or pose.is_crouched()) and not pose.wants_the_body() \
+	return (not agent.is_moving or agent.arriving()) and (pose.is_standing() or pose.is_crouched()) and not pose.wants_the_body() \
 		and (not (pose.is_throwing() or _aims_grenade()) or pose.kneels_at_cover()) \
 		and room._agent_shot_controller.fits_a_wall() \
 		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())

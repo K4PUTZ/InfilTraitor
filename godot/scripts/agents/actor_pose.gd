@@ -89,6 +89,10 @@ var cover_knee: bool = false
 var cover_face: float = 0.375
 ## And how high a low one is, in GU (`CoverQuery`'s "top"): a free hand goes on it.
 var cover_top: float = 0.5
+## Where the middle of that GU is, a global position: he puts himself at its wall while he is still coming to a halt there (INF: where he is).
+var cover_home: Vector2 = Vector2.INF
+## He is on his way: from the order to go to the last step (`stop_walking`).
+var under_way: bool = false
 ## The attachment on the held weapon's muzzle (`attachments/<id>.json`, "" = none; Director 2026-11-17: the suppressor).
 var muzzle_attachment: String = ""
 ## The shot's stance with a LONG gun (MOVEMENT §11.6 step 3, Director 2026-11-17): "hip" (fast, misses more; standing only; where the draw ends)
@@ -294,6 +298,7 @@ func set_walk_phase(progress01: float) -> void:
 
 func stop_walking() -> void:
 	_walk_progress = -1.0
+	under_way = false
 	_dash = false
 	stealth = false
 	dash_rate = 0.0
@@ -419,6 +424,8 @@ func mesh_state() -> Dictionary:
 		"cover_knee": cover_knee,
 		"cover_face": cover_face,
 		"cover_top": cover_top,
+		"cover_home": cover_home,
+		"under_way": under_way,
 		"lean_side": lean_side,
 		"head": _head_grid_deg if _has_head_yaw else NAN,
 	}

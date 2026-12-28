@@ -113,6 +113,10 @@ func gun_bone() -> String:
 	return "RightHand"
 
 
+func shown_from() -> float:
+	return _taken
+
+
 ## Between the hand under the pack and a hold in front of him the gun goes round by his side.
 func way_round(weight: float) -> Animation:
 	return _beside if is_equal_approx(weight, _taken) else null

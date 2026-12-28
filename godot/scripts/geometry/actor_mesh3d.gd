@@ -1391,7 +1391,7 @@ func _update_throw(state: Dictionary) -> void:
 		_throw_phase = "cancel" if _throw_w > 0.0 else ""
 	match "cancel" if _throw_phase == "raise" and kind != _throw_kind else _throw_phase:   ## another posture asked for with the arm up: down first, as a gun goes away first
 		"raise":
-			if (_weapon_up() if keeps else _aim_t <= 0.0) and (not _cover_live or _cover_throws) and (_crouch_t < 0.0 if _posture_kind(state) == "standing" else _crouch_t >= float(_crouch["len"])):   ## the weapon is away first, or up, and he is down on his knee, or up
+			if (_weapon_up() if keeps else _aim_t <= 0.0) and (not _cover_live or _cover_throws or bool(state["cover_throw"])) and (_crouch_t < 0.0 if _posture_kind(state) == "standing" else _crouch_t >= float(_crouch["len"])):   ## the weapon is away first, or up, and he is down on his knee, or up
 				_throw_w = move_toward(_throw_w, cocked, pace * dt)
 		"cancel":
 			_throw_w = move_toward(_throw_w, 0.0, pace * dt)
@@ -2092,7 +2092,7 @@ func _update_stance_turn(state: Dictionary, aim_dir: Vector2) -> void:
 		return
 	var turning: bool = String(state["turn_clip"]) != ""
 	var want: float = 0.0
-	if _cover_live and aim_dir != Vector2.ZERO and not _cover_throws and not (_cover.there() and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND]):
+	if _cover_live and aim_dir != Vector2.ZERO and not _cover_throws and not (_cover.there() and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND, ActorCoverStanceRef.ASIDE]):
 		_facing_aim = false   ## on his way to the end of the wall, or up
 	elif aim_dir != Vector2.ZERO:
 		want = wrapf(yaw_for_direction(aim_dir) - yaw_for_direction(Vector2(state["turn_step"] if turning else state["step"])), -PI, PI)
@@ -2117,7 +2117,9 @@ func _update_cover(state: Dictionary) -> void:
 	var club: bool = _aim_t > 0.0 and _held_def != null and _held_def.is_melee()
 	var walks: bool = float(state["walk"]) >= 0.0
 	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws) and (not walks or float(state["stop_t"]) >= 0.0) and not club
-	if _throwing() and not _cover_throws:
+	_cover_out_throws = bool(state["cover_throw"]) or (_cover_out_throws and _throw_w > 0.0)   ## until his arm is down, whatever he is told meanwhile
+	var aside: bool = _cover_out_throws and step != Vector2i.ZERO and not bool(state["cover_knee"]) and not bool(state["cover_low"])
+	if _throwing() and not _cover_throws and not aside:
 		asked = false
 	if _cover_throws and _throw_w > 0.0 and not asked:
 		return   ## his arm comes down first
@@ -2137,6 +2139,8 @@ func _update_cover(state: Dictionary) -> void:
 	var side: int = 0 if end == Vector2i.ZERO else (1 if end == Vector2i(step.y, -step.x) else -1)
 	if not asked:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
+	elif aside:
+		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.ASIDE, wall_yaw, wall_yaw, side, wall)
 	elif bool(state["cover_knee"]):
 		_cover.goal = ActorCoverStanceRef.low_place(ActorCoverStanceRef.ROUND if bool(state["cover_out"]) and side != 0 and not arms_busy() else ActorCoverStanceRef.LOW, wall_yaw, wall, side)
 	elif bool(state["cover_low"]):
@@ -2159,6 +2163,12 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.thrown = 0.0
 	_cover.held_tip = Vector3.INF
 	_cover.throwing = 0.0
+	_cover.out_to_throw = 0.0
+	if _cover_out_throws and _throw_w > 0.0:
+		var goes: float = _throw_seq.marker_weight("release", 0.56)
+		var gone: float = _throw_seq.marker_weight("follow", 0.8)
+		_cover.out_to_throw = smoothstep(_throw_seq.marker_weight("cocked", 0.32), goes, _throw_w) * (1.0 - smoothstep(gone, lerpf(gone, 1.0, 0.8), _throw_w))
+		_cover.gone_from_hand = _throw_w > goes
 	if _cover_throws and _throw_w > 0.0:
 		var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
 		var follow: float = _throw_seq.marker_weight("follow", 0.8)
@@ -2212,6 +2222,7 @@ func _on_the_ground(at: Vector3) -> Vector3:
 	return Basis(Vector3.UP, -_front_yaw) * Vector3(at.x, 0.0, at.z) / _tripo_units
 
 
+var _cover_out_throws: bool = false   ## and past a wall's end (`ActorPose.cover_throw`)
 var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw_at_cover`)
 
 

@@ -543,7 +543,7 @@ func handle_targeting_click(cell: Vector2i) -> bool:
 		return false
 	if cell == room.INVALID_CELL:
 		return false
-	if _chosen_gu != NO_CELL and (cell == _chosen_click or _clamp_gu_to_throw_range(cell, room.agent.cell) == _chosen_gu):
+	if _chosen_gu != NO_CELL and (cell == _chosen_click or _landing(cell) == _chosen_gu):
 		execute_grenade_throw()
 	else:
 		choose_target(cell)
@@ -555,6 +555,10 @@ func choose_target(cell: Vector2i) -> void:
 	if not _targeting_mode or _throwing:
 		return
 	_set_targeting_target(cell)
+	if _targeting_target_gu == NO_CELL:   ## nowhere it can land: nothing is chosen, and what was is let go
+		_chosen_click = NO_CELL
+		_chosen_gu = NO_CELL
+		return
 	_chosen_click = cell
 	_chosen_gu = _targeting_target_gu
 	_aim_body(_chosen_gu - room.agent.cell)
@@ -582,8 +586,12 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 		cancel_targeting()
 		return
 
-	var origin_gu: Vector2i = room.agent.cell
-	var agent_pos: Vector2 = room.agent.position
+	_targeting_target_gu = _landing(cell)
+	_t = _split("aim: clamp", _t)
+	if _targeting_target_gu == NO_CELL:
+		_cleanup_grenade_targeting_ui()
+		return
+	var agent_pos: Vector2 = room.agent._cell_to_world(_throw_cell(_targeting_target_gu))
 
 	## T-DEV (Director, 2026-08-10): "tanto o perímetro vermelho do alcance,
 	## quanto o perímetro vermelho do dano, vamos deixar ativos só no DEV VISION.
@@ -608,8 +616,6 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 			room._throw_perimeter_overlay.clear()
 
 	_t = _split("aim: start", _t)
-	_targeting_target_gu = _clamp_gu_to_throw_range(cell, origin_gu)
-	_t = _split("aim: clamp", _t)
 	var target_pos: Vector2 = room.agent._cell_to_world(_targeting_target_gu)
 
 	## E-BUBBLE: the dome. A fixed geometric shape, NOT the predicted footprint —
@@ -631,7 +637,7 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 		var from_muzzle: Dictionary = _launcher_origin() if _launcher else {}
 		if from_muzzle.is_empty():
 			room._throw_arc_overlay.set_launch_height(room.agent.throw_launch_height())
-			room._throw_arc_overlay.show_arc(room.agent.throw_origin(), target_pos)
+			room._throw_arc_overlay.show_arc(room.agent.throw_origin() + _out_by(_targeting_target_gu), target_pos)
 		else:
 			room._throw_arc_overlay.set_launch_height(float(from_muzzle["launch"]))
 			room._throw_arc_overlay.show_arc(from_muzzle["pos"], target_pos)
@@ -701,7 +707,7 @@ func _split(label: String, since: int) -> int:
 ## Throw the grenade at the target the preview is showing. He is turned to it first (Enter throws where the cursor is, chosen or not), and nothing else is
 ## taken until it has left him: two quick clicks and he goes all the way round before he throws (Director, 2026-12-24).
 func execute_grenade_throw() -> void:
-	if not _targeting_mode or _targeting_grenade_index < 0 or _throwing:
+	if not _targeting_mode or _targeting_grenade_index < 0 or _throwing or _targeting_target_gu == NO_CELL:
 		return
 	_throwing = true
 	room.set_agent_acting(true)
@@ -723,7 +729,7 @@ func _throw_when_facing() -> void:
 		await room.get_tree().process_frame
 		if not is_instance_valid(room) or not is_instance_valid(room.agent):
 			return
-		if room.agent.facing_aim() and room.agent.arms_ready():
+		if room.agent.facing_aim() and room.agent.arms_ready() and (_launcher or room.agent_cover == null or room.agent_cover.ready_to_throw(_targeting_target_gu)):
 			break
 		waited += room.agent.frame_seconds()
 		if waited > FACING_WAIT_MAX_S:
@@ -815,7 +821,7 @@ func _show_aim() -> void:
 ## A launcher's aim keeps its arc on the muzzle every frame (MV-6): the arms turning to the arc's angle move the muzzle, and the arc the
 ## player reads must start where the grenade will leave. Only the arc and the angle: the dome, the rays and the prediction depend on the cell.
 func launcher_arc_tick() -> void:
-	if not _targeting_mode or not _launcher or room._throw_arc_overlay == null or room.agent == null:
+	if not _targeting_mode or not _launcher or _targeting_target_gu == NO_CELL or room._throw_arc_overlay == null or room.agent == null:
 		return
 	var from_muzzle: Dictionary = _launcher_origin()
 	if from_muzzle.is_empty():
@@ -900,6 +906,27 @@ func _damaging_rings(gu_rings: Dictionary, bomb_def) -> Dictionary:
 	return kept
 
 
+## Where a throw for `cell` lands, NO_CELL when nothing but his own GU is open to it: he never throws at his own feet (Director, 2026-12-28: *"a mira nunca aceita o próprio pé"*).
+func _landing(cell: Vector2i) -> Vector2i:
+	if cell == room.agent.cell or cell == NO_CELL:
+		return NO_CELL
+	var landing: Vector2i = _clamp_gu_to_throw_range(cell, _throw_cell(cell))
+	return landing if landing != room.agent.cell else NO_CELL
+
+
+## The GU it leaves from: his own, or the one past the end of the wall he throws it by (`AgentCoverController.throw_cell`).
+func _throw_cell(target: Vector2i) -> Vector2i:
+	return room.agent_cover.throw_cell(target) if room.get("agent_cover") != null else room.agent.cell
+
+
+const OUT_OF_THE_END_GU: float = 0.7   ## how far from the middle of his GU his hand is out there
+
+
+## And how far his hand is from where it would be in the middle of his GU, on the board.
+func _out_by(target: Vector2i) -> Vector2:
+	return (room.agent._cell_to_world(_throw_cell(target)) - room.agent._cell_to_world(room.agent.cell)) * OUT_OF_THE_END_GU
+
+
 ## Walk the straight throw line from `origin_gu` toward `target_gu` and return the
 ## furthest cell the grenade can actually reach — it stops at the first blocked
 ## edge, solid GU block, or `effective_throw_range_gu()`, whichever comes first.
@@ -942,7 +969,7 @@ func probe_throw_clamp(targets: Array) -> void:
 	var origin: Vector2i = room.agent.cell
 	print("[THROW-PROBE] agent at %s, reach %.1f GU" % [origin, effective_throw_range_gu()])
 	for target: Vector2i in targets:
-		var with_over: Vector2i = _clamp_gu_to_throw_range(target, origin)
+		var with_over: Vector2i = _landing(target)
 		var old_rule: Vector2i = BlastCalculatorClass.throw_line_clamp(origin, target, effective_throw_range_gu(),
 			room._movement_edge_set(), room._blocked_cells)
 		print("[THROW-PROBE] target %s -> %s (old rule: %s) | prop top at target %.0f px%s" % [target, with_over,
@@ -972,7 +999,7 @@ func _flight_clears(cell: Vector2i, f0: float, f1: float, origin_gu: Vector2i, l
 	var top_px: float = room.prop_top_px(cell)
 	if top_px <= 0.0 or room._throw_arc_overlay == null:
 		return false
-	var start_pos: Vector2 = room.agent.throw_origin()
+	var start_pos: Vector2 = room.agent.throw_origin() + room.agent._cell_to_world(origin_gu) - room.agent._cell_to_world(room.agent.cell)
 	var launch_px: float = room.agent.throw_launch_height()
 	var apex: float = ThrowArcOverlay.arc_height_for(start_pos, room.agent._cell_to_world(landing_gu),
 		room._throw_arc_overlay.arc_height_ratio, launch_px)

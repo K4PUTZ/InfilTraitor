@@ -81,6 +81,8 @@ var lean_side: bool = false
 var cover_step: Vector2i = Vector2i.ZERO
 var cover_end: Vector2i = Vector2i.ZERO
 var cover_out: bool = false
+## He throws a grenade past that end: on his feet he steps along the wall to it, from his knee he leans out as it leaves his hand.
+var cover_throw: bool = false
 ## The cover is a low one: he is on one knee behind it, and `cover_out` is him risen over it.
 var cover_low: bool = false
 ## The cover is a tall one and he is on one knee behind it, by the player's order (`posture` "crouch"): `cover_out` is him leaned out past its end from there.
@@ -422,6 +424,7 @@ func mesh_state() -> Dictionary:
 		"cover": cover_step,
 		"cover_end": cover_end,
 		"cover_out": cover_out,
+		"cover_throw": cover_throw,
 		"cover_low": cover_low,
 		"cover_knee": cover_knee,
 		"cover_face": cover_face,

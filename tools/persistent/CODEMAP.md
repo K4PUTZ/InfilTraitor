@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**396 scripts · 117990 lines total** (under `godot/scripts/`)
+**396 scripts · 118255 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 461 lines
+`class_name ActorPose` · extends `Node` · 464 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -71,6 +71,7 @@
 - `var cover_step: Vector2i = Vector2i.ZERO`
 - `var cover_end: Vector2i = Vector2i.ZERO`
 - `var cover_out: bool = false`
+- `var cover_throw: bool = false`
 - `var cover_low: bool = false`
 - `var cover_knee: bool = false`
 - `var cover_face: float = 0.375`
@@ -137,7 +138,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 811 lines
+`class_name Agent` · extends `Node2D` · 813 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -215,7 +216,7 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i, setting_off: bool = false) -> void:`
-- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0) -> bool:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false) -> bool:`
 - `func leave_cover() -> void:`
 - `func arriving() -> bool:`
 - `func turn_toward(dir: Vector2i) -> void:`
@@ -725,7 +726,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1119 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1194 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -739,6 +740,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1119 lines
 - `LOW` = `"low"`
 - `UP` = `"up"`
 - `ROUND` = `"round"`
+- `ASIDE` = `"aside"`
 - `ARMS` = `["Shoulder", "Arm", "ForeArm", "Hand"]`
 - `OUT_AIMS` = `0.62`
 - `LONG_UP` = `0.4`
@@ -808,6 +810,9 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1119 lines
 - `var held_under := Vector3.ZERO`
 - `var other: float = 0.0`
 - `var over_it: bool = false`
+- `var out_to_throw: float = 0.0`
+- `var gone_from_hand: bool = false`
+- `var aside: Dictionary = {"past": 0.06, "hand": 0.17, "leans": 0.2, "most": 0.6, "off": 0.18}`
 - `var throwing: float = 0.0`
 - `var from: Dictionary = {}`
 - `var to: Dictionary = {}`
@@ -877,7 +882,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1119 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3016 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3027 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -6887,7 +6892,7 @@ extends `SceneTree` · 311 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 686 lines
+extends `SceneTree` · 792 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -9241,7 +9246,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 201 lines
+extends `RefCounted` · 242 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -9263,6 +9268,8 @@ extends `RefCounted` · 201 lines
 - `func tick(delta: float) -> void:`
 - `func throw_plan(target: Vector2i) -> Dictionary:`
 - `func shot_plan(target: Vector2i) -> Dictionary:`
+- `func throw_cell(target: Vector2i) -> Vector2i:`
+- `func ready_to_throw(target: Vector2i) -> bool:`
 - `func shot_cell(target: Vector2i) -> Vector2i:`
 
 ---
@@ -9428,7 +9435,7 @@ extends `Node` · 251 lines
 
 ### `grenade_controller.gd`
 
-`class_name GrenadeController` · 2060 lines
+`class_name GrenadeController` · 2087 lines
 
 `godot/scripts/world/controllers/grenade_controller.gd`
 
@@ -9448,6 +9455,7 @@ extends `Node` · 251 lines
 - `BOMB_ID` = `GrenadePropClass.BOMB_ID`
 - `FUSE_AIM_INTENSITY` = `0.3`
 - `FACING_WAIT_MAX_S` = `5.0`
+- `OUT_OF_THE_END_GU` = `0.7`
 - `THROW_CLEARANCE_PX` = `30.0`
 - `SLOW_STEP_MS` = `30.0`
 - `PERSIST_BUDGET_CHECK` = `64`

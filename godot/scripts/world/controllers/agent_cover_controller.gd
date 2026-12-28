@@ -78,15 +78,21 @@ func tick(delta: float) -> void:
 	if plan.is_empty():
 		_looks = 0.0
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan)):
+	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan),
+			throws and marked and not plan["low"] and plan["end"] != Vector2i.ZERO):
 		_asked = []
 
 
 ## In black or in a fight, standing still or coming to a halt, no club in his hands.
 func _may(agent) -> bool:
 	var pose: ActorPose = agent.pose
-	return (not agent.is_moving or agent.arriving()) and (pose.is_standing() or pose.is_crouched()) and not pose.wants_the_body() \
-		and (not (pose.is_throwing() or _aims_grenade()) or pose.kneels_at_cover()) \
+	return _at_covers(agent) and not pose.wants_the_body() and (not (pose.is_throwing() or _aims_grenade()) or pose.kneels_at_cover() or _throws_past_an_end())
+
+
+## He is one who uses covers, whatever his hands are at.
+func _at_covers(agent) -> bool:
+	var pose: ActorPose = agent.pose
+	return (not agent.is_moving or agent.arriving()) and (pose.is_standing() or pose.is_crouched()) \
 		and room._agent_shot_controller.fits_a_wall() \
 		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())
 
@@ -95,18 +101,34 @@ func _aims_grenade() -> bool:
 	return room._grenade_controller != null and room._grenade_controller.is_in_targeting_mode()
 
 
-## A grenade (not a launcher's) is aimed from his knee at a cover.
+## A grenade (not a launcher's) is aimed from his knee at a cover, or is to go past a wall's end.
 func _throws() -> bool:
-	return _aims_grenade() and room.agent.pose.kneels_at_cover()
+	return _aims_grenade() and (room.agent.pose.kneels_at_cover() or _throws_past_an_end())
 
 
-## Where he throws a grenade from to `target`: the cover he kneels at, when it is the one before it. From on his feet he leaves the wall for it, as he always has.
+## On his feet: the grenade is for a GU chosen past the end of the wall he is at, or is leaving his hand there.
+func _throws_past_an_end() -> bool:
+	var agent = room.agent
+	if not _aims_grenade():
+		return agent.pose.cover_throw
+	var target: Vector2i = room._grenade_controller.chosen_cell()
+	return agent.pose.is_standing() and target != agent.cell and not throw_plan(target).is_empty()
+
+
+## Where he throws a grenade from to `target`: past the end of the tall wall before it, as he shoots (Director, 2026-12-28: *"Ela sai pela quina, como o tiro"*); over the low cover he kneels
+## at. {} in the open, where a throw is as it always was.
 func throw_plan(target: Vector2i) -> Dictionary:
 	var agent = room.agent
 	var pose: ActorPose = agent.pose
 	var cover: Dictionary = room.cover_at(agent.cell)
 	var way := Vector2(target - agent.cell)
-	if room._grenade_controller.launcher_held() or not cover.has(pose.cover_step):
+	if room._grenade_controller.launcher_held() or not _at_covers(agent):
+		return {}
+	if way != Vector2.ZERO:
+		var plan: Dictionary = _toward(cover, way)
+		if not plan.is_empty() and not plan["low"]:
+			return plan if _past_its_end(plan, way) else {}
+	if not pose.kneels_at_cover() or not cover.has(pose.cover_step):
 		return {}
 	if way != Vector2.ZERO and way.normalized().dot(Vector2(pose.cover_step)) < cos(deg_to_rad(OUT_MOST_DEG)) - 0.001:
 		return {}
@@ -131,10 +153,29 @@ func shot_plan(target: Vector2i) -> Dictionary:
 		return {}
 	if plan["low"]:
 		return plan if way.normalized().dot(Vector2(plan["step"])) >= cos(deg_to_rad(OUT_MOST_DEG)) - 0.001 else {}
+	return plan if _past_its_end(plan, way) else {}
+
+
+## Whether what is `way` from him is reached past the end of the tall wall of `plan`.
+static func _past_its_end(plan: Dictionary, way: Vector2) -> bool:
 	if plan["end"] == Vector2i.ZERO:
-		return {}
+		return false
 	var aside: float = rad_to_deg(atan2(way.dot(Vector2(plan["end"])), way.dot(Vector2(plan["step"]))))
-	return plan if aside <= OUT_MOST_DEG and aside >= -OUT_BACK_DEG else {}
+	return aside <= OUT_MOST_DEG + 0.001 and aside >= -OUT_BACK_DEG - 0.001
+
+
+## The GU a grenade for `target` leaves from: past the wall's end he throws it by, his own otherwise.
+func throw_cell(target: Vector2i) -> Vector2i:
+	var plan: Dictionary = throw_plan(target)
+	return room.agent.cell + (plan["end"] if not plan.is_empty() and not plan["low"] else Vector2i.ZERO)
+
+
+## He is where he throws from for `target`.
+func ready_to_throw(target: Vector2i) -> bool:
+	var pose: ActorPose = room.agent.pose
+	if pose == null or pose.figure() == null or throw_cell(target) == room.agent.cell:
+		return true
+	return pose.cover_throw and pose.figure().cover_settled()
 
 
 ## The GU his round leaves from for that target: past the wall's end he leans out at, over the low cover he is risen behind (a round stops at whatever stands in a GU, however low), his own

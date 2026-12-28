@@ -123,7 +123,7 @@ func _go() -> void:
 		for i in range(5):
 			await process_frame
 		if fig == "male":
-			_test_rules(agent)
+			await _test_rules(agent)
 		agent.pose.turned_to(NORTH)
 		agent.pose.set_weapon("pistol")
 		agent.set_grip("_aimed")
@@ -139,6 +139,7 @@ func _go() -> void:
 		await _test_arms(fig, agent, figure, true)
 		await _test_knee(fig, agent, figure)
 		await _test_throw(fig, agent, figure)
+		await _test_throw_past_an_end(fig, agent, figure)
 		await _test_low(fig, agent, figure)
 		await _test_legs(fig, agent, figure)
 		Engine.time_scale = 1.0
@@ -374,6 +375,93 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 	Engine.time_scale = 20.0
 	var began: int = Time.get_ticks_msec()
 	while not figure.cover_settled() and Time.get_ticks_msec() - began < 8000:
+		await process_frame
+
+
+## A grenade thrown past a wall's end, from his knee and on his feet, at either end: as it leaves, his hand is past it; nothing jumps on the way, and he ends as he waited.
+func _test_throw_past_an_end(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
+	var pose: ActorPose = agent.pose
+	agent.set_grip("")
+	for knee: bool in [true, false]:
+		for end: Vector2i in [EAST, WEST]:
+			var who: String = "%s throws past the %s end %s" % [fig, "right" if end == EAST else "left", "from his knee" if knee else "on his feet"]
+			pose.cover_step = NORTH if knee else Vector2i.ZERO
+			pose.cover_low = false
+			pose.cover_knee = knee
+			pose.cover_end = end
+			pose.cover_out = false
+			pose.cover_throw = false
+			pose.throws_from_cover = knee
+			Engine.time_scale = 10.0
+			for i in range(3):
+				await process_frame
+			var began: int = Time.get_ticks_msec()
+			while not (figure.cover_settled() and not agent.weapon_out()) and Time.get_ticks_msec() - began < 8000:
+				await process_frame
+			agent.play_throw_raise()
+			while not agent.arms_ready() and Time.get_ticks_msec() - began < 12000:
+				await process_frame
+			pose.cover_step = NORTH
+			pose.cover_throw = true
+			for i in range(3):
+				await process_frame
+			while not (figure.cover_settled() and agent.facing_aim()) and Time.get_ticks_msec() - began < 16000:
+				await process_frame
+			_check(figure._cover.goal["kind"] == (Stance.LOW if knee else Stance.ASIDE) and figure.cover_settled(), "%s: he is there with the grenade up (%s)" % [who, figure._cover.goal["kind"]])
+			Engine.time_scale = 0.00001
+			for i in range(3):
+				await process_frame
+			var from_: float = figure._throw_seq.marker_weight("cocked", 0.32)
+			var goes: float = figure._throw_seq.marker_weight("release", 0.56)
+			figure._throw_w = from_
+			var was: Dictionary = await _joints(figure)
+			var waits: Dictionary = was
+			var worst: float = 0.0
+			var whose: String = ""
+			var slid: float = 0.0
+			var past: float = -INF
+			var least: float = INF
+			var deepest: String = ""
+			var n: int = SAMPLES * 8
+			for i in range(1, n + 1):
+				var w: float = lerpf(from_, 0.999, float(i) / n)
+				if figure._throw_w < goes and w > goes:
+					figure._throw_w = goes
+					past = (((await _joints(figure))["RightHand"] as Vector3).x * end.x) - figure._cover.edge
+				figure._throw_w = w
+				var now: Dictionary = await _joints(figure)
+				for joint: String in JOINTS:
+					var gone: float = (now[joint] as Vector3).distance_to(was[joint])
+					if gone > worst:
+						worst = gone
+						whose = "%s at %.2f" % [joint, figure._throw_w]
+				if knee:
+					for side: String in ["LeftToeBase", "RightToeBase"]:
+						slid = maxf(slid, (now[side] as Vector3).distance_to(waits[side]))
+				for joint: String in ARMS + PackedStringArray(["Head"]):
+					var at: Vector3 = now[joint]
+					var clear: float = maxf(at.x * end.x - figure._cover.edge, pose.cover_face / figure._tripo_units + at.z)
+					if clear < least:
+						least = clear
+						deepest = "%s at %.2f" % [joint, figure._throw_w]
+				was = now
+			_check(least >= ARM_CLEAR, "%s: nothing of his arms goes into the wall (%.3f, %s)" % [who, least, deepest])
+			_check(past > 0.03, "%s: his hand is past it as the grenade leaves (%.3f)" % [who, past])
+			_check(worst < JUMP and slid < 0.03, "%s: no jump (%.3f, %s), his feet stay (%.3f)" % [who, worst, whose, slid])
+			pose.cover_throw = false
+			agent.play_throw_cancel()
+			Engine.time_scale = 10.0
+			began = Time.get_ticks_msec()
+			while figure._throwing() and Time.get_ticks_msec() - began < 8000:
+				await process_frame
+	pose.throws_from_cover = false
+	pose.cover_step = Vector2i.ZERO
+	pose.cover_end = Vector2i.ZERO
+	pose.cover_knee = false
+	agent.set_grip("_aimed")
+	Engine.time_scale = 20.0
+	var began_: int = Time.get_ticks_msec()
+	while not (figure.cover_settled() and agent.weapon_at_stance()) and Time.get_ticks_msec() - began_ < 8000:
 		await process_frame
 
 
@@ -675,6 +763,24 @@ func _test_rules(agent: Agent) -> void:
 	room._grenade_controller.aims = false
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_low, "and goes back to it when the grenade is put away")
+	room.cover = {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST], "face": 0.375, "top": 1.0}}
+	room._world_revision += 1
+	for i in range(8):
+		rules.tick(0.1)
+	room._grenade_controller.aims = true
+	room._grenade_controller.gu = Vector2i(5, 5)
+	rules.tick(0.1)
+	_check(pose.cover_step == Vector2i.ZERO, "a grenade up at a tall wall, nothing chosen yet: off it")
+	room._grenade_controller.gu = Vector2i(6, 1)
+	for i in range(3):
+		await process_frame
+	rules.tick(0.1)
+	_check(pose.cover_step == NORTH and pose.cover_end == EAST and pose.cover_throw and rules.throw_cell(Vector2i(6, 1)) == Vector2i(6, 5), "a GU chosen past its end: he throws it from there, and it leaves from the next GU")
+	_check(rules.throw_cell(Vector2i(1, 2)) == Vector2i(5, 5) and rules.throw_cell(Vector2i(5, 9)) == Vector2i(5, 5) and rules.throw_cell(Vector2i(9, 4)) == Vector2i(5, 5), "behind the wall, on his own side of it, or to the side: from his own")
+	room._grenade_controller.aims = false
+	for i in range(2):
+		rules.tick(0.1)
+	_check(pose.cover_step == NORTH and not pose.cover_throw, "thrown: back to the wall")
 	room.cover = {EAST: {"kind": Cover.Kind.HALF, "ends": [], "face": 0.375, "top": 0.5}, NORTH: {"kind": Cover.Kind.FULL, "ends": [], "face": 0.375, "top": 1.0}}
 	guard.visible = false
 	room._world_revision += 1

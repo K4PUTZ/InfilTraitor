@@ -1447,6 +1447,9 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
   granadas"*): a click or a tap on him lists what he can do where he is, first what the place gives him (to look round a wall's end), then aim or strike, throw a grenade, bring out, change or put away
   a weapon, kneel or stand up, change his dress. It is a way to choose, never a rule of its own: every row is the order its key gives (`INTERFACE` Part 5).
 
+- **A grenade from behind a tall wall goes past its end, as a shot does, and he never aims at his own GU** (Director, 2026-12-28: *"Ela sai pela quina, como o tiro, e a mira nunca aceita o próprio pé"*). Where nothing
+  else is open to it, nothing is chosen (`MOVEMENT` §11.10, step 6).
+
 ### 8.11 Moving with a weapon — `BUILT` *(Director, 2026-12-25)*
 
 *"Só armas curtas tem o andar furtivo, as demais guarda-se antes de andar/correr. E paralelamente fazemos uma versão furtiva desarmada. A arma longa em combate fica no

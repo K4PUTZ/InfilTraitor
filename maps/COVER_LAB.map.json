@@ -828,7 +828,7 @@
             "wait 0.4",
             "aim 16,4",
             "wait 2.2",
-            "throw 0 16,4",
+            "click left 16,4",
             "wait 3.0"
           ],
           "at_key": 0,
@@ -838,7 +838,113 @@
           "env": {
             "AGENT_START_GU": "10,5"
           },
-          "note": "MOVEMENT §11.10, 2026-12-27: from the knee at a wall's end, the pistol in his other hand, he throws over it; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+          "note": "MOVEMENT §11.10, 2026-12-28: from the knee at a wall's end, the pistol in his other hand, he leans out past it to throw; the second click is the player's; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "throw_corner",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "aim 16,4",
+            "wait 3.2",
+            "click left 16,4",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 690,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: a grenade past the wall's right end, on his feet: he steps along the wall to it, throws and goes back; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "aim_own_feet",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 20,4",
+            "wait 0.3",
+            "walk 14,8",
+            "wait 3.0",
+            "aim 14,4",
+            "wait 1.6",
+            "click left 14,4",
+            "wait 0.8",
+            "click left 14,8",
+            "wait 0.8",
+            "click left 11,9",
+            "wait 2.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 650,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: in the middle of a wall, a grenade for behind it, twice, and for his own feet: no dome, nothing chosen, nothing thrown; then a GU in the open is taken"
+        },
+        {
+          "id": "throw_corner_left",
+          "profile": "engine",
+          "rail": "wall_rail_left",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 12,4",
+            "wait 0.3",
+            "walk 13,8",
+            "wait 3.0",
+            "aim 12,4",
+            "wait 3.2",
+            "click left 12,4",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 780,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: a grenade past the wall's left end, on his feet: he steps along the wall to it, throws and goes back; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "throw_knee_left",
+          "profile": "engine",
+          "rail": "wall_rail_left",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 12,4",
+            "wait 0.3",
+            "walk 13,8",
+            "wait 1.8",
+            "posture crouch",
+            "wait 1.8",
+            "aim 12,4",
+            "wait 3.2",
+            "click left 12,4",
+            "wait 3.4"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 640,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "6,3"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: a grenade past the wall's left end, from the knee; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "throw_low",

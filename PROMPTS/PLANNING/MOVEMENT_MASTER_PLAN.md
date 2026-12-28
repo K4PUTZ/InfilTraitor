@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (last) — A GRENADE GOES PAST A WALL'S END, AS THE SHOT DOES, AND NEVER AT HIS OWN FEET (§11.10, step 6).** On his feet he steps to the end, throws and goes back; from his knee he leans out as it leaves. Record:
+> `PROMPTS/RESUMO_SESSAO_2026-12-28_GRENADE_PAST_THE_END.md`. The other points of the calibration still wait for the Director.
+
 > ⏭️ **2026-12-28 (later) — THE CALIBRATION OF THE FLOW OPENED WITH THE AGENT'S MENU (§11.10, step 6).** A click or a tap on him lists what he can do where he is (`INTERFACE` Part 5), so each position's
 > possibilities can be played one after the other, on a phone too. No speed and no possibility was changed; what waits for the Director is listed at the end of step 6. Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_AGENT_MENU.md`.
 
@@ -1745,15 +1748,18 @@ decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What
 | At a cover, ordered to another | he sets off, already half off it | 0.45 |
 | At a cover, ordered to one 6 or 7 GU away, on the run | there, still | 3.4 to 3.75 |
 
-Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over the cover from his knee; standing, he leaves the wall for it). For the
+Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over a low cover from his knee; past a tall one's end, on his feet or from his knee). For the
 calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; **on his knee at the end, only waiting, 48 %**, because he waits there 0.2 GU nearer the end; out, 71 to 90 %,
 where `DESIGN` §8.3 says 60.
 Seen while the long guns were made, for the same calibration, none of it decided: a way of one AP to the next cover he walks, upright, in a fight too; with anything raised he waits without the least movement, in the open as
 at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).
 
 **2026-12-28 — played through the Agent's menu** (`INTERFACE` Part 5; `COVER_LAB` takes `menu`, `menu_low`), three more, none decided:
-- **A grenade aimed at a place behind a tall wall lands at his own feet.** The line of the throw stops at a wall (ruled 2026-09-07) and starts from the middle of his GU, so from (15,8) the aim at (16,4) comes back to
-  (15,8), and the second click throws it there. A shot has no such case: it leaves from the GU he comes out at (`shot_cell()`). The take `throw_knee` of 2026-12-27 hid it: the scenario's `throw` step does not ask the aim's
-  limit, so its grenade over the wall is one the player cannot throw.
+- ✅ **A grenade past a wall's end** (ruled and built the same day; Director: *"Ela sai pela quina, como o tiro, e a mira nunca aceita o próprio pé"*). It landed at his own feet: the line of the throw started from the middle of
+  his GU and stopped at the wall. Now, from 45° on the open side to 15° on the wall's (the shot's own limits), it leaves from the GU past the end (`AgentCoverController.throw_plan()` / `throw_cell()`), for the aim, the reach, the
+  arc and the props it flies over. Where nothing but his own GU is open there is no dome, a click chooses nothing and nothing is thrown (`GrenadeController._landing()`; a launcher's aim too).
+  *His body.* The GU chosen, on his feet he steps along the wall to its end and a little back (`ActorCoverStance3D.ASIDE`), the grenade up, throws the same throw as ever and goes back to the wall; from his knee he stays
+  where he waits and leans out as it leaves his hand. Measured on both figures at both ends: his hand 3 to 14 cm (of the 1 m figure) past the end as it leaves, no arm in the wall, his feet still (`cover_stance_selftest`).
+  Takes `throw_corner`, `throw_corner_left`, `throw_knee`, `throw_knee_left`, `aim_own_feet`: the second click is the player's. The scenario's `throw` step still asks no limit.
 - Behind a low cover there is no look over it: the look is for the ends of a wall only.
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

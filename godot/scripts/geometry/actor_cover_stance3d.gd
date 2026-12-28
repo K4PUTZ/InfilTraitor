@@ -22,6 +22,7 @@ const OUT := "out"
 const LOW := "low"
 const UP := "up"
 const ROUND := "round"
+const ASIDE := "aside"   ## on his feet as the layers have him, stepped along the wall to its end: from there a grenade goes past it
 const ARMS: Array[String] = ["Shoulder", "Arm", "ForeArm", "Hand"]
 const OUT_AIMS: float = 0.62   ## how much of the way out is gone when the gun starts up
 const LONG_UP: float = 0.4     ## and by when a long one is upright on his way to a wall
@@ -89,6 +90,10 @@ var held_butt := Vector3.ZERO     ## and its other end, and what hangs the lowes
 var held_under := Vector3.ZERO
 var other: float = 0.0            ## and how far that hand is in it, with the gun or with nothing
 var over_it: bool = false         ## and whether he throws over what is before him (a table, a sill), not by a tall wall
+var out_to_throw: float = 0.0     ## set by the owner: how far through the wall's end the hand that throws is to be, from the arm drawn back to the grenade gone
+var gone_from_hand: bool = false  ## and whether it has left
+var _out_by: float = 0.0          ## what that took of him, held from the moment it left
+var aside: Dictionary = {"past": 0.06, "hand": 0.17, "leans": 0.2, "most": 0.6, "off": 0.18}   ## the grenade past the end as it leaves; how far to his right it is then; what of it he leans for, to his left; the most he leans, radians; and how far back from the wall he steps, for his arm to come down before it
 var throwing: float = 0.0         ## set by the owner: how much of his body a throw from his knee has; what it does is drawn where he is
 var _arm_bones: Dictionary = {}   ## the bones from the shoulders to the fingertips
 var from: Dictionary = {}
@@ -189,8 +194,10 @@ func _seconds() -> float:
 		return kneel_s
 	if (_is_low(from) or _is_low(to)) and absf(wrapf(float(from["yaw"]) - float(to["yaw"]), -PI, PI)) < 0.6 and PRESSED not in [from["kind"], to["kind"]]:
 		return seconds["up"]
-	if from["kind"] == STAND or to["kind"] == STAND:
+	if (from["kind"] == STAND or to["kind"] == STAND) and ASIDE not in [from["kind"], to["kind"]]:
 		return seconds["stand"]
+	if ASIDE in [from["kind"], to["kind"]]:
+		return seconds["along"]
 	return seconds["out"] if OUT in [from["kind"], to["kind"]] else seconds["along"]
 
 
@@ -228,6 +235,9 @@ func _after(at: Dictionary) -> Dictionary:
 			if same_wall and at["end"] == goal["end"]:
 				return goal
 			return place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
+		ASIDE:
+			if goal["kind"] == ASIDE:   ## the other end: by the middle of his GU
+				return place(STAND, at["yaw"])
 	if _is_low(goal):
 		return goal if moving and goal["kind"] == LOW else _over(goal)
 	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
@@ -343,6 +353,7 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 	else:
 		_off_the_wall(skeleton, body, "Right", Vector3.INF, HAND_OFF_WALL, thrown)
 		_off_the_wall(skeleton, body, "Left", held_tip, TIP_OFF_WALL if holds else HAND_OFF_WALL, other)
+	_out_past_the_end(skeleton, live, body)
 	var leaned: float = _leaned()
 	if leaned > 0.0:
 		body = _round_the_end(skeleton, live, body, leaned)
@@ -724,6 +735,19 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 		return _from_here(up, at, frame)
 	if at["kind"] == STAND:
 		return _split(skeleton, _stand(skeleton, live, offset), live, wrapf(float(at["yaw"]) - frame, -PI, PI))
+	if at["kind"] == ASIDE:
+		var end_: float = float(at["end"])
+		var gone := Vector3(end_ * (edge + float(aside["past"]) + end_ * float(aside["hand"]) - (float(aside["leans"]) if end_ > 0.0 else 0.0)), 0.0, -float(aside["off"]))
+		var leans: Dictionary = {"rots": live.duplicate()}
+		_lean_to_throw(skeleton, leans["rots"], end_, gone.x + offset.x)
+		if out_to_throw > 0.0:
+			for side: String in SIDES:
+				_before_the_wall(skeleton, leans["rots"], side, end_, offset + gone, float(at["wall"]))
+		var stood: Dictionary = _split(skeleton, _stand(skeleton, live, offset), leans["rots"], wrapf(float(at["yaw"]) - frame, -PI, PI))
+		stood["offset"] += gone
+		for side: String in SIDES:
+			stood[side]["ball"] += gone
+		return _from_here(stood, at, frame)
 	var own: Dictionary = _split(skeleton, _stand(skeleton, idle, idle_at), idle, 0.0)
 	var off: float = wrapf(float(at["wall_yaw"]) - frame, -PI, PI)   ## another wall than the frame's
 	var end: float = float(at["end"])
@@ -828,14 +852,65 @@ const LEAN_ARM: float = 0.2      ## how high over the waist his elbows are as he
 const LEAN_MORE: float = 0.53    ## and the most he leans for it past `out`'s own, radians
 
 
-## How far to the end's side his hips must be for both his arms, turned to what he aims at, to pass the wall's end and not go through it (Director, 2026-12-27: *"os punhos estão entrando
-## ligeiramente na parede"*): of each arm, what is ahead of the wall's face, `gap` from him, and `out.arm` clear of it; of a long gun, its line `long_clear` of it and what hangs under it.
-func _arms_past(skeleton: Skeleton3D, rots: Dictionary, end: float, gap: float) -> float:
+## On his knee by a wall's end he goes out of it with the grenade, as it leaves his hand, and back: his hips over his feet as far as they go, the rest a lean.
+func _out_past_the_end(skeleton: Skeleton3D, live: Dictionary, body: Dictionary) -> void:
+	var end: float = float(to["end"])
+	if out_to_throw <= 0.0 or end == 0.0:
+		return
+	var knelt: Dictionary = {"rots": (body["rots"] as Dictionary).duplicate()}
+	var at: Vector3 = (body["at"] as Vector3) + _to_cover(skeleton, to)
+	var sway: float = end * float(round_["sway"]) * out_to_throw
+	_lean_to_throw(skeleton, body["rots"], end, at.x + sway)
+	_keep_the_feet(skeleton, knelt, body["rots"], Vector3(sway, 0.0, 0.0))
+	body["at"] += Vector3(sway, 0.0, 0.0)
+
+
+## His hand on `side`, his Hips `moved` from their rest, no nearer to the wall's face than his fingers are long, but for what of it is past the wall's end.
+func _before_the_wall(skeleton: Skeleton3D, rots: Dictionary, side: String, end: float, moved: Vector3, wall: float) -> void:
+	var turned: Dictionary = _turned_to_aim(skeleton, rots)
+	var cache: Dictionary = {}
+	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
+	var knuckles: Vector3 = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, side + "HandMiddle1"), turned, cache).origin - Vector3(rest.x, 0.0, rest.z) + moved
+	var past_it: float = knuckles.z - wall + HAND_OFF_WALL
+	if past_it <= 0.0:
+		return
+	var back_: Vector3 = Vector3(0.0, 0.0, -past_it * (1.0 - smoothstep(0.0, HAND_OFF_WALL, end * knuckles.x - edge)))
+	var hand: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, side + "Hand"), rots, {})
+	_hand_by(skeleton, rots, side, hand, Basis(Vector3.UP, -aims) * back_)
+
+
+## His trunk leaned toward `end` until the hand that throws is past it, his Hips `aside_` of their rest: `out_to_throw` of the way, and no further once the grenade has gone.
+func _lean_to_throw(skeleton: Skeleton3D, rots: Dictionary, end: float, aside_: float) -> void:
+	if out_to_throw <= 0.0:
+		_out_by = 0.0
+		return
+	if not gone_from_hand:
+		_out_by = 0.0
+		for i in range(5):
+			var leant: Dictionary = rots.duplicate()
+			_lean_aside(skeleton, leant, -end * _out_by, float(out["head_level"]))
+			var hand: float = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), _turned_to_aim(skeleton, leant), {}).origin.x - skeleton.get_bone_rest(_bone["Hips"]).origin.x
+			var short: float = edge + float(aside["past"]) - end * (aside_ + hand)
+			if absf(short) <= 0.002:
+				break
+			_out_by = clampf(_out_by + short / LEAN_HEAD, 0.0, float(aside["most"]))
+	_lean_aside(skeleton, rots, -end * _out_by * out_to_throw, float(out["head_level"]))
+
+
+## `rots` with his hips and his trunk turned to what he aims at, as `ActorTurnStance3D` will.
+func _turned_to_aim(skeleton: Skeleton3D, rots: Dictionary) -> Dictionary:
 	var turned: Dictionary = rots.duplicate()
 	var twist: float = aims * (1.0 - hips_aim) / float(TRUNK.size())
 	turned[_bone["Hips"]] = (Basis(Vector3.UP, aims * hips_aim) * Basis(rots[_bone["Hips"]] as Quaternion)).get_rotation_quaternion()
 	for joint: String in TRUNK:
 		TripoPoseKitRef.turn_bone(skeleton, turned, _bone[joint], Basis(Vector3.UP, twist))
+	return turned
+
+
+## How far to the end's side his hips must be for both his arms, turned to what he aims at, to pass the wall's end and not go through it (Director, 2026-12-27: *"os punhos estão entrando
+## ligeiramente na parede"*): of each arm, what is ahead of the wall's face, `gap` from him, and `out.arm` clear of it; of a long gun, its line `long_clear` of it and what hangs under it.
+func _arms_past(skeleton: Skeleton3D, rots: Dictionary, end: float, gap: float) -> float:
+	var turned: Dictionary = _turned_to_aim(skeleton, rots)
 	var rest: Vector3 = skeleton.get_bone_rest(_bone["Hips"]).origin
 	var cache: Dictionary = {}
 	var wall: float = gap - float(out["arm"])

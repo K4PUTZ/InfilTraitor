@@ -72,7 +72,19 @@ static func face(solid: Callable, cell: Vector2i, step: Vector2i, kind: Kind) ->
 	return 0.5
 
 
-## Every side of `cell` that covers him: {step: {"kind", "ends", "face", "top"}} (`face()`; how high it goes, in GU, a storey at the most). "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
+## How far past the edge of `cell` toward `along` what covers him on the side `step` goes on, in GU: a wall ends in a column of its own in the next GU (0.125), a crate at the edge (0). What is
+## no higher there than a low cover does not count.
+static func past(solid: Callable, cell: Vector2i, step: Vector2i, along: Vector2i) -> float:
+	var tops: PackedInt32Array = _tops(solid, cell + along, step)
+	if along.x + along.y < 0:
+		tops.reverse()
+	var goes: int = 0
+	while goes < N and tops[goes] > HALF_LEVELS:
+		goes += 1
+	return float(goes) / N
+
+
+## Every side of `cell` that covers him: {step: {"kind", "ends", "past", "face", "top"}} ("past": of each end, `past()`; `face()`; how high it goes, in GU, a storey at the most). "ends": the ways along that cover where it ends beside him, so that from the GU there he sees round it: a corner. `open` is
 ## `func(from, to) -> bool`, whether he could step from one GU to the next; what he can walk through covers nobody.
 static func around(solid: Callable, open: Callable, cell: Vector2i) -> Dictionary:
 	var out: Dictionary = {}
@@ -85,7 +97,10 @@ static func around(solid: Callable, open: Callable, cell: Vector2i) -> Dictionar
 		for along: Vector2i in [Vector2i(-step.y, step.x), Vector2i(step.y, -step.x)]:
 			if open.call(cell, cell + along) and (open.call(cell + along, cell + along + step) or side(solid, cell + along, step) < kind):
 				ends.append(along)
-		out[step] = {"kind": kind, "ends": ends, "face": face(solid, cell, step, kind), "top": float(Array(tops).max()) / N}
+		var goes: Dictionary = {}
+		for along: Vector2i in ends:
+			goes[along] = past(solid, cell, step, along)
+		out[step] = {"kind": kind, "ends": ends, "past": goes, "face": face(solid, cell, step, kind), "top": float(Array(tops).max()) / N}
 	return out
 
 

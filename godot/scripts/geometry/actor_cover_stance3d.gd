@@ -60,6 +60,7 @@ var idle: Dictionary = {}
 var idle_at: Vector3 = Vector3.ZERO   ## and where it has the Hips, from their rest
 var back: float = 0.09
 var edge: float = 0.408   ## and how far to the side its end is
+var past: float = 0.0     ## and how much of that is past his GU: out there he stands as much further along
 var top: float = 0.0      ## and how high a low one is, from the floor
 var body_yaw: float = 0.0
 var drawn: float = 0.0
@@ -754,7 +755,7 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 			rots[bone] = live[bone] if _arm_bones.has(bone) else (rots.get(bone, live[bone]) as Quaternion).slerp(live[bone], aimed)
 		var held: Dictionary = _split(skeleton, _stand(skeleton, rots, offset), rots, 0.0)
 		_lean_aside(skeleton, rots, -end * deg_to_rad(float(out["lean"])), float(out["head_level"]))
-		var side_way: float = end * float(out["side"])
+		var side_way: float = end * (float(out["side"]) + past)
 		var ahead_: float = float(at["wall"]) - float(out["gap"])
 		for i in range(4):   ## to look, his eyes past the end: a lean moves them less the further it has gone
 			var short: float = (edge + float(out["eyes"]) - end * (side_way + _head_aside(skeleton, rots))) * (1.0 - drawn)
@@ -763,11 +764,12 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 			_lean_aside(skeleton, rots, -end * short / LEAN_HEAD, float(out["head_level"]))
 		if drawn > 0.0:   ## to shoot, the gun clear of the wall
 			var hand: float = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), rots, {}).origin.x - rest.x
-			var past: float = maxf(edge + clear - end * hand, _arms_past(skeleton, rots, end, float(out["gap"])))
-			if long_gun and past > float(out["most"]):
-				past -= _gun_over(skeleton, rots, end, past - float(out["most"]))
-			var hips_past: float = clampf(past, float(out["feet"]), float(out["most"]))
-			var more: float = minf(maxf(0.0, past - hips_past) / LEAN_ARM, LEAN_MORE)   ## the rest of it from the waist
+			var goes: float = maxf(edge + clear - end * hand, _arms_past(skeleton, rots, end, float(out["gap"])))
+			var most: float = float(out["most"]) + past
+			if long_gun and goes > most:
+				goes -= _gun_over(skeleton, rots, end, goes - most)
+			var hips_past: float = clampf(goes, float(out["feet"]) + past, most)
+			var more: float = minf(maxf(0.0, goes - hips_past) / LEAN_ARM, LEAN_MORE)   ## the rest of it from the waist
 			_lean_aside(skeleton, rots, -end * more * drawn, float(out["head_level"]))
 			for i in range(3 if long_gun and drawn >= 1.0 else 0):   ## a gun at his hip is lower than his elbows at his eye: a lean moves it less
 				var short: float = _arms_past(skeleton, rots, end, float(out["gap"])) - hips_past
@@ -782,7 +784,7 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 		for side: String in SIDES:
 			var way: float = 1.0 if side == "Left" else -1.0
 			var heading: float = way * deg_to_rad(float(out["toes"]))
-			var ankle := Vector3(end * float(out["feet"]) + way * float(out["apart"]), 0.0, ahead_ + (float(out["stagger"]) if way == end else -float(out["stagger"])) - 0.04)
+			var ankle := Vector3(end * (float(out["feet"]) + past) + way * float(out["apart"]), 0.0, ahead_ + (float(out["stagger"]) if way == end else -float(out["stagger"])) - 0.04)
 			body[side] = _planted(own[side], ankle, Vector3(sin(heading), 0.0, cos(heading)), heading)
 	if at["kind"] == OUT and low > 0.0:
 		_at_ready(skeleton, body["rots"], live, low)

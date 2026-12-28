@@ -15,6 +15,7 @@ const BARREL_PARTS: int = 6
 const ARM_CLEAR: float = 0.025   ## the middle of an arm to the cover's face at the least, the 1 m figure's metres
 const GUN_CLEAR: float = 0.01    ## and an end of the gun
 const AHEAD_DEG: float = 12.0    ## how far from straight ahead it points as he shoots
+const WALL_PAST: float = 0.125   ## how far past his GU a real wall goes on, its end column; a crate ends at the edge (Director, 2026-12-28: *"os tiros em pé com armas longas estão entrando na parede da esquina"*)
 const FROM_U: float = 0.2        ## from the middle of his GU, facing the wall, a long gun reaches into it: his first moments there are not looked at
 const WAITS: int = 1200
 const THROW_SAMPLES: int = 100
@@ -131,8 +132,10 @@ func _test_gun(fig: String, gun: String) -> void:
 	_agent.set_grip("_aimed")
 	await _until(func() -> bool: return _agent.weapon_at_stance())
 	_check(_agent.weapon_at_stance(), "%s, %s: it is out" % [fig, gun])
-	for end: int in [-1, 1]:
-		await _test_wall("%s, %s, the end on %s" % [fig, gun, "the left" if end > 0 else "the right"], end)
+	for past: float in [0.0, WALL_PAST]:
+		pose.cover_past = past
+		for end: int in [-1, 1]:
+			await _test_wall("%s, %s, the end on %s, %.3f past his GU" % [fig, gun, "the left" if end > 0 else "the right", past], end)
 	await _test_low("%s, %s, behind a low cover" % [fig, gun])
 	if not WeaponRegistry.shared().get_weapon(gun).is_launcher():   ## a launcher goes away before a throw by hand
 		for case: Array in [["over a table", Vector2i.ZERO, 0.5], ["over a high sill", Vector2i.ZERO, 0.75], ["at a wall's end on the left", WEST, 1.0], ["at a wall's end on the right", -WEST, 1.0]]:
@@ -147,7 +150,7 @@ func _take(end: Vector2i, low: bool) -> void:
 	pose.cover_knee = false
 	pose.cover_out = false
 	Engine.time_scale = 20.0
-	await _until(func() -> bool: return _figure.cover_settled() and _figure._cover_live)
+	await _until(func() -> bool: return _figure.cover_settled() and _figure._cover_live and is_equal_approx(_figure._cover.past, pose.cover_past / _figure._tripo_units))
 
 
 func _test_wall(who: String, end: int) -> void:
@@ -157,6 +160,7 @@ func _test_wall(who: String, end: int) -> void:
 	var yaw: float = ActorMesh3D.yaw_for_direction(Vector2(NORTH))
 	var wall: float = pose.cover_face / units
 	var edge: float = _figure._cover.edge
+	_check(is_equal_approx(edge, (0.5 + pose.cover_past) / units), "%s: he goes by where it really ends (%.3f)" % [who, edge])
 	var to_end: float = -end   ## his left is west, -X
 	var clear := func(p: Vector3) -> float: return maxf(p.x * to_end - edge, wall + p.z)
 	_check((_posed["muzzle"] as Vector3).y > (_posed["RightHand"] as Vector3).y + 0.2 and (_posed["muzzle"] as Vector3).x * to_end < edge, "%s: waiting, it is upright and behind the end" % who)

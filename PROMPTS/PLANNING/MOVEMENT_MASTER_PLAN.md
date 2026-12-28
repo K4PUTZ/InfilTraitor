@@ -1,6 +1,10 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 — THE CORNER HE COMES OUT AT IS WHERE THE WALL REALLY ENDS (§11.10 A).** Standing at an end, a long gun's barrel went into the wall (Director). A wall goes on one voxel past the edge of his
+> GU, its end column, and the pose took the edge of the GU for the corner. It is asked now (`CoverQuery.past`, `cover_at`'s "past" -> `ActorPose.cover_past` -> `ActorCoverStance3D.past` / `edge`): 0.125 GU at a wall, 0 at
+> a crate, and he comes out, standing or from his knee, as much further along, with a pistol too. Record: the last block of `PROMPTS/RESUMO_SESSAO_2026-12-27_LONG_GUNS_COVER_TO_COVER.md`. Next: the calibration (step 6).
+
 > ⏭️ **2026-12-27 (last) — THE LONG GUNS BEHIND EVERY COVER, AND FROM COVER TO COVER IN ONE GO (§11.10 A, the fifth of the order).** A long gun waits upright before him, comes out and goes away there without
 > touching the cover, and is fired round either end, from his knee and over a table; with it in one hand he throws a grenade with the other. Ordered from a cover to the next he is off the first as he sets off and at the
 > next one while he still comes to a halt, onto his knee with no standing up between; both Agents. **A shot against cover is RULED** (`WEAPON` §5d), planned, GAMEPLAY-01 builds it. Next: the calibration of the flow

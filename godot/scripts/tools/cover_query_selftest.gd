@@ -71,12 +71,18 @@ func _test_ends() -> void:
 	for x in range(3, 6):   ## a wall three GU long, he is at its east end
 		_put(Vector2i(x, 4), Vector3i(0, 7, 0), Vector3i(8, 1, 8))
 		_put(Vector2i(x, 5), Vector3i(0, 0, 0), Vector3i(8, 1, 8))
-	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i], "face": 0.375, "top": 1.0}}, "at the end of a wall: it ends to the east")
+	_check(Cover.around(_solid, _open, HERE) == {NORTH: {"kind": Cover.Kind.FULL, "ends": [EAST] as Array[Vector2i], "past": {EAST: 0.0}, "face": 0.375, "top": 1.0}}, "at the end of a wall: it ends to the east")
 	_check((Cover.around(_solid, _open, Vector2i(4, 5))[NORTH]["ends"] as Array).is_empty(), "in the middle of it: it ends nowhere")
+	_put(HERE + EAST, Vector3i(0, 0, 0), Vector3i(1, 1, 8))   ## the column a real one ends in, in the next GU
+	_check(is_equal_approx(Cover.around(_solid, _open, HERE)[NORTH]["past"][EAST], 0.125), "with its end column it goes on an eighth of a GU past his")
+	_put(HERE + EAST, Vector3i(1, 0, 0), Vector3i(3, 1, 4))
+	_check(is_equal_approx(Cover.past(_solid, HERE, NORTH, EAST), 0.125), "and a low thing beyond it is no more of it")
 	_shut = {[HERE, HERE + EAST]: true}
 	_check((Cover.around(_solid, _open, HERE)[NORTH]["ends"] as Array).is_empty(), "with the way out shut there is no corner")
 	_shut = {}
 	_check(Cover.around(_solid, func(_from: Vector2i, _to: Vector2i) -> bool: return true, HERE).is_empty(), "what he can walk through covers nobody")
+	_boxes = [[Vector3i(HERE.x * 8 - 1, HERE.y * 8, 0), Vector3i(HERE.x * 8 + 8, HERE.y * 8 + 1, 8)]]
+	_check(is_equal_approx(Cover.past(_solid, HERE, NORTH, WEST), 0.125) and is_zero_approx(Cover.past(_solid, HERE, NORTH, EAST)), "to the west as to the east")
 
 
 func _test_toward() -> void:

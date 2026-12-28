@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**394 scripts · 117395 lines total** (under `godot/scripts/`)
+**394 scripts · 117437 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 458 lines
+`class_name ActorPose` · extends `Node` · 461 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -74,6 +74,7 @@
 - `var cover_low: bool = false`
 - `var cover_knee: bool = false`
 - `var cover_face: float = 0.375`
+- `var cover_past: float = 0.0`
 - `var cover_top: float = 0.5`
 - `var cover_home: Vector2 = Vector2.INF`
 - `var under_way: bool = false`
@@ -136,7 +137,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 810 lines
+`class_name Agent` · extends `Node2D` · 811 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -214,7 +215,7 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
 - `func turn_to(step: Vector2i, setting_off: bool = false) -> void:`
-- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5) -> bool:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0) -> bool:`
 - `func leave_cover() -> void:`
 - `func arriving() -> bool:`
 - `func turn_toward(dir: Vector2i) -> void:`
@@ -723,7 +724,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1117 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1119 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -783,6 +784,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1117 lines
 - `var idle_at: Vector3 = Vector3.ZERO`
 - `var back: float = 0.09`
 - `var edge: float = 0.408`
+- `var past: float = 0.0`
 - `var top: float = 0.0`
 - `var body_yaw: float = 0.0`
 - `var drawn: float = 0.0`
@@ -874,7 +876,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1117 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3011 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3016 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -996,6 +998,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1117 lines
 - `REVEAL_PALETTES` = `{ &"agent": {"stripe_a": Color(0.86, 0.96, 1.0), "stripe_b": Color(0.16, 0.28, 0.38), "outline_color": Color(1.0, 1.0, 1.0)}, &"agency": {"stripe_a": Color(0.46, 0.64, 1.0), "stripe_b": Color(0.08, 0.14, 0.40), "outline_color": Color(0.30, 0.56, 1.0)}, &"militia": {"stripe_a": Color(1.0, 0.52, 0.36), "stripe_b": Color(0.40, 0.10, 0.06), "outline_color": Color(1.0, 0.34, 0.18)}, &"corporation": {"stripe_a": Color(1.0, 0.84, 0.30), "stripe_b": Color(0.38, 0.28, 0.04), "outline_color": Color(1.0, 0.74, 0.12)}, &"network": {"stripe_a": Color(0.46, 0.96, 0.62), "stripe_b": Color(0.06, 0.30, 0.14), "outline_color": Color(0.28, 0.90, 0.46)}, }`
 - `COVER_WALL_MOST_GU` = `0.625`
 - `COVER_LOW_MOST_GU` = `0.8`
+- `COVER_PAST_SPEED` = `0.25`
 - `COVER_HIPS_AIM` = `0.4`
 - `COVER_READY_FROM` = `0.55`
 
@@ -6786,7 +6789,7 @@ extends `SceneTree` · 260 lines
 
 ### `cover_long_selftest.gd`
 
-extends `SceneTree` · 310 lines
+extends `SceneTree` · 314 lines
 
 `godot/scripts/tools/cover_long_selftest.gd`
 
@@ -6805,6 +6808,7 @@ extends `SceneTree` · 310 lines
 - `ARM_CLEAR` = `0.025`
 - `GUN_CLEAR` = `0.01`
 - `AHEAD_DEG` = `12.0`
+- `WALL_PAST` = `0.125`
 - `FROM_U` = `0.2`
 - `WAITS` = `1200`
 - `THROW_SAMPLES` = `100`
@@ -6815,7 +6819,7 @@ extends `SceneTree` · 310 lines
 
 ### `cover_query_selftest.gd`
 
-extends `SceneTree` · 91 lines
+extends `SceneTree` · 97 lines
 
 `godot/scripts/tools/cover_query_selftest.gd`
 
@@ -9208,7 +9212,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 189 lines
+extends `RefCounted` · 195 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -9709,7 +9713,7 @@ extends `Node` · 1118 lines
 
 ### `cover_query.gd`
 
-extends `RefCounted` · 115 lines
+extends `RefCounted` · 130 lines
 
 `godot/scripts/world/cover_query.gd`
 

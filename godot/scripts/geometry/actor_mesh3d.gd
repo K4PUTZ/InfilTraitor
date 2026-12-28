@@ -2150,6 +2150,10 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.moving = bool(state["under_way"])
 	if asked and home != Vector2.INF:
 		_cover.goal["home"] = _on_the_ground(_board.call("ground_point", home))
+	if asked:   ## from one end to another, on his way there
+		var past: float = float(state["cover_past"]) / _tripo_units
+		_cover.past = past if _cover.from.is_empty() else move_toward(_cover.past, past, COVER_PAST_SPEED * get_process_delta_time())
+		_cover.edge = 0.5 / _tripo_units + _cover.past
 	_cover.step(get_process_delta_time())
 	_cover.body_yaw = _shown_yaw
 	_cover.thrown = 0.0
@@ -2214,6 +2218,7 @@ var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw
 ## What stands narrow in the middle of the next GU he goes up to only so far (from the middle of his own): his body stays in his GU.
 const COVER_WALL_MOST_GU: float = 0.625
 const COVER_LOW_MOST_GU: float = 0.8
+const COVER_PAST_SPEED: float = 0.25   ## the 1 m figure's metres a second: a wall's 0.1 past his GU is there well before he is
 const COVER_HIPS_AIM: float = 0.4   ## `ActorTurnStance3D.hips_aim` on his feet
 const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall
 

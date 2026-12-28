@@ -72,7 +72,7 @@ func tick(delta: float) -> void:
 	if plan.is_empty():
 		_looks = 0.0
 		agent.leave_cover()
-	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"]):
+	elif not agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan)):
 		_asked = []
 
 
@@ -139,6 +139,12 @@ func shot_cell(target: Vector2i) -> Vector2i:
 	if not plan.is_empty():
 		past += plan["step"] if plan["low"] else plan["end"]
 	return past if past != target else room.agent.cell
+
+
+## How far past the edge of his GU the wall of `plan` goes on, at the end he is at.
+func _past(cell: Vector2i, plan: Dictionary) -> float:
+	var side: Dictionary = room.cover_at(cell).get(plan["step"], {})
+	return float((side.get("past", {}) as Dictionary).get(plan["end"], 0.0))
 
 
 ## `CoverQuery.toward`'s answer, how far that cover's face is and how high it goes, and whether it is a low one, over which he goes at no end.

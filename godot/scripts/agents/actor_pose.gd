@@ -87,6 +87,8 @@ var cover_low: bool = false
 var cover_knee: bool = false
 ## How far from the middle of his GU its near face is, in GU (`CoverQuery.face`): he goes up to it.
 var cover_face: float = 0.375
+## How far past the edge of his GU it goes on, at the end he looks round, in GU (`CoverQuery.past`): that is the corner he comes out at.
+var cover_past: float = 0.0
 ## And how high a low one is, in GU (`CoverQuery`'s "top"): a free hand goes on it.
 var cover_top: float = 0.5
 ## Where the middle of that GU is, a global position: he puts himself at its wall while he is still coming to a halt there (INF: where he is).
@@ -424,6 +426,7 @@ func mesh_state() -> Dictionary:
 		"cover_knee": cover_knee,
 		"cover_face": cover_face,
 		"cover_top": cover_top,
+		"cover_past": cover_past,
 		"cover_home": cover_home,
 		"under_way": under_way,
 		"lean_side": lean_side,

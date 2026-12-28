@@ -43,3 +43,19 @@ stays: with a long gun up his pack is 0.016 into the wall behind him. Running al
 **Not done.** No cost measured on the Moto. The look with a long gun, and leaving a tall wall from the knee on the run, not watched.
 
 **Next.** The calibration of the flow with the Director: what follows what (to the wall, the look, the shot, the way back), the speeds, the three findings above.
+
+## 2026-12-28: the barrel in the corner
+
+Director, on the long guns' video: *"Os tiros em pé com armas longas estão entrando na parede da esquina. Precisamos dar uma folguinha alí. O resto está tudo ok."*
+
+**Cause.** The clearance was there, but from the wrong corner: a wall ends in a column of its own in the next GU, 0.125 GU past his, and the pose had the edge of his GU (0.5 from its middle) for its end. The selftests and the
+skin bench had the same 0.5, so they passed.
+
+**Fix.** `CoverQuery.past()` reads off the voxels how far past his GU the wall goes on at each end (a wall 0.125, a crate 0; a low thing beyond it does not count); `around` gives it as "past", `AgentCoverController` hands it to
+`Agent.take_cover`, and `ActorCoverStance3D.edge` / `past` follow it (eased when he changes ends). Out at the end he stands that much further along, feet included, so it is the same pose about the real corner; on his knee he waits and leans by it too.
+How he waits standing, pressed to the wall, is as it was.
+
+**Checked.** The wall 0.125 past his GU: the skin and the gun of every long gun, both Agents, hip and aimed, standing and from the knee, both ends, the target 15 degrees to the wall's side to 45 to the open one: nothing in the wall; the
+pistol the same. `cover_long_selftest` does every wall case at both kinds of end, `cover_query_selftest` has the end column; all 40 active suites, the smoke tier. Filmed again on `COVER_LAB`: `cover_long`, `cover_long_left`, each Agent.
+
+**Trap.** A pose bench with a wall of its own proves nothing about where the map's wall is: take the numbers from `Room.cover_at` or look at the film's corner close up.

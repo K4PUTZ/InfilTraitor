@@ -5,7 +5,7 @@ então agacha e assume as consequências de ficar ali."* With it, his two ways f
 
 **Built.** Both rules and their measures: `MOVEMENT` §11.10, step 6. How much of him shows: `WEAPON` §5d's table.
 
-**Written, not built.** `DESIGN` §3.5 (turns outside a fight or none: both ways, what each asks of the build, Claude's recommendation; **the choice is the Director's and still open**); `DESIGN` §8.1 and `INTERFACE` Part 10 (the moment
+**Written, not built.** `DESIGN` §3.5 (turns outside a fight or none: both ways and what each asks of the build; **the Director chose turns, B, the same day, and said what sets a fight off**, §8.1); `DESIGN` §8.1 and `INTERFACE` Part 10 (the moment
 of rupture: stealth closed, the music, the enemies' card, the result's card); pointers in `docs/production/milestones.md` (GAMEPLAY-01, GAME-01).
 
 **Why he gave up.** In his uniform he uses covers only with a guard after him. The enemies' turn began half a second after he arrived, the guard saw nobody and stopped chasing, and with that he was no longer one who uses covers: he

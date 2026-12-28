@@ -1033,7 +1033,9 @@ line above disagrees with this section, this section wins. What the audit could 
   game pauses briefly and offers an emergency menu — use gadget, use skill, or
   accept the alert-meter increase.
 
-### 3.5 The turn outside a fight — `OPEN` between two *(Director, 2026-12-28)*
+### 3.5 The turn outside a fight — `DESIGNED`: turns there too *(Director, 2026-12-28)*
+
+**Ruled: B** (*"Ta otimo fechamos com B"*). GAMEPLAY-01 builds what is missing. The two ways as they were weighed:
 
 - **A, no turns until the fight.** *"Tentar fazer o game rodar como um RTS, sem turnos, com todo mundo livre e fazendo suas rotinas, até entrar em combate."* The Agent keeps his perimeter of one AP and walks on
   without waiting for the enemies; they go about as they were programmed. Those under the fog, or not activated yet, may be left out, to save processing. Then the fight, in turns as in X-COM, and back.
@@ -1051,9 +1053,9 @@ Either way the fight begins and ends by the same moment of rupture (§8.1), so t
 | The Moto | not measured: looks and noises all the time, not in their turn | as today |
 | The pitch (§1): *"every decision is yours, not your reflexes"* | it is his reflexes again, until the fight | kept |
 
-**Claude's recommendation: B, its calm turn as light as it goes.** The turn ends by itself when the 2 AP are spent (built, an option today), the enemies all walk at once (built), and the ring round the End Turn button says that something is
+**How B goes (Claude's proposal, ratified with it): its calm turn as light as it goes.** The turn ends by itself when the 2 AP are spent (built, an option today), the enemies all walk at once (built), and the ring round the End Turn button says that something is
 happening and how far it is (`INTERFACE`'s end-turn progress, chosen 2026-10-07, not built). One by one, the camera on each, stays for the fight. What it needs first is how far an enemy may go in one turn: a guard on patrol walks to his next post however far it is, and one far off his round walked 16 GU back to it in
-one turn, 10 s (`COVER_LAB`, 2026-12-28), while one who chases moves one GU a turn. **The choice is the Director's; GAMEPLAY-01 builds it.**
+one turn, 10 s (`COVER_LAB`, 2026-12-28), while one who chases moves one GU a turn. That limit has no number yet.
 
 ---
 
@@ -1314,6 +1316,9 @@ the player knows the game just changed.** A smoke bomb can reverse it (§8.5).
 **The moment of rupture** (Director, 2026-12-28; not built: the rule is GAMEPLAY-01's and GAME-01's, how it looks the INTERFACE milestone's, `INTERFACE` Part 10).
 - **From when they detect him, stealth is closed to him:** *"ele não tem mais a opção de entrar em stealth, enquanto não resolver o combate - ou fugir e despistar os guardas."* So he cannot change into black there; before it, with a
   guard looking, §8.11's penalties stand (Claude's reading).
+- **What sets it off** (Director, 2026-12-28): the Agent is **detected**; or he **shoots at someone without being properly hidden**; or a **camera, a turret or another alarm** gives him away. **It needs at least one enemy active in the
+  segment, a mechanical one too:** *"é preciso ter pelo menos um tipo de inimigo ativo no segmento, ainda que mecânico."* With none, an alarm starts no fight. Claude's reading: "detected" is the 100 % above, and a shot from proper hiding
+  does not start the fight by itself (its noise still counts).
 - **As it begins** the music changes, the interface gains what a fight needs (the enemies' health, more marks, the buttons that choose the weapon), and **a card shows the enemies that were activated**: *"assim separamos os dois momentos
   de forma bem clara."*
 - **It lasts until someone dies or is neutralised, or he loses them.** Then the usual music comes back and **a card tells how it ended**: the spoils of a victory, the losses of a defeat.
@@ -2482,8 +2487,8 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-28 (§3.5, §8.1): turns outside a fight or none (Claude recommends turns); and of the rupture, what sets it off (one guard sure of him, or the alert meter full), who is in it (those activated, or the whole segment),
-  and what ends it when some are down and others lost him.
+- [ ] From 2026-12-28 (§3.5, §8.1): how far an enemy may walk in one turn; and of the rupture, what counts as "properly hidden" for a shot, who is in the fight (those activated, or the whole segment), what "active" asks of an
+  enemy (a guard knocked out, a camera blinded or switched off), and what ends it when some are down and others lost him. (Ruled the same day: turns outside a fight; what sets the fight off.)
 - [ ] From 2026-12-27 (§8.3, §8.4, §8.6): the NUMBERS of a shot against cover. The mechanism is ruled (`WEAPON_MASTER_PLAN` §5d, a middle ground between X-COM's percentages and Phoenix Point's rounds that really fly); still open:
   the chance in the open, what the second and third hits of one burst add, the 0.7 of the answering shot, the reach of a flank, what wears down a cover that is a mesh.
 - [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; what else the black dress changes for

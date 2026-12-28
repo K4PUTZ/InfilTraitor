@@ -491,7 +491,7 @@ cutaway's Bayer dots, in waves that go out from him over the perimeter (3 s apar
 
 ### Part 10 — The moment of rupture: how the fight begins and ends (*the Director's, 2026-12-28; planned, the INTERFACE milestone details it*)
 
-The rule is `DESIGN` §8.1's: once the enemies detect him there is a fight, stealth is closed to him until it is resolved or he has lost them, and both ends are marked. *"Vamos detalhar isso melhor na milestone de INTERFACE."* What the
+The rule is `DESIGN` §8.1's: once he is detected (by an enemy, a camera, a turret or another alarm), or shoots at someone without being properly hidden, there is a fight, if an enemy is active in the segment; stealth is closed to him until it is resolved or he has lost them, and both ends are marked. *"Vamos detalhar isso melhor na milestone de INTERFACE."* What the
 interface owes to it:
 
 | Moment | What the player gets |
@@ -503,7 +503,7 @@ interface owes to it:
 **What is there to build it on.** The two cards are two more kinds of Part 8's event card (`HudController.show_event_card()`: a title, lines, a picture; it needs a row per enemy, and one per thing won or lost). Part 5's bar already takes
 the Agent's own list, so what is closed leaves both at once. The weapons' icons and the marks of a shot are Part 5's and `WEAPON` D43's.
 
-**What it waits for.** The fight as one state with a signal at each end (`DESIGN` §8.1, GAME-01); the interface only listens to it (rule 11). Outside the fight, if the turns stay (`DESIGN` §3.5, open), the ring round the End Turn button
+**What it waits for.** The fight as one state with a signal at each end (`DESIGN` §8.1, GAME-01); the interface only listens to it (rule 11). Outside the fight, where the turns stay (`DESIGN` §3.5, ruled 2026-12-28), the ring round the End Turn button
 (2026-10-07's concept B, above) is the sign that something is happening somewhere.
 
 ## 5. Prompt Sequence

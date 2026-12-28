@@ -2,7 +2,7 @@
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
 > ⏭️ **2026-12-28 (last of the day) — ON HIS KNEE AT A WALL HE WAITS WHERE NOBODY SEES HIM, AND A COVER ONCE TAKEN IS KEPT (§11.10, step 6).** He kneels in the middle of his GU and goes along the wall to its end only to look, shoot or
-> throw; in his uniform he keeps the cover he took when the guard loses him. The turn outside a fight (turns or none) and the moment the fight begins are open or designed in `DESIGN` §3.5 and §8.1. Record:
+> throw; in his uniform he keeps the cover he took when the guard loses him. The turn outside a fight (ruled: turns there too) and the moment the fight begins are `DESIGN` §3.5 and §8.1, not built. Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md`.
 
 > ⏭️ **2026-12-28 (night) — FROM ONE COVER TO ANOTHER NEAR IT HE GOES BENT, IN A FIGHT TOO (§11.10, step 6).** The stealth walk, with a short weapon or his hands empty; a long gun at his hip walks upright as before. Record:

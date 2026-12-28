@@ -94,7 +94,20 @@ func _at_covers(agent) -> bool:
 	var pose: ActorPose = agent.pose
 	return (not agent.is_moving or agent.arriving()) and (pose.is_standing() or pose.is_crouched()) \
 		and room._agent_shot_controller.fits_a_wall() \
-		and (agent.sneaks(false) or room._turn_controller.guards_in_combat())
+		and _goes_to_covers(agent)
+
+
+## In black, or whatever he wears with a guard after him.
+func _goes_to_covers(agent) -> bool:
+	return agent.sneaks(false) or room._turn_controller.guards_in_combat()
+
+
+## Whether `path`, one he walks, takes him from one cover to another: he goes bent then (Director, 2026-12-28: *"Também em combate, com arma curta ou mãos vazias"*).
+func goes_by_cover(path: Array[Vector2i]) -> bool:
+	if path.size() < 2 or not _goes_to_covers(room.agent):
+		return false
+	var covers: Callable = room.cover_reader()
+	return not (covers.call(path[0]) as Dictionary).is_empty() and not (covers.call(path.back()) as Dictionary).is_empty()
 
 
 func _aims_grenade() -> bool:

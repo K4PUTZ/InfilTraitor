@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (night) — FROM ONE COVER TO ANOTHER NEAR IT HE GOES BENT, IN A FIGHT TOO (§11.10, step 6).** The stealth walk, with a short weapon or his hands empty; a long gun at his hip walks upright as before. Record:
+> `PROMPTS/RESUMO_SESSAO_2026-12-28_BENT_FROM_COVER_TO_COVER.md`.
+
 > ⏭️ **2026-12-28 (last) — A GRENADE GOES PAST A WALL'S END, AS THE SHOT DOES, AND NEVER AT HIS OWN FEET (§11.10, step 6).** On his feet he steps to the end, throws and goes back; from his knee he leans out as it leaves. Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-28_GRENADE_PAST_THE_END.md`. The other points of the calibration still wait for the Director.
 
@@ -1751,10 +1754,13 @@ decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What
 Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over a low cover from his knee; past a tall one's end, on his feet or from his knee). For the
 calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; **on his knee at the end, only waiting, 48 %**, because he waits there 0.2 GU nearer the end; out, 71 to 90 %,
 where `DESIGN` §8.3 says 60.
-Seen while the long guns were made, for the same calibration, none of it decided: a way of one AP to the next cover he walks, upright, in a fight too; with anything raised he waits without the least movement, in the open as
+Seen while the long guns were made, for the same calibration, none of it decided but the first: ✅ a way of one AP to the next cover he walked upright, in a fight too (ruled and built 2026-12-28, below); with anything raised he waits without the least movement, in the open as
 at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).
 
 **2026-12-28 — played through the Agent's menu** (`INTERFACE` Part 5; `COVER_LAB` takes `menu`, `menu_low`), three more, none decided:
+- ✅ **From one cover to another near it, bent** (ruled and built the same day; Director: *"Faz o andar furtivo. Também em combate, com arma curta ou mãos vazias; arma longa fica como está"*). A way he WALKS (one AP) that starts at a
+  cover and ends at one takes the stealth walk, in black or with a guard after him (`AgentCoverController.goes_by_cover()`, handed to `Agent.move_along_path` as `by_cover`). Two AP are still the run. `cover_run_selftest` walks it too;
+  takes `cover_walk`, `cover_walk_pistol`.
 - ✅ **A grenade past a wall's end** (ruled and built the same day; Director: *"Ela sai pela quina, como o tiro, e a mira nunca aceita o próprio pé"*). It landed at his own feet: the line of the throw started from the middle of
   his GU and stopped at the wall. Now, from 45° on the open side to 15° on the wall's (the shot's own limits), it leaves from the GU past the end (`AgentCoverController.throw_plan()` / `throw_cell()`), for the aim, the reach, the
   arc and the props it flies over. Where nothing but his own GU is open there is no dome, a click chooses nothing and nothing is thrown (`GrenadeController._landing()`; a launcher's aim too).

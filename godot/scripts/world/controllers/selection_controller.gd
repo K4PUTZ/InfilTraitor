@@ -105,7 +105,8 @@ func try_move_to(cell: Vector2i, in_hand: bool = false) -> bool:
 	selected_cell = cell
 	room._pending_auto_end_turn = room._hud_controller.is_auto_end_turn_enabled() and int(room.turn_manager.current_ap) <= 0
 	## Both AP on one move = the dash (the orange zone): the agent runs it.
-	room.agent.move_along_path(path, room.turn_manager.path_cost_to_ap(path_cost) >= 2, in_hand, room._turn_controller.guards_in_combat())
+	var dash: bool = room.turn_manager.path_cost_to_ap(path_cost) >= 2
+	room.agent.move_along_path(path, dash, in_hand, room._turn_controller.guards_in_combat(), not dash and room.agent_cover != null and room.agent_cover.goes_by_cover(path))
 	return true
 
 

@@ -1456,7 +1456,7 @@ has no hip (D43), so it fires in the turn it goes up. These are turn shapes, not
 HIP, sim. A furtividade já não existe. Os inimigos vão se locomover dessa forma e o agente apenas acompanha."*
 
 **His DRESS says how he walks, and the PLAYER says what he wears** (Director, the same day): *"quem decide é o jogador, mas a roupa acompanha o sistema."* In his uniform he
-walks upright, as a man who belongs there; in black he sneaks; once a guard is after him he does not, whatever he has on.
+walks upright, as a man who belongs there; in black he sneaks; once a guard is after him he does not, whatever he has on, but from cover to cover (below).
 
 | What he has out | In his uniform | In black | In a fight, either |
 |---|---|---|---|
@@ -1465,6 +1465,8 @@ walks upright, as a man who belongs there; in black he sneaks; once a guard is a
 | A LONG gun | it is put away first, then he moves empty-handed | the same | it stays at his hip, the barrel where he goes, as the enemies carry theirs |
 | A club | it is put away first, except on the way to a strike (§8.9) | the same | the same |
 
+- **From one cover to another near it he goes bent, in a fight too** (Director, 2026-12-28: *"Também em combate, com arma curta ou mãos vazias; arma longa fica como está"*): a walk of one AP that starts and ends at a
+  cover, in black or in his uniform with a guard after him. In his uniform with nobody after him he still walks upright.
 - **He runs with what he carries too,** held the same way. A gun at the eye comes down before his first step.
 - After the move the weapon is still where he carried it, and goes up from there when it is asked for. Kneeling, a grenade or another weapon put it away, as before; so does
   the first move after the fight, a long gun.

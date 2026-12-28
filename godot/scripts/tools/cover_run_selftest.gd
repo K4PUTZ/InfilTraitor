@@ -1,6 +1,7 @@
 ## From cover to cover in one go (MOVEMENT §11.10, step 5), both figures, eight runs at once under the real `AgentCoverController`: he is off before he is all the way off the first cover and at the
 ## second one while he still comes to a halt there; between his knee and the gait he never stands up; his planted feet stay where they are, his legs do not cross, nothing jumps, and nothing of
 ## him or of the gun at his hip goes into either cover.
+## Three more WALK it, in black or in his uniform, a guard after him: bent from cover to cover, his hands empty or the pistol low in both; upright with a long gun, and where his way ends at no cover.
 ## Measured frame by frame, so it runs itself again at a fixed 60 frames a second: a busy machine changes nothing in it.
 extends SceneTree
 
@@ -72,12 +73,17 @@ class RoomStub extends Node:
 	var covers: Dictionary = {}
 	func cover_at(cell: Vector2i) -> Dictionary:
 		return covers.get(cell, {})
+	func cover_reader() -> Callable:
+		return cover_at
 
 
 ## One Agent on his way.
 class Run:
 	var who: String
 	var armed: bool = false
+	var dash: bool = true
+	var gait: String = "run"             ## how he should go, and how he went
+	var went: Dictionary = {}
 	var agent: Agent
 	var figure: ActorMesh3D
 	var room: RoomStub
@@ -147,6 +153,9 @@ func _go() -> void:
 		runs.append(_run(board, fig, "", true, true, [Vector2i(1, 0), Vector2i(0, 5), Vector2i(-1, 0)]))
 		runs.append(_run(board, fig, "shotgun", false, true, [Vector2i(0, 3), Vector2i(-3, 0)]))
 		runs.append(_run(board, fig, "shotgun", true, false, [Vector2i(3, 0), Vector2i(0, 4), Vector2i(-3, 0), Vector2i(0, -1)]))
+		runs.append(_walks(_run(board, fig, "", false, true, [Vector2i(0, 1), Vector2i(3, 0)]), "sneak", "black"))
+		runs.append(_walks(_run(board, fig, "pistol", true, false, [Vector2i(1, 0), Vector2i(0, 3), Vector2i(-1, 0)]), "sneak", TripoFigure.OWN_DRESS))
+		runs.append(_walks(_run(board, fig, "shotgun", false, true, [Vector2i(0, 1), Vector2i(3, 0)]), "walk", "black"))
 	for i in range(5):
 		await process_frame
 	for run: Run in runs:
@@ -170,7 +179,7 @@ func _go() -> void:
 	for run: Run in runs:
 		run.waits = run.rows.back()
 		run.on = true
-		run.agent.move_along_path(run.path, true, false, true)
+		run.agent.move_along_path(run.path, run.dash, false, true, not run.dash and run.rules.goes_by_cover(run.path))
 	for frame in range(WAITS):
 		await process_frame
 		var delta: float = root.get_process_delta_time()
@@ -178,6 +187,8 @@ func _go() -> void:
 		for run: Run in runs:
 			run.clock += delta
 			var stance: Object = run.figure._cover
+			if run.figure._source.mesh_state()["walk"] >= 0.0:
+				run.went[run.agent.pose.gait()] = true
 			if run.agent.is_moving and run.agent.pose.cover_step == Vector2i.ZERO:
 				run.rules.tick(delta)
 				run.took_moving = run.took_moving or (run.agent.is_moving and run.agent.pose.cover_step != Vector2i.ZERO)
@@ -211,7 +222,7 @@ func _until(runs: Array[Run], done: Callable) -> void:
 
 func _run(board: Node3D, fig: String, weapon: String, low_from: bool, low_to: bool, legs: Array) -> Run:
 	var run := Run.new()
-	run.who = "%s, %s, %s to %s" % [fig, "a long gun at the hip" if weapon != "" else "empty hands", "a table" if low_from else "a wall", "a table" if low_to else "a wall"]
+	run.who = "%s, %s, %s to %s" % [fig, ("the %s" % weapon if weapon != "" else "empty hands"), "a table" if low_from else "a wall", "a table" if low_to else "a wall"]
 	run.armed = weapon != ""
 	run.lows = [low_from, low_to]
 	run.agent = Agent.new()
@@ -240,6 +251,14 @@ func _run(board: Node3D, fig: String, weapon: String, low_from: bool, low_to: bo
 	return run
 
 
+func _walks(run: Run, gait: String, dress: String) -> Run:
+	run.dash = false
+	run.gait = gait
+	run.agent.set_dress(dress)
+	run.who += ", on a walk in the %s dress" % dress
+	return run
+
+
 func _cover(low: bool) -> Dictionary:
 	return {NORTH: {"kind": Cover.Kind.HALF if low else Cover.Kind.FULL, "ends": [EAST], "face": FACE, "top": TOP if low else 1.0}}
 
@@ -257,6 +276,11 @@ func _judge(run: Run) -> void:
 	_check(run.agent.cell == last and not run.agent.is_moving and not off.is_empty(), "%s: he goes there and stops there" % run.who)
 	if off.is_empty():
 		return
+	_check(run.went.keys() == [run.gait], "%s: he goes by the %s (%s)" % [run.who, run.gait, run.went.keys()])
+	var last_cover: Dictionary = run.room.covers[last]
+	run.room.covers.erase(last)
+	_check(not run.rules.goes_by_cover(run.path), "%s: with no cover where he stops it is not from cover to cover" % run.who)
+	run.room.covers[last] = last_cover
 	_check(off["u"] < 1.0 and off["way"] != "", "%s: he is off before he is all the way off the cover (%.2f s, %.2f of it)" % [run.who, off["t"], off["u"]])
 	_check(run.took_moving, "%s: he is at the next one while he still comes to a halt" % run.who)
 	if run.lows[0] or run.lows[1]:

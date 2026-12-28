@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**396 scripts · 118255 lines total** (under `godot/scripts/`)
+**396 scripts · 118297 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -138,7 +138,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 813 lines
+`class_name Agent` · extends `Node2D` · 817 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -214,7 +214,7 @@
 - `func set_dev_vision(enabled: bool) -> void:`
 - `func on_perspective_changed() -> void:`
 - `func update_cover(blocked_cells: Dictionary) -> void:`
-- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false) -> void:`
+- `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false, by_cover: bool = false) -> void:`
 - `func turn_to(step: Vector2i, setting_off: bool = false) -> void:`
 - `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false) -> bool:`
 - `func leave_cover() -> void:`
@@ -6862,11 +6862,11 @@ extends `SceneTree` · 97 lines
 
 ### `cover_run_selftest.gd`
 
-extends `SceneTree` · 311 lines
+extends `SceneTree` · 335 lines
 
 `godot/scripts/tools/cover_run_selftest.gd`
 
-> From cover to cover in one go (MOVEMENT §11.10, step 5), both figures, eight runs at once under the real `AgentCoverController`: he is off before he is all the way off the first cover and at the second one while he still comes to a halt there; between his knee and the gait he never stands up; his planted feet stay where they are, his legs do not cross, nothing jumps, and nothing of him or of the gun at his hip goes into either cover. Measured frame by frame, so it runs itself again at a fixed 60 frames a second: a busy machine changes nothing in it.
+> From cover to cover in one go (MOVEMENT §11.10, step 5), both figures, eight runs at once under the real `AgentCoverController`: he is off before he is all the way off the first cover and at the second one while he still comes to a halt there; between his knee and the gait he never stands up; his planted feet stay where they are, his legs do not cross, nothing jumps, and nothing of him or of the gun at his hip goes into either cover. Three more WALK it, in black or in his uniform, a guard after him: bent from cover to cover, his hands empty or the pistol low in both; upright with a long gun, and where his way ends at no cover. Measured frame by frame, so it runs itself again at a fixed 60 frames a second: a busy machine changes nothing in it.
 
 **Constants / tuning**
 - `Stance` = `preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")`
@@ -9246,7 +9246,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 242 lines
+extends `RefCounted` · 255 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -9266,6 +9266,7 @@ extends `RefCounted` · 242 lines
 - `func looks() -> Array[Vector2i]:`
 - `func look(way: Vector2i = Vector2i.ZERO) -> bool:`
 - `func tick(delta: float) -> void:`
+- `func goes_by_cover(path: Array[Vector2i]) -> bool:`
 - `func throw_plan(target: Vector2i) -> Dictionary:`
 - `func shot_plan(target: Vector2i) -> Dictionary:`
 - `func throw_cell(target: Vector2i) -> Vector2i:`
@@ -9663,7 +9664,7 @@ extends `Node` · 1139 lines
 
 ### `selection_controller.gd`
 
-`class_name SelectionController` · 122 lines
+`class_name SelectionController` · 123 lines
 
 `godot/scripts/world/controllers/selection_controller.gd`
 

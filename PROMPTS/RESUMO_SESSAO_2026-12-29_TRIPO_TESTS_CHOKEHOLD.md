@@ -1,0 +1,41 @@
+# 2026-12-29 (later) — What Tripo's prompts can do, and a first chokehold
+
+**Asked (Director).** To learn the tool's limits before spending credits on the takes for the game: *"É importante fazer isso agora, e não descobrir tarde demais."* Then a test of the chokehold with what came out.
+
+**State: NOT approved.** *"Ainda não está bom, vamos aprimorar melhor na próxima sessão, mas já dá pra antecipar que vai dar certo. Só precisamos refinar a movimentação."* Nothing of it is in the game.
+
+## The five attempts (100 credits)
+
+Made by the Director on the male without the coat; the GLBs are in the male's `source/` (`tripo_male_*.glb`); what was asked, what came and what was measured is `MOVEMENT` §4.2.
+
+| Attempt | File | In short |
+|---|---|---|
+| 1. The guard, five cards | `strangled` | a very good fall; the hands never reach the neck; he ends seated |
+| 2. The same, three cards | `struggling` | the struggle is worse; the same last card gets less far |
+| 3. Orders that disagree | `Crowching_Weird` | the point and the time win, the text only says how; "crouch" makes a ball |
+| 4. Seven orders in one text | `Single_Stage_Search` | one done, two by half, four lost |
+| 5. The Agent, then a ledge | `Chokehold` | legs, knee and rising are good, the arms are not; the ledge is a step up |
+
+**For the next prompts:** an action a card; five cards at most, 20 credits whatever their number; no point farther than 5 from the start; a GU is 1.42 on our figure (the 0.82 written first was wrong); "Animation stay in Place" OFF;
+arms and fingers are ours to make; more than 5 s to get up from the floor.
+
+## The chokehold test
+
+Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID guard; the arms by our own two-bone IK. `VIEWS="side quarter near nearside" STEP=1 bash tools/asset_generation/tripo/takes/chokehold.sh` builds it
+(`temp/work/choke/choke.blend`) and draws it.
+
+1. **First version, 11 s.** Director: *"não ficou ruim mas ainda falta um ajuste fino"*: longer (*"é o custo de não matar o sujeito"*), by a loop there and back; the arm firmer on the neck; the two holding each other.
+2. **Second version, 16.2 s.** The grip closes at 2.5 s, he gives way at 9.7. The left hand sits on the right one; the Agent's trunk follows the guard's neck, his feet pinned again; the heads kept 0.12 of a height apart.
+
+**To refine next** (the first line is the Director's, the others are what Claude sees):
+
+- the movement as a whole;
+- the guard's fingers do not close round the arm;
+- the Agent folds up over the guard when he is nearly lying (12 to 12.8 s: his neck is 0.18 of a height short of where the grip wants it), and his right knee still moves in a jerk there;
+- the struggle is one motion there and back: his feet never step, the legs do nothing;
+- the hand on the neck at the end was Claude's idea, not asked for: to be ruled.
+
+**Kept for later:** "mata-leão" / "rear naked choke" as a prompt, if the bodies must be asked for again. The hold as a part that repeats, so that the time to pass out may differ from one enemy to another: an idea, not ruled.
+
+**Traps.** Setting `pose_bone.matrix` again and again lets the bone's SCALE drift (the guard's hand reached 1.9): reset it each time. A hand behind the guard's head hides the Agent's face. A correction in steps of 4 degrees trembles:
+0.5 does not. The skin that opens at the waist is Tripo's model's, not the LIGHT Agent's.

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender, not approved, to be refined next). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Waits for the Director's eye. Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -770,13 +770,13 @@ asked for afterwards, written with what these five teach.
   guard's head goes through the Agent's in the hold, the Agent's front leg stands in the guard's body as he falls, both of the Agent's arms.
 
 - **The chokehold put together, a TEST in Blender (2026-12-29; the Director: *"Faz um teste usando as animações como achar melhor. Se não der certo podemos tentar 'mata-leão' ou outros termos específicos"*); waits for his eye, nothing
-  in the game.** 11 s, on the LIGHT Agent and the FID guard (`temp/prompt_tests/choke_build.py`, to be moved to `tools/` if he approves). The bodies are Tripo's, retimed: the guard goes from the struggle straight to the knees giving way
+  in the game.** 11 s, on the LIGHT Agent and the FID guard (`tools/asset_generation/tripo/takes/chokehold.sh`). The bodies are Tripo's, retimed: the guard goes from the struggle straight to the knees giving way
   (his standing up again is skipped) and from sitting to lying (the kick of the legs is skipped), slower, so that he is lowered; he is dragged back 0.17 of a height and lifted 0.05 as he lies. Ours, by a two-bone IK that follows the
   guard's neck: the Agent's right forearm across the throat, the left hand on the right one, the guard's hands at the arm, the fingers (+X closes them, 55 degrees a joint); then the Agent's front leg out of the way, his head beside the
   guard's, two fingers on the neck before he stands. (Its hands and heads were mended in the second version.)
 
 - **Its second version (2026-12-29; the Director: *"o tempo do estrangulamento precisa ser um pouco maior, é o custo de não matar o sujeito [...] um looping/reverse ali [...] O braço em volta do pescoço também precisa ficar mais firme em
-  relação ao outro corpo. Idealmente eles interagem entre si para manter a pegada firme"*); waits for his eye.** The hold is 5.2 s longer (16.2 s in all; the grip closes at 2.5 s, he gives way at 9.7): the struggle goes there and back, weaker each
+  relação ao outro corpo. Idealmente eles interagem entre si para manter a pegada firme"*); NOT approved: *"Ainda não está bom [...] mas já dá pra antecipar que vai dar certo. Só precisamos refinar a movimentação"*; the next session refines it.** The hold is 5.2 s longer (16.2 s in all; the grip closes at 2.5 s, he gives way at 9.7): the struggle goes there and back, weaker each
   time. The grip: the left hand is put on the right HAND itself, and the Agent's trunk follows the guard's neck (spine, then hips, the feet pinned again by IK), so what one body does the other takes; the heads are kept 0.12 of a height apart. The
   guard's hands go up to the arm and let go one after the other, his head drops. Measured: feet drift at most 0.01 of a height over the hold; every key is smoothed over 7 frames. Traps met: setting `pose_bone.matrix` over and over lets the SCALE
   drift (reset it each time); a hand behind the guard's head hides the Agent's face.

@@ -27,7 +27,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 1. **First version, 11 s.** Director: *"não ficou ruim mas ainda falta um ajuste fino"*: longer (*"é o custo de não matar o sujeito"*), by a loop there and back; the arm firmer on the neck; the two holding each other.
 2. **Second version, 16.2 s.** The grip closes at 2.5 s, he gives way at 9.7. The left hand sits on the right one; the Agent's trunk follows the guard's neck, his feet pinned again; the heads kept 0.12 of a height apart.
 
-3. **Third version, 15.6 s (the next session, same day), shown and not ruled.** The bodies between the walk in and the rising are now ours, no longer Tripo's retimed. What changed and what is still wrong, measured: `MOVEMENT` §4.2.
+3. **Third version, 15.6 s (the next session, same day), shown: *"Está no caminho certo"*.** The bodies between the walk in and the rising are now ours, no longer Tripo's retimed. What changed and what is still wrong, measured: `MOVEMENT` §4.2.
+4. **Fourth version, 15.6 s (same session), shown and not ruled.** The forearm no longer goes through the neck: the Agent turns his chest and brings the shoulder forward. Feet, letting go and the end of the struggle mended: `MOVEMENT` §4.2.
    Open for him: the hand on the neck at the end; then the female, and the hat and the coat, which this test does not wear.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):

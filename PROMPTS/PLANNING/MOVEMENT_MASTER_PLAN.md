@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its third version is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fourth version is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -529,6 +529,13 @@ asked for afterwards, written with what these five teach.
   the right shoulder and lies on the throat; chests touch all through the hold (the hips were about 0.15 of a height further apart); the guard's hands are on the arm, not in his chest; he throws himself forward three times, kicks and steps, weaker each time; he goes
   limp, hangs from the grip and is laid down; the Agent kneels once, clear of him. *Still wrong, measured:* the forearm sinks up to 8 cm in the neck and shoulder (part is the squeeze) and 7.7 cm in the head at 11.25 s; the Agent's feet
   slide 43 cm as he walks in (0.5 to 1.0 s) and 6 cm as he rises (14.1 to 14.4 s); his forearms move in a jerk at 11.2 to 11.9 s, letting go; from 5 to 9 s the pose changes little between two bursts.
+
+- **Its fourth version (2026-12-29; the Director on the third: *"Está no caminho certo, o mais problemático é o antebraço que afunda no pescoço. Se a gente conseguir resolver isso o resto já está bem próximo do ideal"*); shown, NOT ruled yet;
+  nothing in the game.** *The forearm:* the elbow was INSIDE the guard's shoulder, since the Agent's own shoulder stood 28 cm behind the neck and his upper arm is 29 cm long; no target for the hand could mend it. His chest now turns 25 degrees and the
+  right collarbone comes 20 forward, so the upper arm runs beside the neck, the elbow is in front and the forearm lies under the chin. The pose is searched, not typed (`chokehold_search.py`, the builder's `GRIP`): run it again for another
+  pair of bodies (the female, a coat). Along the forearm: 7 to 10 cm deep before, 1 to 3 now (the squeeze); 4 for an instant at 3.25 s, in the first burst. *The rest:* all the Agent's steps are ours, the ball of his foot never slides, and he goes up
+  on his toes when pulled; he lets go sideways and lowers the guard by the shoulders, no arm across the face; from 5 to 9 s the guard sways, sinks and reaches back for the Agent's face. *Still there:* the upper arm sinks 6.5 cm in the
+  guard's right shoulder at 6.75 s; his left arm brushes the Agent's (5 cm) as he reaches back at 7.25 s; the guard's heels slip 6 cm as he is laid flat.
 
 **What the five teach** (one take each: signs, not proof):
 

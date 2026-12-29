@@ -5,8 +5,9 @@
 ## First, a correction
 
 On 2026-12-28 Claude proposed to begin with "the grenade's way into his hand", saying that it just appears there. **That was wrong: it was built on 2026-12-26** (`GrenadeDraw`: the pistol's draw of his posture and dress, the grenade
-in the hand from where it comes out of the coat or from under the pack). §11.10 D's table still listed it. Seen again in `throw_low`, in black, from the knee: his hand goes back under the pack and comes out with it. The Director said yes
-to the next session's work on that wrong ground, so it opens by telling them, and shows the draw again (take `throw_low`; `grenade_throw_open`) in case what they see in it is still not good.
+in the hand from where it comes out of the coat or from under the pack). §11.10 D's table still listed it. Seen again in `throw_low`, in black, from the knee: his hand goes back under the pack and comes out with it. The Director
+was told the same day: the draw from under the pack is ok (*"O saque da granada na mochila está ok"*), and the one out of the coat was filmed for them on both figures, standing (`PLAYGROUND` `grenade_throw`) and on the knee
+(`COVER_LAB` `grenade_throw_cover`): the left hand opens the lapel, the right one goes to the chest and comes away with the grenade. Nothing is owed there; the session starts at the questions below.
 
 ## What is ruled
 

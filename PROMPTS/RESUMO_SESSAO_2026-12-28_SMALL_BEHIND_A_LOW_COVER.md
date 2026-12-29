@@ -16,5 +16,5 @@ In the coat, his right hand went through its skirt on his knee (before this too)
 **Not done.** No cost measured. The light gate not run. The coat there is filmed from afar (`cover_keeps`), with no
 test of its own. One selftest failed in the first `verify.py smoke` and its name was not kept; the whole set passed in the two runs after it on the same code (41 of 41, then smoke whole). Not explained.
 
-**Where to resume.** The calibration of the cover's flow (§11.10, step 6) is closed for now. The next session: `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`, which opens with a correction to tell the Director (the grenade already has
-its draw) and two questions. Of the day's other rounds: `RESUMO_SESSAO_2026-12-28_*.md`.
+**Where to resume.** The calibration of the cover's flow (§11.10, step 6) is closed for now. The next session: `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`, which opens with two questions (the grenade
+already has its draw, from under the pack and out of the coat: seen on 2026-12-28). Of the day's other rounds: `RESUMO_SESSAO_2026-12-28_*.md`.

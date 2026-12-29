@@ -1,9 +1,9 @@
-// CoverShields3D: a shield standing still before a cover. The vertex colour's alpha is the part's (rim, filled half, empty half). It breathes by the cutaway's own 4 x 4 Bayer (`cut_bayer`),
+// CoverShields3D: a shield standing still before a cover. The vertex colour's alpha is the part's (rim, filled half, empty half), its grey the part's light (the edge is darker). It breathes by the cutaway's own 4 x 4 Bayer (`cut_bayer`),
 // on the screen as there: waves go out from the Agent over the perimeter, and as one passes a shield its dots thin out and come back (Director, 2026-12-27: *"deixa os escudos fixos
 // [...] aplicar o dither e deixar eles respirando levemente, sumindo/aparecendo junto com as ondas"*). It is born the same way, out of its dots.
 // Depth-tested, never depth-writing, no discard and no screen read (the Moto).
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
+render_mode unshaded, cull_back, depth_draw_never, blend_mix;
 
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float now = 0.0;             // seconds, the clock the births are read off
@@ -35,6 +35,6 @@ void fragment() {
 	float kept = mix(1.0, COLOR.a > RIM_PART ? thin_rim : thin_fill, v_wave) * v_born;
 	// each dot fades over a little of the way instead of blinking
 	float shown = smoothstep(-0.06, 0.06, kept - cut_bayer(floor(FRAGCOORD.xy / dot_px)) + 0.03);
-	ALBEDO = tint.rgb;
+	ALBEDO = tint.rgb * COLOR.rgb;
 	ALPHA = COLOR.a * tint.a * shown;
 }

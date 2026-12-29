@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**400 scripts · 119544 lines total** (under `godot/scripts/`)
+**400 scripts · 119557 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -1483,7 +1483,7 @@ extends `RefCounted` · 132 lines
 
 ### `cover_shields3d.gd`
 
-extends `Node3D` · 136 lines
+extends `Node3D` · 149 lines
 
 `godot/scripts/geometry/cover_shields3d.gd`
 
@@ -1496,6 +1496,9 @@ extends `Node3D` · 136 lines
 - `OFF_CENTRE` = `0.33`
 - `HEIGHT` = `0.5`
 - `SIZE` = `0.44`
+- `THICK` = `0.10`
+- `EDGE_LIT` = `0.8`
+- `EDGE_DARK` = `0.5`
 - `RIM` = `0.12`
 - `RIM_ALPHA` = `0.95`
 - `FILL_ALPHA` = `0.62`

@@ -10,6 +10,9 @@ const BUDGET_US: int = 1000          ## a frame's share for asking
 const OFF_CENTRE: float = 0.33       ## GU from the GU's middle toward the cover: just in front of a wall's skin
 const HEIGHT: float = 0.5            ## GU over the floor, its middle: under the top of a table
 const SIZE: float = 0.44             ## GU, tall
+const THICK: float = 0.10            ## of its size, toward whoever it covers (Director, 2026-12-29: *"um pouco de espessura pra não ficarem parecendo folhas de papel"*)
+const EDGE_LIT: float = 0.8          ## the edge's colour where it looks up, of the face's
+const EDGE_DARK: float = 0.5         ## and everywhere else
 const RIM: float = 0.12              ## the rim's width, of its size
 const RIM_ALPHA: float = 0.95
 const FILL_ALPHA: float = 0.62
@@ -114,23 +117,33 @@ func busy() -> bool:
 	return not _queue.is_empty()
 
 
-## A shield 1 tall in the XY plane, its rim and its two halves: the left one (seen from in front) filled, the right one too when it is `whole`.
+## A shield 1 tall, its back in the XY plane and THICK toward whoever it covers: on both faces the rim and the two halves, the left one (seen from in front) filled, the right one too when
+## it is `whole`; the edge all round. Closed and drawn from outside only, so no part of it lies over another and nothing needs sorting.
 static func _shield(whole: bool) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inner: float = 1.0 - RIM * 2.0
 	for side: float in [-1.0, 1.0]:
 		var filled: bool = whole or side < 0.0
 		for i in range(OUTLINE.size() - 1):
-			var a := Vector2(OUTLINE[i].x * side, OUTLINE[i].y)
-			var b := Vector2(OUTLINE[i + 1].x * side, OUTLINE[i + 1].y)
-			var inner: float = 1.0 - RIM * 2.0
-			_face(tool, [a, b, b * inner, a * inner], RIM_ALPHA)
-			_face(tool, [a * inner, b * inner, Vector2.ZERO], FILL_ALPHA if filled else EMPTY_ALPHA)
+			var a := Vector3(OUTLINE[i].x * side, OUTLINE[i].y, 0.0)
+			var b := Vector3(OUTLINE[i + 1].x * side, OUTLINE[i + 1].y, 0.0)
+			var deep := Vector3(0.0, 0.0, THICK)
+			for face: Vector3 in [Vector3.ZERO, deep]:
+				var out: Vector3 = Vector3.BACK if face == deep else Vector3.FORWARD
+				_face(tool, [a + face, b + face, b * inner + face, a * inner + face], out, 1.0, RIM_ALPHA)
+				_face(tool, [a * inner + face, b * inner + face, face], out, 1.0, FILL_ALPHA if filled else EMPTY_ALPHA)
+			var edge := Vector3(a.y - b.y, (b.x - a.x) * side, 0.0).normalized() * Vector3(side, 1.0, 1.0)
+			_face(tool, [a, b, b + deep, a + deep], edge, EDGE_LIT if edge.y > 0.5 else EDGE_DARK, RIM_ALPHA)
 	return tool.commit()
 
 
-static func _face(tool: SurfaceTool, points: Array, alpha: float) -> void:
+## A flat convex part seen from the side `out` points to (Godot's front is clockwise), its colour `lit` of the tint.
+static func _face(tool: SurfaceTool, points: Array, out: Vector3, lit: float, alpha: float) -> void:
 	for i in range(1, points.size() - 1):
-		for p: Vector2 in [points[0], points[i], points[i + 1]]:
-			tool.set_color(Color(1.0, 1.0, 1.0, alpha))
-			tool.add_vertex(Vector3(p.x, p.y, 0.0))
+		var corners: Array[Vector3] = [points[0], points[i], points[i + 1]]
+		if (corners[2] - corners[0]).cross(corners[1] - corners[0]).dot(out) < 0.0:
+			corners.reverse()
+		for p: Vector3 in corners:
+			tool.set_color(Color(lit, lit, lit, alpha))
+			tool.add_vertex(p)

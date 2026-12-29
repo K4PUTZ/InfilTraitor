@@ -487,7 +487,7 @@ Director: *"Precisamos implementar o efeito visual dos escudos flutuando na fren
 (`godot/scripts/geometry/cover_shields3d.gd`), owned by `MovementOverlay`: one shield in front of each side that covers, on every cell of the zone drawn (not his own: it stood before his face as he knelt); whole = full cover, half
 filled = half cover; blue or orange as the perimeter. World objects, hidden by what stands before them. The cells are asked nearest first, 1 ms a frame, so they come up as a wave from him; each is
 kept until the world changes. **2026-12-27 (Director: *"deixa os escudos fixos [...] aplicar o dither e deixar eles respirando levemente, sumindo/aparecendo junto com as ondas"*):** they stand still and breathe by the
-cutaway's Bayer dots, in waves that go out from him over the perimeter (3 s apart, 7 GU long); the rim never thins past half, so a shield can always be read. **Owed by the INTERFACE milestone:** its finish, and a mark for a cover an enemy in sight sees round (X-COM's flanked shield).
+cutaway's Bayer dots, in waves that go out from him over the perimeter (3 s apart, 7 GU long); the rim never thins past half, so a shield can always be read. **2026-12-29 (Director: *"um pouco de espessura pra não ficarem parecendo folhas de papel"*, then *"só um tiquinho mais fino"*, *"tira uns 15% da espessura"*):** a shield is a closed solid, 0.10 of its height thick toward whoever it covers, its edge darker. **Owed by the INTERFACE milestone:** its finish, and a mark for a cover an enemy in sight sees round (X-COM's flanked shield).
 
 ### Part 10 — The moment of rupture: how the fight begins and ends (*the Director's, 2026-12-28; planned, the INTERFACE milestone details it*)
 

@@ -18,8 +18,8 @@ const HANG: Vector3 = Vector3(-0.072, -0.035, 0.05)   ## the wrist of the arm th
 enum Hand { RELAXED, OPEN, FIST }
 
 
-## Nothing in his hands, at `at` (an `ActorCoverStance3D` place) by a wall whose end is `edge` to the side, or behind a low cover `top` high; `relaxed` is the idle, whose fingers a hanging hand keeps.
-static func empty(skeleton: Skeleton3D, rots: Dictionary, offset: Vector3, at: Dictionary, edge: float, top: float, relaxed: Dictionary, w: float) -> void:
+## Nothing in his hands, at `at` (an `ActorCoverStance3D` place) by a wall whose end is `edge` to the side, or behind a low cover `top` high; `relaxed` is the idle, whose fingers a hanging hand keeps; `skirt`, how much further out it hangs, clear of a coat.
+static func empty(skeleton: Skeleton3D, rots: Dictionary, offset: Vector3, at: Dictionary, edge: float, top: float, relaxed: Dictionary, w: float, skirt: float = 0.0) -> void:
 	if w <= 0.0:
 		return
 	var body := Body.new(skeleton, rots, offset)
@@ -47,7 +47,7 @@ static func empty(skeleton: Skeleton3D, rots: Dictionary, offset: Vector3, at: D
 				_on_the_knee(body, relaxed, w)
 			else:
 				_on_the_face(body, top, wall, relaxed, w)
-			_arm(body, "Right", body.joint("RightUpLeg") + HANG, Vector3(0.08, -1.0, 0.18), Vector3(1.0, 0.1, 0.25), Vector3(-0.2, 0.0, -1.0), Hand.RELAXED, relaxed, w)
+			_arm(body, "Right", body.joint("RightUpLeg") + HANG + Vector3(-skirt, 0.0, 0.0), Vector3(0.08, -1.0, 0.18), Vector3(1.0, 0.1, 0.25), Vector3(-0.2, 0.0, -1.0), Hand.RELAXED, relaxed, w)
 
 
 ## His left hand flat on the face of what he is behind, the tips of its fingers under its top (Director, 2026-12-28: on the top it was a hand in the air, and seen from the other side).

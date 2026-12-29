@@ -305,6 +305,7 @@ func down() -> float:
 
 var peek_: Dictionary = {"eyes": 0.1, "least": 0.0, "most": 0.6}   ## to look over a low cover: how far his eyes go over its top, how much they rise at the least, and the most of the way up he goes for it
 var duck: Dictionary = {"eyes": 0.02, "drop": 0.06, "lean": 28.0, "level": 0.6}   ## on his knee behind a low cover he makes himself small: his eyes come down to this much over its top, or as far as his hips down onto his heel and his trunk bent over his knee take them (degrees; how much of it his head takes back)
+var skirt: float = 0.0         ## how much further from his thigh his hand hangs, for the coat he wears
 var _ducks_for: float = -1.0   ## the top `_ducks` was found for
 var _ducks: float = 0.0
 
@@ -533,7 +534,7 @@ func _along_the_wall(skeleton: Skeleton3D, body: Dictionary) -> float:
 	_step_the_feet(skeleton, {"rots": (body["rots"] as Dictionary).duplicate()}, body["rots"], by)
 	body["at"] += Vector3(0.0, rises, 0.0)
 	if armed < 1.0 and throwing <= 0.0:   ## his hand stays on his knee
-		CoverHandsRef.empty(skeleton, body["rots"], (body["at"] as Vector3) + _to_cover(skeleton, to), low_place(LOW, 0.0, to["wall"], end), edge, top, idle, 1.0 - armed)
+		CoverHandsRef.empty(skeleton, body["rots"], (body["at"] as Vector3) + _to_cover(skeleton, to), low_place(LOW, 0.0, to["wall"], end), edge, top, idle, 1.0 - armed, skirt)
 	return far * hips
 
 
@@ -698,7 +699,7 @@ func _lowered(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 		_at_a_wall(skeleton, down_, live, at + _to_cover(skeleton, there_), trunk)
 	elif drawn + low > 0.0:
 		_at_ready(skeleton, down_, live, drawn + low)
-	CoverHandsRef.empty(skeleton, down_, at + _to_cover(skeleton, there_), low_place(LOW, 0.0, there_["wall"], end), edge, top, idle, 1.0 - armed)
+	CoverHandsRef.empty(skeleton, down_, at + _to_cover(skeleton, there_), low_place(LOW, 0.0, there_["wall"], end), edge, top, idle, 1.0 - armed, skirt)
 	var arms: float = smoothstep(0.0, 1.0 - OUT_AIMS, w)
 	for bone: int in _arm_bones:
 		down_[bone] = (from_up[bone] as Quaternion).slerp(down_[bone], arms)

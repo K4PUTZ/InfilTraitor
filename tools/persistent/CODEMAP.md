@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**397 scripts · 118808 lines total** (under `godot/scripts/`)
+**397 scripts · 118811 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -752,7 +752,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1436 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1437 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -856,6 +856,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1436 lines
 - `var moving: bool = false`
 - `var peek_: Dictionary = {"eyes": 0.1, "least": 0.0, "most": 0.6}`
 - `var duck: Dictionary = {"eyes": 0.02, "drop": 0.06, "lean": 28.0, "level": 0.6}`
+- `var skirt: float = 0.0`
 - `var turns_off: float = 0.07`
 - `var turns_wide: float = 0.6`
 - `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]`
@@ -919,7 +920,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1436 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3053 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3055 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1041,6 +1042,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1436 lines
 - `CLIMB_GU_S` = `1.5`
 - `REVEAL_PALETTES` = `{ &"agent": {"stripe_a": Color(0.86, 0.96, 1.0), "stripe_b": Color(0.16, 0.28, 0.38), "outline_color": Color(1.0, 1.0, 1.0)}, &"agency": {"stripe_a": Color(0.46, 0.64, 1.0), "stripe_b": Color(0.08, 0.14, 0.40), "outline_color": Color(0.30, 0.56, 1.0)}, &"militia": {"stripe_a": Color(1.0, 0.52, 0.36), "stripe_b": Color(0.40, 0.10, 0.06), "outline_color": Color(1.0, 0.34, 0.18)}, &"corporation": {"stripe_a": Color(1.0, 0.84, 0.30), "stripe_b": Color(0.38, 0.28, 0.04), "outline_color": Color(1.0, 0.74, 0.12)}, &"network": {"stripe_a": Color(0.46, 0.96, 0.62), "stripe_b": Color(0.06, 0.30, 0.14), "outline_color": Color(0.28, 0.90, 0.46)}, }`
 - `COVER_WALL_MOST_GU` = `0.625`
+- `COVER_SKIRT` = `0.09`
 - `COVER_LOW_MOST_GU` = `0.875`
 - `COVER_PAST_SPEED` = `0.25`
 - `COVER_HIPS_AIM` = `0.4`

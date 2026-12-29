@@ -9,6 +9,8 @@
 
 **Found on the way.** The path of a throw with a weapon in the other hand was kept without the cover's height; now that he waits lower or higher by it, the next cover's throw started 0.1 of the figure off. The height is in its key.
 
+In the coat, his right hand went through its skirt on his knee (before this too): it hangs further out now (`COVER_SKIRT`).
+
 **Tested.** `cover_hands`, `cover_stance`, `cover_long`, `cover_run` selftests, both figures. Filmed: `look_over` and `low_stealth` on both, `throw_low` on the male.
 
 **Not done.** No cost measured. The light gate not run. A long gun there is tested, not filmed; the coat there is filmed from afar (`cover_keeps`), with no

@@ -2235,6 +2235,7 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.armed = clampf(_aim_t * 4.0, 0.0, 1.0) if _aim != null else 0.0
 	_cover.top = float(state["cover_top"]) / _tripo_units
 	_cover.back = float((TripoFigureRef.COVER_BACK[_figure] as Dictionary)[_dress])
+	_cover.skirt = COVER_SKIRT if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else 0.0
 	_cover_live = not _cover.over()
 	_cover.active = _cover_live
 	var under: Vector3 = to_local(_skeleton.global_transform * _cover.under) if _cover_live else Vector3.ZERO
@@ -2254,6 +2255,7 @@ var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw
 
 ## What stands narrow in the middle of the next GU he goes up to only so far (from the middle of his own): his body stays in his GU.
 const COVER_WALL_MOST_GU: float = 0.625
+const COVER_SKIRT: float = 0.09   ## his hand hangs outside the coat, on his knee
 const COVER_LOW_MOST_GU: float = 0.875   ## a desk seen from the side it stands away from: he goes up to its face
 const COVER_PAST_SPEED: float = 0.25   ## the 1 m figure's metres a second: a wall's 0.1 past his GU is there well before he is
 const COVER_HIPS_AIM: float = 0.4   ## `ActorTurnStance3D.hips_aim` on his feet

@@ -59,7 +59,7 @@ the strangled flood took it along.
 
 ### G-ART — the order, and a gate earned before the art
 
-[`ART_ORDER_GLASS.md`](../ART_ORDER_GLASS.md) asks for **five files**: two 1024×512
+[`ART_ORDER_GLASS.md`](ART_ORDER_GLASS.md) asks for **five files**: two 1024×512
 grayscale fracture sheets (tight/wide, G-D14/G-D21) and three 256×256 shard
 decals. Three consumer facts were found by reading the code rather than the spec,
 and each would have cost an authoring night:

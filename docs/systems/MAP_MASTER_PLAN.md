@@ -286,5 +286,5 @@ This rule ensures:
 
 - **`CLAUDE.md`** (repo root) — architectural invariants and workflow (it replaced the retired OPERATOR_CONTEXT on 2026-07-27)
 - **ARCHITECTURE.md** — High-level system relationships
-- **docs/systems/rendering.md** — Visual rendering and map display
+- **docs/history/rendering.md** — Visual rendering and map display
 - **docs/systems/movement.md** — Grid navigation and A\* pathfinding on layout data

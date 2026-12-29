@@ -1,10 +1,12 @@
 # BAKE ORDER — the held weapon (rifle, pistol)
 
+> 🗄️ **ARCHIVED 2026-12-29. NOTHING LEFT TO BAKE:** the characters are live skinned meshes since 2026-10-01 (`ACTOR` D64); how a weapon is held is `MOVEMENT_MASTER_PLAN` §11.3 and §11.9 today.
+
 **Raised 2026-08-20**, when the Director asked for the held weapon to follow the
 1/2/3 key selection and the code half was built. This file is the executable
 request: it can be run on another machine with no other context.
 
-**Read [`docs/pipelines/character_bake_pipeline.md`](../docs/pipelines/character_bake_pipeline.md)
+**Read [`docs/history/character_bake_pipeline.md`](../../docs/history/character_bake_pipeline.md)
 first** for the stage-by-stage mechanism, every env var, and the traps common to
 all character bakes. This file adds the weapon-specific ones.
 

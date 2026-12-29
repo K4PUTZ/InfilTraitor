@@ -17,7 +17,7 @@ The previous session closed the explosion arc and left five tracks with nothing
 technical ordering them. The Director picked **glass** — `MATERIALS` M4, and the
 one explosion follow-up he had named explicitly.
 
-**Deliverable: [`PROMPTS/PLANNING/GLASS_MASTER_PLAN.md`](../PLANNING/GLASS_MASTER_PLAN.md), v1.1, design ratified, unbuilt.**
+**Deliverable: [`PROMPTS/DONE/GLASS_MASTER_PLAN.md`](GLASS_MASTER_PLAN.md), v1.1, design ratified, unbuilt.**
 It owns `MATERIALS_MASTER_PLAN` M4a/M4b in detail; that plan keeps the milestone row
 and now points here.
 
@@ -188,8 +188,8 @@ authoring muntins as art.
 
 ## 7. Files changed
 
-`PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` (new) ·
-`PROMPTS/PLANNING/MATERIALS_MASTER_PLAN.md` (§4 header + task rows 8/9 point here;
+`PROMPTS/DONE/GLASS_MASTER_PLAN.md` (new) ·
+`PROMPTS/DONE/MATERIALS_MASTER_PLAN.md` (§4 header + task rows 8/9 point here;
 `HOLE_ONLY_MATERIALS` + INTACT marked no longer needed) · `docs/README.md` (one new
 index row, updated for v1.1) · this file.
 

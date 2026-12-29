@@ -101,7 +101,7 @@ The rest are selftests and the audit tool (`material_reform_selftest.gd`,
 
 `ASSETS/ISOMETRIC/source_assets/actor_bakes/` — **~5 800 PNGs**, and a different
 axis entirely (character, weapon, pose, palette). It has its own naming contract
-in `docs/pipelines/character_bake_pipeline.md`, and folding it into the same pass
+in `docs/history/character_bake_pipeline.md`, and folding it into the same pass
 would turn a tractable change into the session's whole budget. Worth its own
 reform later; not this one.
 

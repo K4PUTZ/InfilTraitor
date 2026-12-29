@@ -126,9 +126,9 @@ instead. `EXPECTED_STANDING_HEIGHT_M` now exists for that.
 
 ## 7. Documentation
 
-- [`docs/pipelines/character_bake_pipeline.md`](../../docs/pipelines/character_bake_pipeline.md)
+- [`docs/history/character_bake_pipeline.md`](../../docs/history/character_bake_pipeline.md)
   — the whole mechanism, executable by someone who did not build it.
-- [`PROMPTS/BAKE_ORDER_CHARACTER_LAYERS.md`](../BAKE_ORDER_CHARACTER_LAYERS.md)
+- [`PROMPTS/DONE/BAKE_ORDER_CHARACTER_LAYERS.md`](BAKE_ORDER_CHARACTER_LAYERS.md)
   — what to bake. **Head frames are 24, not 9** (9 is per-facing; absolute yaw
   makes the union the full circle at 15°).
 

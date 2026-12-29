@@ -1,7 +1,7 @@
 # Session summary — 2026-09-19 — R3D-6 item 2 (glass look parity)
 
 **Resume point:** R3D-6 item 2 is BUILT and awaiting the Director's ratification of the look
-(plan: `PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md`, R3D-6 item 2). Items 3–7 not started.
+(plan: `PROMPTS/DONE/RENDER3D_MASTER_PLAN.md`, R3D-6 item 2). Items 3–7 not started.
 
 ## Commits (all on `main`, pushed at session end)
 | Commit | What |

@@ -789,7 +789,7 @@ Two lessons, recorded because they cost a full spike:
 
 ## 11. Correction — ROTATE-KILL-01 resolves §10's harder open point (2026-08-03)
 
-Same-day follow-on, unrelated in origin: `PROMPTS/ENGINE_PERFORMANCE_REVIEW.md`
+Same-day follow-on, unrelated in origin: `PROMPTS/DONE/ENGINE_PERFORMANCE_REVIEW.md`
 (the Director's whole-engine performance review) measured `_set_perspective()`
 at a flat ~1.3-1.9 s per call with no cheap fix available, and the Director
 ratified killing player rotation entirely — `PerspectivePad` is now gated

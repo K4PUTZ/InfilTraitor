@@ -1,6 +1,6 @@
 # Export para Android — Guia Passo-a-Passo
 
-**Status**: Java ✅ instalado (22.0.1), Android SDK ⚠️ pendente.
+**Status (2026-12-29)**: tudo instalado e em uso. O APK sai com `python3 tools/persistent/export_android.py` (o `--export-release` puro deixa o APK sem assinatura). Este guia só serve para montar uma máquina nova; os templates são os da versão do Godot em uso (4.7.2).
 
 ## Instalação (Uma única vez) — CONCLUÍDA ✅
 
@@ -32,7 +32,7 @@ Abra o Godot e vá a **Editor → Editor Settings**:
 Salve (Ctrl+S ou Cmd+S).
 
 Godot pode pedir para fazer download dos templates de export — autorize:
-- **Editor → Manage Export Templates → Download and Install** (selecione a versão 4.6.x, ~300 MB)
+- **Editor → Manage Export Templates → Download and Install** (a mesma versão do Godot em uso, ~300 MB)
 
 Aguarde o download completar (~1–2 min).
 

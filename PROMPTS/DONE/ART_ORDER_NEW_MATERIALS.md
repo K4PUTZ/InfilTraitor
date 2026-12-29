@@ -1,5 +1,7 @@
 # ART ORDER — the five new materials
 
+> 🗄️ **ARCHIVED 2026-12-29. DELIVERED:** the five facades are in `ASSETS/materials/{brick,cardboard,fabric,plywood,glass}/`. The rules for a new facade are `ASSETS/ART_SPECIFICATIONS.md`.
+
 **For:** the Director, who is authoring the art.
 **Written:** 2026-08-21, against commit `8e0dda68`.
 **Materials:** `brick` (tijolo) · `cardboard` (papelão) · `fabric` (tecido) ·

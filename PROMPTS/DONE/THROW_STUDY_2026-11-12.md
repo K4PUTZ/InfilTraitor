@@ -1,5 +1,7 @@
 # The throw on the Tripo figure: a study before building (2026-11-12)
 
+> 🗄️ **ARCHIVED 2026-12-29. Everything it asks for is built:** the overhand throw (2026-11-12), from the knee (2026-12-26), over a low cover and past a wall's end (2026-12-27/28), the bowl (2026-12-29). The rules in force are `MOVEMENT_MASTER_PLAN` §11.6 step 7 and §11.10.
+
 > **Director, 2026-11-12:** *"Pega as partes úteis e vamos criar nossa própria versão. Uma base boa das pernas também ajudaria. A gente vai
 > precisar de outros tipos de throw, por exemplo estando agachado, encostado no cover, por cima da cabeça, ou por baixo quando o alvo for
 > perto, como uma jogada de bocha, ou mesmo boliche. Antes de começar, vamos dar uma estudada nas possibilidades principais, e ver como

@@ -4,7 +4,7 @@ How one pool body (a "thug") goes from a Tripo stack to the board, the way corp_
 mesh fixes on 2026-12-08/09), so biker_male, soldier_male and the next stacks are done the same way. Owner plan: `PROMPTS/PLANNING/ENEMIES_MASTER_PLAN.md` §12.15 (the stack,
 THUGS1) and §12.16 (the slot key, the named colours, the face, the head reform, the buttons). The head's face has its own
 document, [`enemy_face_workflow.md`](enemy_face_workflow.md); this one covers the whole chain and points there for the face.
-Session records: `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md` (corp_male); biker_female's is the
+Session records: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md` (corp_male); biker_female's is the
 commits of 2026-12-09.
 
 ## The Director's rulings that shape it

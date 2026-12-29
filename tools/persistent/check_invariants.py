@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mechanically enforce INFILTRAITOR's inviolable architecture rules.
 
-These rules live (with rationale) in CLAUDE.md. This script encodes
+These rules live in CLAUDE.md, their reasons in docs/technical/RULES_RECORD.md. This script encodes
 the subset that can be checked mechanically with HIGH confidence and ZERO false
 positives against the current tree — a guard, not a linter. It scans the whole
 `godot/scripts/` tree and exits non-zero on any violation, so the pre-commit

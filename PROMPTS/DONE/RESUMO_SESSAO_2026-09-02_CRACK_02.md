@@ -134,7 +134,7 @@ nothing is on fire.
 
 ## S-4 — the order is written, the art is not
 
-[`ART_ORDER_GLASS_FRACTURE_CLASSES.md`](../ART_ORDER_GLASS_FRACTURE_CLASSES.md):
+[`ART_ORDER_GLASS_FRACTURE_CLASSES.md`](ART_ORDER_GLASS_FRACTURE_CLASSES.md):
 the four classes (G-D28), `blast` = 3 × H/V flip hashed off the B4 FNV-1a
 (G-D29), the free-size/aspect contract S-1 made real, and six wiring steps.
 

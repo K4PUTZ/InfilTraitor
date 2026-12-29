@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 ##
-## gen_metal_decals.py — R3D-LOOK L1, option A (PROMPTS/PROPOSAL_METAL_WOOD_DAMAGE_VARIANTS.md): the six metal decals, each variant a
+## gen_metal_decals.py — R3D-LOOK L1, option A (PROMPTS/DONE/PROPOSAL_METAL_WOOD_DAMAGE_VARIANTS.md): the six metal decals, each variant a
 ## different EVENT rather than a rotated copy.
 ##
 ##   bullet 0  clean puncture: a dark hole inside a ring of bent petals (the plate's torn lips), a soot halo

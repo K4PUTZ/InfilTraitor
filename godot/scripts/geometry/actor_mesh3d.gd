@@ -164,7 +164,7 @@ const EJECT_PORT := Vector3(0.06, 0.03, 0.0)
 const EJECT_RIGHT_M: float = 0.8
 const EJECT_UP_M: float = 1.2
 const EJECT_BACK_M: float = 0.2
-## THE THROW (MOVEMENT, 2026-11-12, `PROMPTS/THROW_STUDY_2026-11-12.md` §5.1): the Director's timeline `throw_overhand` (`AimSequence`) on a second path layer. The raise
+## THE THROW (MOVEMENT, 2026-11-12, `PROMPTS/DONE/THROW_STUDY_2026-11-12.md` §5.1): the Director's timeline `throw_overhand` (`AimSequence`) on a second path layer. The raise
 ## goes idle -> cocked at the timeline's pace and HOLDS there while the player aims, turning to the cell he chooses on his feet since 2026-12-24 (`ActorPose.throw_aim_dir`,
 ## `ActorTurnStance3D`); a drawn pistol is put away first (the raise waits for `_aim_t` to reach 0); the release runs cocked -> release on the pose's clock (so its
 ## `throw_released` lands on the timeline's release frame), then the follow-through and the way back to the idle at the timeline's pace; the cancel plays the raise back.

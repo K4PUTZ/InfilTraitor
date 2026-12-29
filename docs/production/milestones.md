@@ -2,10 +2,10 @@
 
 > 🧭 **2026-10-07 — THE ORDER OF ACTIVITIES CHANGED: read `roadmap.md`'s 2026-10-07 top block (single source).** It supersedes the 2026-10-04 round order below (kept as the record of rounds 0-4). Next: **A1** engine tools (cosmetic density per device, the strongest grenade's hit-stop under the flash, the combined stress scenario, the map-size study tooling, first-load art + export audit) → **A2** the stealth loop (AI-02 / AI-03, noise emitters, M2.14, the non-combat turn with the end-turn indicator B) with the agent's movement → **B** one handset round on both phones → **C** minimal confrontation → **D** the materials milestone (glass) → **E** content. Same day: performance review (`DEVICE_DIAGNOSTICS_MASTER_PLAN` top block), a code audit and an error-prevention round (`technical_debt.md`, "Code audit (2026-10-07)"); PERFORMANCE / TOP_TEXTURE / OCCLUSION / DESTRUCTION plans archived to `PROMPTS/DONE/`.
 
-> ⏭️ **2026-10-02 — read this with the engine track beside it.** The engine milestones (the 3D board, destruction, light, props, actors, rotation) were run as the `R3D-*` stages of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) and are closed up to R3D-ROT (2026-10-02); [`current_state.md`](current_state.md) holds the live status. The M-numbered gameplay list below carries the dates it was written on (June 2026) and was not re-audited in this pass.
+> ⏭️ **2026-10-02 — read this with the engine track beside it.** The engine milestones (the 3D board, destruction, light, props, actors, rotation) were run as the `R3D-*` stages of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) and are closed up to R3D-ROT (2026-10-02); [`current_state.md`](current_state.md) holds the live status. The M-numbered gameplay list below carries the dates it was written on (June 2026) and was not re-audited in this pass.
 
 > ⏭️ **2026-10-04 — THE ORDER OF THE NEXT ROUNDS (Director-ratified; this block is the single source, the other documents point here).**
-> **Rule: close the engine before starting gameplay** (Director: *"vale a pena fechar a engine antes de começar a trabalhar com gameplay, principalmente o item 2D sobrando"*). R3D was closed by the Director on 2026-10-04; the rounds below are the engine finish he wants before gameplay, a track AFTER that close, tracked as **R3D-FINISH** in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md).
+> **Rule: close the engine before starting gameplay** (Director: *"vale a pena fechar a engine antes de começar a trabalhar com gameplay, principalmente o item 2D sobrando"*). R3D was closed by the Director on 2026-10-04; the rounds below are the engine finish he wants before gameplay, a track AFTER that close, tracked as **R3D-FINISH** in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md).
 >
 > | Round | Content |
 > |---|---|
@@ -66,25 +66,25 @@ silently stuck on a 2026-06-18 condition nobody re-checked.
 
 ---
 
-## Status reconciliation — 2026-11-25
+## Status reconciliation — 2026-12-29
 
 > What changed since the 2026-10-02 table below, which stays as the engine's record. The work moved from the engine to the characters,
 > their motion, the items and the enemies.
 
 | Block | Status now | Where it lives |
 |---|---|---|
-| Materials M1-M6 (glass, soft materials, liquids) | ✅ closed 2026-10-19 | `MATERIALS_MASTER_PLAN` v1.5 |
+| Materials M1-M6 (glass, soft materials, liquids) | ✅ closed 2026-10-19 | `MATERIALS_MASTER_PLAN` v1.5, `GLASS_MASTER_PLAN` (both archived 2026-12-29) |
 | Roofs, soft sheets, structural support | 🟡 v0.52 (2026-10-18): cloth and cardboard roofs and walls as sheets, support and falls; the roof shot, light from outdoors and the generalised collapse unbuilt | `ROOF_MASTER_PLAN` |
 | Surfaces (floors and marks) | 🟡 v1.8 (2026-10-07): built through SM-2 scatter; SM-1 marking next | `SURFACES_MASTER_PLAN` |
 | Engine version | ✅ Godot 4.7.2 since 2026-10-19 | `PERFORMANCE_BUDGET_MASTER_PLAN` |
 | The 2D board's heritage | ✅ T1, T3, T6 and T5's first part done, T2's W1-W3 done (2026-11-11/12); W4, W5 open | `HERITAGE_AND_LOOSE_ENDS_PLAN` |
 | The checks | ✅ re-tiered 2026-11-12: smoke is the default, the blast / glass / shot gates parked | `CLAUDE.md`, `tools/persistent/verify.py` |
-| The Agent (both figures) | ✅ Tripo models, LIGHT and FULL, textured in the POLICE dress, the faces painted by hand (2026-11-08) | `CHARACTER_MASTER_PLAN`, `ACTOR` D85-D108 |
-| MOVEMENT (opened 2026-10-27) | 🟢 in progress: idle, walk, run, dash, crouch and its moves, the pistol's cycle, the throw, the H1 family; the long guns' draw in the game and per-model timelines (MV-6); the snipers' scene | `MOVEMENT_MASTER_PLAN` |
-| ITEMS-01 (opened 2026-11-16) | 🟢 what exists and what is missing; Tripo makes the rest | `ITEMS_MASTER_PLAN` |
-| ENEMIES-01 (opened 2026-11-18) | 🟢 the four factions' bare Standards; the FID's male guard skinned, with its head map and uniform | `ENEMIES_MASTER_PLAN` |
+| The Agent (both figures) | ✅ Tripo models, LIGHT and FULL; the POLICE dress, the faces painted by hand and in the game (2026-12-12); in black, without the coat, the pack on his back (2026-12-26) | `CHARACTER_MASTER_PLAN`, `ACTOR` D85-D108 |
+| MOVEMENT (opened 2026-10-27) | 🟢 in progress: the basic moves, every weapon's draw, hold and shot, the turns, the stealth walk, cover and the throws are in the game (the last, the bowl, 2026-12-29); left: the takedowns, hands on the world, the reloads, the clubs' swings, the rope | `MOVEMENT_MASTER_PLAN` §11.10 D |
+| ITEMS-01 (opened 2026-11-16) | 🟢 the inventory, have and missing; Tripo makes the rest | `ITEMS_MASTER_PLAN` §2.10 |
+| ENEMIES-01 (opened 2026-11-18) | 🟢 the FID's guard and four thugs in the game, their holds, alert, shots, idles and falls; left: officers, leaders, the crowd, and 12.21's parts E to G | `ENEMIES_MASTER_PLAN`, `PROMPTS/ENEMIES-12.21_*` |
 | POLISH-01 | ⏳ defined 2026-11-17: the visual and sound polish (per-weapon grips and timelines, the coat's slivers, the foley) | below |
-| GAMEPLAY-01, the AI track, saves with slots | ⏳ unbuilt; AP costs and restrictions wait for GAMEPLAY-01 | below, `DESIGN_MASTER_PLAN` |
+| GAMEPLAY-01, the AI track, saves with slots | ⏳ unbuilt; AP costs and restrictions wait for GAMEPLAY-01; a shot against cover (`WEAPON` §5d) and what sets a fight off (`DESIGN` §8.1) are ruled for it | below, `DESIGN_MASTER_PLAN` |
 
 ---
 
@@ -532,7 +532,7 @@ in `PROMPTS/DONE/TOP_TEXTURE_MASTER_PLAN.md` (Part 3).
 
 **Validation:**
 - Full bake test suite green (`bake_fix_02/09/11/12`, `bake_selftest`,
-  `bake_cache_test`) — see `docs/technical/BAKE_SYSTEM_REFERENCE.md`
+  `bake_cache_test`) — see `docs/history/BAKE_SYSTEM_REFERENCE.md`
 - Director visual ratification at `verified/v0.5.0`, `v0.5.1`, `v0.6.0`
 
 ---
@@ -564,7 +564,7 @@ blocking anything currently in flight.
 **Status:** Complete for walls + tops (B1–B6 invariants closed, B3 with real
 pixel evidence). Warm boot ~32ms (budget ≤150ms cleared, was 730-770ms).
 Textured interiors (destruction reveal) is the one open item — see
-VOX-BAKE-01 above. See `docs/technical/BAKE_SYSTEM_REFERENCE.md`.
+VOX-BAKE-01 above. See `docs/history/BAKE_SYSTEM_REFERENCE.md`.
 
 ### ✅ Occlusion (`OCCLUSION_MASTER_PLAN.md`) — Parts 1–4 CLOSED (was: Parts 1–3 done, PAUSED 2026-07-21)
 > **Closed as R3D-7 (2026-09-21):** the interior cutaway is `Board3DLive.on_occlusion()` over the unchanged `OcclusionSet`; the 2D wireframe and tile erase were deleted at R3D-END. Only §7 (the X-ray silhouette) stays deferred. Since 2026-10-02 the occluded set is built for all four views once and a revealed roof is view-independent (`roof_yaw_gate.py`). The text below is the 2026-07 status.
@@ -852,7 +852,7 @@ The two-plane model still holds — coarse gameplay grid (`256×128`: guards, A\
   so it softens the silhouette with zero hiding value. **Key fix:** `BLEND_MODE_MUL`
   discards source alpha (`out.rgb = floor.rgb × color.rgb`), so the shadow ramp now
   encodes intensity in **RGB** (0.48 → 0.70 → 0.82 → 0.92), not alpha — eliminating the
-  flat "binary" multiply look. Rule documented in `docs/systems/rendering.md`. Brightness
+  flat "binary" multiply look. Rule documented in `docs/history/rendering.md`. Brightness
   knobs are the RGB values (palette) + `SHADOW_SPILL_RADIUS` (room.gd).
 - ✅ **Stacked-prop heights → bigger real shadows** (`map_compiler._prop_height_for_stack`,
   `room._prop_heights`, `lighting_controller._setup_tile_semantics`): a prop `stack` (1-4)
@@ -1378,7 +1378,7 @@ ele no final da milestone de combate."* See GAME-01 for the full note.
   by swapping texture files in the folders directly, run by the Director in
   August 2026 and **explicitly off the agent's list**. That check answers "does
   it obviously work"; this deliverable answers "does it hold for release."
-- **Reference:** `docs/technical/BAKE_SYSTEM_REFERENCE.md`,
+- **Reference:** `docs/history/BAKE_SYSTEM_REFERENCE.md`,
   `ASSETS/ART_SPECIFICATIONS.md` §7 (damage decals).
 
 **Acceptance Criteria:**
@@ -1608,4 +1608,4 @@ real phones.
 4. **The gameplay milestones** (GAMEPLAY-01, GAME-01 and the AI-02 timing) are the first that touch design; they need the Director's sign-off (`DESIGN_MASTER_PLAN`).
 
 ### Owed to the handsets
-A Moto turn after the final code and the 100 ms blast frames with the soot settle (`DEVICE_DIAGNOSTICS_MASTER_PLAN`, top block).
+A Moto turn after the final code and the 100 ms blast frames with the soot settle (`PROMPTS/DONE/DEVICE_DIAGNOSTICS_LOG_TO_2026-10-08.md`).

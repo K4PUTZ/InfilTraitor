@@ -6,7 +6,7 @@
 > ⏭️ **2026-12-26 — A PICTURE LOADED IN PLAY OPENED THE 256 MiB BLOCK; IN SMALL SHEETS IT DOES NOT (Moto, PLAYGROUND, PSS 1 005-1 030 -> 740-771).** The engine keeps the
 > buffer a compressed image goes to the GPU through, one for each load under way. Left behind by one image (Mac, BPTC): 1920 x 2208 30 MiB, 2048 x 2048 14, 960 x 1104 6,
 > 1024 x 1024 2, 640 x 736 and 512 x 512 nothing. **A picture shown during play is cut into sheets of at most 640 x 736, loaded one after the other** (`EventCard`). **Fixed too:** the
-> fog of war searched twelve rings around every cell each time he revealed one, frames of 120 to 580 ms since 2026-12-20; two sweeps over the grid now, worst frame 72. Record: `PROMPTS/RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md`, last section.
+> fog of war searched twelve rings around every cell each time he revealed one, frames of 120 to 580 ms since 2026-12-20; two sweeps over the grid now, worst frame 72. Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-26_COAT_IN_THE_PACK_EVENT_CARD.md`, last section.
 
 > ⏭️ **2026-12-18 — THE POOL THUGS OPENED THE 256 MiB BLOCK AGAIN; ONE SHARED BODY AND NO IMAGE IN ANY GLB CLOSED IT (PSS 1 025 -> 739).**
 > Moto g04s, release APKs, `MAP=PLAYGROUND ZOOM=0.5 MEM_STAGES=1`, the first boot after an install not read:
@@ -535,4 +535,4 @@ A rule of thumb used only to frame the Director's choice, NOT a measurement: a f
 - 2026-10-08/09 (this plan's PB-2): §0c holds every number with its instrument (`gfx_census`, `gpu_alloc`, `MemStage` live reads, `[MEM-TRACE]`, `BOARD_STEP_MS`, `HIDE_NODES` for 3D nodes, FrameSplit labels on the aim); device logs were in `/tmp` and are not kept. Captures (local, git-ignored or untracked): `Screenshots/lever_*.png`, `lever_sg_*.png`, `glass_cmp_*.png`, `glass_explosions_cmp.png`, `flash_cmp.png`, `aim_dome_cmp.png`; videos `videos/fpsL_*.mp4`, `videos/fps_z02_*.mp4`.
 - 2026-10-08 Galaxy A16: `docs/production/technical_debt.md` ("A1 Galaxy A16 round", "PSS against the 1.2 GB ceiling"); logs in `/tmp` are not kept: the numbers are in that file.
 - 2026-10-07 desktop scale study: `docs/measurements/scale_study_desktop_{dense,empty}_2026-10-07.md` (the 46 GU wall; content, not size, bends the cost).
-- Moto g04s, 2026-10-05 (C4): PSS peak 945-967 MiB (R3D-CLAIMS), `DEVICE_DIAGNOSTICS_MASTER_PLAN` top blocks.
+- Moto g04s, 2026-10-05 (C4): PSS peak 945-967 MiB (R3D-CLAIMS), `PROMPTS/DONE/DEVICE_DIAGNOSTICS_LOG_TO_2026-10-08.md`.

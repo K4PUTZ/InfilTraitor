@@ -12,7 +12,7 @@
 ## engine work are PARKED, not deleted: `run_selftests.py --all`, and each gate by hand (listed in `steps_for`).
 ##
 ##   quick   ~45 s      project_lint, check_invariants, gen_codemap --check, worker_typing_check, map_lint, segment_budget, and
-##                      the selftests NOT parked (28: actors, stealth, HUD, maps, save, catalogues, light, infrastructure).
+##                      the selftests NOT parked (42 on 2026-12-29: actors, stealth, HUD, maps, save, catalogues, light, infrastructure).
 ##   smoke   ~1.5 min   quick + a boot of PLAYGROUND and SEG_TYPICAL (guards on both) that rotates E then N and resets the alert
 ##                      (smoke_boot.py): no grenade, no shot. THE DEFAULT for any change under godot/.
 ##   look    ~2.5 min   smoke + the LIGHT gate (`pixel_gate --light`: each map as loaded and turned to E, no event) held to the

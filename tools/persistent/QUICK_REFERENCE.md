@@ -5,7 +5,7 @@ Fast lookup for grid geometry, voxel constants, inviolable rules, and common pat
 > **⏭️ 2026-09-25 (R3D-END END-7): the two-plane model below is the 3D camera's.** The 2D board it was first written for was deleted;
 > the lattice survives as closed-form maths (`GroundGrid`, `VoxelBoard.level_origin()` / `voxel_cell_local()`), and the gameplay grid vs
 > the geometry grid split is unchanged.
-> - The 3D board ([`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md))
+> - The 3D board ([`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md))
 >   uses an orthographic camera at D26's 30° down / 45° around, which reproduces the 2:1
 >   diamond exactly (sin 30° = 0.5).
 > - The 2D overlays and actors that are still 2D use the same lattice through `GroundGrid.map_to_local()`; nothing asks a

@@ -1,7 +1,7 @@
 # MOVEMENT-11.6-7 — The bowl: the grenade tossed low, that rolls the rest of the way
 
-> Status: BUILT 2026-12-29, waiting for the Director's eye. Both questions were answered that day: he bowls where the lob would meet something overhead and to a very near GU; and past a wall's end too. What was built:
-> `MOVEMENT_MASTER_PLAN` §11.6 step 7; record `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`. Below is the plan as it was. Owner plan: `MOVEMENT_MASTER_PLAN` §11.6 step 7 and §11.10 D. Study: `PROMPTS/THROW_STUDY_2026-11-12.md` §4-§6.
+> 🗄️ **ARCHIVED 2026-12-29.** Status: BUILT 2026-12-29 and seen by the Director the same day (*"Tudo certo"*). Both questions were answered that day: he bowls where the lob would meet something overhead and to a very near GU; and past a wall's end too. What was built:
+> `MOVEMENT_MASTER_PLAN` §11.6 step 7; record `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`. Below is the plan as it was. Owner plan: `MOVEMENT_MASTER_PLAN` §11.6 step 7 and §11.10 D. Study: `PROMPTS/DONE/THROW_STUDY_2026-11-12.md` §4-§6.
 
 ## First, a correction
 

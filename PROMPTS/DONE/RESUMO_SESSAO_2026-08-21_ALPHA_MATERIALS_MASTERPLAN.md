@@ -12,7 +12,7 @@ one — all pushed to `main`.
 ## Read this first if you are resuming
 
 **The materials milestone is PLANNED, not built.**
-[`MATERIALS_MASTER_PLAN.md`](../PLANNING/MATERIALS_MASTER_PLAN.md) is the live
+[`MATERIALS_MASTER_PLAN.md`](MATERIALS_MASTER_PLAN.md) is the live
 document; `BURN_THROUGH_MASTER_PLAN` is superseded and kept only for its
 reasoning. M1 is done — the five new materials render, break and are lit — and
 every other part is designed and unbuilt.
@@ -80,7 +80,7 @@ diagnosing.
 ## 2. The art order, and a gate that had to be earned (`a7763792`)
 
 The Director authored five facades. The order that preceded them
-([`ART_ORDER_NEW_MATERIALS.md`](../ART_ORDER_NEW_MATERIALS.md)) was **one file per
+([`ART_ORDER_NEW_MATERIALS.md`](ART_ORDER_NEW_MATERIALS.md)) was **one file per
 material**, and each reduction was measured:
 
 - **No voxel atom** — all 17 shipped atoms are 32×36 with byte-identical alpha
@@ -238,7 +238,7 @@ census, D24's soot-from-absence derivation, and the passage query itself.
 ## Carried forward, unrelated to materials
 
 - **The rifle's and pistol's posed frames** —
-  [`BAKE_ORDER_WEAPON_GRIPS.md`](../BAKE_ORDER_WEAPON_GRIPS.md). Pressing `1`
+  [`BAKE_ORDER_WEAPON_GRIPS.md`](BAKE_ORDER_WEAPON_GRIPS.md). Pressing `1`
   genuinely arms a rifle; the figure still holds a shotgun.
 - **The aim warm is ~500 ms**, still the largest number in a shot.
 - **Two glass calibration bugs**, now recorded in `MATERIALS_MASTER_PLAN` §4.2:

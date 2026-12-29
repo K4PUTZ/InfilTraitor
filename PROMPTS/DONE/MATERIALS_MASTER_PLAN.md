@@ -1,7 +1,9 @@
 # MATERIALS_MASTER_PLAN
 ## The materials milestone — burn, breach, see through, and flow — v1.5
 
-> 📱 **2026-11-09 — the two owed Moto numbers (measurement only; record `PROMPTS/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`).** Oil burning on PIPE_LAB: 19.8 ms idle -> **30.1 ms burning** (GPU 17.9 -> 20.0; 29.2 on 2026-10-19), still the tightest thing measured, about 3 ms under budget. `VoxelFire` on LIQUIDS_LAB's box in the lava (43 voxels over 3 turns: 38 eaten, 5 charred): turn frames 56-58 ms, the same lab's later turns with no fire 27-61 ms, **no spike of its own**. Its 256-voxel cap is not measured; the Galaxy is still owed.
+> 🗄️ **ARCHIVED 2026-12-29 (Director: "dar uma arquivada no que já está consolidado").** M1 to M6 are done and closed by the Director: glass 2026-10-11, soft materials 2026-10-17, liquids 2026-10-19. **Canon that stays binding (cite it from here):** a material says how it burns, breaches, lets light and rounds through in its own row, and a secondary material (`inherits`, §2b) answers every behaviour table as its primary; soft materials are whole or a hole; cloth and cardboard are SHEETS over their voxels; a liquid takes the shape of what holds it and its rules are data (`LiquidRegistry`); fire and corrosion change voxels through one queued write. **Where the open items went:** guards and liquids: `AI_MASTER_PLAN` and `DESIGN` §4.7; pits, poses in a liquid and the Agent on fire: `MOVEMENT_MASTER_PLAN`; the shot's height: `WEAPON_MASTER_PLAN`; burning objects, valves, extinguishers, torches and hooks: the PROPS milestone; the water pistol's loads and the grapple: `ITEMS_MASTER_PLAN` and GAMEPLAY; a liquid body growing past its birth grid, lava's light on the Agent through voxels and the unmeasured voxel-fire cap: `docs/production/technical_debt.md`, "Left open by the plans archived on 2026-12-29".
+
+> 📱 **2026-11-09 — the two owed Moto numbers (measurement only; record `PROMPTS/DONE/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`).** Oil burning on PIPE_LAB: 19.8 ms idle -> **30.1 ms burning** (GPU 17.9 -> 20.0; 29.2 on 2026-10-19), still the tightest thing measured, about 3 ms under budget. `VoxelFire` on LIQUIDS_LAB's box in the lava (43 voxels over 3 turns: 38 eaten, 5 charred): turn frames 56-58 ms, the same lab's later turns with no fire 27-61 ms, **no spike of its own**. Its 256-voxel cap is not measured; the Galaxy is still owed.
 
 > 🧱 **2026-10-19 (later) — THREE M6 TAILS CLOSED (Director: items 1, 2, 4 of the open list).** (1) **Lava sets flammable voxels alight** (`VoxelFire`, a fire on the voxels outside any blast's plan): a voxel touching lava with `flammability` > 0 catches, burns 2 liquid turns, passes the fire to flammable neighbours (`flammability` >= 0.8, hash roll 0.6, cap 256), then is EATEN (`burn_consumption` >= 0.5: cardboard, cloth, carpet) or CHARRED (wood, plywood) through `Room.char_after_fire`; embers on the top face; run on `LIQUIDS_LAB` (a cardboard box now stands in the lava pit): 28 voxels touched, 43 burned, 38 eaten, 5 charred. (2) **Corrosion WEAKENS** (`VoxelWeakness`, a sparse set keyed like `_base_damage`, saved in the checkpoint as `weakened`): a voxel the acid / toxic marks takes a round `punch_gain` (2.0) times harder (`plan_point_impact`, so pellets too) and a blast ring with destroy weight takes it whole (`simulate_container_damage`); the mark stays its CRACKED decal. (3) **A crust's late cells** needed no code: every interior plane cell is born an intact plate, so a cell a breach joins later already is one (pinned by `liquid_status_selftest`). Still open: the body growing past its birth grid; lava does not yet light the AGENT through voxels; the Galaxy A16 unmeasured; the Moto cost of the voxel fire NOT measured. Selftests: `voxel_fire_selftest`, `liquid_status_selftest` (3b + 6b); `verify.py` smoke green. **Hardening pass (same day, Director: "ameaças e tratamento de erros"):** corrosion and fire go out through ONE queued write (`_apply_corrosion` queues while a write awaits its dirty passes; `reset()` drops the queue); `VoxelWeakness.MAX_CELLS` and `SaveState.validate` refuse a malformed or oversized `weakened` list before anything is restored (`from_save` skips a bad row, never fatal); `VoxelFire.advance` refuses invalid lookups loudly, `burn_turns` is clamped to 1, `max_burning` 256, embers capped at 24 a turn; the blast ring's weakened-voxel pass is a lookup, not a nested `has()`. Burning objects are tested in the PROPS milestone (Director).
 
@@ -60,7 +62,7 @@ perforation was built and ABANDONED (Director ruling); G-D25's big shards are
 SUPERSEDED by G-D44. **Left in M4:** `plastic` (screen backing) and S-4's
 four-class fracture art (order written, art deliberately not made); skylights
 (G-D16c/d) have `lift` authored but no geometry to run on. (2026-10-11: skylights and every destroyed roof are
-[`ROOF_MASTER_PLAN`](ROOF_MASTER_PLAN.md), roadmap A1d.)
+[`ROOF_MASTER_PLAN`](../PLANNING/ROOF_MASTER_PLAN.md), roadmap A1d.)
 
 Earlier, v1.5 — **2026-08-30: THE SEQUENCING BLOCK IS GONE.** M3-6 was
 sequenced behind `PERFORMANCE_MASTER_PLAN` P7; **P7b and P7c shipped 2026-08-26**
@@ -96,8 +98,8 @@ verbatim in substance.
 **Companions:** `DESTRUCTION_MASTER_PLAN` (owns how anything becomes broken
 voxels), `VOXEL_LIGHT_MASTER_PLAN` (the ember, the light field),
 `docs/systems/LIGHT_MASTER_PLAN.md`, `ASSETS/ART_SPECIFICATIONS.md` (§7 decals),
-`PROMPTS/ART_ORDER_NEW_MATERIALS.md` (the five facades, delivered 2026-08-21),
-`PROMPTS/ART_ORDER_BRICK_DECALS.md` (the nine brick decals, open).
+`PROMPTS/DONE/ART_ORDER_NEW_MATERIALS.md` (the five facades, delivered 2026-08-21),
+`PROMPTS/DONE/ART_ORDER_BRICK_DECALS.md` (the nine brick decals, open).
 
 ---
 
@@ -178,7 +180,7 @@ is why `BASE_MATERIALS` registration matters. So M2 is quality, never a blocker.
 | `dent` | brick | 3 | Same |
 | `crack` | brick | 3 | D32.6 — only rigid mineral materials fracture, and brick is one |
 
-Order: [`ART_ORDER_BRICK_DECALS.md`](../ART_ORDER_BRICK_DECALS.md).
+Order: [`ART_ORDER_BRICK_DECALS.md`](ART_ORDER_BRICK_DECALS.md).
 
 **fabric, cardboard and plywood get nothing, structurally** — MAT-SOFT-01,
 landed the same day. The ruling reads as an art decision and is not one: the

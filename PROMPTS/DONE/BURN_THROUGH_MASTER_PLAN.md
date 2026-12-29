@@ -19,7 +19,7 @@ mechanism is still unbuilt and now lives in MATERIALS_MASTER_PLAN §3.
 **Reopens:** `DESTRUCTION_MASTER_PLAN`'s 2026-08-16 materials wave, question 3.
 **Companions:** `DESTRUCTION_MASTER_PLAN` (owns how anything becomes broken
 voxels), `VOXEL_LIGHT_MASTER_PLAN` (owns the ember and the light field),
-`docs/systems/LIGHT_MASTER_PLAN.md`, `PROMPTS/ART_ORDER_NEW_MATERIALS.md`
+`docs/systems/LIGHT_MASTER_PLAN.md`, `PROMPTS/DONE/ART_ORDER_NEW_MATERIALS.md`
 (the five facades this waits on).
 
 ---

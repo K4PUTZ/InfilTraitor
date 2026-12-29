@@ -1,7 +1,7 @@
 # Session summary 2026-11-24/25 — the long guns kept out of the body, the snipers' scene, the documentation and a health review
 
 Language: the conversation was in Portuguese; this record is in English (CLAUDE.md). The MV-6 work of this session is told in full in
-`PROMPTS/RESUMO_SESSAO_2026-11-22_SHOTGUN_DRAW_IN_GAME.md` (its sections "night" to "2026-11-25 (later)"); this file closes the session.
+`PROMPTS/DONE/RESUMO_SESSAO_2026-11-22_SHOTGUN_DRAW_IN_GAME.md` (its sections "night" to "2026-11-25 (later)"); this file closes the session.
 
 ## 1. The long guns (MV-6), in short
 

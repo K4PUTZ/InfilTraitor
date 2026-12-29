@@ -164,6 +164,6 @@ glass, `_pellet_terminal`, `resolve_pellet_voxel` single-slice fallback,
 `godot/scripts/world/room.gd` (`INFILTRAITOR_MAP`) ·
 `godot/scripts/tools/glass_transparency_selftest.gd` +
 `blast_calculator_selftest.gd` (new tests) ·
-`PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` (v1.1 → v1.7) ·
-`PROMPTS/PLANNING/MATERIALS_MASTER_PLAN.md` (new material list) ·
+`PROMPTS/DONE/GLASS_MASTER_PLAN.md` (v1.1 → v1.7) ·
+`PROMPTS/DONE/MATERIALS_MASTER_PLAN.md` (new material list) ·
 `docs/production/current_state.md` · `docs/README.md` · `tools/persistent/CODEMAP.md`.

@@ -5,7 +5,7 @@
 > source. Regenerate with `python3 tools/persistent/gen_codemap.py`.
 > A pre-commit hook blocks commits when this file is stale.
 >
-> Design rationale and the inviolable rules live in `CLAUDE.md`
+> The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
 **400 scripts · 119557 lines total** (under `godot/scripts/`)
@@ -6361,7 +6361,7 @@ extends `Node` · 298 lines
 
 `godot/scripts/systems/texture_resolver.gd`
 
-> Texture Resolver — Fallback chain for baked facade sources Part of BAKING_MASTER_PLAN: §4.2 TextureResolver See TEXTURE_CATALOG.md for the full texture contract
+> Texture Resolver — Fallback chain for baked facade sources Part of BAKING_MASTER_PLAN: §4.2 TextureResolver The texture contract: ASSETS/ART_SPECIFICATIONS.md (the baking era's: docs/history/TEXTURE_CATALOG.md)
 
 **Constants / tuning**
 - `MAX_FILE_SIZE_BYTES` = `10 * 1024 * 1024`

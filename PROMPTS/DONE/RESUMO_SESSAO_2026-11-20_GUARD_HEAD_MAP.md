@@ -61,5 +61,5 @@ the board. Plan: `PROMPTS/PLANNING/ENEMIES_MASTER_PLAN.md` §12.11-§12.14 (the 
 1. The head's projection: ask the Director what he sees, then fix it (the candidates above).
 2. Then: the guard measured on the Moto, the female guard, the other factions' guards, the officers' own bodies, the accessories
    through Tripo (December).
-3. Still paused: the shotgun draw (H3, `PROMPTS/RESUMO_SESSAO_2026-11-18_LONG_GUN_DRAW.md`).
+3. Still paused: the shotgun draw (H3, `PROMPTS/DONE/RESUMO_SESSAO_2026-11-18_LONG_GUN_DRAW.md`).
 4. Left: the stray `Icosphere` in the light GLB (42 vertices, no parent).

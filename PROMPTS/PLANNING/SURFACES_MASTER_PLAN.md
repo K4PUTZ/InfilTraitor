@@ -12,7 +12,7 @@ mipmaps), SM-6/6b REAL floor openings and the steam vent (cost cut by the disc s
 
 This plan owns **everything that makes a floor look like a place**: the base materials (facade or photographic), the borders between them,
 the marks on top (stains, leaves, paint, tracks), the colour system and the rooms where the art is judged. It continues
-**R3D-SURFACES** of [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) (S1-S5, 2026-09-26 to 2026-10-02), which stays the record of the
+**R3D-SURFACES** of [`RENDER3D_MASTER_PLAN`](../DONE/RENDER3D_MASTER_PLAN.md) (S1-S5, 2026-09-26 to 2026-10-02), which stays the record of the
 mechanism; the content inventory is [`docs/systems/SURFACES_CATALOG.md`](../../docs/systems/SURFACES_CATALOG.md). Map format:
 [`MAPFILE_REFERENCE`](../../docs/technical/MAPFILE_REFERENCE.md) (`ground_decals`, `material_tints`).
 

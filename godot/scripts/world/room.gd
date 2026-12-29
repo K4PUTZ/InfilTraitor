@@ -129,7 +129,7 @@ const VISUAL_GRID_OFFSET := Vector2(0.0, 512.0)
 ##
 ## The old sprite path (StructureWallLayer + runtime _wall_upper_layers) was deleted on
 ## 2026-07-12: the layers were created, cleared and then hidden on every build, and nothing
-## was ever placed into them. Do not recreate them — see docs/technical/ASSET_MAP.md.
+## was ever placed into them. Do not recreate them — see docs/history/ASSET_MAP.md.
 const WALL_BASE_Z_INDEX := 10
 ## One storey in 2D pixels: `GeometryCoords.VOXEL_STOREY_HEIGHT_PX`, the camera's (HERITAGE T4; it was 158, measured off the
 ## retired 2D block art).

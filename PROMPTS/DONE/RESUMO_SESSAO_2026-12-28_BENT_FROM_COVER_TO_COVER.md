@@ -15,6 +15,6 @@ Smoke tier passed. Filmed on `COVER_LAB`: `cover_walk`, `cover_walk_pistol`, bot
 
 **Trap** (corrected the next round, read off the running game). A scenario's `guard_state 0 chase` holds through the whole of the Agent's walk and drops in the ENEMY PHASE that follows it, when that guard sees nobody. It is set again
 before each walk, or the uniform walks upright. In these films he therefore starts to take the cover and rises off it again: the Director saw it, and since then the cover he took is his
-(`PROMPTS/RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md`).
+(`PROMPTS/DONE/RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md`).
 
 **Not done.** No cost measured (a gait that is there already). The light gate not run.

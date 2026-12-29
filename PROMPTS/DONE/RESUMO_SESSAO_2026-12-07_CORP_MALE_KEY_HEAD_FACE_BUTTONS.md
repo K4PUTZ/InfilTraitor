@@ -2,8 +2,8 @@
 
 Picks up `RESUMO_SESSAO_2026-12-05_THUGS_SEGMENT_PAINT.md` §Next ("the Director paints the slots on the model's surface in
 Blender"). The full record is `ENEMIES_MASTER_PLAN` §12.16. **The recipe for the next thugs is
-[`docs/pipelines/enemy_thug_pipeline.md`](../docs/pipelines/enemy_thug_pipeline.md)**; the face's own steps are
-[`docs/pipelines/enemy_face_workflow.md`](../docs/pipelines/enemy_face_workflow.md).
+[`docs/pipelines/enemy_thug_pipeline.md`](../../docs/pipelines/enemy_thug_pipeline.md)**; the face's own steps are
+[`docs/pipelines/enemy_face_workflow.md`](../../docs/pipelines/enemy_face_workflow.md).
 
 ## What was done (commits on `main`)
 

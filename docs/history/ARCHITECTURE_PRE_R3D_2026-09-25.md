@@ -42,7 +42,7 @@ Legacy design docs under `docs/systems/` and `docs/pipelines/` use a phase vocab
 
 ## Voxel Render Plane
 
-**Status: The only wall/structure renderer.** · Spec: `docs/technical/BAKE_SYSTEM_REFERENCE.md`  
+**Status: The only wall/structure renderer.** · Spec: `docs/history/BAKE_SYSTEM_REFERENCE.md`  
 **Last updated:** 2026-07-12
 
 > **The Subcube/WallContainer approach is gone, not "being replaced".** The

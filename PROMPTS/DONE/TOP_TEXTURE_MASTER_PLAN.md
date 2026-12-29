@@ -7,7 +7,7 @@
 > 🧭 **2026-09-27 — reorganization pointer.** Parts 1-2 closed. Part 3 (textured interiors) is unblocked but unscheduled, and is now conceptually absorbed by `RENDER3D_MASTER_PLAN`'s R3D-6 (interior = UV-sampled facade face) — read there for current status.
 
 ⏭️ **2026-09-15:** Part 3 (textured interiors) is absorbed by
-[`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md) R3D-6.
+[`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) R3D-6.
 - **Why:** in the 3D board an interior is a face that samples its facade through UVs.
   Building Part 3 on the 2D atlas now would mean building it twice.
 - **What stays authoritative:** Parts 1–2's as-built bake canon, for as long as the 2D
@@ -23,7 +23,7 @@ longer exists.** The destruction system was planned, built and closed
 2026-08-13; the presentation layer closed 2026-08-29), and a blast now exposes
 interiors on every detonation. Part 3 is **unscheduled, not blocked** — this
 master plan stays open at Part 3 only; do not archive it. As-built bake canon:
-`docs/technical/BAKE_SYSTEM_REFERENCE.md` §OVERLORD-FIX-01/02 and
+`docs/history/BAKE_SYSTEM_REFERENCE.md` §OVERLORD-FIX-01/02 and
 §"TOP-JUNCTION-06".
 **Baseline:** tag `verified/v0.5.1` ("Alpha Walls Textured") →
 `verified/v0.6.0` ("Alpha Top Texture").

@@ -293,7 +293,7 @@ the same division of labour `bake_compositor.gd` already has with facades.
 | Color | Full color allowed (these are not facade/pattern sources, so B2 does not bind them) |
 | Families | `bullet` (firearms), `dent` (explosions, on half voxels), `crack` (explosions, on whole voxels) |
 | Variants | **3 per family per material**, fixed. Runtime picks one by hashing the voxel's base coordinates, so the choice survives rotation and repaint |
-| Materials | `concrete`, `metal`, `stone`, `wood`, plus `earth` for `dent` only. **Brick is no longer deferred** — 2026-08-21 it became a real material and is scheduled in `MATERIALS_MASTER_PLAN` M2 (`PROMPTS/ART_ORDER_BRICK_DECALS.md`). **`cardboard`, `fabric` and `plywood` get NONE, ever** — MAT-SOFT-01 (Director, 2026-08-21) gives them exactly two states, INTACT and DESTROYED (`ShotPunchTable.HOLE_ONLY_MATERIALS`), so a decal for them is a file nothing can load. **Glass is NO LONGER "none"** — GLASS_MASTER_PLAN **G-D3 amended D22 on 2026-08-30**: CRACKED returns for glass, DENTED stays impossible (glass fractures, it does not deform). Its families are specified in GLASS_MASTER_PLAN §5.4/§7.3 and G-D19–G-D24, and the art is in the Director's queue as of 2026-09-01 |
+| Materials | `concrete`, `metal`, `stone`, `wood`, plus `earth` for `dent` only. **Brick is no longer deferred** — 2026-08-21 it became a real material and is scheduled in `MATERIALS_MASTER_PLAN` M2 (`PROMPTS/DONE/ART_ORDER_BRICK_DECALS.md`). **`cardboard`, `fabric` and `plywood` get NONE, ever** — MAT-SOFT-01 (Director, 2026-08-21) gives them exactly two states, INTACT and DESTROYED (`ShotPunchTable.HOLE_ONLY_MATERIALS`), so a decal for them is a file nothing can load. **Glass is NO LONGER "none"** — GLASS_MASTER_PLAN **G-D3 amended D22 on 2026-08-30**: CRACKED returns for glass, DENTED stays impossible (glass fractures, it does not deform). Its families are specified in GLASS_MASTER_PLAN §5.4/§7.3 and G-D19–G-D24, and the art is in the Director's queue as of 2026-09-01 |
 
 **Which material needs which family — 45 files, all delivered:**
 
@@ -311,7 +311,7 @@ none, ever (MAT-SOFT-01).
 ⚠️ **The line that used to sit here — "glass gets none by D22 and is not waiting
 on art" — was stale and is corrected (2026-09-01).** `G-D3` amended D22 on
 2026-08-30 and glass cracks. **The order is now written:
-`PROMPTS/ART_ORDER_GLASS.md` (G-ART, 2026-09-01)**, and it asks for five files in
+`PROMPTS/DONE/ART_ORDER_GLASS.md` (G-ART, 2026-09-01)**, and it asks for five files in
 two classes:
 
 | Class | Files | Shape |
@@ -356,7 +356,7 @@ names the two sheets, which is what the gate now reads to check their wiring.
 **The art is delivered too** — `tools/persistent/gen_fracture_sheet.py`, seed 1,
 procedural rather than hand-painted or generated, because the centred origin and
 the edge-to-edge reach are a parameter and a measurement here and a lottery
-anywhere else (`PROMPTS/ART_ORDER_GLASS.md` §6). ⚠️ **Wired is not used:** G-D21's
+anywhere else (`PROMPTS/DONE/ART_ORDER_GLASS.md` §6). ⚠️ **Wired is not used:** G-D21's
 re-anchoring is unbuilt, so nothing requests a sheet yet and the gate says so on
 its own line rather than letting two green wiring lines imply a working feature.
 
@@ -496,7 +496,7 @@ instead, that is a new design conversation, not a file drop.
 
 ## 8. Invariants That Bind All Art
 
-Full detail: `docs/technical/BAKE_SYSTEM_REFERENCE.md`.
+Full detail: `docs/history/BAKE_SYSTEM_REFERENCE.md`.
 
 - **B2 — Grayscale:** all `facade_*` and pattern sources are grayscale
   (R==G==B). Color is a runtime material property.

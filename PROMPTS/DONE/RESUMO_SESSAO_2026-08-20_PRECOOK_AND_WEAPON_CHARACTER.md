@@ -32,7 +32,7 @@ Two rules join it, both forced by measurement rather than chosen:
 art, not code: pressing `1` genuinely arms a rifle — different ladder, different
 penetration, different pre-cook — and the figure still holds a shotgun, because
 no posed GLB exists for any other weapon. The runnable order is
-[`BAKE_ORDER_WEAPON_GRIPS.md`](../BAKE_ORDER_WEAPON_GRIPS.md).
+[`BAKE_ORDER_WEAPON_GRIPS.md`](BAKE_ORDER_WEAPON_GRIPS.md).
 
 ---
 
@@ -173,7 +173,7 @@ once per weapon and keeps the shotgun pose.
 
 ## Open, in priority order
 
-1. **The rifle's and pistol's posed frames** — [`BAKE_ORDER_WEAPON_GRIPS.md`](../BAKE_ORDER_WEAPON_GRIPS.md).
+1. **The rifle's and pistol's posed frames** — [`BAKE_ORDER_WEAPON_GRIPS.md`](BAKE_ORDER_WEAPON_GRIPS.md).
    The pistol is a run; the rifle needs a grip solve first.
 2. **The aim warm is ~500 ms**, the largest number left in a shot. It is lag
    during aiming rather than during action, so it is inside the Director's rules,

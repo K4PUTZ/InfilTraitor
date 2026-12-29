@@ -172,7 +172,7 @@ No deadline; code quality and clean architecture outrank speed.
   (BAKE-FIX-14, 0/41472 alpha mismatches); enabling bake in shipped builds
   is now a Director config decision (`user://bake_config.cfg`), not a code
   change. Full closure record:
-  `docs/technical/BAKE_SYSTEM_REFERENCE.md`.
+  `docs/history/BAKE_SYSTEM_REFERENCE.md`.
 - **First live (non-synthetic) verification of the bake system happened
   2026-07-08/09** (BAKE-LIVE-VERIFY-01 through 02) — every prior closure,
   including B3, was headless-synthetic-test-only. It found and fixed 4 real
@@ -187,7 +187,7 @@ No deadline; code quality and clean architecture outrank speed.
   2026-07-10** (OVERLORD-FIX-01, Overlord direct implementation, Director
   visual ratification): the continuous-plane per-direction model renders
   recognizable, seam-continuous facade texture on both wall directions —
-  canon in `docs/technical/BAKE_SYSTEM_REFERENCE.md` §"OVERLORD-FIX-01".
+  canon in `docs/history/BAKE_SYSTEM_REFERENCE.md` §"OVERLORD-FIX-01".
   Dev boot defaults ratified: `BakeConfig.enabled = true`,
   `blend_mode = TEXTURE_ONLY` (shipped-default canon unchanged: flip
   `enabled` back to false before release). `debug_bake_set_dump=true`
@@ -391,7 +391,7 @@ Overlord's watch-list when reviewing any prompt or diff:
 - Inviolable architecture rules 1–8 (single-writer state, edge identity,
   voxel placement API, guard FSM transitions, coordinate buffers).
 - B1–B6 bake invariants (compact list below; full detail and closure
-  evidence in `docs/technical/BAKE_SYSTEM_REFERENCE.md`); pinned
+  evidence in `docs/history/BAKE_SYSTEM_REFERENCE.md`); pinned
   determinism values. B3 closed 2026-07-08 (BAKE-FIX-14).
 - D-register of the active master plan. **Which plan is active is session
   state** — named by the latest `RESUMO_SESSAO_*.md` and injected below,
@@ -425,7 +425,7 @@ matching Operator-side change (Verification Protocol item 5 flipped + the new
 "Git & Push Protocol" section) ships in the same commit as this file.*
 
 *Revised 2026-07-08 (v0.5.0): B3 closure recorded; bake detail extracted to
-`docs/technical/BAKE_SYSTEM_REFERENCE.md`; session-injection contract added
+`docs/history/BAKE_SYSTEM_REFERENCE.md`; session-injection contract added
 below, mirrored by `[TASK_INJECTION_POINT]` in `OPERATOR_CONTEXT.md`.*
 
 ---

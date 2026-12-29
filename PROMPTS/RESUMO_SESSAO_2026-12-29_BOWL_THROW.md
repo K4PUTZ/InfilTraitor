@@ -1,7 +1,7 @@
 # 2026-12-29 — The grenade bowled low
 
 **Asked (Director).** The low throw, straight in the open and past corners: for a grenade the ceiling or something high would stop, and for GUs so near that a high arc makes no sense. With bounces on the way that change it a little,
-*"como um 'morrinho artilheiro' do futebol, que pode afastar, repelir, ou mesmo aproximar mais a granada do alvo, com intensidades variantes"*. That answers the two questions of `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`.
+*"como um 'morrinho artilheiro' do futebol, que pode afastar, repelir, ou mesmo aproximar mais a granada do alvo, com intensidades variantes"*. That answers the two questions of `PROMPTS/DONE/MOVEMENT-11.6-7_BOWL_THROW.md`.
 
 **Built.** `MOVEMENT` §11.6, step 7, has it. `BowlThrow` (his body, both figures, in the coat and in black, a pistol or a shotgun kept in his other hand), `GrenadeRoll` (the way, pure and seeded), `GrenadeController._throw_for()` (lob or
 bowl, and where it lands: one answer for the aim, the body and the flight).

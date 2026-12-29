@@ -3,8 +3,8 @@
 **Asked by the Director:** a complete analysis of the code and of the project's evolution (loose pieces, bare wires, pending items, what the 2D-to-3D transition left, engineering practice), then: save it, draft a project to attack the pending items, and an opinion on whether the 2D mechanism costs performance. Read-only session: no code changed, nothing booted, no gate beyond `verify.py docs`.
 
 ## What was produced
-- **The audit:** [`PROMPTS/AUDITS/CODE_AND_HERITAGE_2026-11-10.md`](AUDITS/CODE_AND_HERITAGE_2026-11-10.md) (commit audited `2162a561`). It holds every number and its source.
-- **The draft plan, v0.1, nothing ratified:** [`PROMPTS/PLANNING/HERITAGE_AND_LOOSE_ENDS_PLAN.md`](PLANNING/HERITAGE_AND_LOOSE_ENDS_PLAN.md): six tracks (T1 safe cleanup, T2 the weapon as one object, T3 one path for captures and flags, T4 world coordinates in stages, T5 at the door of A2, T6 documents / version / release identity).
+- **The audit:** [`PROMPTS/AUDITS/CODE_AND_HERITAGE_2026-11-10.md`](../AUDITS/CODE_AND_HERITAGE_2026-11-10.md) (commit audited `2162a561`). It holds every number and its source.
+- **The draft plan, v0.1, nothing ratified:** [`PROMPTS/PLANNING/HERITAGE_AND_LOOSE_ENDS_PLAN.md`](../PLANNING/HERITAGE_AND_LOOSE_ENDS_PLAN.md): six tracks (T1 safe cleanup, T2 the weapon as one object, T3 one path for captures and flags, T4 world coordinates in stages, T5 at the door of A2, T6 documents / version / release identity).
 - Landed on `main` as `63bd810c`.
 
 ## The findings in short

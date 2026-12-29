@@ -389,7 +389,7 @@ Shadows are pre-calculated per room and stored on dedicated TileMapLayers.
 ## References
 
 - **Perception System:** `docs/systems/perception.md` — How guards use visibility
-- **Rendering System:** `docs/systems/rendering.md` — Shadow and overlay rendering
+- **Rendering System:** `docs/history/rendering.md` — Shadow and overlay rendering
 - **Tactical Semantics:** `docs/systems/ai.md` — Guard AI uses visibility classes
 - **Code:** `godot/scripts/systems/lighting_system.gd` (planned M2-13)
 

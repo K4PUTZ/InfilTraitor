@@ -666,7 +666,7 @@ def sequence_new(pose_blend, idle_json, draw_json, aim_json, out_blend, mid_at):
     print(f"[tripo_pose_lab] wrote {out_blend}: the {arm['lab_figure']} draw on one timeline (frames 1-23, in-between {mid_at} of the way)")
 
 
-# ---- THE THROW (MOVEMENT, 2026-11-12; PROMPTS/THROW_STUDY_2026-11-12.md) ------------------------------------------------------------------------------------------------
+# ---- THE THROW (MOVEMENT, 2026-11-12; PROMPTS/DONE/THROW_STUDY_2026-11-12.md) ------------------------------------------------------------------------------------------------
 # The starting timeline of the standing OVERHAND throw, cut from the bank's `pitch_baseball` (the only throwing arm we hold) and remade where the study says: no knee lift,
 # no held lunge, a short lead step, a shallow dip. The arms, spine and head are the clip's (turned so the release goes along the figure's forward); the LEGS are solved
 # (two-bone IK) to feet that step a fraction of the pitcher's stride; the fingers keep the idle's curl (never keyed: the Director, 2026-11-12). The Director refines it by hand.

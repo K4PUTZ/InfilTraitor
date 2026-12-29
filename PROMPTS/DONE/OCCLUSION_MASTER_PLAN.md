@@ -32,7 +32,7 @@
 
 ⏭️ **2026-09-15 — "renderer v2" now exists as a plan.** The resume trigger below waits on
 `MATERIALS` M5, which is "blocked on renderer v2". That renderer is
-[`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md), and its R3D-7:
+[`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md), and its R3D-7:
 - replaces OCC-21's cell erase and OCC-27's wireframe, both 2D-board mechanisms, with a 3D
   cutaway;
 - resumes Part 4 on the 3D board;
@@ -79,7 +79,7 @@ fine-grained blow-by-blow (see the bridging note after O19) and is the
 yet — `main` is ahead with Waves 1 through the 2026-07-21 occlusion-wireframe
 redesign (ALPHA OCCLUSION REDUX). Director's call on when to tag.
 **Companions:** `DESTRUCTION_MASTER_PLAN.md` (which owns `Voxel.visible` — see §2),
-`docs/technical/BAKE_SYSTEM_REFERENCE.md`.
+`docs/history/BAKE_SYSTEM_REFERENCE.md`.
 **Authored by:** the Overlord, from the Director brainstorm of 2026-07-11/12.
 Waves 2.5 onward built by the Overlord directly, live in session with the
 Director against real screenshots — see §6 for the full build log.

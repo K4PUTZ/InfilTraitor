@@ -2,7 +2,7 @@
 
 **Resume point:** R3D-END is closed and cleaned. **The Director closes R3D at R3D-LIGHT** ("Menos iniciativa e mais acabativa"); every other stage
 (ACTORS, PROPS, WORLD, ROT, LOOK, SURFACES, CLAIMS, BUFFER) is a follow-on track, not R3D debt. **Next session: R3D-LIGHT step 1, incremental
-occupancy** (read the v1.29 block at the top of `PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md` first). Nothing is edited; the tree is clean.
+occupancy** (read the v1.29 block at the top of `PROMPTS/DONE/RENDER3D_MASTER_PLAN.md` first). Nothing is edited; the tree is clean.
 Verify with `python3 tools/persistent/verify.py` (smoke). Do NOT run `verify.py full` unless the Director asks.
 
 ## What the Director asked, in order

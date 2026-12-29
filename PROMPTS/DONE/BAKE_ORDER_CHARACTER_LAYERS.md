@@ -1,10 +1,12 @@
 # BAKE ORDER — character layers (head turn, hat swap)
 
+> 🗄️ **ARCHIVED 2026-12-29. NOTHING LEFT TO BAKE:** the characters are live skinned meshes since 2026-10-01 (`ACTOR` D64) and come from Tripo since 2026-10-26 (D85); the frames and the first rig are gone.
+
 **Raised 2026-08-17. Rewritten 2026-08-18**, after the runtime layer system was
 built and the first two families were baked and verified. This file is the
 executable request: it can be run on another machine with no other context.
 
-**Read [`docs/pipelines/character_bake_pipeline.md`](../docs/pipelines/character_bake_pipeline.md)
+**Read [`docs/history/character_bake_pipeline.md`](../../docs/history/character_bake_pipeline.md)
 first** for the stage-by-stage mechanism, every env var, and the traps common to
 all character bakes. This file adds the layer-specific ones.
 

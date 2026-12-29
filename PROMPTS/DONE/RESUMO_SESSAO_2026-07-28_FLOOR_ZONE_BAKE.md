@@ -3,7 +3,7 @@
 **Active master plan:** none formally reopened; closes one open item from
 `PROMPTS/DONE/DESTRUCTION_MASTER_PLAN.md` Part 4 ("legacy floor assets
 retired") and delivers a new mechanism (`FLOOR-ZONE-BAKE`, documented in
-`docs/technical/BAKE_SYSTEM_REFERENCE.md`) not previously planned in any
+`docs/history/BAKE_SYSTEM_REFERENCE.md`) not previously planned in any
 master plan — a same-session Director request, not a resumed wave.
 **VERSION at session start:** 0.9.81
 **VERSION at session end:** 0.9.82

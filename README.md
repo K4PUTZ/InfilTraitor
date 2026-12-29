@@ -57,7 +57,7 @@ Run smoke test (CLAUDE.md § Verification Protocol)
 | **Lighting & Visibility** | [docs/systems/LIGHT_MASTER_PLAN.md](docs/systems/LIGHT_MASTER_PLAN.md) | Visibility taxonomy, light sources, shadows, multipliers |
 | **Map System** | [docs/systems/MAP_MASTER_PLAN.md](docs/systems/MAP_MASTER_PLAN.md) | MapSpec, layout, wall storeys (rotation is the camera's yaw since R3D-ROT) |
 | **Voxel Geometry** | [docs/technical/VOXEL_MASTER_PLAN/VOXEL_MASTER_PLAN.md](docs/technical/VOXEL_MASTER_PLAN/VOXEL_MASTER_PLAN.md) | Voxel geometry (slices, slabs, junction columns), dirty flag |
-| **The 3D board and the engine** | [PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md](PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) | The migration, every stage built (LIGHT, PROPS, ACTORS, WORLD, ROT), the open threads and the gates |
+| **The 3D board and the engine** | [PROMPTS/DONE/RENDER3D_MASTER_PLAN.md](PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) | Closed and archived: the migration, every stage built (LIGHT, PROPS, ACTORS, WORLD, ROT) and the gates |
 | **Actors, props, destruction, weapons** | [PROMPTS/PLANNING/](PROMPTS/PLANNING/) | `ACTOR`, `CHARACTER`, `MOVEMENT`, `PROPS_TIER4`, `PROP_PIPELINE`, `DESTRUCTION`, `WEAPON`, `GLASS`: decision registers and plans |
 | **Localization (i18n)** | [docs/technical/LOCALIZATION_REFERENCE.md](docs/technical/LOCALIZATION_REFERENCE.md) | TranslationServer, CSV format, key conventions |
 
@@ -72,7 +72,6 @@ Run smoke test (CLAUDE.md § Verification Protocol)
 | **Visual Perception** | [docs/systems/perception.md](docs/systems/perception.md) | Detection cones, LOS, geometry |
 | **Audio System** | [docs/systems/noise.md](docs/systems/noise.md) | Noise propagation, hearing, audio detection |
 | **Movement** | [docs/systems/movement.md](docs/systems/movement.md) | Grid navigation, A*, AP economy |
-| **Rendering** | [docs/systems/rendering.md](docs/systems/rendering.md) | Overlay layering (pre-R3D text, bannered; the live render is in `docs/ARCHITECTURE.md` §0) |
 
 ### Level 4: Production & Vision (Team Coordination)
 
@@ -93,17 +92,17 @@ Run smoke test (CLAUDE.md § Verification Protocol)
 is the last commit that builds it). Built since: R3D-LIGHT (blast and shot frames inside the 100 ms budget on the target phones),
 R3D-PROPS, R3D-ACTORS, R3D-WORLD and R3D-ROT. Since then the materials closed (liquids, 2026-10-19), cloth and cardboard roofs and walls
 became sheets with structural support, the surfaces grew, and the project moved to Godot 4.7.2 (2026-10-19). **Since 2026-10-27 the work is
-the characters and their motion** (`MOVEMENT_MASTER_PLAN`: the Agent's idle, gaits, crouch, the pistol's cycle, the throw, the long guns' draws),
-then the items and the enemies (ITEMS-01, ENEMIES-01). The checks follow the work left (2026-11-12): `verify.py` picks docs / quick / smoke;
+the characters and their motion** (`MOVEMENT_MASTER_PLAN`: the Agent's moves, weapons, stealth walk, cover and throws),
+with the items and the enemies beside it (ITEMS-01, ENEMIES-01). The checks follow the work left (2026-11-12): `verify.py` picks docs / quick / smoke;
 `full` adds the occlusion, roof-yaw and pick gates and the light gate; the blast, glass and shot gates are parked (`run_selftests.py --all`).
 
 - **Live status, what works and what does not:** [`docs/production/current_state.md`](docs/production/current_state.md)
-- **The engine plan and every open thread:** [`PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md`](PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md)
+- **The engine plan (closed, archived 2026-12-29):** [`PROMPTS/DONE/RENDER3D_MASTER_PLAN.md`](PROMPTS/DONE/RENDER3D_MASTER_PLAN.md)
 - **Debt and known limits:** [`docs/production/technical_debt.md`](docs/production/technical_debt.md)
-- **Session records:** `PROMPTS/RESUMO_SESSAO_*.md` (the newest is where work stopped)
+- **Session records:** `PROMPTS/RESUMO_SESSAO_*.md` (the newest is where work stopped); the older ones are in `PROMPTS/DONE/`
 - **June 2026 status log** (M2 sound, light vision, refactor sprint 04): [`docs/history/README_STATUS_2026-06.md`](docs/history/README_STATUS_2026-06.md)
 
-Not built yet (designed, in `docs/DESIGN_MASTER_PLAN.md`): confrontation and cover, the 3-layer resistance model, the equipment
+Not built yet (designed, in `docs/DESIGN_MASTER_PLAN.md`): confrontation, the 3-layer resistance model, the equipment
 classes, enemy factions and hierarchy (their models are ENEMIES-01's), segment map structure and Freelance escalation, the noise indicator, saves with slots.
 
 ### How to check a change
@@ -123,10 +122,8 @@ The boot gates refuse to start while another Godot is alive (the editor included
 |---|---|
 | [docs/README.md](docs/README.md) | Documentation index — start here |
 | [docs/production/milestones.md](docs/production/milestones.md) | The executable milestone list |
-| [docs/technical/ASSET_MAP.md](docs/technical/ASSET_MAP.md) | Tile catalogue and asset conventions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The layered runtime picture: content, load pipeline, state, simulation, render |
 | [docs/DIRECTION_GLOSSARY.md](docs/DIRECTION_GLOSSARY.md) | Directions, faces and the banned-terms list |
-| [docs/technical/BAKE_SYSTEM_REFERENCE.md](docs/technical/BAKE_SYSTEM_REFERENCE.md) | **Historical:** the atlas bake went at R3D-END; what survives is its logic (grayscale facades, FNV-1a, loud-fail) |
 
 ---
 

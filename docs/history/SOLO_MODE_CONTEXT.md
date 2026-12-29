@@ -335,7 +335,7 @@ Read the relevant doc before modifying that system.
 | Grid, screen coords, voxel constants | [QUICK_REFERENCE.md](../../tools/persistent/QUICK_REFERENCE.md) | `ceiling_lift = WALL_FLOOR_STEP_PX * (max_floors + 0.75)` from `room.gd`; never a per-height lookup table |
 | Directions, faces, banned terms | [DIRECTION_GLOSSARY.md](../../docs/DIRECTION_GLOSSARY.md) | Vertex-aligned compass, N = top diamond vertex; always qualify axes explicitly |
 | Voxel wall system | [VOXEL_MASTER_PLAN.md](../../docs/technical/VOXEL_MASTER_PLAN/VOXEL_MASTER_PLAN.md) | 1 voxel = 1 Godot tile via `set_cell()`; no image compositing |
-| Baking system | [BAKE_SYSTEM_REFERENCE.md](../../docs/technical/BAKE_SYSTEM_REFERENCE.md) | `BakedTileLookup.resolve()` is the only placement seam; B1–B6 govern it |
+| Baking system | [BAKE_SYSTEM_REFERENCE.md](BAKE_SYSTEM_REFERENCE.md) | `BakedTileLookup.resolve()` is the only placement seam; B1–B6 govern it |
 | AI & guard behavior | [AI_MASTER_PLAN.md](../../docs/systems/AI_MASTER_PLAN.md) | FSM via Rule 4; alert meter via Rule 5 |
 | Map system | [MAP_MASTER_PLAN.md](../../docs/systems/MAP_MASTER_PLAN.md) | MapSpec contract; buffer only in `MapCompiler` |
 | MAPFILE persistence | [MAPFILE_REFERENCE.md](../../docs/technical/MAPFILE_REFERENCE.md) | Owner-versioned sections; unknown sections round-trip verbatim |

@@ -238,7 +238,7 @@ def render(infos: list[FileInfo]) -> str:
     a("> source. Regenerate with `python3 tools/persistent/gen_codemap.py`.")
     a("> A pre-commit hook blocks commits when this file is stale.")
     a(">")
-    a("> Design rationale and the inviolable rules live in `CLAUDE.md`")
+    a("> The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`")
     a("> (hand-authored). This file is the mechanical mirror of the code.")
     a("")
 

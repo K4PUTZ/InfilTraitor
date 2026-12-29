@@ -2,7 +2,7 @@
 ## RENDER3D R3D-0: the identity instrument, the `Voxel` cost on the Moto, and the baseline
 
 **Director's request:** *"Vamos seguir com a sessão anterior."* The previous session ended
-with [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md) v1.0 written, and R3D-0 as
+with [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) v1.0 written, and R3D-0 as
 its next step.
 
 **Full records:**

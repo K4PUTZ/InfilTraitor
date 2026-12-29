@@ -53,7 +53,7 @@ one taxonomy, two uses.
 
 > `VIS` (view occlusion / rendering UX) is deliberately separate from `LIGHT`
 > (visibility semantics) and from `docs/systems/occlusion.md` (gameplay LoS/sound
-> blocking). Same word "occlusion", three different things — see `rendering.md`.
+> blocking). Same word "occlusion", three different things.
 
 ---
 
@@ -83,11 +83,10 @@ roadmap.md references it only at the macro/phase level
 | Macro phases & gates | `roadmap.md` | reference only |
 | Milestone detail & lifecycle | `milestones.md` | reference by ID |
 | Status snapshot / domain % | `current_state.md` — **AUTO header, kept honest by the pre-commit hook** | — |
-| Systems implemented/planned | `systems_matrix.md` | — |
 | Code/architecture debt | `technical_debt.md` | — |
 | Conventions (this) | `METHODOLOGY.md` | — |
 | Code map / API / tuning | `tools/persistent/CODEMAP.md` (generated) | never by hand |
-| Inviolable rules + rationale | `CLAUDE.md` (repo root) | — |
+| Inviolable rules | `CLAUDE.md` (repo root); the reasons behind them, `docs/technical/RULES_RECORD.md` | — |
 
 **Rule:** if two docs describe the same concern, one is canonical and the other
 links to it. Never maintain the same fact in two places (that is how `roadmap.md`

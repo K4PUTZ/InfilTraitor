@@ -44,7 +44,7 @@ He chose to improve the art later; the pipeline was the point and it is proven.
 
 ## 2. D33 planned — and the plan found a cost
 
-Writing `PROMPTS/D33_RUNTIME_DECAL_COMPOSITING.md` surfaced what the original
+Writing `PROMPTS/DONE/D33_RUNTIME_DECAL_COMPOSITING.md` surfaced what the original
 D33 answer had missed: **baked sources are rebuilt on every rotation and damage
 persists across rotations.** Measured scale, one real grenade: **197 damaged
 cells** (54 wall dented + 44 wall cracked + 99 floor dented), 886 KB of unique
@@ -144,7 +144,7 @@ threats. These came out of this arc and are inputs to it, not D33 items:
 - `project_lint` PASSED · `run_selftests` 20 clean / 0 failed ·
   `check_invariants` OK · `gen_codemap --check` clean.
 - **D33 status: ✅ viable, Part 1 not started, awaiting the engine review.**
-  `PROMPTS/D33_RUNTIME_DECAL_COMPOSITING.md` §9 is the wrong answer kept
+  `PROMPTS/DONE/D33_RUNTIME_DECAL_COMPOSITING.md` §9 is the wrong answer kept
   verbatim; **§10 supersedes it** and is what to read.
 - 15 decals remain placeholders; 5 authored ones need re-export with alpha.
 

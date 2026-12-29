@@ -11,14 +11,14 @@
 
 - **A read-only audit of the whole code** (`PROMPTS/AUDITS/CODE_AND_HERITAGE_2026-11-10.md`): the drawing is 3D but the coordinate space is still the 2D plane; a weapon has no single identity and the pistol has three sizes; the 2026-11-04 dead-code list is untouched. No code changed.
 - **A draft plan, v0.1** (`PROMPTS/PLANNING/HERITAGE_AND_LOOSE_ENDS_PLAN.md`): six tracks, each waiting on the Director; his open questions are in the session record.
-  Record: `PROMPTS/RESUMO_SESSAO_2026-11-10_CODE_HERITAGE_AUDIT.md`.
+  Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-11-10_CODE_HERITAGE_AUDIT.md`.
 
 ## Where the project stands — 2026-11-09 (the pistol's quarter turn found; the owed Moto round done)
 
 - **The pistol sits in the game as in Blender** (the pose lab ignored the model node's -90 degree rotation), the draw holds it upright, the aim's elbows are closed on both figures. PLAYGROUND lost its two loose glass panes.
 - **Moto g04s, uncapped:** the aim layer costs nothing measurable; burning oil 30.1 ms (the tightest); `VoxelFire` no spike of its own (43 voxels; the 256 cap unmeasured); holes + rubble +0.3 ms after five rounds; STRESS: every hit-stop stage under 200 ms (was up to 803), PSS peak 1 013-1 057 MiB. **New:** the shot menu's opening holds one frame for 72-134 ms (not the aim layer: A/B). **Desktop:** the GLASS smoke boot 16 / 16.
 - **Still owed:** the Galaxy A16 (not connected); PB Q5 is the Director's decision.
-  Record: `PROMPTS/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`.
+  Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`.
 
 ## Where the project stands — 2026-11-08 (later: the Tripo Agent is the agent; the pistol aim made in-house)
 
@@ -152,7 +152,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stands — 2026-10-04 (R3D closed; the engine finish is ordered)
 
-**Version 0.9.107 · R3D-RETIRE-2D BUILT, `verify.py full` PASSED (467-470 s).** Record: `PROMPTS/RESUMO_SESSAO_2026-10-04_R3D_RETIRE_2D.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) (v1.61).
+**Version 0.9.107 · R3D-RETIRE-2D BUILT, `verify.py full` PASSED (467-470 s).** Record: `PROMPTS/RESUMO_SESSAO_2026-10-04_R3D_RETIRE_2D.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) (v1.61).
 - **What is left of the 2D (round 1, audited 2026-10-04):** only what is kept on purpose: the coordinate space, the HUD, the explosion flash and `VfxDrawProbe`. `light_ray_overlay` was already 3D (RETIRE-2D) and `GuardNoiseIndicator` was deleted (RETIRE-3); `canvas_gate.py` PASSED.
 - **Round 2 (R3D-BUFFER, simplified) BUILT 2026-10-04:** every map has a 5 GU ring of the same ground extended (dark, no objects); `verify.py full` PASSED (511 s); every raw coordinate moved +4 per axis and the gates were corrected; Moto with the ring measured: idle unchanged, shot tail +4 ms, **PSS peak +~170 MB** (1.30 GB against 1.13 GB), flash fix confirmed on the Moto; the Galaxy row is owed (empty-border numbers, optimistic).
 - **Round 3 (R3D-CLAIMS) BUILT 2026-10-05 (C1-C4):** `verify.py full` PASSED; on the Moto the PSS peak in the blast scenario fell from 1 169-1 210 to 945-967 MB (about -20 %) and the load peak from 1 143-1 158 to 914-934 MB, with the same frame times; the buffer ring also lost its deep slab (step 2). The Galaxy A16 is still owed for the ring and for CLAIMS.
@@ -161,7 +161,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stands — 2026-10-02 (close; the sections below are kept as history)
 
-**Version 0.9.107 · R3D-ROT is CLOSED: `verify.py full` passes (449 s) on the final code.** Records: `PROMPTS/RESUMO_SESSAO_2026-10-02_R3D_REVIEW_ROUNDTRIP_SOOT.md` (the day, in order) and the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md).
+**Version 0.9.107 · R3D-ROT is CLOSED: `verify.py full` passes (449 s) on the final code.** Records: `PROMPTS/RESUMO_SESSAO_2026-10-02_R3D_REVIEW_ROUNDTRIP_SOOT.md` (the day, in order) and the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md).
 - **Soot has one truth (SOOT-TRUTH):** `Room._soot_map` owns it (SaveState stores it) and the soot plane is its projection. Three writers had broken that: an erase that left the plane's tone, a commit that stamped cells it had just destroyed, and stamped cells no wave painted. The PLAYGROUND round trip reads 0 texels (it was 3-4, red since `6d21893d`); `soot_truth_selftest` pins each rule.
 - **Dev overlays follow the yaw:** ten dev overlays (light, shadow, exposure, tile risk, height, temporal, elite exposure, occlusion, tile labels, voxel ruler) draw through `GroundCanvas3D`; it gained `draw_rect`, `draw_set_transform` and `draw_string` (a billboarded `Label3D`).
 - **New gates in `verify.py full`, each earned by a mutation:** `pick_gate` (touch picking from N/E/S/W, 0 wrong cells on DORM, GLASS, PLAYGROUND), `roof_yaw_gate` (a roof opens and shuts the same from every side), `world_gate` (the air overlays' `lift()` and `screen_axes()` under yaw). New scenario steps: `view_mode`, `pick_check`, `world_check`.
@@ -174,7 +174,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stood — 2026-10-02 (earlier that day; history)
 
-**Version 0.9.107 · R3D-PROPS, R3D-ACTORS, R3D-WORLD, R3D-ROT all BUILT; rotation is camera-only now (Moto turn 210→10 ms).** Records: `PROMPTS/RESUMO_SESSAO_2026-09-30_R3D_PROPS_MODELS_PLANS_DOCS.md`, `PROMPTS/RESUMO_SESSAO_2026-10-01_R3D_ACTORS_WORLD.md`, `PROMPTS/RESUMO_SESSAO_2026-10-01_R3D_ROT_CAMERA_ONLY.md`, `PROMPTS/RESUMO_SESSAO_2026-10-02_R3D_REVIEW_ROUNDTRIP_SOOT.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) (v1.50).
+**Version 0.9.107 · R3D-PROPS, R3D-ACTORS, R3D-WORLD, R3D-ROT all BUILT; rotation is camera-only now (Moto turn 210→10 ms).** Records: `PROMPTS/RESUMO_SESSAO_2026-09-30_R3D_PROPS_MODELS_PLANS_DOCS.md`, `PROMPTS/RESUMO_SESSAO_2026-10-01_R3D_ACTORS_WORLD.md`, `PROMPTS/RESUMO_SESSAO_2026-10-01_R3D_ROT_CAMERA_ONLY.md`, `PROMPTS/RESUMO_SESSAO_2026-10-02_R3D_REVIEW_ROUNDTRIP_SOOT.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) (v1.50).
 - **Built today (`7cfc18dd..`):** a crate stops blocking its GU at >= 80% destroyed (wood needs two grenades, plywood one: 85%, `destroy_factor` 0.95); firearm rounds strike prop voxels; `board_probe` dumps props; `wood_table` and `pistol_prop` draw real CC0 models (Poly Haven, Quaternius; `props/MODEL_SOURCES.md`); the APK with the PROPS map ran on the Moto.
 - **Ratified by the Director (`ACTOR` D66-D69):** materials and colour come from OUR registry (families, flat `textured: false`, fallback own -> family generic -> `generic`, 8 materials to add); one `BoardLook.grade()` in the shaders, no full-screen LUT; Tier 4 props are replaced by 1/8 GU voxel fragments on a blast (~0.5 s) and leave a persistent, cosmetic, charred pile; wider charred tones; contact shadows AFTER the destruction; **models fill SLOTS** (gameplay from the slot), several models of one slot at once, local and cosmetic, an incompatible one falls to the generic, `.vox` models are free destructible containers, target scale the game's own. **First content: a dormitory scene** (`maps/DORM.map.json`), also the calibration room.
 - **Plans, built so far:** [`PROPS_TIER4_PLAN`](../../PROMPTS/PLANNING/PROPS_TIER4_PLAN.md) v0.4: P1-P7 built (voxelizer + replacement, the persistent pile, charred variety, material zones, contact shadows, the calibration round with the scale canon 1 GU = 1.60 m and an identity `BoardLook.grade()`); [`PROP_PIPELINE_PLAN`](../../PROMPTS/PLANNING/PROP_PIPELINE_PLAN.md) v0.4: PP1 (slots, validator, fallback chain) and PP4 (`.vox` destructible props) built, the dormitory scene built; PP2 (`.iprop`), PP3 (user tier), PP5-PP7 still planned.
@@ -184,7 +184,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stood — 2026-09-26 (history; the 2026-09-25, 2026-09-24, 2026-09-21 and 2026-08-30 sections below are kept as history)
 
-**Version 0.9.107 · R3D-END is closed, the post-close cleanup is done, and the Director closes R3D at R3D-LIGHT (planned for the next session).** Record: the v1.29 block at the top of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) and `PROMPTS/RESUMO_SESSAO_2026-09-26_CLEANUP_E_R3D_LIGHT_PLAN.md`.
+**Version 0.9.107 · R3D-END is closed, the post-close cleanup is done, and the Director closes R3D at R3D-LIGHT (planned for the next session).** Record: the v1.29 block at the top of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) and `PROMPTS/RESUMO_SESSAO_2026-09-26_CLEANUP_E_R3D_LIGHT_PLAN.md`.
 - **The cleanup (9 commits, `2bb5cbb1`..`200986da`, about 1 550 net lines):** the dead code the END left on purpose, 26 unused preload constants, 55 declared-but-never-referenced symbols (34 more kept after inspection: design stubs and documentation of live flags), 48 comments that named something deleted, and the 2D voxel-atom cluster (`BakePolicy`, `HighWallGroup`, `tile_anatomy_audit`, the atoms and `halves/` moved to `ARCHIVE/voxel_atoms_2d/`, two selftests lost the assertions whose subject went: 12 -> 8 and 6 -> 5). Every commit passed `verify.py` smoke (51 selftests, PLAYGROUND and GLASS boot and rotation).
 - **Decided (Director):** R3D closes when R3D-LIGHT meets its budget; every other stage is a follow-on track. The weapon bench stays untouched until new weapons exist. `occlusion_overlay.gd` stays (LIGHT_VISION suite). FLOOR-DEPTH-01 is resolved. **R3D-SURFACES is planned, not started:** a large world-space photographic plane per horizontal surface (1024^2 = 8 x 8 GU, repeat not mirror) + a macro modulation map + patches (mud, foliage) as decals; the wall stays a facade; hard edges between surfaces at first.
 - **What is next:** R3D-LIGHT step 1, incremental occupancy (the store journals the cells whose visibility changed; the light field stops walking ~216 000 claims per repaint). Baseline measured on the desktop: the shot's tail 112.6 ms, of which 66.0 is that walk. The closing number is a Moto measurement and needs the phone connected.
@@ -192,7 +192,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stood — 2026-09-29
 
-**Version 0.9.107 · R3D-PROPS is under way.** Record: `PROMPTS/RESUMO_SESSAO_2026-09-29_R3D_PROPS_DEBRIS_CHAR_THROW.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) (v1.48).
+**Version 0.9.107 · R3D-PROPS is under way.** Record: `PROMPTS/RESUMO_SESSAO_2026-09-29_R3D_PROPS_DEBRIS_CHAR_THROW.md`; the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) (v1.48).
 - **Working:** crates are hollow `VoxelStore` voxels that a blast destroys in proportion to its rings, burns, embers and soots like a wall; their fallen voxels land through the glass-fall mechanism as material-tinted ground debris (wood and plywood art); Tier 4 tables shatter and Tier 3 props soot by proximity; a blast now leaves a **charred (black) tone** on everything an ember lit, walls included; grenades fly over props they clear and the mouse picks the prop it sees (desktop-verified).
 - **Still not right / not done:** rotation is a full re-layout, so what a blast does to props is recorded twice (voxels and base-coord records) until R3D-ROT; a destroyed crate still blocks its GU; crate contents, cardboard/fabric/ash debris art and firearm damage on props are open; the touch aim/selection on the Moto is untested (no scripted aim step); `verify.py full` was not run after the soot code went to base 6.
 - **Material rows moved (Director):** wood burns (consumption 0.2, glow x1.4) and plywood is weaker and burns more; wood/plywood walls and floors moved with them.
@@ -201,7 +201,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 
 ## Where the project stood — 2026-09-25 (history)
 
-**Version 0.9.107 · R3D-END IS CLOSED: the game renders on a Godot 3D board and the 2D `TileMapLayer` board is deleted (the last commit that builds it is `34881f81`).** Record: the R3D-END block and the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) (v1.28).
+**Version 0.9.107 · R3D-END IS CLOSED: the game renders on a Godot 3D board and the 2D `TileMapLayer` board is deleted (the last commit that builds it is `34881f81`).** Record: the R3D-END block and the top block of [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) (v1.28).
 - **What changed in this stretch (END-0 to END-8, 2026-09-24/25):** the 2D/3D switch collapsed; the glass tiles, the 2D cutaway, tile placement, the atlases and the bake, the 2D face shader, `BakeConfig` and `floor_layer` were deleted; the level `TileMapLayer`s became arithmetic (`level_origin()`, `level_z_index()`, `has_level()`); **`VoxelRenderer` is now `VoxelBoard`** (its `render*()` methods are `register_*()`); the canon was rewritten (rule 8 is hook-checked as R8, L1 retargeted, B1/B3/B5 retired, B2/B4/B6 survive where they apply). Every step was held to the same pictures and probe dumps as the step before it (0 px above noise, 31/31 dumps identical, ground digests recorded).
 - **The device gate, Moto g04s and Galaxy A16, no regression** (`DEVICE_DIAGNOSTICS_MASTER_PLAN`, top block): Moto load 15 s (was 54 in 2D), PSS 1.1 GB (was 2.3), idle 19 ms (was 54), detonation mean 28-31 ms (was 102-129); Galaxy load 7 s, PSS 1.3 GB, detonation worst frames 112-157 ms. **Frame rate:** 30 fps at idle on both handsets and on the average of a detonation on the Moto; 24 fps everywhere except a hot, charging Galaxy (21-25 fps: the handset's state, the old APK reads the same). **Not met:** the hitch frames of a blast and a shot (112-526 ms), which are R3D-LIGHT's. Scripted runs, no finger: a hand-play check is the Director's.
 - **Still 2D on purpose:** the structure layer (props), the actors, the 2D overlays and `VISUAL_GRID_OFFSET`, until R3D-PROPS / R3D-ACTORS.
@@ -213,7 +213,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 ## Where the project stood — 2026-09-24 (history)
 
 **Version 0.9.107 · the game renders on a Godot 3D board, the only board since R3D-END step END-1 (2026-09-24). R3D-END (deleting the 2D board) is IN PROGRESS: the Director ratified it on 2026-09-24; END-0 (the reference set) and END-1 (the 2D/3D switch collapsed, `RENDER3D=0` gone) are done, and the dead 2D code goes at END-2 to END-5 (order and records in the plan's R3D-END block). `34881f81` is the last commit that builds the 2D board.**
-- **Done since 2026-09-21, all in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md) (v1.25):** **R3D-8 to R3D-14.** The safety net on the 3D path (selftests run the 3D board, a pixel gate, the persistence round trip fixed); the 3D board reads nothing of the 2D renderer; the
+- **Done since 2026-09-21, all in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md) (v1.25):** **R3D-8 to R3D-14.** The safety net on the 3D path (selftests run the 3D board, a pixel gate, the persistence round trip fixed); the 3D board reads nothing of the 2D renderer; the
   simulation writes no tiles; gameplay off `floor_layer`; the load builds no 2D board; one path (20 comparison flags and the three finished spikes deleted); and the glass state lives in the `VoxelStore`, so the hidden glass layers are never built or written.
 - **R3D-END's entry gate read PASS (its last run was END-0; it retired at END-1):** `independence_gate.py` emptied the hidden 2D board after every step of a real run and requires the same world and the same picture (0 cells held at 19 steps, 19 dumps identical, 0 px above noise), with a control that must still fail.
   It was RED on GLASS earlier the same day (the crack webs vanished, 19 391 px), which is what R3D-14 fixed.
@@ -231,7 +231,7 @@ Record: `PROMPTS/RESUMO_SESSAO_2026-10-08_PERF_BUDGET_PB2.md`; [`PERFORMANCE_BUD
 ## Where the project stands — 2026-09-21 (history; superseded by the section above)
 
 **Version 0.9.107 · the game renders on a Godot 3D board by default (`RENDER3D`), the 2D board still ships underneath until the last stage.**
-- **Done this arc (2026-09-15 → 09-21), all in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md):** the packed voxel store, the 3D board, actors and props
+- **Done this arc (2026-09-15 → 09-21), all in [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md):** the packed voxel store, the 3D board, actors and props
   as billboards, every in-world VFX in world space, the ground overlays and fog, ray picking (R3D-0 to R3D-5); glass, decals, dents, rim wedge (R3D-6); the cutaway with the
   original 2D mechanism, revealed actors behind walls, roofs as an entity opened by adjacency and stored per GU (R3D-7). **R3D-7 is fully closed (2026-09-21):** real shots
   reach the 3D board (found, fixed, gated by `shot_3d_gate.py`), tested on the Moto g04s and the Galaxy A16, sparks, `GUARD_REVEAL` x8, touch (tap, walk, pan, pinch by hand),
@@ -345,7 +345,7 @@ number. If a total is ever quoted as current, it has to be re-measured first.
    Fixture: `maps/RENDER_ORDER.map.json`.
 
 1. **GLASS — ✅ PHYSICS DONE. Calibrated 2026-09-10; one RENDER task designed, not built.**
-   [`GLASS_MASTER_PLAN`](../../PROMPTS/PLANNING/GLASS_MASTER_PLAN.md) is at **v1.50**.
+   [`GLASS_MASTER_PLAN`](../../PROMPTS/DONE/GLASS_MASTER_PLAN.md) is at **v1.50**.
    G-D48 (the SHOCKWAVE ZONE — glass-only destruction to 5 GU on a descending ramp,
    craze 2 GU further) and G-D49 (re-damage on a crazed pane collapses a region)
    were case-tested 2026-09-07. ✅ **The ramp was calibrated on screen 2026-09-10**
@@ -523,7 +523,7 @@ The **Voxel Render Plane** replaces the legacy `WallContainer` + `Image.blend_re
 - Pixel-by-pixel alpha comparison against the independently `load()`-ed canonical voxel texture: 41472 pixels across 4 materials, **0 alpha mismatches**
 - No SubViewport required — `Texture2D.get_image()` decodes imported resources in `--headless` mode
 - Junction mirroring verified through the public `VoxelRenderer.render()` API (3/3 PASS)
-- Full closure record, evidence, and prior false-closure history: `docs/technical/BAKE_SYSTEM_REFERENCE.md`
+- Full closure record, evidence, and prior false-closure history: `docs/history/BAKE_SYSTEM_REFERENCE.md`
 - `BakeConfig.enabled` remains `false` by default; enabling in shipped builds is a Director config call (`user://bake_config.cfg`), no code change
 
 ⏳ **VOXEL-09** — Secondary Baking System (DEFERRED — Phase 5)
@@ -950,7 +950,7 @@ the blast from "the waves fire" to something that reads right. Full record:
   **`flammability` column in the material table** rather than a hardcoded wood
   check — today only wood is combustible; cardboard, fabric and plywood are the
   materials milestone, which as of 2026-08-21 is **planned and ordered**
-  (`PROMPTS/PLANNING/MATERIALS_MASTER_PLAN.md`) with all four combustibles
+  (`PROMPTS/DONE/MATERIALS_MASTER_PLAN.md`) with all four combustibles
   registered and rendering. Real PLAYGROUND detonation: **290 embers** against
   `FLOOR/wood destroyed 137` + `WALL/wood destroyed 38`
   (`e_ember01_wood_embers_settled_2026-08-13.png`).

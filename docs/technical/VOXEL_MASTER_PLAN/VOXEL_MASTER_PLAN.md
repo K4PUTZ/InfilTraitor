@@ -3,7 +3,7 @@
 > **⏭️ 2026-09-30 — voxel PROPS are containers too.** The geometry here (8 voxels per GU axis, 8 levels per storey) also governs props: a `PropBlock` (hollow crate shell today) is an irregular container in the `VoxelStore`; the planned `.vox` models (`PROP_PIPELINE_PLAN` §3) are more of them, hollowed to their surface voxels and held to a per-map claim budget. A prop's footprint is whole GUs; its own box may be smaller.
 
 > **⏭️ 2026-09-25 — R3D-END retired the 2D drawing rule; the 3D board is the only board
-> ([`RENDER3D_MASTER_PLAN`](../../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md)). Read §1's "1 VOXEL = 1 Godot Tile", the atlas /
+> ([`RENDER3D_MASTER_PLAN`](../../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md)). Read §1's "1 VOXEL = 1 Godot Tile", the atlas /
 > TileSet / `set_cell()` sections and every `VoxelRenderer` reference (now `VoxelBoard`, and it renders nothing) as HISTORY; the
 > last commit that builds the 2D board is `34881f81`.** The geometry below is untouched and canon.
 >
@@ -27,7 +27,7 @@
 >
 > | Topic | Canonical doc |
 > |---|---|
-> | **Baking** (historical: the atlas went at R3D-END; B2, B4, B6 survive) | `docs/technical/BAKE_SYSTEM_REFERENCE.md` |
+> | **Baking** (historical: the atlas went at R3D-END; B2, B4, B6 survive) | `docs/history/BAKE_SYSTEM_REFERENCE.md` |
 > | **Destruction** (damage states, Slab, dirty flag + TIC) | `PROMPTS/DONE/DESTRUCTION_MASTER_PLAN.md` |
 > | **Occlusion** (view ghosting, agent silhouette, cutaway) | `PROMPTS/DONE/OCCLUSION_MASTER_PLAN.md` |
 > | **Directions** (NW/NE/SE/SW, banned terms) | `docs/DIRECTION_GLOSSARY.md` |
@@ -809,7 +809,7 @@ Before VOXEL-01 begins, the following documents must be updated:
 
 | Document | Required Update |
 |----------|----------------|
-| `tools/persistent/OPERATOR_CONTEXT.md` | Replace all subcube references with voxel vocabulary; update constants table; add VoxelLayer section; update grid geometry table |
+| `docs/history/OPERATOR_CONTEXT.md` | Replace all subcube references with voxel vocabulary; update constants table; add VoxelLayer section; update grid geometry table |
 | `docs/ARCHITECTURE.md` | Update "Subcube Render Plane" section → "Voxel Render Plane"; update constants; replace WallContainer description |
 | `docs/DIRECTION_GLOSSARY.md` | Review — direction system itself unchanged; update examples to use voxel terminology where subcube was referenced |
 | `docs/production/current_state.md` | Update Render System Status table |

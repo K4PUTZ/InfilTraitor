@@ -5,7 +5,7 @@
 measured but not closed. Two R3D-6 items had no Moto pair: roof tops (item 1) and embers.
 
 **Full records:**
-- [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md) v1.2, the R3D-0 section
+- [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) v1.2, the R3D-0 section
   "the two missing pairs, and the gate closed";
 - [`DEVICE_DIAGNOSTICS_MASTER_PLAN`](../PLANNING/DEVICE_DIAGNOSTICS_MASTER_PLAN.md) v1.9,
   §15.18.6.

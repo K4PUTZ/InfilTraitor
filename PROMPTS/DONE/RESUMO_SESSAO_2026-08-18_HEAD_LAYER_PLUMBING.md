@@ -114,7 +114,7 @@ can be re-looked at without re-baking. Changing the answer is `P3_LAYER_YAWS` �
    pitches ≤3.7°, which a flat layer does not reproduce (~1.3 px).
 3. **dev and test_white families**, when the movement milestone reopens.
 
-The order is [`PROMPTS/BAKE_ORDER_CHARACTER_LAYERS.md`](../BAKE_ORDER_CHARACTER_LAYERS.md),
+The order is [`PROMPTS/DONE/BAKE_ORDER_CHARACTER_LAYERS.md`](BAKE_ORDER_CHARACTER_LAYERS.md),
 rewritten as an executable request — status table, exact commands per family, what
 each printed line means, and a table of what to do when a gate fires. **The bakes
 are gitignored** (`.gitignore:69`), so a fresh clone has the code and the gates and

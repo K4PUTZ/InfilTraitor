@@ -1,6 +1,6 @@
 # Session summary — 2026-10-11: the glass blast optimised on the Moto; the collapse after the blast, crossfaded
 
-Resume point for the next session. Everything below is on `main`. Detailed record: `PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` 1e, 1f, 1g.
+Resume point for the next session. Everything below is on `main`. Detailed record: `PROMPTS/DONE/GLASS_MASTER_PLAN.md` 1e, 1f, 1g.
 
 ## 1. Numbers (Moto g04s, GLASS `glass_blast` take, release APK, uncapped, two runs each)
 | | heavy frames (ms) | COMMIT (ms) |

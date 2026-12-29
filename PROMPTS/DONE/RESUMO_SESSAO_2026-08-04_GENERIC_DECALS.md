@@ -54,7 +54,7 @@ mission** for a player, which retroactively resolved D33's open "the cache
 must outlive the room rebuild" problem — nothing rebuilds mid-session to
 outlive.
 
-Full record: `PROMPTS/ENGINE_PERFORMANCE_REVIEW.md`.
+Full record: `PROMPTS/DONE/ENGINE_PERFORMANCE_REVIEW.md`.
 
 ---
 
@@ -173,7 +173,7 @@ pistol/metal 0→1, pistol/stone 0→1).
 
 ## 5. Documentation swept this close
 
-- `PROMPTS/D33_RUNTIME_DECAL_COMPOSITING.md` — full execution record, kept
+- `PROMPTS/DONE/D33_RUNTIME_DECAL_COMPOSITING.md` — full execution record, kept
   current through every part, including both wrong turns (§9/§10) and this
   session's real bugs.
 - `PROMPTS/DONE/DESTRUCTION_MASTER_PLAN.md` — D33 and D24 ledger rows

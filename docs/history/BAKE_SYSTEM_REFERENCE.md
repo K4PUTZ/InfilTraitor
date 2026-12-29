@@ -1,6 +1,8 @@
 # INFILTRAITOR — Bake System Reference
 
-> **⏭️ 2026-09-15 — the 3D render path is ratified ([`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md)),
+> 🗄️ **ARCHIVED 2026-12-29. HISTORY:** the atlas bake was deleted at R3D-END (2026-09-25). What survives of it is in the code (`TextureResolver`, `MaterialRegistry`, `FacadeSampler`) and its rules B2, B4 and B6 in `docs/technical/RULES_RECORD.md`.
+
+> **⏭️ 2026-09-15 — the 3D render path is ratified ([`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md)),
 > and it splits this system in two.**
 > - **The logic carries over.** A 3D face samples the same facade through UVs, so these
 >   survive: `TextureResolver`'s tier ladder, `MaterialRegistry`, `FacadeSampler`'s FNV-1a

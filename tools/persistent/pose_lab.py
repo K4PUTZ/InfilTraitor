@@ -16,7 +16,7 @@ solver); the Director refines them here, in Blender, on the LIGHT Agent, with th
     python3 tools/persistent/pose_lab.py throw_new [--figure ...]
         Builds the STARTING timeline of the standing overhand throw, `SEQ_throw_overhand_<FIG>.blend` (idle -> cocked -> release -> follow -> idle, one
         `ThrowFix_f<frame>` coat key per pose), from the figure's draw timeline and the bank's `pitch_baseball`
-        (`tripo_pose_lab.throw_new`; PROMPTS/THROW_STUDY_2026-11-12.md). An existing file is never overwritten.
+        (`tripo_pose_lab.throw_new`; PROMPTS/DONE/THROW_STUDY_2026-11-12.md). An existing file is never overwritten.
     python3 tools/persistent/pose_lab.py draw_long_new [--gun shotgun] [--figure ...] [--render]
         Builds the STARTING timeline of a LONG GUN's draw, `SEQ_draw_<gun>_<FIG>.blend` (idle -> lapel -> pull -> centre -> hip -> aim; the gun upright behind the
         coat's right flap, taken by the left hand, turned level at the hip; one empty `LongDrawFix_f<frame>` coat key per pose; `tripo_pose_lab.draw_long_new`,

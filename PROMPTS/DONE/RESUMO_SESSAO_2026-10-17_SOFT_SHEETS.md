@@ -1,6 +1,6 @@
 # Session summary — 2026-10-17: cloth and cardboard are sheets, roofs AND walls, sewn; the quitanda; the soft materials close
 
-Resume point. Plans: `PROMPTS/PLANNING/ROOF_MASTER_PLAN.md` v0.41-v0.44 (every decision, number and trap), `PROMPTS/PLANNING/MATERIALS_MASTER_PLAN.md` v1.4, `docs/ARCHITECTURE.md` §0.5. Everything is on `main` (last code commit `af12ecf6`, then docs).
+Resume point. Plans: `PROMPTS/PLANNING/ROOF_MASTER_PLAN.md` v0.41-v0.44 (every decision, number and trap), `PROMPTS/DONE/MATERIALS_MASTER_PLAN.md` v1.4, `docs/ARCHITECTURE.md` §0.5. Everything is on `main` (last code commit `af12ecf6`, then docs).
 
 ## What is true now
 - **The rattle after a fall is gone** (`SoftSheetSim._collide`): the push-out of a contact was read as a velocity (a bounce), and a node only left a wall once inside it (it slid in, popped out 0.02 GU, again); now `_push` is taken out of the velocity and `_hold_off_solid` holds a node ON the margin. The real map settles by itself (4.8 s) where it never did.

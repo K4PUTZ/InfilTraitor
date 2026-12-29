@@ -61,7 +61,7 @@ and 4, which were stubs, not designs.
 | **Part 8** — showcase model | ⏸ **DEFERRED by D55**, and may ship as 2D. Its preparation stands: start scene BUILT, D49/D50/D51 unchanged |
 
 ⏭️ **2026-09-15:** the board moves to Godot 3D
-([`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md)). The figure's pipeline is unchanged,
+([`RENDER3D_MASTER_PLAN`](../DONE/RENDER3D_MASTER_PLAN.md)). The figure's pipeline is unchanged,
 and D26's bake camera is that board's camera. How the figure gets depth against walls is
 decided in R3D-4.
 
@@ -102,7 +102,7 @@ D-row is right and this plan is a bug.
 **Companions:** [`WEAPON_MASTER_PLAN.md`](WEAPON_MASTER_PLAN.md) (aim mode,
 W-PRECOOK — both gated on Part 2 below), `docs/DESIGN_MASTER_PLAN.md` (§8 cover
 states, §9 damage, §10 armour tiers — the gameplay this plan renders),
-`docs/technical/BAKE_SYSTEM_REFERENCE.md` (bake canon; D38 records exactly how
+`docs/history/BAKE_SYSTEM_REFERENCE.md` (bake canon; D38 records exactly how
 much of it applies here, which is less than it looks),
 `docs/production/milestones.md` → GAMEPLAY-01 and MONET-01.
 

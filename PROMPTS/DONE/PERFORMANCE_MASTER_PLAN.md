@@ -22,7 +22,7 @@
 
 **Status:** ⏭️ **v2.5 — 2026-09-15: the render architecture decision moves this plan's
 open items.** The Director ratified the 3D render path
-([`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md)).
+([`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md)).
 - **P4 and P6 are properties of the 2D `TileMapLayer` board — MOOT since 2026-09-25 (R3D-END deleted that board; END-4 took the
   alternative ids and the mint cache, END-5 the floor layer).**
   - P4: retire the alternative-id encoding and the mint cache. *(moot)*

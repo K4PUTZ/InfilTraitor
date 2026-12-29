@@ -180,7 +180,7 @@ object that fits inside one GAME UNIT. There is nothing to generate — it is te
 Both crate generators produced 256×512 PNGs for a sprite pipeline the engine no longer
 uses. Deleted along with `generate_master_walls.py` and `generate_master_block.py`.
 Removing them, their 24 PNGs and their 24 tileset entries changed **zero pixels** on
-screen. See `docs/technical/ASSET_MAP.md`.
+screen. See `docs/history/ASSET_MAP.md`.
 
 > **After regenerating any PNG:** Godot must import it before the tileset builder
 > can load it (`Godot --headless --path . --import`), then rebuild the tileset

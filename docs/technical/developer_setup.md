@@ -101,7 +101,7 @@ GitHub recommends files under 50 MB. This project has design assets larger than 
 
 #### Option 2: Google Drive / Cloud Storage
 - Upload to shared Google Drive
-- Reference in: `docs/technical/ASSET_MAP.md`
+- Reference in: `docs/history/ASSET_MAP.md`
 - Add access link to project wiki or README
 
 #### Option 3: Git LFS (Large File Storage)
@@ -198,7 +198,7 @@ Creates: `BACKUP_YYYY-MM-DD_HHMM.ZIP` (excludes ASSETS, ARCHIVE, .git)
 
 **Reference in:**
 - `DEVELOPMENT.archive/Concept/` (local only)
-- Linked in: `docs/technical/ASSET_MAP.md`
+- Linked in: `docs/history/ASSET_MAP.md`
 
 ---
 

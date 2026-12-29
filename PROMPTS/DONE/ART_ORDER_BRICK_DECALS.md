@@ -1,5 +1,7 @@
 # ART ORDER — the brick decals
 
+> 🗄️ **ARCHIVED 2026-12-29. DELIVERED:** the nine decals are in `ASSETS/materials/brick/decals/`, wired on 2026-08-21 and redrawn with photographic fill on 2026-10-05 (R3D-LOOK L1). The rules for a new decal are `ASSETS/ART_SPECIFICATIONS.md` §7.
+
 **For:** the Director, who is authoring the art.
 **Written:** 2026-08-21, against commit `9b66d869`.
 **Material:** `brick` (tijolo), and **only** brick.
@@ -9,7 +11,7 @@ folder per material. Author into `ASSETS/materials/brick/decals/`.
 
 > Every number in §1 was measured on the 45 SHIPPED decals with
 > `tools/persistent/check_decal.py`, not read off a spec. Where this document
-> and [`ASSETS/ART_SPECIFICATIONS.md`](../ASSETS/ART_SPECIFICATIONS.md) §7
+> and [`ASSETS/ART_SPECIFICATIONS.md`](../../ASSETS/ART_SPECIFICATIONS.md) §7
 > disagree, that file is the canon and this one is the bug.
 
 ---

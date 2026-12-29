@@ -153,7 +153,7 @@ for j in range(VOXELS_PER_UNIT_AXIS):          ## 0..7
         _voxel_layers[level].set_cell(vs, VOXEL_SOURCE_ID, ATLAS_COORD)
 ```
 
-Ver `docs/technical/VOXEL_MASTER_PLAN.md` §5 para o algoritmo completo.
+Ver `docs/technical/VOXEL_MASTER_PLAN/VOXEL_MASTER_PLAN.md` §5 para o algoritmo completo.
 
 > **Arquivado:** `FACE_CENTER_OFFSET` — constante do sistema WallContainer/Sprite2D
 > (CONTAINER-01..04). **Não recriar.** Ver §10 Termos Banidos.

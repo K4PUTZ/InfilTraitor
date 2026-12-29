@@ -1,5 +1,7 @@
 # Investigação: Por que a Explosão está "Terrível"?
 
+> 🗄️ **ARCHIVED 2026-12-29. HISTORY:** it studies the explosion on the 2D board, deleted at R3D-END (2026-09-25). In Portuguese, as it was written.
+
 **Data:** 2026-08-04 (após PERF-01/02/03 + D11 implementados)  
 **Responsável:** Claude (investigação)  
 **Estado:** Análise Completa

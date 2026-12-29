@@ -721,7 +721,7 @@ that stay on the band keep their texels exactly (0 texel shift measured) and the
 
 **Open at the close of 2026-11-20:** the Director, after the jaw fix: "de novo o problema é a projeção", without saying where. The
 measured candidates (downward faces still on FaceUV, the nose's underside and the mouth's slit; the band's seam under the jaw; the
-jaw's stretched sides; FaceUV's single axis 6 mm behind the throat) are in `PROMPTS/RESUMO_SESSAO_2026-11-20_GUARD_HEAD_MAP.md`.
+jaw's stretched sides; FaceUV's single axis 6 mm behind the throat) are in `PROMPTS/DONE/RESUMO_SESSAO_2026-11-20_GUARD_HEAD_MAP.md`.
 He named it the same evening: the abrupt cut under the chin (the next paragraph).
 
 **The neck hangs below the jaw line; the band is retired (2026-11-20, later; the Director: "a imagem está correta, mas não existem os
@@ -1002,7 +1002,7 @@ travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py 
 ⏰ **REMINDER: REVISIT THE FALLS (Director, 2026-12-24: *"A queda do inimigo também está estranha, dura e com a física meio esquisita. Deixa um lembrete pra
 gente revisitar as quedas depois, e ver se conseguimos deixar elas mais naturais"*).** All nine (six from behind, three from the front). They are poses keyed by
 hand (`club_hit.py`), with no weight simulated: a place to start looking. With them, a side fall to his left (none exists) and the female thug's.
-Whether Tripo makes a limp body is being tried: `MOVEMENT` §4.2.
+Tripo's falls came out well, the weight with them (2026-12-29, `MOVEMENT` §4.2, "What the five teach"): the falls can be asked of it, the arms cannot.
 
 **Six falls (2026-12-13, male game set; played by the thugs).** `club_hit.py` `HIT_VAR=1..6`: face down straight / diagonal one way /
 the other, onto each side, backwards with the knees up; clips `club_ko_back`, `_2` .. `_6`. `swing_at` picks by guard index and
@@ -1207,7 +1207,7 @@ detail modelled or painted, and where) and `enemy_find_dots.py` (painted spots t
 probe and the finder give the five buttons again (the fourth 0.1 mm higher in the session's probe, one edge texel; the JSON
 keeps the value that made the map). Open: the head map imports with Godot's default (2048, lossless, no mipmaps, ~16 MiB),
 the guard's at 1024 VRAM-compressed with mipmaps; one convention is owed before more heads (settled on 2026-12-12, this
-section's last list; record: `PROMPTS/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).
+section's last list; record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-07_CORP_MALE_KEY_HEAD_FACE_BUTTONS.md`).
 
 **The other three keys, and biker_female's mesh (2026-12-08/09).** The Director corrected the keys of biker_male (309 faces
 relabelled), soldier_male and biker_female, and had Tripo's loose shirt button taken off every mesh (*"Esse botão que vem do
@@ -1636,7 +1636,7 @@ que os demais ja tiverem sido utilizados"*); the feet planted, no jump cut. Any 
 the wall: alone or with someone in front. A shoulder on it: only when another character stands in the next cell along the wall. Crossed arms and a hand
 in the pocket: unarmed, or with a pistol, which goes to its holster; a long gun keeps the stance, held low in both hands. The Agent has no wall pose.
 
-**How it goes (Director, 2026-12-22; the motion is `MOVEMENT_MASTER_PLAN`'s top blocks of 2026-12-22 and 23).** He turns on the spot, a quarter or half a
+**How it goes (Director, 2026-12-22; the motion is the blocks of 2026-12-22 and 23 in `PROMPTS/DONE/MOVEMENT_LOG_TO_2026-12-25.md`).** He turns on the spot, a quarter or half a
 turn at once, until his back is to the wall, lets himself fall back onto it (seat, then back), stays, comes off the same way and turns back to where he
 was looking. An alarm takes him off it by the same passages, faster, and he stays facing the room.
 

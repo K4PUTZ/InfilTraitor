@@ -1,5 +1,7 @@
 # ART ORDER — the glass fracture sheets and floor shards
 
+> 🗄️ **ARCHIVED 2026-12-29. DELIVERED** on 2026-09-02 (record: `RESUMO_SESSAO_2026-09-02_GART_DELIVERY.md`): the fracture sheets and the shard decals are in `ASSETS/materials/glass/`.
+
 **For:** the Director, who is authoring the art.
 **Written:** 2026-09-01, against commit `57017b7c`.
 **Material:** `glass`, and every tinted variant of it.
@@ -9,7 +11,7 @@ crack arc **G-D19 / G-D21 / G-D23 / G-D24**.
 
 > Every claim below about how a file is consumed was read out of the source
 > named beside it, this session. Where this document and
-> [`ASSETS/ART_SPECIFICATIONS.md`](../ASSETS/ART_SPECIFICATIONS.md) §7 disagree,
+> [`ASSETS/ART_SPECIFICATIONS.md`](../../ASSETS/ART_SPECIFICATIONS.md) §7 disagree,
 > that file is the canon and this one is the bug.
 
 ⚠️ `ASSETS/materials/*/*` is **gitignored** (`.gitignore:66`). The art never

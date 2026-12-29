@@ -6,7 +6,7 @@ earlier the same session — see `RESUMO_SESSAO_2026-09-17_R3D2.md`), then two l
 measurement decisions along the way, then *"Por enquanto deixa assim. Vamos documentar
 tudo que foi feito e encerrar a sessão."*
 
-**Full record:** [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md), the R3D-3
+**Full record:** [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md), the R3D-3
 section and its progress note.
 
 ---

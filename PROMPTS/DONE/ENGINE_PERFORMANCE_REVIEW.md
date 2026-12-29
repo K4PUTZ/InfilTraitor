@@ -1,5 +1,7 @@
 # Engine Performance Review — whole-system reassessment
 
+> 🗄️ **ARCHIVED 2026-12-29. CLOSED:** its option B (no rotation for the player) was undone by the 3D board, where turning the view turns only the camera (R3D-ROT, 2026-10-02). The live budget is `PERFORMANCE_BUDGET_MASTER_PLAN`.
+
 **Status:** ✅ Part 0 run 2026-08-03 (§8) — **Option B ratified by the
 Director same day and implemented (§10).** Rotation is gone for the player
 build; the mechanism stays alive as a dev/QA tool.
@@ -45,13 +47,13 @@ not settle by themselves (§4).
 
 | Fact | Value | Where |
 |---|---|---|
-| `_set_perspective()` cost | **1918 ms**, with one grenade's damage on the map | D33 spike, `PROMPTS/D33_RUNTIME_DECAL_COMPOSITING.md` §9 S3 |
+| `_set_perspective()` cost | **1918 ms**, with one grenade's damage on the map | D33 spike, `PROMPTS/DONE/D33_RUNTIME_DECAL_COMPOSITING.md` §9 S3 |
 | What that call does | Full geometry rebuild from `MapSpec` (`_room_builder.build_from_layout()`), then guard/prop repositioning, FOW re-init, lighting rebuild, occlusion recompute — **every rotation, unconditionally** | `room.gd:1128-1235` |
 | Baked sources persist across rotations? | **No** — `_baked_source_ids` is cleared on every rebuild; every rotation re-bakes | `voxel_renderer.gd:524-529`, cited in D33 §2 |
 | One decal composite cost | 0.31 ms (1×) / 1.10 ms (4×) | D33 spike S1 |
 | Bake warm-boot cost (disk cache) | ~32-35 ms, was 730-770 ms pre-fix | `docs/production/technical_debt.md` (BAKE-CACHE-01, resolved 2026-07-11) |
-| Bake memory budget, PLAYGROUND | 75.9 MB across 17 pages; ~18 MB per baked ground material | `docs/technical/BAKE_SYSTEM_REFERENCE.md` (D21) |
-| Baked vs. generic — runtime duality? | **None.** B1 (Branch Exclusivity) — every cell resolves to exactly one atlas path, chosen at load, never both at once. The "dual system" cost is a maintenance/test-surface cost, not a runtime one. | `docs/technical/BAKE_SYSTEM_REFERENCE.md` |
+| Bake memory budget, PLAYGROUND | 75.9 MB across 17 pages; ~18 MB per baked ground material | `docs/history/BAKE_SYSTEM_REFERENCE.md` (D21) |
+| Baked vs. generic — runtime duality? | **None.** B1 (Branch Exclusivity) — every cell resolves to exactly one atlas path, chosen at load, never both at once. The "dual system" cost is a maintenance/test-surface cost, not a runtime one. | `docs/history/BAKE_SYSTEM_REFERENCE.md` |
 | Per-frame cost of overlays (FOW, movement) | **Zero.** No `_process()`/`_physics_process()` in either; both are `_draw()` gated behind `queue_redraw()` on discrete gameplay events. | `docs/production/technical_debt.md` #4, corrected 2026-07-15 |
 | Real target-device measurement | **None exists.** Every number above was measured on Mac desktop (editor or windowed off-screen process), never on a phone/tablet or a web export under load. | — |
 | Where perf work sits in the roadmap | `M7.0` — "target 60 FPS on 5-year-old devices" — is a **late** milestone, after content (`M6.05`), deliberately not now. | `docs/production/milestones.md:1012-1021` |

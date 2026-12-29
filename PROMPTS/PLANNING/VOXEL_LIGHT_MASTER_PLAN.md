@@ -20,7 +20,7 @@
 > 1. **§1 records the ratified 6 buckets; the code runs 12**
 >    (`VoxelBoard.LIGHT_BUCKET_COUNT = 12`, and `CLAUDE.md` / `docs/README.md` quote 12).
 >    Read §1's number as the original ratification, not the value in force.
-> 2. **The 3D render path is ratified ([`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md)).**
+> 2. **The 3D render path is ratified ([`RENDER3D_MASTER_PLAN`](../DONE/RENDER3D_MASTER_PLAN.md)).**
 >    - **Carries over unchanged:** the light field, the buckets and PERF-P3's per-cell
 >      planes. The 3D board already reads the planes through a `Texture2DArray`
 >      (`DEVICE_DIAGNOSTICS` §15.11).

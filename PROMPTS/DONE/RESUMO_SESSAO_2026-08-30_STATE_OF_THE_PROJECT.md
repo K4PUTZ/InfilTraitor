@@ -114,7 +114,7 @@ themselves were accurate; the *pointers* rotted.
 global status table, explosion banner, animation/narrative/infrastructure rows) ·
 `docs/production/milestones.md` (Next Steps — superseding update 2026-08-30) ·
 `docs/README.md` (five index rows) · `PROMPTS/DONE/PERFORMANCE_MASTER_PLAN.md`
-· `PROMPTS/PLANNING/MATERIALS_MASTER_PLAN.md` ·
+· `PROMPTS/DONE/MATERIALS_MASTER_PLAN.md` ·
 `PROMPTS/PLANNING/SOOT_STORAGE_REFORM.md` ·
 `PROMPTS/DONE/TOP_TEXTURE_MASTER_PLAN.md` ·
 `PROMPTS/DONE/OCCLUSION_MASTER_PLAN.md` ·

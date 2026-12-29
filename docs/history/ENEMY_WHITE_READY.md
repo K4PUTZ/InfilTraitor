@@ -1,5 +1,7 @@
 # Enemy White — Pronto para Teste
 
+> 🗄️ **ARCHIVED 2026-12-29. HISTORY:** the white test guard of 2026-08-18, made on the first rig, which was deleted on 2026-12-19. `_enemy_white` survives only as the name of the guard's family in `ActorMesh3D`; the enemies are `ENEMIES_MASTER_PLAN`'s. In Portuguese, as it was written.
+
 **Status**: ✅ Implementação completa (2026-08-18)
 
 ## O que foi feito

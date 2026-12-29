@@ -88,7 +88,7 @@ this file.
 `godot/scripts/world/builders/room_builder.gd` ·
 `godot/scripts/world/maps/map_compiler.gd` ·
 `godot/scripts/tools/glass_transparency_selftest.gd` ·
-`PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` (v1.7 → v1.8) ·
+`PROMPTS/DONE/GLASS_MASTER_PLAN.md` (v1.7 → v1.8) ·
 `docs/README.md` · `docs/production/current_state.md` ·
 `tools/persistent/CODEMAP.md`.
 

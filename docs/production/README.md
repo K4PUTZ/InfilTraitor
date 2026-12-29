@@ -4,12 +4,11 @@ Where the work stands and what gets built next.
 
 | Doc | What it's for | Kept fresh by |
 |---|---|---|
-| **[current_state.md](current_state.md)** | Status by domain. **The live one.** | `update_docs.py`, via the pre-commit hook (AUTO header) |
+| **[current_state.md](current_state.md)** | Where the project stands. **The live one.** | Its AUTO blocks by `update_docs.py` through the pre-commit hook; its prose by hand |
 | **[milestones.md](milestones.md)** | The executable list — IDs, stages, status | Hand, at closure |
 | **[roadmap.md](roadmap.md)** | Macro phases and exit criteria | Hand, rarely |
 | **[technical_debt.md](technical_debt.md)** | Known issues and pending refactors | Hand |
 | **[METHODOLOGY.md](METHODOLOGY.md)** | Prompt IDs, domain enum, Director/Overlord/Operator split | Hand |
-| **[TILE_ANATOMY.md](TILE_ANATOMY.md)** | Tile geometry (history; its audit tool was retired 2026-09-26 with the atoms it measured) | Frozen |
 | **[RETROSPECTIVE_2026-07.md](RETROSPECTIVE_2026-07.md)** | The first eight weeks, with the numbers and the open disagreement | Frozen — it's a record |
 | **[RETROSPECTIVE_2026-10.md](RETROSPECTIVE_2026-10.md)** | Weeks 9-21: the engine phase and the performance work, then vs now, risks and proposals | Frozen — it's a record |
 

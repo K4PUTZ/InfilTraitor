@@ -5,7 +5,7 @@
 all five readers on the store; R3D-1d is the stage that removes the ~216 104 `Voxel`
 objects themselves (~191 MB on the Moto, R3D-0).
 
-**Full record:** [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md) v1.6, the
+**Full record:** [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) v1.6, the
 R3D-1d section and the status block at the top.
 
 ---

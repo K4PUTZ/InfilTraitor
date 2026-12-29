@@ -3,7 +3,7 @@
 > The root `README.md` carried this block as its "Project status" until 2026-10-02. It describes the project as of June 2026
 > (the 2D `TileMapLayer` board, the bake, sprite actors, M2 sound and light-vision work) and is kept here as history; the live
 > status is [`docs/production/current_state.md`](../production/current_state.md) and the top block of
-> [`PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md).
+> [`PROMPTS/DONE/RENDER3D_MASTER_PLAN.md`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md).
 
 ## Project status
 

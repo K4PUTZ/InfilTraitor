@@ -1,9 +1,9 @@
 # Session record 2026-11-10 — the story audit, ratified, and its nine open items answered
 
-**Asked by the Director:** an audit of the story: each faction's point of view and the consequences of the Agent's choices (above all the order of the leaders' deaths), inconsistencies that could discredit the plot or reveal too early, and the road to Freelance (the sub-leaders stay alive). Documents only: nothing in `godot/` changed, no gate beyond `verify.py docs`. **Previous record:** `PROMPTS/RESUMO_SESSAO_2026-11-10_CODE_HERITAGE_AUDIT.md`.
+**Asked by the Director:** an audit of the story: each faction's point of view and the consequences of the Agent's choices (above all the order of the leaders' deaths), inconsistencies that could discredit the plot or reveal too early, and the road to Freelance (the sub-leaders stay alive). Documents only: nothing in `godot/` changed, no gate beyond `verify.py docs`. **Previous record:** `PROMPTS/DONE/RESUMO_SESSAO_2026-11-10_CODE_HERITAGE_AUDIT.md`.
 
 ## What was produced
-- **The audit:** [`PROMPTS/AUDITS/STORY_AUDIT_2026-11-10.md`](AUDITS/STORY_AUDIT_2026-11-10.md) (`b95b6ca5`).
+- **The audit:** [`PROMPTS/AUDITS/STORY_AUDIT_2026-11-10.md`](../AUDITS/STORY_AUDIT_2026-11-10.md) (`b95b6ca5`).
 - **Ratified whole** ("Aplica todas as propostas"): `DESIGN_MASTER_PLAN` §2.8, new, which wins over any older §2 line it touches (`1ba5d5e1`).
 - **The nine items the audit could not settle,** answered by the Director after a confrontation with the canon: the last block of §2.8.
 

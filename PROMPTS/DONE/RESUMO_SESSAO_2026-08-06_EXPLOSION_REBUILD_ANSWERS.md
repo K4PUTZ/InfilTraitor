@@ -120,7 +120,7 @@ carrying into unrelated future sessions, not just this plan.
 - **`docs/technical/MAPFILE_REFERENCE.md`** — added `damage_materials` to the
   "Reserved, not yet registered" list, so a future reader of the map schema
   isn't surprised when D13 lands.
-- **`docs/technical/BAKE_SYSTEM_REFERENCE.md`** — forward-pointer noting D13
+- **`docs/history/BAKE_SYSTEM_REFERENCE.md`** — forward-pointer noting D13
   is coming and that `TextureResolver`'s existing `user:// → default:// →
   material-only` fallback chain already anticipates player-specific
   overrides — the new work extends an existing idea, doesn't invent one.

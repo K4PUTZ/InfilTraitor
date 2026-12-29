@@ -2,7 +2,7 @@
 
 > **Engineering reference for the INFILTRAITOR runtime.** This document describes the systems **as currently implemented in code**, not as originally specified. Where the code diverges from a design spec (`docs/systems/*`, the master plans), the **code is authoritative**.
 
-**Source of truth:** `godot/scripts/` (251 scripts, ~81 700 lines; [`tools/persistent/CODEMAP.md`](../tools/persistent/CODEMAP.md) is the generated, always-current index of every class and signal)
+**Source of truth:** `godot/scripts/` (400 scripts, ~119 600 lines on 2026-12-29; [`tools/persistent/CODEMAP.md`](../tools/persistent/CODEMAP.md) is the generated, always-current index of every class and signal)
 **Engine:** Godot 4.6, GDScript · **Main scene:** `res://godot/scenes/game/room.tscn` · **Targets:** Android/iOS handsets (portrait), desktop for development
 
 **2026-10-04 (R3D-RETIRE-2D): the 2D layer is retired as a RENDERER.** No tilemap, no sprite and no baked frame is drawn; the board, the actors, the grenade and the pickups are 3D, and every overlay mirrors onto the board (see §0.1, `RENDER3D_MASTER_PLAN` blocks RETIRE-1 to RETIRE-7). What remains 2D is the COORDINATE SPACE (`Camera2D` drives the 3D camera, `Node2D` positions are world state, `VISUAL_GRID_OFFSET`, the canvas transform), the HUD and the explosion flash. The "2D on top" sentences below that this note does not mention are history.
@@ -566,7 +566,7 @@ Rotation is the camera's yaw, so no state is recorded or replayed for it any mor
 Tile semantics and heights are inferred from `blocked_cells`; lights are map-driven (omni only) without authoring tooling; `GrenadeController` still seeds dev grenades; material rows are calibrated by eye with the Director, not derived.
 
 ### 15.7 Documentation debt
-`docs/systems/*.md` (ai, lighting, movement, noise, perception, rendering, stealth, occlusion) were re-audited against the code on 2026-10-02: their numbers are verified and each banner says what is built and what is specification. `docs/technical/{ASSET_MAP,TEXTURE_CATALOG}.md` and §2-§14 above still pre-date R3D and were reconciled only as far as their banners say.
+`docs/systems/*.md` (ai, lighting, movement, noise, perception, rendering, stealth, occlusion) were re-audited against the code on 2026-10-02: their numbers are verified and each banner says what is built and what is specification. §2-§14 above still pre-date R3D and were reconciled only as far as their banners say. (`ASSET_MAP`, `TEXTURE_CATALOG` and `rendering` went to `docs/history/` on 2026-12-29.)
 
 ---
 
@@ -647,7 +647,7 @@ This separation allows environments to appear vertically complex while preservin
 | `systems/lighting/` | `voxel_light_field`, `light_registry`, `shadow_projector`, `exposure_system`, `light_source` |
 | `agents/`, `navigation/`, `controllers/` | actors and guard AI, pathfinding and movement overlays, the extracted room controllers (incl. `hud_controller`) |
 | `overlays/`, `ui/` | 2D overlays and VFX, HUD panels, fog of war, menus |
-| `tools/` | selftests (`*_selftest.gd`), fixtures, dev-only spikes and bake helpers; `spikes/` holds R3D-era experiments |
+| `tools/` | selftests (`*_selftest.gd`), fixtures, dev-only tools (the R3D-era `spikes/` folder is gone) |
 
 Outside `godot/`: `maps/` (`*.map.json`), `props/`, `bombs/`, `weapons/` (data rows), `ASSETS/` (local only: materials, art, audio), `tools/persistent/` (verification and device tooling), `docs/`, `PROMPTS/` (plans and session records).
 

@@ -1,6 +1,6 @@
 # Session summary — 2026-10-11 (afternoon): the glass optimised on both handsets; the glass track CLOSED
 
-Continues `PROMPTS/DONE/RESUMO_SESSAO_2026-10-11_GLASS_DEVICE_OPT.md`. Detail: `PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` 1h-1k and its top block.
+Continues `PROMPTS/DONE/RESUMO_SESSAO_2026-10-11_GLASS_DEVICE_OPT.md`. Detail: `PROMPTS/DONE/GLASS_MASTER_PLAN.md` 1h-1k and its top block.
 
 ## 1. Numbers (GLASS `glass_blast` take, release APK, uncapped, two runs each)
 | | Moto g04s worst frames (ms) | Galaxy A16 worst frames (ms) |

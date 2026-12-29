@@ -184,7 +184,7 @@ labelled as weak rather than quietly counted.
 ## Carried forward, unrelated
 
 - **The rifle's and pistol's posed frames** —
-  [`BAKE_ORDER_WEAPON_GRIPS.md`](../BAKE_ORDER_WEAPON_GRIPS.md).
+  [`BAKE_ORDER_WEAPON_GRIPS.md`](BAKE_ORDER_WEAPON_GRIPS.md).
 - **The aim warm is ~500 ms**, still the largest number in a shot.
 
 ---

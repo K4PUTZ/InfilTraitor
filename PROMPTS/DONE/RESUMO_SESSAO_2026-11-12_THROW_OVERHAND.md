@@ -1,6 +1,6 @@
 # Session record — 2026-11-12 (evening): the grenade throw, studied and built standing overhand
 
-- **Study:** `PROMPTS/THROW_STUDY_2026-11-12.md`. It covers how XCOM, Phoenix Point, MGSV, CS2, Men of War II and the army throw;
+- **Study:** `PROMPTS/DONE/THROW_STUDY_2026-11-12.md`. It covers how XCOM, Phoenix Point, MGSV, CS2, Men of War II and the army throw;
   four styles x four postures; rules T1–T7; `pitch_baseball` measured and cut. All four questions are ruled:
   - the right hand (a drawn pistol is put away first);
   - the style is automatic, shown in the preview;

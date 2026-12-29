@@ -1,5 +1,7 @@
 # ART ORDER — the four fracture classes (G-D28 / G-D29)
 
+> 🗄️ **ARCHIVED 2026-12-29. DELIVERED but for one part:** `armored` on 2026-09-04, the `blast` classes procedurally (`GLASS_MASTER_PLAN` §16.12), so the status below, which calls them unbuilt, is out of date. The `tight` / `wide` bullet art is parked on purpose (`GLASS_MASTER_PLAN` §13.4).
+
 **Stage:** GLASS_MASTER_PLAN §13.2 **S-4**. Written 2026-09-02, immediately after
 S-1/S-2/S-3 landed, because §13.2 says so in as many words: *"Written only AFTER
 S-1, because S-1 is what makes the format contract real."*

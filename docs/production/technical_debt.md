@@ -11,7 +11,7 @@
 >   - a 60 ms idle frame;
 >   - multi-second detonation stalls.
 > - **The plan:** move the board to Godot 3D over a packed voxel store —
->   [`RENDER3D_MASTER_PLAN`](../../PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md).
+>   [`RENDER3D_MASTER_PLAN`](../../PROMPTS/DONE/RENDER3D_MASTER_PLAN.md).
 > - **Before working an item below that is a property of `TileMapLayer`s** (overlay and
 >   tile performance), read it against that plan.
 
@@ -37,10 +37,6 @@ The FULL shows the lining only where it should; the wedges appear on the LIGHT. 
 
 **2026-12-25, the CIVIL coat (black face out) with the same provisional solution, tried in the game for a day:** one black on both walls left a lighter patch with a jagged edge at the hem of the back while he walks bent: the lining again, showing the leather's highlight at its own angle, and on black the highlight is most of what is seen. (Tried and undone: no highlight on it, which only turns the light patch into a dark one with the same edge.) Since 2026-12-26 the black dress is him without the coat (`DESIGN` §8.11), so nothing in the game shows it; whoever brings the black coat back meets it, and it goes with the correction above.
 
-## Glass explosion on the devices (2026-10-11) — the next session's work
-Moto g04s, GLASS: the blast's heavy frames 702 / 427 / 341 / 279 ms with the under-the-flash collapse swap (619 / 488 / 278 before it);
-the cook ~0.7-0.9 s longer (the support walk). Options and the epilepsy caution for a longer flash: the session summary §4.
-
 ## Capture, glass and AI debt (2026-10-10)
 
 Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-10-10_CAPTURE_RAILS.md`; [`CAPTURE_RAILS_MASTER_PLAN`](../../PROMPTS/PLANNING/CAPTURE_RAILS_MASTER_PLAN.md) §2.
@@ -49,9 +45,7 @@ Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-10-10_CAPTURE_RAILS.md`; [`CAPTURE_RAIL
   ms and `crazes` 35 ms in the commit, stage 1 ~106 ms, stages 2-3 ~110-135 ms, SIZED by `hit_stop_frame_budget_us` (110 ms; the queue fills
   what the glass tail, now 70 ms, leaves), not by their work: lowering it flattens them and lays the rain later (Director's call). Round 5. The Galaxy: worst 144-171 ms after the flash's GPU copy (1j); the
   Moto is owed a run of that change. Owner: the materials milestone (`GLASS_MASTER_PLAN` 1e-1j).
-- **Two capture paths.** `room.gd` reads 22 `INFILTRAITOR_CAPTURE_*` env vars for its own capture actions (`build_filmstrip.py`,
-  `build_material_matrix.py`, the auto-screenshot), beside the scenario runner. `CAPTURE_RAILS` CR-5 moves the tools onto takes and
-  then lists every reader and side effect before anything is retired, with the Director's OK.
+- ✅ **Two capture paths: RESOLVED 2026-11-11 (HERITAGE T3).** `room.gd`'s own capture actions and the tools that used them are gone; `capture.py` is the one path.
 - **Guard AI has no CPU budget yet.** Measured: 24 guards +9 ms `process` on the Moto (PB-3), no AI logic in it. Set a per-frame budget
   when AI-02 / AI-03 are built (proposal: ≤ 4 ms per frame on the Moto, the enemy turn spread over frames).
 - **Every new world-space overlay is measured on the Moto uncapped (`MAX_FPS=0`) before it is kept**: the GPU headroom of the HEAVY
@@ -107,7 +101,7 @@ committed secrets, saves, `print`/`printerr`, hard-coded strings, per-frame redr
    read raw (`PropDef.from_json` indexes `model_rotation_deg[0..2]`; a `BombDef` may declare any number of rings, so a user bomb can make
    `flood_gu_rings` arbitrarily large). Harmless to anyone but the player who wrote the file, but a schema check per registry is owed before
    PP2/PP3 open user content (`PROP_PIPELINE_PLAN`). The `.vox` parser is already defensive (size caps, bounds, chunk guard): the model to follow.
-5. 🟡 **`room.gd` is 11 145 lines** (then `detonation_plan_builder.gd` 3 091, `board3d_live.gd` 2 573, `voxel_board.gd` 2 454). Not a
+5. 🟡 **`room.gd` is 11 145 lines** (10 658 on 2026-12-29) (then `detonation_plan_builder.gd` 3 091, `board3d_live.gd` 2 573, `voxel_board.gd` 2 454). Not a
    defect today, but every gameplay task lands in it; the controllers pattern (`world/controllers/`) is the extraction route, one system at a
    time, when the stealth loop touches it.
 6. 🟡 **254 `print()` calls in runtime code** (160 in `room.gd`), against the contract's `print_debug()` for debug output. Most sit behind
@@ -120,73 +114,45 @@ committed secrets, saves, `print`/`printerr`, hard-coded strings, per-frame redr
 `Expression`, `OS.execute` or network calls in runtime code; no `shell=True`, `eval`, `pickle` in `tools/`; every per-frame overlay redraw
 either stops its `_process` when empty, or is a hidden dev overlay (`temporal`, `elite_exposure`) whose `_draw` Godot skips while it is invisible.
 
-## 📋 Reconciliation Note (2026-06-14)
+## The numbered items of June to August 2026 — where each stands (checked in the code, 2026-12-29)
 
-A code audit confirmed that the AI's visual detection is **gradual with thresholds**, not binary. Item #1 ("Detection Escalation is Binary") was marked RESOLVED. Documentation updated to reflect the real state of the code.
+As they were written: [`docs/history/TECHNICAL_DEBT_TO_2026-08.md`](../history/TECHNICAL_DEBT_TO_2026-08.md).
 
----
+| Item | Today |
+|---|---|
+| Resolved 1 to 4 (gradual detection, the search state's cone, dead shadow code, noise literals), 10, 13, 14 | closed in June and July 2026 |
+| The guard's state machine will not scale (critical) | **open**: AI-03, with the AI work (`docs/systems/AI_MASTER_PLAN.md`) |
+| 3, patrols typed in the room | closed: they are the map file's |
+| 4, overlays recomputed each frame | never was one: they redraw on events only |
+| 5, `move_to_cell_animated()` awaited as a coroutine | closed: the enemy phase takes it as it is, it returns at the first step and the walk goes on |
+| 6, no sound | **open**: no sound is played anywhere yet; the music is made on the PC, on its own branch |
+| 7, no save | half: `SaveState` writes and reads a checkpoint, and nothing in the game writes one yet (code audit, item 3 above) |
+| 8, animation | the MOVEMENT milestone (`MOVEMENT_MASTER_PLAN`) |
+| 9, the distance curve of the guards' sight, never tried with players | **open**: the first playtest (`FOV_DISTANCE_CURVE`) |
+| 11, the documents kept to the code | the clean-up of 2026-12-29 is its latest pass |
+| 12, debug code beside the game's | closed for the switches: each is a registered `DevFlag` (F1); the `print()` calls are the audit's item 6 |
+| 15, a roof's material lost on a turn to E or S | gone with the 2D board: a turn moves only the camera |
+| 16, 310 ms on the frame a gun fires | closed: W-PRECOOK built 2026-08-19/20 (`WEAPON_MASTER_PLAN` §0) |
 
-## Definition
+## Left open by the plans archived on 2026-12-29
 
-Technical debt is code/architecture that:
-- Compromises scalability
-- Reduces maintainability
-- Creates bugs or instability
-- Limits future features
+None of it blocks anything; each was accepted as it is when its plan was closed.
+- **Glass** (`PROMPTS/DONE/GLASS_MASTER_PLAN.md`): the hit-stop queue's budget per frame (`hit_stop_frame_budget_us`, 110 ms; the Director's call: less flattens the flash's frames 2 and 3 and lays the rain later); the world commit, ~156 ms on the Moto
+  (`damage` 66, `crazes` 35); the `plastic` behind a screen (G-D17); the `tight` / `wide` bullet art (parked, §13.4).
+- **Materials** (`PROMPTS/DONE/MATERIALS_MASTER_PLAN.md`): a liquid body does not grow past its birth grid; lava does not light the Agent through voxels; the voxel fire's cap of 256 is not measured on the handset.
+- **The 3D board** (`PROMPTS/DONE/RENDER3D_MASTER_PLAN.md`): nothing of its own; its leftovers have owners (its header).
 
-**Debt ≠ Backlog.** Debt is unfinished work that blocks progress.
+## Left open by the plans' older blocks (moved to logs on 2026-12-29)
 
----
+- **Club 28's texture is 4096×4096** (`ASSETS/props/basebat_dfbls83ncn/`), a palette of flat colours; the other clubs' are 128 to 256. It is imported lossless with mipmaps: by arithmetic ~85 MiB of video memory while the club is in the hand, against
+  12 to 21 MiB of margin on the Moto (`PERFORMANCE_BUDGET` §1a). Not measured. A size limit of 256 in its import, compared in the game, should keep the swatches.
+- **Rifle 15's muzzle flash at the hip hides its small gun** (2026-12-01).
+- **`gun_cuts.py`'s reading of the game's frames does not pass a marked stop whose keys are all AUTO** (2026-12-01).
 
-## ✅ Resolved Items (2026-06-14)
+## The first rig's scripts (found 2026-12-29)
 
-### 1. Detection Escalation is Binary (no SUSPICIOUS gradation) — RESOLVED
-
-**Status:** ✅ IMPLEMENTED
-**Resolution Date:** 2026-06-14
-
-**What Changed:**
-A code review of `room.gd:_apply_tic_result()` confirmed that detection escalation IS gradual and implemented with thresholds:
-- `DETECTION_THRESHOLD_SUSPICIOUS := 0.30`
-- `DETECTION_THRESHOLD_ALERT := 0.60`
-- `DETECTION_THRESHOLD_CHASE := 1.00`
-
-**Current Implementation:**
-```gdscript
-if guard.detection >= DETECTION_THRESHOLD_CHASE:
-    guard.observe_player(true, 3, agent.cell)  # STATE_CHASE
-elif guard.detection >= DETECTION_THRESHOLD_ALERT:
-    guard.observe_player(true, 2, agent.cell)  # STATE_ALERT
-elif guard.detection >= DETECTION_THRESHOLD_SUSPICIOUS:
-    guard.observe_player(true, 1, agent.cell)  # STATE_SUSPICIOUS
-```
-
-**Impact:** Functional AI with correct escalation. Documentation was updated to reflect the real state.
-
----
-
-### 2. STATE_SEARCH has no visual params of its own — RESOLVED
-
-**Status:** ✅ LOW-PRIORITY FIX
-**Severity:** LOW (visual only, does not affect gameplay)
-
----
-
-### 3. Dead code `_compute_shadow_tiles_old()` — REMOVABLE
-
-**Status:** ✅ IDENTIFIED
-**Location:** `room.gd` lines ~1340–1373
-**Action:** Remove in the next cleanup
-
----
-
-### 4. Hardcoded noise values (0.20, 0.5) — REMOVABLE
-
-**Status:** ✅ IDENTIFIED
-**Location:** `room.gd`
-**Action:** Reference the constants `NoiseSystem.NOISE_CHANCE_WALK` / `NOISE_INTENSITY_WALK`
-
----
+`p1_agent_model.py`, `p2_grip_spike.py`, `p3_posture_export.py`, `p3_walk_export.py`, `p3_throw_export.py` and `r3d_live_rig_export.py`, in `tools/asset_generation/`, only made the first rig, deleted on 2026-12-19, and only
+cite one another. They can go when the Director says so. `ANDROID_CONFIG.sh` (root) exports with a bare `--export-release`, which leaves an unsigned APK: `tools/persistent/export_android.py` is the way.
 
 ## Props and content debt (2026-09-30)
 - **The two real prop models carry their own colours:** colour/texture must move to the material registry (`ACTOR` D66, `PROPS_TIER4_PLAN` P5); today the two CC0 models carry their own.
@@ -195,7 +161,7 @@ elif guard.detection >= DETECTION_THRESHOLD_SUSPICIOUS:
 - **Material library is 14 rows with no `family`/fallback**; 8 materials are missing for everyday objects (`PROPS_TIER4_PLAN` §2b).
 - **Firearms on props:** the agent path only; the weapon bench is untouched by decision; no debris on a shot.
 - **Closed 2026-10-02 (SOOT-TRUTH):** the PLAYGROUND round trip soot divergence (`_soot_map` owns the scorch, the plane follows).
-- **Documentation:** `docs/systems/*.md` and the milestones / roadmap were re-audited against the code on 2026-10-02 (a status table in `milestones.md`, per-file banners of what is built and what is specification); `docs/ARCHITECTURE.md` §2-§14, `ASSET_MAP`, `TEXTURE_CATALOG` still describe July 2026 (bannered; `ARCHITECTURE.md` §15.7).
+- **Documentation:** `docs/systems/*.md` and the milestones / roadmap were re-audited against the code on 2026-10-02 (a status table in `milestones.md`, per-file banners of what is built and what is specification); `docs/ARCHITECTURE.md` §2-§14 still describe July 2026 (bannered; `ARCHITECTURE.md` §15.7).
 
 ## Engine debt after R3D-ROT (2026-10-02)
 - **Heat vision's tile-risk overlay is heavy per frame** (`tile_risk_overlay.gd`, dev only): it walks a fixed 55x55 window (3 025 cells) and draws a quad for every cell with risk > 0, which is all of them (3 025 quads on a 126-cell map), redrawing every frame: ~9.5-10.5 ms of CPU on the desktop (1.3 ms of it the risk lookups; the shader is flat colour and cheap, the cost is building the quads and the mesh), so ~30-40 ms on the Moto. The Director keeps it per frame; bounding the loop to the map (and a coarser, guard-driven update) is the cheap lever, and the zone-vs-guard-motion calibration is on the `ACTOR` plan.
@@ -204,349 +170,7 @@ elif guard.detection >= DETECTION_THRESHOLD_SUSPICIOUS:
 - **`_base_*` records** (damage, shattered props, debris, piles, cracks) are checkpoint persistence, not rotation workarounds; they go when `SaveState` serialises the `VoxelStore` (a stage of its own).
 - **`layout_with_perspective()`** remains as the fixture of five selftests (floor_zone_bake, slice_geometry, voxel_persist, roof_entity, roof_bake): coverage, not a runtime path. `circle_gate_probe.gd` is a perf instrument and stays 2D on purpose.
 - **Noise:** the guard noise indicator never shows (`GuardCoordinator` called a method that never existed; the call is a comment now); when wired its direction must use the view's axes (`WorldCanvas3D.screen_axes()`).
-- **Small, known:** the rifle has no grip (it holds the shotgun); crouched and prone throws do not exist; `agent_live*.glb` are git-ignored (a fresh clone runs `r3d_live_rig_export.py` twice); the new `soot_truth_selftest.gd` has no `.uid` yet (the editor writes it).
 - **Soot halo** (`BlastCalculator.SOOT_HALO_CHANCE`, 0.0) is built and off by the Director's choice; reapply at 0.5.
-
-## Critical Debt 🔴 (Blocks future scalability)
-**Severity:** HIGH
-**Impact:** HIGH
-**Estimated Fix:** 1–2 weeks
-
-**Problem:**
-The Guard FSM (5 states + transitions) is manageable now, but will scale poorly with:
-- Personality variance
-- Faction-specific states
-- Learning behaviors
-
-**Current Code:**
-```gdscript
-match guard.state:
-    STATE_PATROL: patrol_decision()
-    STATE_SUSPICIOUS: suspicious_decision()
-    ...
-```
-
-**Solution (Queued):**
-Refactor to a Strategy pattern or behavior tree before adding combat (GAME-01).
-
-**Timeline:** Pre-GAME-01
-
----
-
-### 3. Hardcoded Patrol Timings
-**Severity:** HIGH
-**Impact:** MEDIUM
-**Estimated Fix:** 3–5 days
-
-Patrol patterns hardcoded in the room layout. Must move to a data-driven configuration before supporting multiple rooms.
-
-**Timeline:** Pre-campaign
-
----
-
-### 4. Overlay Performance on Large Maps — CORRECTED 2026-07-15
-**Severity:** ~~HIGH~~ LOW (re-scoped, not a frame cost)
-**Impact:** ~~MEDIUM~~ LOW
-**Estimated Fix:** N/A — no fix needed as currently architected
-
-**Original claim (2026-06-12, never verified against code):** the movement
-overlay (Dijkstra) and FOW overlay run O(n²) iteration **per frame**, risking
-FPS drop on mobile at 36×36 = 1296 tiles/frame.
-
-**Checked against the real code 2026-07-15:** neither `fog_of_war_overlay.gd`
-nor `movement_overlay.gd` has `_process()` or `_physics_process()`. Both only
-implement `_draw()`, which Godot calls exclusively after an explicit
-`queue_redraw()` — and every `queue_redraw()` call site in both files is
-gated behind a discrete gameplay event (`reveal_around()` on agent entering a
-new cell, `rebuild()`'s Dijkstra flood on player-turn start/agent move, AP
-zone changes on hover). This is the same event-driven recompute discipline
-already codified as invariant O4′ for the occlusion system (recompute only on
-`agent.step_finished` / perspective change, never per frame). In a turn-based
-game the practical firing rate is a handful of times per turn, not 60/sec.
-
-**Timeline:** None — re-open only if a future change adds a `_process()`
-loop or an unthrottled hover-driven redraw to either overlay.
-
----
-
-## High Priority Debt 🟠
-
-### 5. `await guard.move_to_cell_animated()` is not a coroutine
-**Severity:** MEDIUM
-**Impact:** MEDIUM
-**Estimated Fix:** 1–2 days
-
-`move_to_cell_animated()` is a void function — `await` in `EnemyPhaseController` returns immediately. All guard movement fires in the background (fire-and-forget). Logically correct (the cell updates before the animation), but can cause overlapping animations in future turns with multiple guards.
-
-**Fix:** Declare `move_to_cell_animated` as a coroutine that awaits the `move_finished` signal, or connect the controller to the signal directly.
-
-**Timeline:** Before testing with 3+ simultaneous guards
-
----
-
-### 6. Audio System Not Integrated (SFX)
-**Severity:** MEDIUM
-**Impact:** HIGH (final product) / Low (Investor Demo)
-**Estimated Fix:** 2–3 weeks
-
-The math noise grid is functional. Real SFX deliberately deprioritized for the demo.
-
-**Timeline:** Post-Investor Demo (Phase 4)
-
----
-
-### 7. No Save System
-**Severity:** MEDIUM
-**Impact:** MEDIUM
-**Estimated Fix:** 1–2 weeks
-
-Not needed for the single-room demo. Needed before the campaign.
-
-**Timeline:** Phase 4
-
----
-
-### 8. Animation System Underdeveloped
-**Severity:** MEDIUM
-**Impact:** MEDIUM (final product) / Low (Investor Demo)
-
-Tweening is functional for the demo. ~~Real sprites await post-demo.~~
-**2026-08-13: the character work is now active** — see
-`current_state.md` → Animation / Sprites, and `ACTOR_MASTER_PLAN.md`.
-
----
-
-### 16. Firing a gun costs ~310 ms of synchronous CPU (W-PRECOOK) — deferred on purpose
-**Severity:** HIGH (when combat exists) / None today (no shooter exists)
-**Impact:** HIGH — a visible stall on the frame the player fires
-**Estimated Fix:** unscoped; two candidate routes on record
-**Added:** 2026-08-13
-
-Measured with `[SHOT-PROF]` on a real 24-pellet shotgun, PLAYGROUND bench:
-
-    resolve 1.00 ms cpu · render 4.9 ms wall over 0 frame(s) · repaint 309.89 ms cpu ·  9 voxel(s)
-    resolve 1.09 ms cpu · render 7.9 ms wall over 0 frame(s) · repaint 322.64 ms cpu · 18 voxel(s)
-
-Damage resolution is 1 ms and the async render pass needs zero extra frames.
-**The entire cost is `_repaint_voxel_light_buckets()`** — and that repaint is
-load-bearing, not waste: bullet soot is derived from it. For contrast, a grenade
-destroying 453 voxels commits in 0.5 ms, because it pre-computes during the
-throw. The firearm has no pre-production at all.
-
-**Deliberately not fixed yet (Director, 2026-08-13).** The window this work
-exists to fill is the aiming window, and there is no aim mode, no shooter and no
-agent holding a weapon to build against — fixing it now means tuning against a
-mock. Assigned to **GAME-01 (Combat System Foundation) as that milestone's last
-item**, after aim mode is built in the same milestone. (Briefly assigned to M7.0
-earlier the same day and pulled forward: *"vamos fazer ele no final da milestone
-de combate."*)
-
-**Timeline:** end of GAME-01 — aim mode built, and an agent from the ACTOR
-living-beings track holding a weapon.
-**Owner doc:** `PROMPTS/PLANNING/WEAPON_MASTER_PLAN.md` §0 (measurement + both
-routes) and D30.
-
----
-
-## Medium Priority Debt 🟡
-
-### 9. Perception Distance Curve Not Validated
-**Severity:** MEDIUM
-**Estimated Fix:** 1 week (playtesting)
-
-```gdscript
-## guard_enemy.gd — real current values, corrected 2026-07-26 (was quoted
-## here as DISTANCE_CURVE = [1.0, 0.95, 0.85, 0.60, 0.40, 0.15, 0.05, 0.01],
-## a stale 8-element array under the wrong name)
-const FOV_DISTANCE_CURVE: Array[float] = [
-	1.00, 1.00, 0.95, 0.88, 0.70, 0.48, 0.20, 0.06, 0.01
-]
-```
-
-The curve was designed theoretically, not tested with players.
-
-**Timeline:** First playtest
-
----
-
-### 15. Roof material falls back to default on E/S perspective rotation
-**Severity:** MEDIUM
-**Found:** 2026-07-26 (Director report + investigation)
-
-Some roofs (non-square footprints specifically) display the generic
-fallback material instead of their real baked texture after rotating to E
-or S. Root cause, fully diagnosed: two roof-page caches key purely on
-`material_id|facade_id` with no direction/footprint component —
-`room_builder.gd`'s bake-reuse cache (`_cached_bake_key`, ~line 589) and
-`bake_compositor.gd`'s `_page_cache` (`_compose_roof_pages()`, ~line 661).
-A roof's structure-local offset set is recomputed fresh per rotated view;
-non-square footprints request `(col,row)` pairs the frozen cache never
-baked, `BakedTileLookup.resolve_flat()` misses, and `voxel_board.gd`
-falls back to the generic material.
-
-**Why not fixed immediately:** the obvious correctness fix (key the cache by
-direction too, like walls already do) trades away exactly the cache-hit
-reuse `VL-PERF-BAKE` was built to provide — it would make every rotation
-re-bake roof pages instead of reusing them across all 4 views. The
-alternative (merge new frag keys into the existing page entry instead of
-overwriting) preserves the perf win but needs careful implementation and
-verification. **Director decision needed** on which trade-off to take before
-implementing.
-
-**Why the selftests missed it:** `roof_bake_selftest.gd` constructs a fresh
-`RoomBuilder` (and empty cache) per direction tested — it validates
-"bake fresh at N" and "bake fresh at E" in isolation, never "bake once, then
-rotate live," which is the real `room.gd` runtime path and where the bug
-actually lives. Same shape as the `geometry_selftest.gd` gap the 2026-07-12
-sweep found: a test that doesn't exercise the real code path can't catch the
-real bug.
-
-**Timeline:** Ready to fix pending the Director's call on the cache-key
-approach.
-
----
-
-## Low Priority Debt 🟢
-
-### 11. Documentation Maintenance
-**Severity:** LOW — Ongoing
-
-Docs must reflect the real state of the code. Update in progress (2026-06-12).
-
----
-
-### 12. Debug Code Mixed With Production
-**Severity:** LOW
-**Estimated Fix:** 3–5 days
-
-The `DEV_VISION` flag and debug code are mixed with the logic. Functional for dev, problematic for release.
-
----
-
-## Planned Refactors
-
-| Refactor | Priority | Target | ETA |
-|----------|----------|--------|-----|
-| **Depth on the isometric board** (a glass pane composites over an opaque wall in FRONT of it — `O5`: `z_index` encodes HEIGHT, depth is independent. The third system to hit it, after props and the occlusion wireframe) | 🟠 renderer scale, **spike-gated** | voxel_board.gd (glass layers + backbuffer) — the per-level `z_index` scheme itself is deliberately NOT touched | [`RENDER_ORDER_MASTER_PLAN`](../../PROMPTS/DONE/RENDER_ORDER_MASTER_PLAN.md) Task 1. ⛔ The 2026-09-10 design (`GLASS` §19 + `OCCLUSION` §7) was rejected the same day — do not build from it |
-| **Gradual detection escalation** | 🔴 Pre-playtest | guard_enemy.gd + room.gd | 1–2 weeks |
-| **FSM → Strategy/BTree** | Pre-GAME-01 | guard_enemy.gd | 1–2 weeks |
-| **Data-driven patrols** (now `MapSpec.patrols` in `world/maps/definitions/*_map.gd`; remaining: external resource authoring) | Pre-campaign | world/maps/ | 2–3 days |
-| **Overlay O(n²) → culled** | Pre-mobile test | fog_of_war_overlay.gd | 1–2 weeks |
-| **move_to_cell_animated coroutine** | Pre-3+ guards | guard_enemy.gd | 1–2 days |
-
----
-
-## Debt Metrics (updated 2026-07-26)
-
-| Metric | Value |
-|--------|-------|
-| **Resolved Items** | 4 (detection escalation, state_search visual, dead code, hardcoded noise) |
-| **Critical Issues** | 2 (Guard FSM scaling; hardcoded patrol timings — Overlay Performance re-scoped to LOW 2026-07-15) |
-| **High Priority Issues** | 5 (item 16, W-PRECOOK, added 2026-08-13 — deferred by design, not by neglect) |
-| **Medium Priority Issues** | 2 (distance curve unvalidated; roof material fallback on E/S rotation) |
-| **Low Priority Issues** | 2 |
-| **Total Estimated Effort** | 8–12 weeks (refinement, not blocking) |
-| **Current Debt Level** | Medium — game functional, AI detection implemented correctly |
-
----
-
-## Debt Management Policy
-
-1. **Critical debt** addressed before external playtesting
-2. **High-priority debt** queued for post-Investor Demo
-3. **Medium/Low-priority debt** during the polish phase
-
----
-
-**Last Updated:** 2026-06-12
-**Maintained By:** Technical Lead
-**Status:** Functional with known limitations
-
----
-
-## Sweep of 2026-07-12 — what it removed, and the two live wires it found
-
-**Removed (2 commits, ~57,000 lines):** the whole `PROMPTS/DONE` corpus; 33 one-off
-per-prompt verification scripts (`godot/scripts/tools/`: 10,006 → 4,093 lines); the
-corporate-process docs (`archive_policy`, `documentation_ownership`, `development_pipeline`
-— a "tech lead / DevOps / Slack / approval matrix" process for a one-person project);
-speculative roadmaps for systems at 0%; 4 sprite generators, their 24 PNGs and 24 tileset
-entries (`tileset_blocks.tres`: 32 tiles → 8); the dead `_build_room` subgraph in `room.gd`
-(2,183 → 2,003 lines) and the `StructureWallLayer` scene node.
-
-**Nothing was archived.** An `_archive/` folder inside a git repo is redundant with git.
-`git show <sha>:<path>` recovers any of it, forever.
-
-### Two defects the sweep found — both live, both silent
-
-1. **`geometry_selftest.gd` had never run.** It declared `func _ready()` on a `SceneTree`
-   — a callback that does not exist on that class, so the function never fired. The script
-   booted, printed nothing, idled. Completion reports cited it as passing evidence.
-   Renaming it to `_initialize()` made it execute, and it immediately threw a format-string
-   error that had been unreachable for weeks. Both fixed; **29/29 PASS**.
-   > **Rule:** `SCREENSHOT-HOOK-01` established that a *visual* claim needs a pixel.
-   > A **test claim needs an exit code.** A suite nobody executes is documentation that lies.
-
-2. **The dirty-flag/TIC destruction motor was severed at both ends.**
-   `room.gd::_tic_voxel_system()` guards on `_edge_registry != null`, and
-   `_edge_registry` was **always null**: `room_builder` built it as a *function local*
-   that shadowed the room's member, and the room's only assignment lived in the dead
-   `_build_room()`. Fixed — the builder now publishes `room._edge_registry` /
-   `room._junction_columns`. See `DESTRUCTION_MASTER_PLAN.md` Part 3.
-
-3. **`RoomBuilder._place()` was a silent no-op on unknown tile names** — documented as
-   such ("Silent no-op for unknown names"). Same failure mode as `Image.blit_rect`
-   silently clipping, which cost a week on the junction columns. It went from latent to
-   live when the registry shrank to 8 names. Now `push_error`s (B6).
-
-### Still open
-
-- **`room.gd` is still the monolith** (2,003 lines).
-- ~~**BAKE-CACHE-01** — warm boot 730–770 ms vs a 150 ms target. Release blocker under D12.~~
-  **RESOLVED 2026-07-11**, one day before this plan cited it as open — `366bed9`
-  (content-addressed disk cache) + `3ca1d33` (`BAKE-CACHE-PAGESIZE-01-b`, sparse-usage
-  page composition) brought warm boot to ~32 ms (`docs/production/milestones.md`
-  VOX-BAKE-01), reconfirmed live 2026-07-15 via `bake_cache_test.gd` TEST 3: **35 ms**.
-  Budget (≤150 ms) cleared; not a release blocker. The 730–770 ms figure was the
-  *original pre-fix* number, propagated stale into this doc, `DESTRUCTION_MASTER_PLAN.md`,
-  and `RETROSPECTIVE_2026-07.md` §5 after the fix had already landed — corrected here;
-  see `DESTRUCTION_MASTER_PLAN.md` §4 for the parallel correction.
-- ~~**The core loop is still open** — detection accumulates but does not drive transitions.~~
-  **Not current.** `turn_controller.gd::_apply_tic_result()` (`## ID-01: Gradual
-  threshold-based escalation`) checks `guard.detection` against
-  `DETECTION_THRESHOLD_SUSPICIOUS/ALERT/CHASE` (0.30/0.60/1.00) and calls
-  `guard.observe_player(true, severity, ...)` — the meter drives transitions.
-  This claim was already reconciled once (2026-06-14 note, this file) and drifted
-  back; see `docs/production/current_state.md` for the maintained status.
-
----
-
-## Consistency pass, 2026-07-26
-
-Removed two items that duplicated the "Resolved Items" section above while
-still being listed as open, the same self-contradiction pattern the sweep
-notes above already describe:
-
-- **#10 "STATE_SEARCH has no visual params of its own"** (Medium Priority) —
-  duplicated Resolved Item #2 while contradicting it. Checked against the
-  real code: `guard_enemy.gd::_get_cone_visual_params()` has its own
-  `STATE_SEARCH` case (`range:5, fov:120.0, alpha:0.7, prob_mult:0.80`),
-  distinct from the patrol default. Genuinely resolved; removed the stale
-  duplicate.
-- **#13/#14 "Dead code `_compute_shadow_tiles_old()`" and "Hardcoded noise
-  values"** (Low Priority) — duplicated Resolved Items #3/#4.
-  `_compute_shadow_tiles_old()` no longer exists anywhere in `room.gd`;
-  `room.gd`'s noise emission already references
-  `NoiseSystem.NOISE_CHANCE_WALK`/`NOISE_INTENSITY_WALK`, not hardcoded
-  literals. Both confirmed resolved; removed.
-
-Debt Metrics table corrected to match: Critical Issues 4 → 2 (only the Guard
-FSM scaling problem and hardcoded patrol timings are still genuinely open;
-Overlay Performance was already re-scoped to LOW on 2026-07-15), Low Priority
-Issues 4 → 2. Numbering gaps in Critical Debt (no items 1–2) and Medium/Low
-Priority sections are pre-existing from earlier resolved-item migrations, not
-touched here — a full renumbering is out of scope for a consistency pass.
-
 
 ## Stress scenario findings (2026-10-07, roadmap A1)
 Found by `tools/persistent/stress_scenario.py` (desktop, `maps/STRESS.map.json`).
@@ -636,7 +260,7 @@ Units: MiB (KB / 1024). **Peak TOTAL PSS 1 257 MiB** (1 318 MB decimal) at the s
 - **Not measurable:** `RenderingServer.get_rendering_info` reads nothing on Android release (see `mem_stage.gd`), so which resource owns the Graphics plateau is NOT attributed; the 4 steps above are bracketed by markers and a 1 s poll only. The last +255 MiB (the board's submission: meshes, facades, light planes) is the candidate to attribute first.
 - **Levers if the ceiling must hold with margin** (each to be measured, none applied): facade / decal texture size and mipmaps on the Galaxy tier, the 512x512 cell planes (R3D-BUFFER's ring cost +~170 MiB on the Moto), the board's mesh upload staging at load. `COSMETIC_DENSITY` does NOT move it (measured: 1 206-1 216 MiB at low / mid / high).
 
-## The A1 stress round on the Moto, closed (2026-11-09, STRESS, release APK of `2e0661c5`; record `PROMPTS/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`)
+## The A1 stress round on the Moto, closed (2026-11-09, STRESS, release APK of `2e0661c5`; record `PROMPTS/DONE/RESUMO_SESSAO_2026-11-09_POSE_FIXES_MOTO_ROUND.md`)
 Every hit-stop stage is under its 200 ms ceiling. Sequential: blast 1 commit 143 / glass tail 11 / worst 167 ms; blast 2 commit 162 / glass tail 170. Overlap: blast 1 commit 82 / tail 24 / worst 188; blast 2 commit 135 / tail 147. Control `HIT_STOP=0`: blast 1 worst 96. Against the 2026-10-07 baseline: stages 475 / 207 / 740 / 803, worst 907, control 1 869. 0 ERROR in all three; PSS peaks 1 057 / 1 013 / 1 026 MiB (polled every 5 s; STRESS is denser than a segment, so the 1.0 GiB ceiling does not bind it, but the sequential run crosses it). The Galaxy is still owed.
 - **Open: opening the shot menu holds one frame for 72-134 ms on the Moto, every opening.** A/B of 2026-11-09: the same with the Tripo figure (72-130) and with `TRIPO_FIGURE=none` (79-134), so it is the menu, not the aim layer. Not investigated.
 

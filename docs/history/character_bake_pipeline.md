@@ -1,5 +1,7 @@
 # Character Bake Pipeline
 
+> 🗄️ **ARCHIVED 2026-12-29. HISTORY:** the whole chain is retired: the characters come from Tripo (`ACTOR` D85) and the first rig, the last thing it fed, was deleted on 2026-12-19. Its scripts are still in `tools/asset_generation/` (`docs/production/technical_debt.md`). The current recipes: `docs/pipelines/enemy_thug_pipeline.md`, `CHARACTER_MASTER_PLAN` §7a.
+
 > ⏭️ **2026-11-04 — what is left of it.** The posed exports (`agent_posed_*`, `agent/walk/*`) left `ASSETS/` with the cleanup; `p1_agent_preview`, `p3_head_turn_spike` and the sheet scripts left the repo (git history, last at `9316d8c4`); `agent_hifi`, `agent_sculpt_start`, `agent_base_enemy` and `s2_mockup` went too. What stands is the chain behind `ActorMesh3D`'s rig: `p1_agent_model.py` -> `r3d_live_rig_export.py` (with `p2_grip_spike`, `p3_posture_export`, `p3_walk_export`, `p3_throw_export`), rebuilt byte-identical on 2026-11-04. It retires at `MOVEMENT` MV-4. Below is the record of the bake.
 
 > ⏭️ **2026-09-23 — this pipeline retires for gameplay at `RENDER3D` R3D-ACTORS (`ACTOR` D64).** Actors become live skinned
@@ -12,10 +14,10 @@
 someone who did not build it. Everything here is measured off the scripts, not
 recalled: where a number appears, the file that owns it is named.
 
-Sibling document: [`lighting_authoring_pipeline.md`](lighting_authoring_pipeline.md).
+Sibling document: [`lighting_authoring_pipeline.md`](../pipelines/lighting_authoring_pipeline.md).
 For the *voxel/facade* bake system (B1–B6) — a different pipeline that shares
 none of this — see
-[`../technical/BAKE_SYSTEM_REFERENCE.md`](../technical/BAKE_SYSTEM_REFERENCE.md).
+[`../technical/BAKE_SYSTEM_REFERENCE.md`](BAKE_SYSTEM_REFERENCE.md).
 
 ---
 
@@ -292,7 +294,7 @@ not be atomic: postures can ship headless while the walk still carries its baked
 heads, and both render correctly.
 
 The registration gate runs automatically at the end of the same Godot boot; see
-[`PROMPTS/BAKE_ORDER_CHARACTER_LAYERS.md`](../../PROMPTS/BAKE_ORDER_CHARACTER_LAYERS.md)
+[`PROMPTS/DONE/BAKE_ORDER_CHARACTER_LAYERS.md`](../../PROMPTS/DONE/BAKE_ORDER_CHARACTER_LAYERS.md)
 for the commands, the measured figures and what each printed line means.
 
 ## 7. Verification — what to check before calling a bake done

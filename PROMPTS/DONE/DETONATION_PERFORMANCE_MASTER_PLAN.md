@@ -67,10 +67,10 @@ changed during implementation — both measured, not argued:**
 > on a real windowed run. The SHAPE of the finding is what to trust, not the
 > constant. Full data: `EXPLOSION_REBUILD_MASTER_PLAN`'s E-ORGANIC-01 block.
 
-**Companions:** `PROMPTS/ENGINE_PERFORMANCE_REVIEW.md` (closed 2026-08-03,
+**Companions:** `PROMPTS/DONE/ENGINE_PERFORMANCE_REVIEW.md` (closed 2026-08-03,
 ROTATE-KILL-01 — a *different* stall, camera rotation, not detonation; that
 review's Q1 "is destruction worth its resource cost" is partially answered
-here in practice rather than argued). `docs/technical/BAKE_SYSTEM_REFERENCE.md`
+here in practice rather than argued). `docs/history/BAKE_SYSTEM_REFERENCE.md`
 (the baked-atlas/decal-compositing machinery this plan optimizes without
 touching its architecture). `godot/scripts/tools/decal_compositor_equality_selftest.gd`
 and `half_voxel_compositor_equality_selftest.gd` (the pixel-identity proofs

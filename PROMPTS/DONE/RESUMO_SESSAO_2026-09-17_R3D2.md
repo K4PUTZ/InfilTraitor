@@ -6,7 +6,7 @@
 deferred to R3D-2 on the reasoning that R3D-2 re-keys the plan/`WorldDelta` around a store
 read anyway.
 
-**Full record:** [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md), the R3D-2
+**Full record:** [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md), the R3D-2
 section and the status block above it.
 
 ---

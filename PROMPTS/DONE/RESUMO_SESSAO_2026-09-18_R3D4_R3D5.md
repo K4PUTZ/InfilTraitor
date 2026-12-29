@@ -3,7 +3,7 @@
 
 **Director's requests, in order:** *"Vamos continuar com R3D-4"* → *"Pode começar pelo R3D-4a, spike A vs B"* → *"Segue pelos quatro em ordem"* (bias sweep, lint, Moto, commit) → *"Ratifico o A, segue para o R3D-4b"* → *"Ratifico o agente 3D, segue para o R3D-4c"* → *"Ratifico o look, segue para o R3D-4d"* → the overlay-over-grenade note: *"Queremos a engine 100% rodando mais leve… mantenha o foco na qualidade do sistema"* → the real-3D-objects question, parked → *"Sim, segue para o 4e"* → *"Sem condições de ficar por cima do muro. Podemos fazer agora ou depois, mas deixa registrado como pendente"* → *"Pode planejar a ordem e as etapas conforme achar mais conveniente"* → *"Pode seguir com o 5b"*, *"…5c"*, *"…5a"* → *"Vamos documentar tudo… e encerrar a sessão."*
 
-**Full record:** [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md) — the status block and register of open items at its top, §R3D-4, §R3D-5 (with the decision table), and revision v1.7. Measurements: `docs/measurements/device_2026-09-18_moto_g04s_*` (local; Moto g04s over USB for most of the session).
+**Full record:** [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md) — the status block and register of open items at its top, §R3D-4, §R3D-5 (with the decision table), and revision v1.7. Measurements: `docs/measurements/device_2026-09-18_moto_g04s_*` (local; Moto g04s over USB for most of the session).
 
 **Environment note:** `adb` is at `/opt/homebrew/share/android-commandlinetools/platform-tools/adb`. The device was reachable until R3D-5a; at the end there was no device, so the pick check on the Moto was not run.
 

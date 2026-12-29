@@ -32,6 +32,7 @@
 ## Findings, most serious first
 
 ### 1. Git alone cannot run the game; the art exists only on this disk (RISK)
+> ✅ **Resolved 2026-11-08:** the Director had every model and painting versioned. Checked 2026-12-29: 21 of 21 facades and 28 of 28 game figures are in git.
 A clean clone boots PLAYGROUND and GLASS with exit 0 and 40 and 27 error lines: no agent, no guards, no grenade, no wall facades, no glass decals. Outside git, without sidecars: `ASSETS/materials` 36.8 MB (184 art files, 3 versioned), `ASSETS/ISOMETRIC` 7.8 MB (the rig's `.blend` and `.glb`), `ASSETS/props` 0.6 MB (0 of 34 files), `ASSETS/AUDIO` 49.2 MB, `ASSETS/TEXTURES` 12.2 MB, `ASSETS/photo_src` 177.9 MB. `tools/persistent/BACKUP.py` excludes `ASSETS/`. The `.gitignore` comment that generators "reproduce everything on demand" stopped being true with the photographic facades.
 **Proposal:** version `ASSETS/materials/**` art, `ASSETS/props/**` and the rig's sources (about 45 MB; the repo is 2.8 GB). The Director's question first: does another backup of this disk exist?
 
@@ -192,10 +193,10 @@ world/room.gd:9803  The local variable "written" is declared but never used in t
 ### Dead links (7)
 ```
 PROMPTS/PLANNING/DEVICE_DIAGNOSTICS_MASTER_PLAN.md:195  DETONATION_PERFORMANCE_MASTER_PLAN.md
-PROMPTS/PLANNING/GLASS_MASTER_PLAN.md:64  RENDER_ORDER_MASTER_PLAN.md
-PROMPTS/PLANNING/GLASS_MASTER_PLAN.md:2161  RENDER_ORDER_MASTER_PLAN.md
-PROMPTS/PLANNING/GLASS_MASTER_PLAN.md:4192  ../../godot/scripts/overlays/shard_field.gd
-PROMPTS/PLANNING/GLASS_MASTER_PLAN.md:4522  RENDER_ORDER_MASTER_PLAN.md
+PROMPTS/DONE/GLASS_MASTER_PLAN.md:64  RENDER_ORDER_MASTER_PLAN.md
+PROMPTS/DONE/GLASS_MASTER_PLAN.md:2161  RENDER_ORDER_MASTER_PLAN.md
+PROMPTS/DONE/GLASS_MASTER_PLAN.md:4192  ../../godot/scripts/overlays/shard_field.gd
+PROMPTS/DONE/GLASS_MASTER_PLAN.md:4522  RENDER_ORDER_MASTER_PLAN.md
 PROMPTS/PLANNING/VOXEL_LIGHT_MASTER_PLAN.md:375  SOOT_STORAGE_REFORM.md
 PROMPTS/PLANNING/WEAPON_MASTER_PLAN.md:60  SOOT_STORAGE_REFORM.md
 ```

@@ -7,7 +7,7 @@ o step 7 nessa ordem"* → *"Investigar o step 5 em detalhe pra planejar a sess�
 dedicada"* → *"Pode fazer o step 5 agora"* → *"Vamos documentar tudo o que foi feito e
 encerrar a sessão."*
 
-**Full record:** [`RENDER3D_MASTER_PLAN`](../PLANNING/RENDER3D_MASTER_PLAN.md), the R3D-3
+**Full record:** [`RENDER3D_MASTER_PLAN`](RENDER3D_MASTER_PLAN.md), the R3D-3
 section — steps 5, 6 and 7 each have their own dated entry with the full evidence this
 summary condenses.
 

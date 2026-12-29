@@ -99,5 +99,5 @@ flood fill for blocks) and **G-ART** (the art order + `check_decal.py`).
 **Changed:** `godot/scripts/geometry/voxel_renderer.gd` (routing, glass layer +
 `BackBufferCopy` container, 8 pane atoms, occupancy, `_glass_is_perimeter`,
 clear/nudge hooks, `INFILTRAITOR_GLASS_DIAG`) · `godot/scripts/world/room.gd`
-(`glass_calibration` capture action) · `PROMPTS/PLANNING/GLASS_MASTER_PLAN.md` +
+(`glass_calibration` capture action) · `PROMPTS/DONE/GLASS_MASTER_PLAN.md` +
 `MATERIALS_MASTER_PLAN.md` (status) · `tools/persistent/CODEMAP.md`.

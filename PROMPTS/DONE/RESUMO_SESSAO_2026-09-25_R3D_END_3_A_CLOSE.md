@@ -2,7 +2,7 @@
 
 **Resume point:** R3D-END is done and documented. **The next stage is the Director's call** (none blocks another): R3D-LIGHT (the
 hitch frames of a blast and a shot), R3D-WORLD, R3D-PROPS / R3D-ACTORS, R3D-ROT, R3D-LOOK, R3D-CLAIMS, R3D-BUFFER. Read the top block
-of `PROMPTS/PLANNING/RENDER3D_MASTER_PLAN.md` (v1.28) first. Nothing is edited. **Verify with `python3 tools/persistent/verify.py`
+of `PROMPTS/DONE/RENDER3D_MASTER_PLAN.md` (v1.28) first. Nothing is edited. **Verify with `python3 tools/persistent/verify.py`
 (auto: docs / quick / smoke). Do NOT run `verify.py full` or the individual identity gates unless the Director asks** (his rule of
 2026-09-25: stop replaying the same explosions and shots).
 

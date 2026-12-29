@@ -1,6 +1,6 @@
 ## Texture Resolver — Fallback chain for baked facade sources
 ## Part of BAKING_MASTER_PLAN: §4.2 TextureResolver
-## See TEXTURE_CATALOG.md for the full texture contract
+## The texture contract: ASSETS/ART_SPECIFICATIONS.md (the baking era's: docs/history/TEXTURE_CATALOG.md)
 
 class_name TextureResolver
 

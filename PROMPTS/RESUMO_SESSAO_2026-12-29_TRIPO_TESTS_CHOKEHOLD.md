@@ -39,3 +39,24 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 
 **Traps.** Setting `pose_bone.matrix` again and again lets the bone's SCALE drift (the guard's hand reached 1.9): reset it each time. A hand behind the guard's head hides the Agent's face. A correction in steps of 4 degrees trembles:
 0.5 does not. The skin that opens at the waist is Tripo's model's, not the LIGHT Agent's.
+
+## The documentation and the memory put in order (same day, before closing)
+
+**Asked (Director).** *"Antes de encerrar, vamos dar uma trabalhada na documentação antiga, e dar uma arquivada no que já está consolidado. Vamos dar uma conferida na memória/instruções do projeto e do Claude também, pra ver se não está
+desatualizada ou gastando muito contexto."* Nothing was deleted from the documents: what left a live file is in git history or in the file named here. No behaviour of the game was touched (a few comments follow the paths that moved).
+
+| What | Before | After | Where the rest is |
+|---|---|---|---|
+| `CLAUDE.md` (read at every session) | 80 KB | 24 KB | `docs/technical/RULES_RECORD.md` (why each rule exists); `git show e552ddcc:CLAUDE.md` |
+| `docs/README.md`, the index | 103 KB | 11 KB | each plan's own header; `git show e552ddcc:docs/README.md` |
+| The headers of `MOVEMENT`, `DEVICE_DIAGNOSTICS`, `ACTOR`, `INTERFACE` | 193 KB | 22 KB | `PROMPTS/DONE/<PLAN>_LOG_TO_<date>.md`, word for word |
+| `technical_debt.md` | 51 KB | 37 KB | `docs/history/TECHNICAL_DEBT_TO_2026-08.md` |
+| The root of `PROMPTS/` | 85 files | 3 | `PROMPTS/DONE/`, their citations followed |
+| Claude's memory (outside the repository) | 78 notes, 224 KB | 31 notes, 76 KB | an archive beside it |
+
+**Closed and archived:** `RENDER3D`, `GLASS`, `MATERIALS` (their open items are in `technical_debt.md`), 13 prompts, 69 session records, seven documents about the 2D board (`docs/history/`).
+
+**Found false and corrected:** `CLAUDE.md` said that a clean clone has no figures and no facades: the art the game draws is in git since 2026-11-08. Only the face PSDs, the photo sources, the raw audio and the downloaded packs are on the Director's
+disk alone; so a new rule: never check out an old commit in this checkout.
+
+**Found and left for him:** club 28's texture is 4096×4096 (`technical_debt.md`); the six scripts of the first rig can go when he says so (same file).

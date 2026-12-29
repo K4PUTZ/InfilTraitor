@@ -752,6 +752,9 @@ asked for afterwards, written with what these five teach.
   *Good:* the fall (5.3 to 7 s) folds at the knees, sits and rolls onto the back, the legs coming up after it; he then lies nearly still. *Not obeyed:* in the struggle he arches back but his hands stay at his waist (never nearer
   the neck than a quarter of his height), so the arms are our kit's; the waking ends SEATED, 5 s did not take him to his feet; he stopped at Z -0.20 for a point at -0.30. *To mend:* lying, he sinks into the floor (the hips' joint at
   0.02 of his height, the lowest joint 0.12 under it).
+- **Attempt 2, the same scene with three cards (`tripo_male_struggling.glb`, 2026-12-29):** the fall is as good, he lies stiller, no jolt. The struggle is WORSE: he bends forward with a hand at the belly instead of arching back. The
+  last card, word for word the same, gets less far: he is still leaning on his elbows at 15 s (the head at 0.17 of his height, 0.22 in attempt 1). So on this one pair fewer cards did not obey more; one action a card did.
+- **The waist that opens on Tripo's model** (skin under the buckle when he lies; seen by the Director) is that mesh's: both takes on the game's LIGHT Agent, eight moments from two sides, show no hole.
 
 **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the
 standing foot's slide, what goes through the floor, how still it begins and ends (our own clips are joined there). A left and a right swapped are no failure: we mirror the clip (§5, item 4).

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender, not approved, to be refined next). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its third version is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -523,6 +523,12 @@ asked for afterwards, written with what these five teach.
   time. The grip: the left hand is put on the right HAND itself, and the Agent's trunk follows the guard's neck (spine, then hips, the feet pinned again by IK), so what one body does the other takes; the heads are kept 0.12 of a height apart. The
   guard's hands go up to the arm and let go one after the other, his head drops. Measured: feet drift at most 0.01 of a height over the hold; every key is smoothed over 7 frames. Traps met: setting `pose_bone.matrix` over and over lets the SCALE
   drift (reset it each time); a hand behind the guard's head hides the Agent's face.
+
+- **Its third version (2026-12-29; the Director: *"Tenta corrigir da melhor maneira que puder"*); shown, NOT ruled yet; nothing in the game.** 15.6 s: the grip closes by 2.5 s, he passes out at 9.3, lies by 12.3, the Agent is up by 14.6. Tripo's
+  Agent is kept only to walk in and to get up. Between the two both bodies are ours: each is driven by its hips, trunk, head, steps and hands, the limbs solved onto them, the Agent placed FROM the guard's neck every frame. What changed: the arm goes round
+  the right shoulder and lies on the throat; chests touch all through the hold (the hips were about 0.15 of a height further apart); the guard's hands are on the arm, not in his chest; he throws himself forward three times, kicks and steps, weaker each time; he goes
+  limp, hangs from the grip and is laid down; the Agent kneels once, clear of him. *Still wrong, measured:* the forearm sinks up to 8 cm in the neck and shoulder (part is the squeeze) and 7.7 cm in the head at 11.25 s; the Agent's feet
+  slide 43 cm as he walks in (0.5 to 1.0 s) and 6 cm as he rises (14.1 to 14.4 s); his forearms move in a jerk at 11.2 to 11.9 s, letting go; from 5 to 9 s the pose changes little between two bursts.
 
 **What the five teach** (one take each: signs, not proof):
 

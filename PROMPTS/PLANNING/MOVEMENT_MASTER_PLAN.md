@@ -759,6 +759,10 @@ asked for afterwards, written with what these five teach.
   Every point is reached when it is due. "Walks forward slowly" over 1.7 of his height in 1 s became a crouched RUN (2 heights a second at its fastest); "stands still" with the next point behind him became a turn, steps
   BACKWARDS to it, and only then the wait; "lies down" in 1 s he did, falling flat. The lower foot hardly slides while he walks (0.04 to 0.11 heights a second) and slides more in the run (0.23). The sidestep faces ahead as asked.
   *Bad:* "low crouch, knees deeply bent" made him a ball, the back round and the hands at the face, whatever the text said of a straight back: not a stealth walk for the game.
+- **Attempt 4, seven orders in one prompt (`tripo_male_Single_Stage_Search.glb`, 2026-12-29; the Director: *"Nem ajoelha..."*): ONE done, two by half, four lost.** Done: he walks away, a good walk (the lower foot at 0.01 to
+  0.03 heights a second). By half: the pick-up is a stoop with the left hand let down no lower than 0.44 of his height, at 2 s; the turn is a quarter and to his RIGHT, where half a turn to the left was asked. Lost: the two steps, the
+  knee (no knee ever leaves its standing height), the search, the standing up. He stands idle from 3 to 5.5 s, so it was not time that lacked. A sequence is asked for in cards, one action each; a side is checked on the take.
+- *The tab with a camera* says "Coming Soon" (2026-12-29): text is the only way in.
 - **The waist that opens on Tripo's model** (skin under the buckle when he lies; seen by the Director) is that mesh's: both takes on the game's LIGHT Agent, eight moments from two sides, show no hole.
 
 **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the

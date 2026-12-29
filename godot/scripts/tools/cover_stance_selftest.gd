@@ -793,7 +793,13 @@ func _test_rules(agent: Agent) -> void:
 	room._world_revision += 1
 	rules.tick(0.1)
 	_check(pose.cover_step == NORTH and pose.cover_low and not pose.cover_out, "the wall shot down to half: he is on his knee behind it")
-	_check(is_equal_approx(pose.cover_top, 0.625) and not rules.look(), "as high as it is, for the hand he puts on it; and nothing to look round")
+	_check(is_equal_approx(pose.cover_top, 0.625) and rules.looks().is_empty() and not rules.look(EAST), "as high as it is, for the hand he puts on it; and nothing to look round")
+	_check(rules.looks_over() and rules.look(), "told to look he does it over it")
+	rules.tick(0.1)
+	_check(pose.cover_low and pose.cover_out and pose.cover_looks and pose.cover_end == Vector2i.ZERO, "up to look, and not to shoot")
+	rules._looks = 0.0
+	rules.tick(0.1)
+	_check(pose.cover_low and not pose.cover_out and not pose.cover_looks, "and down again")
 	for row: Array in [[Vector2i(5, 1), true, "straight ahead"], [Vector2i(8, 2), true, "at 45 degrees"], [Vector2i(9, 3), false, "further to the side"], [Vector2i(5, 9), false, "on his own side of it"]]:
 		_check((not rules.shot_plan(row[0]).is_empty()) == row[1], "a low cover, a target %s: %s" % [row[2], "over it" if row[1] else "not over it"])
 	room._agent_shot_controller.target = Vector2i(5, 1)

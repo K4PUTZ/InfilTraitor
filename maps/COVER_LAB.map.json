@@ -1088,6 +1088,56 @@
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "look_over",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 4.5",
+            "key ui_peek",
+            "wait 4.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 620,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: on his knee behind the table he raises his head over it to look, his hands empty; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "look_over_pistol",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "draw pistol",
+            "wait 1.4",
+            "key ui_cancel",
+            "wait 0.2",
+            "walk 13,13",
+            "wait 4.5",
+            "key ui_peek",
+            "wait 4.5"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 720,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: on his knee behind the table he raises his head over it to look, the pistol by his face; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "breath",
           "profile": "engine",
           "rail": "desk_rail",

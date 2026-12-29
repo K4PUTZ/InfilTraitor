@@ -328,7 +328,7 @@ as data: {id, label, call}. It is (c) of what the bar needs from the engine, for
 
 | Row | When it is there | What it calls |
 |---|---|---|
-| Peek (left / right with two ends beside him) | pressed to a wall, or on his knee at it, with an end to look round | `AgentCoverController.look` |
+| Peek (left / right with two ends beside him) | pressed to a wall, or on his knee at it, with an end to look round; or behind a low cover, to look over it | `AgentCoverController.look` |
 | Aim / Strike | a weapon in his hands and something to use it on: a guard, one within reach for a club, the floor for a launcher | `AgentShotController.choose_weapon` |
 | Throw grenade | always | `Room._on_grenade_mode_requested` |
 | Draw weapon / Change weapon | always; it opens the list of his weapons, a list and never N slots | `AgentShotController.choose_weapon` |

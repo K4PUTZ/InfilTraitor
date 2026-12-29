@@ -1793,5 +1793,8 @@ at a cover, and at a cover with his hands empty as well (measured: his head move
 - ✅ **He breathes as he waits** (ruled and built 2026-12-28; Director: *"Sim põe a respiração"*). With something raised, at a cover or on his knee the idle is held at one frame, and he was stock-still. Now a layer after the others
   (`ActorBreath3D`) takes his trunk back a little and his shoulders up, a breath in 3.6 s; his neck and his arms take the turn out, so his head stays level, his hands stay on what he holds and a gun points where it pointed. Not while he
   fires, throws, draws or moves. The Agent only: a guard has his idle acts. `cover_hands_selftest`; take `breath`.
-- Behind a low cover there is no look over it: the look is for the ends of a wall only.
+- ✅ **He looks over a low cover too** (ruled and built 2026-12-28; Director: *"Ele ergue só a cabeça sobre a mesa e volta, nos dois Agentes"*). The same key and the same row of his menu ("Peek"). From his knee he goes up part of
+  the crouch's own clip (`ActorCoverStance3D.PEEK`, 0.55 s), as far as takes his eyes 0.1 of the figure over its top and never less than 0.07 up, his feet held where they were, his free hand on it or the pistol by his face; he stays
+  `look_s` and comes down. It reveals nothing yet, as the look round an end. Takes `look_over`, `look_over_pistol`.
+- Open: on his knee his eyes are already over a table (0.58 to 0.61 of the figure, the table's top 0.41 to 0.51), so the look goes from seeing over it to seeing more over it. Whether he waits lower is the Director's.
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

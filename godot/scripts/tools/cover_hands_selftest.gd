@@ -273,7 +273,33 @@ func _test_low(who: String, low: bool) -> void:
 		await _settle(NORTH, Vector2i.ZERO, true, false, false)
 		_check(absf(wall + (_posed["LeftHand"] as Vector3).z - Hands.PALM) < 0.01, "%s: one as high as his head, the hand is on its face" % who)
 		pose.cover_top = 0.5
+	await _test_look_over(who, low)
 	await _settle(Vector2i.ZERO, Vector2i.ZERO, false, false, false)
+
+
+## Up off his knee to look over it: his head well over its top and no more of him than that takes, his feet where they were, his hands off its inside, and down to where he was.
+func _test_look_over(who: String, held: bool) -> void:
+	var pose: ActorPose = _agent.pose
+	for high: float in [0.375, 0.5, 0.625, 0.75]:
+		pose.cover_top = high
+		await _settle(NORTH, Vector2i.ZERO, true, false, false)
+		var top: float = high / _figure._tripo_units
+		var wall: float = pose.cover_face / _figure._tripo_units
+		var was: Dictionary = _posed.duplicate()
+		pose.cover_looks = true
+		await _settle(NORTH, Vector2i.ZERO, true, false, true)
+		var eyes: float = (_posed["eyes"] as Vector3).y
+		var rises: float = eyes - (was["eyes"] as Vector3).y
+		var feet: float = maxf((_posed["LeftToeBase"] as Vector3).distance_to(was["LeftToeBase"]), (_posed["RightToeBase"] as Vector3).distance_to(was["RightToeBase"]))
+		var hand: Vector3 = _posed["LeftHand"]
+		_check(_figure._cover.to["kind"] == Stance.PEEK and eyes > top + 0.08 and rises > 0.05 and rises < 0.2 and feet < 0.002, "%s, a cover %.2f high: only his head goes up over it to look (%.3f over, up by %.3f, a foot by %.3f)" % [who, high, eyes - top, rises, feet])
+		_check(maxf(hand.y - top, wall + hand.z) > 0.0, "%s, a cover %.2f high: his left hand is not in it" % [who, high])
+		if held:
+			_check(maxf(_muzzle().y - top, wall + _muzzle().z) > 0.0, "%s, a cover %.2f high: nor the muzzle" % [who, high])
+		pose.cover_looks = false
+		await _settle(NORTH, Vector2i.ZERO, true, false, false)
+		_check((_posed["eyes"] as Vector3).distance_to(was["eyes"]) < 0.02, "%s, a cover %.2f high: and down to where he was" % [who, high])
+	pose.cover_top = 0.5
 
 
 ## Up from low to his eye at a tall wall's end, on his feet and on his knee: straight to where it waits by his face, never through the wall.

@@ -82,6 +82,8 @@ func actions() -> Array[Dictionary]:
 	for end: Vector2i in ends:
 		var side: String = "look" if ends.size() == 1 else ("look_left" if _is_left(end) else "look_right")
 		rows.append({"id": side, "label": "ui.agent_menu." + side, "call": room.agent_cover.look.bind(end)})
+	if room.agent_cover.looks_over():
+		rows.append({"id": "look", "label": "ui.agent_menu.look", "call": room.agent_cover.look})
 	if shots.in_hand() and shots.has_target():
 		var verb: String = "strike" if shots.holds_club() else "aim"
 		rows.append({"id": verb, "label": "ui.agent_menu." + verb, "call": shots.choose_weapon.bind(shots.weapon_id())})

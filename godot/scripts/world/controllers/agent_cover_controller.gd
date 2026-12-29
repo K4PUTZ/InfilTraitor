@@ -33,8 +33,18 @@ func looks() -> Array[Vector2i]:
 	return ends
 
 
-## He looks round one of them, the one toward `way` when it has two, and comes back. False when that is not one.
+## Whether he is behind a low cover: he looks over it.
+func looks_over() -> bool:
+	var agent = room.agent
+	return agent != null and agent.pose != null and _may(agent) and agent.pose.cover_low and agent.pose.cover_step != Vector2i.ZERO
+
+
+## He looks round one of them, the one toward `way` when it has two, or over the low cover he is behind, and comes back. False when that is not one.
 func look(way: Vector2i = Vector2i.ZERO) -> bool:
+	if looks_over() and way in [Vector2i.ZERO, room.agent.pose.cover_step]:
+		_looks = look_s
+		_looks_at = Vector2i.ZERO
+		return true
 	var ends: Array[Vector2i] = looks()
 	var end: Vector2i = way if way != Vector2i.ZERO or ends.is_empty() else room.agent.pose.cover_end
 	if not ends.has(end):
@@ -154,10 +164,10 @@ func throw_plan(target: Vector2i) -> Dictionary:
 	return {"step": pose.cover_step, "end": pose.cover_end, "low": pose.cover_low, "face": pose.cover_face, "top": pose.cover_top}
 
 
-## Where he looks from: the wall he is at, by the end he looks round.
+## Where he looks from: the wall he is at, by the end he looks round; or the low cover he looks over.
 func _look_plan() -> Dictionary:
 	var pose: ActorPose = room.agent.pose
-	return {"step": pose.cover_step, "end": _looks_at, "low": false, "face": pose.cover_face, "top": pose.cover_top}
+	return {"step": pose.cover_step, "end": _looks_at, "low": pose.cover_low, "face": pose.cover_face, "top": pose.cover_top}
 
 
 ## Where he shoots the guard in `target` from: {"step": the way to the cover, "end": the way along it to the end he is out at, ZERO over a low one, "low", "face", "top"}; {} when none he is at

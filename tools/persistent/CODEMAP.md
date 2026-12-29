@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**397 scripts · 118658 lines total** (under `godot/scripts/`)
+**397 scripts · 118747 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -752,7 +752,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1381 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -764,6 +764,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
 - `PRESSED` = `"pressed"`
 - `OUT` = `"out"`
 - `LOW` = `"low"`
+- `PEEK` = `"peek"`
 - `UP` = `"up"`
 - `ROUND` = `"round"`
 - `BRINK` = `"brink"`
@@ -773,7 +774,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
 - `LONG_UP` = `0.4`
 - `HEAD` = `["Neck", "Head"]`
 - `LETS_GO` = `0.45`
-- `ON_KNEE` = `[LOW, BRINK, ROUND]`
+- `ON_KNEE` = `[LOW, BRINK, ROUND, PEEK]`
 - `LEANS_FROM` = `0.42`
 - `THERE_BY` = `0.6`
 - `GUN_OFF` = `0.02`
@@ -815,7 +816,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
 - `var long_closer: float = 0.024`
 - `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}`
 - `var knee_off: float = 0.042`
-- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}`
+- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}`
 - `var idle: Dictionary = {}`
 - `var idle_at: Vector3 = Vector3.ZERO`
 - `var back: float = 0.09`
@@ -853,6 +854,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
 - `var goal: Dictionary = {}`
 - `var here: Vector3 = Vector3.ZERO`
 - `var moving: bool = false`
+- `var peek_: Dictionary = {"eyes": 0.1, "least": 0.07, "most": 0.6}`
 - `var turns_off: float = 0.07`
 - `var turns_wide: float = 0.6`
 - `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]`
@@ -916,7 +918,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1338 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3051 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3053 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -6825,7 +6827,7 @@ extends `SceneTree` · 31 lines
 
 ### `cover_hands_selftest.gd`
 
-extends `SceneTree` · 306 lines
+extends `SceneTree` · 332 lines
 
 `godot/scripts/tools/cover_hands_selftest.gd`
 
@@ -6927,7 +6929,7 @@ extends `SceneTree` · 335 lines
 
 ### `cover_stance_selftest.gd`
 
-extends `SceneTree` · 844 lines
+extends `SceneTree` · 850 lines
 
 `godot/scripts/tools/cover_stance_selftest.gd`
 
@@ -9281,7 +9283,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 261 lines
+extends `RefCounted` · 271 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -9299,6 +9301,7 @@ extends `RefCounted` · 261 lines
 
 **Public API**
 - `func looks() -> Array[Vector2i]:`
+- `func looks_over() -> bool:`
 - `func look(way: Vector2i = Vector2i.ZERO) -> bool:`
 - `func tick(delta: float) -> void:`
 - `func goes_by_cover(path: Array[Vector2i]) -> bool:`
@@ -9312,7 +9315,7 @@ extends `RefCounted` · 261 lines
 
 ### `agent_menu_controller.gd`
 
-extends `RefCounted` · 127 lines
+extends `RefCounted` · 129 lines
 
 `godot/scripts/world/controllers/agent_menu_controller.gd`
 

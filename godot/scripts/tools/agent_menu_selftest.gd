@@ -172,7 +172,7 @@ func _what_is_in_it() -> void:
 		_has(["look_left", "look_right", "grenade", "weapon", "kneel", "dress"], "with both ends beside him, the left first")
 	_fresh()
 	_at_cover([], true)
-	_has(["grenade", "weapon", "dress"], "behind a table he is on his knee already")
+	_has(["look", "grenade", "weapon", "dress"], "behind a table he is on his knee already, and may look over it")
 	_fresh()
 	_room.agent.pose.grip = Shots.GRIP_AIMED
 	_has(["aim", "grenade", "weapon", "put_away", "kneel", "dress"], "a gun up")

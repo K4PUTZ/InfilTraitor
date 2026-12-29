@@ -21,6 +21,7 @@ const STAND := "stand"
 const PRESSED := "pressed"
 const OUT := "out"
 const LOW := "low"
+const PEEK := "peek"   ## on his knee behind a low one, raised off it as far as takes his eyes well over its top: to look (Director, 2026-12-28)
 const UP := "up"
 const ROUND := "round"
 const BRINK := "brink"   ## on his knee at the wall's end, with nothing of him past it
@@ -59,7 +60,7 @@ var long_closer: float = 0.024   ## and how much closer to him it is with a tall
 var _looks: int = 0
 var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}   ## out from the knee: how far his hips go over, the most he leans (radians), how much of it he would rather not go past with a long gun, and the least (degrees); how far behind the end his feet stay; and how far up off his knee he comes on his way there
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
-var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
+var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
 
 ## Set by the owner: the idle's rotations every place is made from, how far off the wall his hips are (his back and what he wears on it), the way the body node faces,
 ## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
@@ -174,7 +175,7 @@ static func low_place(kind: String, wall_yaw: float, wall: float, end: int = 0) 
 
 
 static func _is_low(at: Dictionary) -> bool:
-	return at["kind"] in [LOW, UP, ROUND, BRINK]
+	return at["kind"] in [LOW, UP, ROUND, BRINK, PEEK]
 
 
 ## The place on his feet he goes down from to `at`.
@@ -203,6 +204,8 @@ func step(delta: float) -> void:
 
 
 func _seconds() -> float:
+	if PEEK in [from["kind"], to["kind"]]:
+		return seconds["peek"]
 	if ROUND in [from["kind"], to["kind"]]:
 		return seconds["round"] * (1.0 if LOW in [from["kind"], to["kind"]] else 1.0 - LEANS_FROM)
 	if _on_the_go():
@@ -234,6 +237,8 @@ func _next(at: Dictionary) -> Dictionary:
 func _after(at: Dictionary) -> Dictionary:
 	var same_wall: bool = _same_wall(at, goal)
 	match String(at["kind"]):
+		PEEK:
+			return low_place(LOW, at["wall_yaw"], at["wall"], at["end"])
 		ROUND, BRINK:
 			if moving and goal["kind"] == STAND:   ## off from where he is
 				return goal if at["kind"] == BRINK else low_place(BRINK, at["wall_yaw"], at["wall"], at["end"])
@@ -243,10 +248,10 @@ func _after(at: Dictionary) -> Dictionary:
 		LOW:
 			if moving and goal["kind"] == STAND:
 				return goal
-			return goal if goal["kind"] in [ROUND, BRINK] and _same(at, low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])) else _over(at)
+			return goal if goal["kind"] in [ROUND, BRINK, PEEK] and _same(at, low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])) else _over(at)
 		UP:
 			if _is_low(goal) and _same(at, _over(goal)):
-				return goal if goal["kind"] not in [ROUND, BRINK] else low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])
+				return goal if goal["kind"] not in [ROUND, BRINK, PEEK] else low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])
 			if goal["kind"] == STAND:
 				return goal
 			return _over(goal) if _is_low(goal) else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
@@ -268,7 +273,7 @@ func _after(at: Dictionary) -> Dictionary:
 	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
 
 
-const ON_KNEE: Array[String] = [LOW, BRINK, ROUND]
+const ON_KNEE: Array[String] = [LOW, BRINK, ROUND, PEEK]
 
 
 ## Whether he is on his knee or on the way to it or from it.
@@ -290,9 +295,42 @@ func _on_the_go() -> bool:
 func down() -> float:
 	if to.is_empty() or not _kneeling():
 		return 0.0
+	var peeks: float = _way_to(PEEK)
+	if peeks > 0.0 or to["kind"] == PEEK:
+		return 1.0 - smoothstep(0.0, 1.0, peeks) * _rises_to_look()
 	if to["kind"] in [UP, STAND]:
 		return 1.0 - u
 	return u if u < 1.0 and not from.is_empty() and from["kind"] in [UP, STAND] else 1.0
+
+
+var peek_: Dictionary = {"eyes": 0.1, "least": 0.07, "most": 0.6}   ## to look over a low cover: how far his eyes go over its top, how much they rise at the least, and the most of the way up he goes for it
+var _peeks_for: float = -1.0   ## the top `_peeks` was found for
+var _peeks: float = 0.0
+
+
+## How much of the way up from his knee takes his eyes where he looks over what is before him.
+func _rises_to_look() -> float:
+	if _peeks_for == top:
+		return _peeks
+	_peeks_for = top
+	var eyes: float = maxf(top + float(peek_["eyes"]), _eyes_up(0.0) + float(peek_["least"]))
+	var least: float = 0.0
+	_peeks = float(peek_["most"])
+	for i in range(10):
+		var by: float = (least + _peeks) * 0.5
+		if _eyes_up(by) < eyes:
+			least = by
+		else:
+			_peeks = by
+	return _peeks
+
+
+## How high his eyes are, `up` of the way from his knee to his feet.
+func _eyes_up(up: float) -> float:
+	var skeleton: Skeleton3D = get_skeleton()
+	var t: float = (1.0 - up) * kneel_s
+	var head: Transform3D = TripoPoseKitRef.bone_global(skeleton, _bone["Head"], TripoPoseKitRef.bone_rotations(skeleton, kneel, t), {})
+	return (head.origin + head.basis * (skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "HeadTop_End")).origin * 0.5)).y + _hips_down(t).y - skeleton.get_bone_rest(_bone["Hips"]).origin.y
 
 
 const LEANS_FROM: float = 0.42   ## how much of the way out from the middle of his GU is gone when he starts to lean, and by when he is at the end
@@ -396,6 +434,11 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 	if throwing > 0.0 and throwing < 1.0 and w >= 1.0:
 		for bone: int in live:
 			body["rots"][bone] = (body["rots"][bone] as Quaternion).slerp(live[bone], throwing)
+	if w < 1.0 and PEEK in [to["kind"], from.get("kind", "")]:   ## his feet stay where they are on his knee: only the rest of him goes up
+		var knelt: Dictionary = _lowered(skeleton, live, rest, offset, 1.0)
+		_keep_the_feet(skeleton, knelt, body["rots"], (body["at"] as Vector3) - (knelt["at"] as Vector3))
+		for side: String in SIDES:
+			body["rots"][_bone[side + "ToeBase"]] = knelt["rots"][_bone[side + "ToeBase"]]
 	var holds: bool = held_tip != Vector3.INF
 	if over_it:
 		_off_the_edge(skeleton, body, "Right", [], thrown)
@@ -473,7 +516,7 @@ func _gun_out(skeleton: Skeleton3D, rots: Dictionary, moved: Vector3, turn: Basi
 		var held: Transform3D = hand * gun
 		var wrist: Vector3 = hand.origin + moved
 		var muzzle: Vector3 = held * gun_ends[1] + moved
-		if not floor_ and ((at["kind"] in [LOW, UP] and int(at["end"]) == 0 and minf(muzzle.y, wrist.y) > top) or (int(at["end"]) != 0 and minf(muzzle.dot(along), wrist.dot(along)) > edge)):
+		if not floor_ and ((at["kind"] in [LOW, UP, PEEK] and int(at["end"]) == 0 and minf(muzzle.y, wrist.y) > top) or (int(at["end"]) != 0 and minf(muzzle.dot(along), wrist.dot(along)) > edge)):
 			continue   ## over it, or past its end
 		var near_: float = most + off - WRIST_OFF
 		var back_: float = maxf(0.0, wrist.dot(way) - near_)

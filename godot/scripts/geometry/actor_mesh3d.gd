@@ -2173,6 +2173,8 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
 	if bool(state["cover_looks"]) and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.ROUND]:
 		_cover.goal["look"] = true
+	elif bool(state["cover_looks"]) and _cover.goal["kind"] == ActorCoverStanceRef.UP:
+		_cover.goal["kind"] = ActorCoverStanceRef.PEEK
 	var home: Vector2 = state["cover_home"]
 	_cover.here = _on_the_ground(position)
 	_cover.moving = bool(state["under_way"])
@@ -2327,7 +2329,7 @@ func cover_settled() -> bool:
 		return _source.cover_step == Vector2i.ZERO or not (_source.is_standing() or _source.is_crouched())
 	if _source.cover_step == Vector2i.ZERO and _cover.goal["kind"] != ActorCoverStanceRef.STAND:   ## told since the last frame
 		return false
-	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
+	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND, ActorCoverStanceRef.PEEK]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
 
 
 ## He may set off from the cover he was at: off it, or so far that the rest is made on the way.

@@ -11,7 +11,7 @@
 
 In the coat, his right hand went through its skirt on his knee (before this too): it hangs further out now (`COVER_SKIRT`).
 
-**Tested.** `cover_hands`, `cover_stance`, `cover_long`, `cover_run` selftests, both figures. Filmed: `look_over` and `low_stealth` on both, `throw_low` on the male.
+**Tested.** `cover_hands`, `cover_stance`, `cover_long`, `cover_run` selftests, both figures. Filmed: `look_over` and `low_stealth` on both, `throw_low` on the male, `cover_long_low` (the sniper rifle) on both. **The Director, on all of it: "Parece tudo ok".**
 
-**Not done.** No cost measured. The light gate not run. A long gun there is tested, not filmed; the coat there is filmed from afar (`cover_keeps`), with no
+**Not done.** No cost measured. The light gate not run. The coat there is filmed from afar (`cover_keeps`), with no
 test of its own. One selftest failed in the first `verify.py smoke` and its name was not kept; the whole set passed in the two runs after it on the same code (41 of 41, then smoke whole). Not explained.

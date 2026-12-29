@@ -1798,7 +1798,7 @@ at a cover, and at a cover with his hands empty as well (measured: his head move
   `look_s` and comes down. It reveals nothing yet, as the look round an end. Takes `look_over`, `look_over_pistol`.
 - ✅ **Behind a low cover he makes himself small** (ruled and built 2026-12-28; Director: *"seria bom se os agentes efetivamente ficassem "cobertos" pela estrutura [...] Porém não queremos que ele fique abaixado demais também"*). On his
   knee his hips go down onto his heel and his trunk bends over his knee, his feet and his face as they were, only as much as the cover's own height asks for (`ActorCoverStance3D.duck`): his eyes from 0.58 / 0.61 of the figure to 0.47 / 0.48
-  behind a desk (its top 0.41), and not at all behind one 0.75 GU high. Up to look, to shoot and to throw he leaves it. So the half covers keep the heights they have (0.5 to 0.625 GU today).
+  behind a desk (its top 0.41), and not at all behind one 0.75 GU high. Up to look, to shoot and to throw he leaves it. So the half covers keep the heights they have (0.5 to 0.625 GU today). Seen with his hands empty, a pistol and a sniper rifle and approved the same day.
 - ✅ **His free hand is on the cover's face, its fingers under the top** (the same day; Director: *"Parece que os agentes estão apoiando a mão mais pra cima em relação ao tampo"*). The height was right and the distance was not: he went up to
   0.8 GU at the most, and a desk seen from the side it stands away from is at 0.875, so the hand lay on the air before it. He goes up to its face now (`COVER_LOW_MOST_GU`).
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

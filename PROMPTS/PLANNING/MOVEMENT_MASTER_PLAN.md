@@ -773,7 +773,13 @@ asked for afterwards, written with what these five teach.
   in the game.** 11 s, on the LIGHT Agent and the FID guard (`temp/prompt_tests/choke_build.py`, to be moved to `tools/` if he approves). The bodies are Tripo's, retimed: the guard goes from the struggle straight to the knees giving way
   (his standing up again is skipped) and from sitting to lying (the kick of the legs is skipped), slower, so that he is lowered; he is dragged back 0.17 of a height and lifted 0.05 as he lies. Ours, by a two-bone IK that follows the
   guard's neck: the Agent's right forearm across the throat, the left hand on the right one, the guard's hands at the arm, the fingers (+X closes them, 55 degrees a joint); then the Agent's front leg out of the way, his head beside the
-  guard's, two fingers on the neck before he stands. Left to do: the guard's hands do not close round the arm, the heads touch at about 2.7 s.
+  guard's, two fingers on the neck before he stands. (Its hands and heads were mended in the second version.)
+
+- **Its second version (2026-12-29; the Director: *"o tempo do estrangulamento precisa ser um pouco maior, é o custo de não matar o sujeito [...] um looping/reverse ali [...] O braço em volta do pescoço também precisa ficar mais firme em
+  relação ao outro corpo. Idealmente eles interagem entre si para manter a pegada firme"*); waits for his eye.** The hold is 5.2 s longer (16.2 s in all; the grip closes at 2.5 s, he gives way at 9.7): the struggle goes there and back, weaker each
+  time. The grip: the left hand is put on the right HAND itself, and the Agent's trunk follows the guard's neck (spine, then hips, the feet pinned again by IK), so what one body does the other takes; the heads are kept 0.12 of a height apart. The
+  guard's hands go up to the arm and let go one after the other, his head drops. Measured: feet drift at most 0.01 of a height over the hold; every key is smoothed over 7 frames. Traps met: setting `pose_bone.matrix` over and over lets the SCALE
+  drift (reset it each time); a hand behind the guard's head hides the Agent's face.
 
 **What the five teach** (one take each: signs, not proof):
 

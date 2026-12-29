@@ -137,6 +137,7 @@ const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const GrenadeDrawRef = preload("res://godot/scripts/geometry/grenade_draw.gd")
 const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
 const KneelDrawRef = preload("res://godot/scripts/geometry/kneel_draw.gd")
+const BowlThrowRef = preload("res://godot/scripts/geometry/bowl_throw.gd")
 ## The path of the raise: the idle arms, then the fists at the sternum (`draw_pistol`, at half way: the gun appears here, out of the coat), then the aim. `step_pistol` is passed through
 ## without resting (the third element): the front foot off the floor between the two.
 const AIM_STOPS: Array = [["draw_pistol", 0.5], ["step_pistol", 0.7, true], ["aim_pistol", 1.0]]
@@ -1317,6 +1318,8 @@ func _throw_set(key: String) -> Array:
 	var own: AimSequenceRef = (_throw_sets["standing"] as Array)[1]
 	if part[0] == "crouch":
 		own = KneelDrawRef.throw_of(own, _figure, AimSequenceRef.THROW_OVERHAND, _skeleton, _lib, part[3] != "") if _lib.has_animation(CROUCH_CLIP) else null
+	elif key.ends_with(THROW_LOW):
+		own = BowlThrowRef.bowl_of(own, _figure, AimSequenceRef.THROW_OVERHAND, _skeleton, _lib)
 	var draw: Dictionary = _aim_set(_aim_key(part[1] + "pistol", part[0]))
 	if own == null or draw.is_empty():
 		return []
@@ -1354,10 +1357,37 @@ func _pose_at_cover(aimed: Animation) -> Animation:
 	return KneelDrawRef._written(_skeleton, body["rots"], _skeleton.get_bone_rest(TripoPoseKitRef.find_bone(_skeleton, "Hips")).origin + (body["at"] as Vector3))
 
 
-## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one; and with a weapon there, which end of it he waits by, and how high a low one is, which he waits lower or higher for>".
+const THROW_LOW := "|low"
+
+
+## The throw he is asked for, standing one that goes low with THROW_LOW after it: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one; and with a weapon there, which end of it he waits by, and how high a low one is, which he waits lower or higher for>".
 func _throw_key(state: Dictionary) -> String:
-	return "%s|%s|%s|%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else "",
-		("cover%d@%.2f" % [int(_cover.to["end"]), _cover.top if int(_cover.to["end"]) == 0 else 0.0] if _cover_throws and _keeps_weapon() else "cover") if _source.throws_from_cover and _posture_kind(state) == "crouch" else ""]
+	return "%s|%s|%s|%s%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else "",
+		("cover%d@%.2f" % [int(_cover.to["end"]), _cover.top if int(_cover.to["end"]) == 0 else 0.0] if _cover_throws and _keeps_weapon() else "cover") if _source.throws_from_cover and _posture_kind(state) == "crouch" else "",
+		THROW_LOW if bool(state["throw_low"]) and _posture_kind(state) == "standing" else ""]
+
+
+## Where along the timeline in use he waits with the grenade ready: the arm raised, or down beside him for a low one.
+func _throw_ready_w() -> float:
+	return _throw_seq.marker_weight("low", _throw_seq.marker_weight("cocked", 0.32))
+
+
+## How long the release is to last for a low throw to go at its timeline's pace; `usual` for any other.
+func throw_release_seconds(usual: float) -> float:
+	if _throw_seq == null or not _throw_seq.markers.has("low"):
+		return usual
+	return float(_throw_seq.markers["release"] - _throw_seq.markers["low"]) / _throw_seq.fps / ActorPose.THROW_RELEASE_FRACTION
+
+
+## The throw `kind` in the place of the one in use, at the same frame of it.
+func _use_throw(kind: String) -> void:
+	var frame: float = _throw_w * float(_throw_seq.last - _throw_seq.first)
+	_throw.weight = 0.0
+	_throw.active = false
+	_throw_kind = kind
+	_throw = _throw_sets[kind][0]
+	_throw_seq = _throw_sets[kind][1]
+	_throw_w = frame / float(_throw_seq.last - _throw_seq.first)
 
 
 ## A weapon he has out stays out while he throws, in his other hand (Director, 2026-12-26): a gun, not a club nor a launcher, whose own grenades these are not. Whoever wants it away first
@@ -1386,13 +1416,13 @@ func _update_throw(state: Dictionary) -> void:
 	if _throw_w > 0.0 and _cover_throws and state["cover"] == Vector2i.ZERO:
 		kind = ""   ## what he aims at now is not over this cover: the arm down, and he gets up for it
 	if kind != "" and kind != _throw_kind and _throw_w <= 0.0 and not _throw_set(kind).is_empty():
-		_throw.weight = 0.0
-		_throw.active = false
-		_throw_kind = kind
-		_throw = _throw_sets[kind][0]
-		_throw_seq = _throw_sets[kind][1]
+		_use_throw(kind)
+	var over_or_low: bool = kind != _throw_kind and kind.trim_suffix(THROW_LOW) == _throw_kind.trim_suffix(THROW_LOW)   ## the two are one as far as the arm raised
+	if over_or_low and _throw_w <= _throw_seq.marker_weight("cocked", 0.32) + 1e-4 and not _throw_set(kind).is_empty():
+		_use_throw(kind)
+		over_or_low = false
 	var pace: float = _throw_seq.fps / float(_throw_seq.last - _throw_seq.first)   ## timeline weight per second
-	var cocked: float = _throw_seq.marker_weight("cocked", 0.32)
+	var ready_w: float = _throw_ready_w()
 	var released: float = _throw_seq.marker_weight("release", 0.56)
 	var seq: String = String(state["throw"])
 	if seq == ActorPose.THROW_RAISE:
@@ -1404,17 +1434,17 @@ func _update_throw(state: Dictionary) -> void:
 		_throw_phase = "recover"
 	elif _throw_phase != "recover":
 		_throw_phase = "cancel" if _throw_w > 0.0 else ""
-	match "cancel" if _throw_phase == "raise" and kind != _throw_kind else _throw_phase:   ## another posture asked for with the arm up: down first, as a gun goes away first
+	match "cancel" if _throw_phase == "raise" and kind != _throw_kind and not over_or_low else _throw_phase:   ## another posture asked for with the arm up: down first, as a gun goes away first
 		"raise":
 			if (_weapon_up() if keeps else _aim_t <= 0.0) and (not _cover_live or _cover_throws or bool(state["cover_throw"])) and (_crouch_t < 0.0 if _posture_kind(state) == "standing" else _crouch_t >= float(_crouch["len"])):   ## the weapon is away first, or up, and he is down on his knee, or up
-				_throw_w = move_toward(_throw_w, cocked, pace * dt)
+				_throw_w = move_toward(_throw_w, _throw_seq.marker_weight("cocked", 0.32) if over_or_low else ready_w, pace * dt)
 		"cancel":
 			_throw_w = move_toward(_throw_w, 0.0, pace * dt)
 			if _throw_w <= 0.0:
 				_throw_phase = ""
 		"release":
 			var u: float = clampf(float(state["throw_u"]) / ActorPose.THROW_RELEASE_FRACTION, 0.0, 1.0)
-			_throw_w = maxf(_throw_w, lerpf(cocked, released, u))
+			_throw_w = maxf(_throw_w, lerpf(ready_w, released, u))
 			if u >= 1.0:
 				_throw_phase = "recover"
 		"recover":
@@ -1880,7 +1910,7 @@ func _row_asked() -> WeaponDef:
 ## His arms are on their way somewhere: a draw, a raise, a throw's end, a weapon going back. A turn on the spot waits for them (`Agent.turn_to`).
 func arms_busy() -> bool:
 	if _throw != null and (_throwing() or _source.is_throwing()):
-		return _throw_phase != "raise" or _throw_w < _throw_seq.marker_weight("cocked", 0.32) - 1e-4
+		return _throw_phase != "raise" or _throw_w < _throw_ready_w() - 1e-4 or bool(_source.throws_low) != _throw_kind.ends_with(THROW_LOW) and _source.is_standing()
 	return _aim != null and (absf(_aim_t - _aim_target) > 1e-4 or (_aim_target <= 0.0 and _asked_to_draw()) or _low_t != (1.0 if _source.weapon_low else 0.0))
 
 
@@ -2158,6 +2188,8 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.STAND, yaw_for_direction(Vector2(state["step"])))
 	elif aside:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.ASIDE, wall_yaw, wall_yaw, side, wall)
+		if bool(state["throw_low"]):
+			_cover.goal["bowls"] = true
 	elif bool(state["cover_knee"]):
 		var on_knee_at: String = ActorCoverStanceRef.LOW
 		if side != 0 and _cover_out_throws:
@@ -2193,7 +2225,7 @@ func _update_cover(state: Dictionary) -> void:
 	if _cover_out_throws and _throw_w > 0.0:
 		var goes: float = _throw_seq.marker_weight("release", 0.56)
 		var gone: float = _throw_seq.marker_weight("follow", 0.8)
-		_cover.out_to_throw = smoothstep(_throw_seq.marker_weight("cocked", 0.32), goes, _throw_w) * (1.0 - smoothstep(gone, lerpf(gone, 1.0, 0.8), _throw_w))
+		_cover.out_to_throw = smoothstep(_throw_ready_w(), goes, _throw_w) * (1.0 - smoothstep(gone, lerpf(gone, 1.0, 0.8), _throw_w))
 		_cover.gone_from_hand = _throw_w > goes
 	if _cover_throws and _throw_w > 0.0:
 		var cocked: float = _throw_seq.marker_weight("cocked", 0.32)

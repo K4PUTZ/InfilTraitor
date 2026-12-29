@@ -1,6 +1,8 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Waits for the Director's eye. Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
+
 > ⏭️ **2026-12-28 (end of the day) — BEHIND A LOW COVER HE WAITS SMALL, HIS HAND ON ITS FACE, AND RAISES HIS HEAD TO LOOK (§11.10, step 6); COVER IS DONE, THE BOWL THROW IS NEXT.** Approved by the Director with his hands empty, a pistol and
 > a sniper rifle. What the look reveals and how the guards answer is GAMEPLAY-01's. Next: `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`. Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_SMALL_BEHIND_A_LOW_COVER.md`.
 
@@ -1464,7 +1466,12 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    `AttachmentDef` widens the model across its bore, its length and muzzle unchanged).
 
 6. **The cover bodies B3-B6,** then the pistol's lean-out on each, then the other families on them.
-7. **The throws left:** the bowl (standing). **From the kneel: in the game 2026-12-26** (both figures, coat and black), two of them (`KneelDraw.throw_of`): in the open his standing throw on the kneel's
+7. **The bowl: in the game 2026-12-29** (`BowlThrow`: the overhand's own draw and cocked pose, then the arm down beside him, back, and past his knee on a long step of the left foot; keys in code, no `.blend`).
+   *When* (Director, 2026-12-29): a lob that would go into a ceiling or anything else overhead, and a GU so near that a high arc makes no sense (`GrenadeController.bowl_near_gu`, 2.5); past a wall's
+   end too; never from the knee. One place answers it, `GrenadeController._throw_for()`, for the aim, the body and the flight; it goes no further than a grenade rolled there gets without meeting a wall.
+   *The roll* (`GrenadeRoll`, pure): down short of the target, then bumps, mostly weak, that turn it, hurry or slow it (*"como um 'morrinho artilheiro' do futebol"*); a wall gives it back. The aim shows
+   the way as meant; the blast is where it stops. Past an end he stands further from the wall and does not lean (a lean takes a low hand the wrong way): `ActorCoverStance3D.aside`'s `off_low`, `hand_low`.
+   Takes `COVER_LAB`'s `bowl_near`, `bowl_near_black`, `bowl_corner`, `bowl_corner_left`, `ROOF_LAB`'s `bowl_under_roof`. **From the kneel: in the game 2026-12-26** (both figures, coat and black), two of them (`KneelDraw.throw_of`): in the open his standing throw on the kneel's
    legs, and with cover between him and the target (`CoverQuery.toward`; Director: *"Esse arremeso é pra quando estamos atrás do cover"*) one made from the Director's five photographs (the `THROW_*` keys; a standing one from cover comes with the cover poses): cocked, his trunk turned away, the free hand points where the grenade goes and the other holds it out behind him, low, on a long arm; the arm
    comes over his head and lets go at its highest; then back to the kneel's own pose. **The whole throw is `GrenadeDraw` (standing and kneeling), ruled the same day:** *"o saque da granada pode
    ser o mesmo da pistola com casaco e o mesmo da pistola com mochila"*: the pistol's draw of that posture and dress with the grenade in the hand, then the cocked pose (the raise lasts 1.0 s, it
@@ -1717,7 +1724,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 
 | What | Where |
 |---|---|
-| The bowl throw: **next, planned in `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`** (the grenade's way into his hand, listed here too until 2026-12-28, was built on 2026-12-26: `GrenadeDraw`) | step 7 |
+| ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
 | The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits) |

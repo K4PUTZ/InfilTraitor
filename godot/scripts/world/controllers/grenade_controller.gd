@@ -10,6 +10,8 @@
 class_name GrenadeController
 
 const CoverQueryRef = preload("res://godot/scripts/world/cover_query.gd")
+const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")
+const GrenadeRollRef = preload("res://godot/scripts/systems/grenade_roll.gd")
 const BLAST_IGNITES_LIQUID_GU: float = 3.0   ## M6 F5: how far a blast lights a flammable liquid (the fragmentation grenade's three live rings)
 const BlastCalculatorClass = preload("res://godot/scripts/systems/destruction/blast_calculator.gd")
 const GrenadePropClass = preload("res://godot/scripts/overlays/grenade_prop.gd")
@@ -39,6 +41,8 @@ var _launcher: bool = false
 ## the bubble, and then `execute_grenade_throw()` re-read the RAW hovered cell,
 ## so a throw aimed past the perimeter went where the preview said it could not.
 var _targeting_target_gu: Vector2i = Vector2i.ZERO
+## And whether it goes there low and rolling (`_throw_for`): the one answer the aim's line, his body and the flight go by.
+var _targeting_rolls: bool = false
 ## THE FIRST CLICK CHOOSES, THE SECOND THROWS (Director, 2026-12-24): the cell clicked and where the throw to it lands (`_targeting_target_gu` from then on, whatever
 ## the cursor is over); none until then, the dome following the cursor. He turns to it at the first, on his feet, the grenade ready in his raised hand; the second
 ## waits for him to be there.
@@ -483,6 +487,7 @@ func enter_grenade_mode() -> void:
 	_aim_wait = 0.0
 	var ahead: Vector2i = room.agent.faces() if room.agent.pose != null else Vector2i.RIGHT
 	_targeting_target_gu = room.agent.cell + ahead * DEFAULT_TARGET_AHEAD
+	_targeting_rolls = false
 	_chosen_click = NO_CELL
 	_chosen_gu = NO_CELL
 	_aim_body(ahead)
@@ -586,7 +591,11 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 		cancel_targeting()
 		return
 
-	_targeting_target_gu = _landing(cell)
+	var thrown: Dictionary = _throw_for(cell)
+	_targeting_target_gu = thrown["landing"]
+	_targeting_rolls = thrown["rolls"]
+	if not _launcher and room.agent.pose != null:
+		room.agent.pose.throws_low = _targeting_rolls   ## his body goes by the same answer, also when he has already chosen
 	_t = _split("aim: clamp", _t)
 	if _targeting_target_gu == NO_CELL:
 		_cleanup_grenade_targeting_ui()
@@ -635,7 +644,9 @@ func _set_targeting_target_body(cell: Vector2i) -> void:
 	## ground shape but the arc is not.
 	if room._throw_arc_overlay != null and _aim_shown:
 		var from_muzzle: Dictionary = _launcher_origin() if _launcher else {}
-		if from_muzzle.is_empty():
+		if _targeting_rolls:
+			_show_roll(_targeting_target_gu)
+		elif from_muzzle.is_empty():
 			room._throw_arc_overlay.set_launch_height(room.agent.throw_launch_height())
 			room._throw_arc_overlay.show_arc(room.agent.throw_origin() + _out_by(_targeting_target_gu), target_pos)
 		else:
@@ -750,6 +761,8 @@ func _throw_when_facing() -> void:
 	_cleanup_grenade_targeting_ui()
 	var launched: bool = _launcher
 	_launcher = false
+	var rolls: bool = _targeting_rolls
+	_targeting_rolls = false
 
 	_prof_t0_ms = Time.get_ticks_msec()
 	_prof_f0 = int(Engine.get_process_frames())
@@ -773,7 +786,7 @@ func _throw_when_facing() -> void:
 	## before this animation existed.
 	if room.agent.play_throw_release():
 		await room.agent.pose.throw_released
-	_start_grenade_throw_animation(target_gu, grenade)
+	_start_grenade_throw_animation(target_gu, grenade, {}, rolls)
 
 
 ## MOVEMENT 2026-11-12 (THROW_STUDY §5.1): he turns to what he aims at, `dir` cells away, the grenade ready in his raised hand; on his feet since
@@ -785,6 +798,7 @@ func _aim_body(dir: Vector2i) -> void:
 		room.agent.pose.shot_aim_dir = Vector2(dir)
 	else:
 		room.agent.pose.throw_aim_dir = Vector2(dir)
+		room.agent.pose.throws_low = _targeting_rolls
 		room.agent.pose.throws_from_cover = not CoverQueryRef.toward(room.cover_at(room.agent.cell), Vector2(dir)).is_empty()
 	room.agent.turn_toward(dir)
 
@@ -908,10 +922,73 @@ func _damaging_rings(gu_rings: Dictionary, bomb_def) -> Dictionary:
 
 ## Where a throw for `cell` lands, NO_CELL when nothing but his own GU is open to it: he never throws at his own feet (Director, 2026-12-28: *"a mira nunca aceita o próprio pé"*).
 func _landing(cell: Vector2i) -> Vector2i:
+	return _throw_for(cell)["landing"]
+
+
+## How a throw for `cell` goes: {"landing", as `_landing` says, "rolls": whether it is bowled low and rolls there}. He bowls it (Director, 2026-12-29) where the lob would go into a ceiling or
+## anything else overhead, as far as the floor is open that way; and to a GU near him that the floor is open to, *"onde não faz sentido fazer uma parábola muito alta"*. On his feet only.
+func _throw_for(cell: Vector2i) -> Dictionary:
 	if cell == room.agent.cell or cell == NO_CELL:
-		return NO_CELL
-	var landing: Vector2i = _clamp_gu_to_throw_range(cell, _throw_cell(cell))
-	return landing if landing != room.agent.cell else NO_CELL
+		return {"landing": NO_CELL, "rolls": false}
+	var origin: Vector2i = _throw_cell(cell)
+	var lobbed: Vector2i = _clamp_gu_to_throw_range(cell, origin)
+	if _may_bowl(cell):
+		var rolled: Vector2i = _rolls_as_far_as(origin, BlastCalculatorClass.throw_line_clamp(origin, cell, effective_throw_range_gu(), _aim_edges()[0], room._blocked_cells))
+		if rolled != origin and rolled != room.agent.cell \
+				and ((rolled == lobbed and Vector2(rolled - origin).length() <= bowl_near_gu) or _lob_hits_overhead(origin, lobbed)):
+			return {"landing": rolled, "rolls": true}
+	return {"landing": lobbed if lobbed != room.agent.cell else NO_CELL, "rolls": false}
+
+
+## The furthest GU on the line from `origin` to `cell` that one bowled there comes to rest in with no wall in its way.
+func _rolls_as_far_as(origin: Vector2i, cell: Vector2i) -> Vector2i:
+	var steps: int = maxi(absi(cell.x - origin.x), absi(cell.y - origin.y))
+	for i in range(steps, 0, -1):
+		var to := Vector2i(Vector2(origin).lerp(Vector2(cell), float(i) / float(steps)).round())
+		var roll: Dictionary = _roll_plan(to)
+		if roll["walls"] == 0 and roll["cell"] == to:
+			return to
+	return origin
+
+
+var bowl_near_gu: float = 2.5   ## up to there he bowls it, whatever is overhead
+
+
+## On his feet when he throws it: not from his knee, by the player's order or over the low cover he is at.
+func _may_bowl(cell: Vector2i) -> bool:
+	if _launcher or room.agent.pose == null or not room.agent.pose.is_standing():
+		return false
+	if room.get("agent_cover") == null or not room.agent.pose.kneels_at_cover():
+		return true
+	var plan: Dictionary = room.agent_cover.throw_plan(cell)
+	return plan.is_empty() or not plan["low"]
+
+
+## Whether the lob from `origin_gu` to `landing_gu` goes into something it would have to pass under: a voxel that stands where it flies, with the floor open below it. What stands on the floor
+## (a wall, a crate) is the clamp's.
+func _lob_hits_overhead(origin_gu: Vector2i, landing_gu: Vector2i) -> bool:
+	var store: VoxelStore = VoxelStore.active
+	if store == null or room._voxel_board == null or room._throw_arc_overlay == null or origin_gu == landing_gu:
+		return false
+	var shape: Vector2 = _lob_shape(origin_gu, landing_gu)
+	var n: int = GeometryCoords.VOXELS_PER_UNIT_AXIS
+	var ground: int = room._voxel_board.ground_plane_level()
+	var samples: int = ceili(Vector2(landing_gu - origin_gu).length() * n * 2.0)
+	for i in range(1, samples):
+		var f: float = float(i) / float(samples)
+		var at: Vector2 = (Vector2(origin_gu).lerp(Vector2(landing_gu), f) + Vector2(0.5, 0.5)) * n
+		var level: int = floori(ThrowArcOverlay.height_at(f, shape.x, shape.y) / room.WALL_FLOOR_STEP_PX * GeometryCoords.LEVELS_PER_STOREY)
+		if level > 1 and store.has_solid(floori(at.x), floori(at.y), ground + level) \
+				and not store.has_solid(floori(at.x), floori(at.y), ground) and not store.has_solid(floori(at.x), floori(at.y), ground + 1):
+			return true
+	return false
+
+
+## The lob's apex and the height it leaves the hand at, in px.
+func _lob_shape(origin_gu: Vector2i, landing_gu: Vector2i) -> Vector2:
+	var start_pos: Vector2 = room.agent.throw_origin() + room.agent._cell_to_world(origin_gu) - room.agent._cell_to_world(room.agent.cell)
+	var launch_px: float = room.agent.throw_launch_height()
+	return Vector2(ThrowArcOverlay.arc_height_for(start_pos, room.agent._cell_to_world(landing_gu), room._throw_arc_overlay.arc_height_ratio, launch_px), launch_px)
 
 
 ## The GU it leaves from: his own, or the one past the end of the wall he throws it by (`AgentCoverController.throw_cell`).
@@ -999,13 +1076,10 @@ func _flight_clears(cell: Vector2i, f0: float, f1: float, origin_gu: Vector2i, l
 	var top_px: float = room.prop_top_px(cell)
 	if top_px <= 0.0 or room._throw_arc_overlay == null:
 		return false
-	var start_pos: Vector2 = room.agent.throw_origin() + room.agent._cell_to_world(origin_gu) - room.agent._cell_to_world(room.agent.cell)
-	var launch_px: float = room.agent.throw_launch_height()
-	var apex: float = ThrowArcOverlay.arc_height_for(start_pos, room.agent._cell_to_world(landing_gu),
-		room._throw_arc_overlay.arc_height_ratio, launch_px)
+	var shape: Vector2 = _lob_shape(origin_gu, landing_gu)
 	var lowest: float = INF
 	for f in [f0, (f0 + f1) * 0.5, f1]:
-		lowest = minf(lowest, ThrowArcOverlay.height_at(f, apex, launch_px))
+		lowest = minf(lowest, ThrowArcOverlay.height_at(f, shape.x, shape.y))
 	return lowest > top_px + THROW_CLEARANCE_PX
 
 
@@ -1020,7 +1094,7 @@ const THROW_CLEARANCE_PX: float = 30.0
 ## SceneTree in Godot 4.6 — every throw raised "Invalid call. Nonexistent
 ## function 'get_physics_frame'" on the first iteration, aborted this coroutine,
 ## and the grenade never moved and never detonated.
-func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, launch_from: Dictionary = {}) -> void:
+func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, launch_from: Dictionary = {}, rolls: bool = false) -> void:
 	## Typed as the prop, not as Sprite2D: the flight drives the ground shadow
 	## through `set_flight_height_px()`, which only GrenadeProp has.
 	var prop: GrenadePropClass = grenade.get("prop")
@@ -1041,6 +1115,10 @@ func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, la
 	var from_hand: Dictionary = launch_from if not launch_from.is_empty() else room.agent.grenade_release_points()
 	if not from_hand.is_empty():
 		start_pos = from_hand["pos"]
+
+	if rolls:
+		_go_off(bomb_def, await _bowl(target_gu, grenade, from_hand), grenade)
+		return
 
 	## The flight follows ThrowArcOverlay's OWN parabola, with the overlay's own
 	## ratio — the grenade cannot fly a different curve from the one the player
@@ -1204,6 +1282,12 @@ func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, la
 		prop.screen_position = target_world \
 			+ roll_dir * arc.roll_radius_px * TAU * (turns - turns_at_rest)
 
+	_go_off(bomb_def, target_gu, grenade)
+
+
+## The grenade has cooked in `target_gu`: the blast.
+func _go_off(bomb_def, target_gu: Vector2i, grenade: Dictionary) -> void:
+	var tree: SceneTree = room.get_tree()
 	## Only if the prediction is STILL going does the fuse stretch, capped so a
 	## pathological one cannot hold the blast forever —
 	## `_start_detonation_sequence()` cooks whatever is left anyway.
@@ -1227,6 +1311,97 @@ func _start_grenade_throw_animation(target_gu: Vector2i, grenade: Dictionary, la
 	_prof("TAKE — _take_prediction (ctx rebuild + cache lookup) %.2f ms" % [
 		float(Time.get_ticks_usec() - tk0) / 1000.0])
 	_start_detonation_sequence(job, target_gu, anchor, grenade)
+
+
+const BOWL_HAND_GU := Vector2(0.4, 0.38)   ## where he lets go of a bowled one, read back: how high, how far ahead of the middle of his GU
+const BOWL_REST_S: float = 0.35            ## it lies there at least this long before it goes off
+const BOWL_TURNS_MOST: float = 6.0         ## a second: a thing this small going faster only flickers
+
+
+## The board's floor in GU, the middle of a cell at its whole numbers, to the 2D world.
+func _gu_to_world() -> Transform2D:
+	var o: Vector2 = room.agent._cell_to_world(Vector2i.ZERO)
+	return Transform2D(room.agent._cell_to_world(Vector2i.RIGHT) - o, room.agent._cell_to_world(Vector2i.DOWN) - o, o)
+
+
+## What stops a grenade on the floor between two GUs next to each other, as `GrenadeRoll.plan` asks it.
+func _roll_gap(from: Vector2i, to: Vector2i) -> float:
+	if WallEdgeData.is_edge_blocked(from, to, _aim_edges()[0]):
+		return 0.16   ## a wall's skin is a voxel in this GU
+	return 0.04 if room._blocked_cells.has(to) or not GroundGridRef.has_cell(to, room._room_size) else INF
+
+
+## Its way to `target_gu` out of the hand at `hand` ({} = about where it will be), over what `rng` puts under it.
+func _roll_plan(target_gu: Vector2i, hand: Dictionary = {}, rng: RandomNumberGenerator = null) -> Dictionary:
+	var leaves: Vector2i = _throw_cell(target_gu)
+	var origin: Vector2 = Vector2(room.agent.cell).move_toward(Vector2(leaves), OUT_OF_THE_END_GU)
+	var ahead: Vector2 = (Vector2(target_gu) - origin).normalized()
+	var out: float = BOWL_HAND_GU.y
+	var height: float = BOWL_HAND_GU.x
+	if not hand.is_empty():
+		out = clampf((_gu_to_world().affine_inverse() * (hand["floor"] as Vector2) - origin).dot(ahead), 0.0, 0.5)
+		height = float(hand["launch"]) / room.WALL_FLOOR_STEP_PX
+	var from: Vector2 = origin + ahead * out   ## on the line he aims along, beside his hand: `_bowl` brings it over as it falls
+	return GrenadeRollRef.plan(from, height, target_gu, _roll_gap, rng)
+
+
+## The aim's line for a bowled one: the way it is meant to go. What it will run over he does not know.
+func _show_roll(target_gu: Vector2i) -> void:
+	var roll: Dictionary = _roll_plan(target_gu)
+	var to_world: Transform2D = _gu_to_world()
+	var at := PackedVector2Array()
+	var under := PackedVector2Array()
+	var down: int = 0
+	var points: PackedVector3Array = roll["at"]
+	for i in range(0, points.size(), 5):
+		var p: Vector3 = points[i]
+		under.append(to_world * Vector2(p.x, p.z))
+		var falls: bool = i <= int(roll["down"])   ## its hops after that are not drawn
+		at.append(under[under.size() - 1] - Vector2(0.0, p.y * room.WALL_FLOOR_STEP_PX if falls else 0.0))
+		down = under.size() - 1 if falls else down
+	room._throw_arc_overlay.show_roll(at, under, down)
+
+
+## The grenade bowled out of `hand` to `target_gu`: down short of it, rolling over what there is, and still until it goes off. The GU it is in then, near that one if not that one.
+func _bowl(target_gu: Vector2i, grenade: Dictionary, hand: Dictionary) -> Vector2i:
+	var prop: GrenadePropClass = grenade["prop"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = randi()
+	var roll: Dictionary = _roll_plan(target_gu, hand, rng)
+	var cell: Vector2i = roll["cell"]
+	grenade["gu_cell"] = cell
+	_begin_preproduction(cell)   ## it is known where before it is there
+	Telemetry.event("throw.bowl", {"gu": target_gu, "ends": cell, "off": (roll["rest"] as Vector2).distance_to(Vector2(target_gu)), "bumps": (roll["bumps"] as Array).size(), "walls": roll["walls"]})
+	var to_world: Transform2D = _gu_to_world()
+	var aside := Vector2.ZERO   ## his hand from where the way begins
+	if not hand.is_empty():
+		aside = to_world.affine_inverse() * (hand["floor"] as Vector2) - Vector2(roll["at"][0].x, roll["at"][0].z)
+	var takes: float = GrenadeRollRef.seconds(roll)
+	var lands: float = float(roll["down"]) * GrenadeRollRef.STEP_S
+	var until: float = maxf(lands + grenade_cook_s, takes + BOWL_REST_S)
+	var round_gu: float = PI * GrenadePropClass.fit_size().x
+	var turned: float = 0.0
+	var gone: float = 0.0
+	var last := Vector2(roll["at"][0].x, roll["at"][0].z)
+	var elapsed: float = 0.0
+	while elapsed < until:
+		await room.get_tree().process_frame
+		var delta: float = room.get_process_delta_time()
+		elapsed += delta
+		var now: Array = GrenadeRollRef.when(roll, elapsed)
+		var p: Vector3 = now[0]
+		var place: Vector2 = Vector2(p.x, p.z) + aside * maxf(1.0 - elapsed / maxf(lands, 0.001), 0.0)
+		var under: Vector2 = to_world * place
+		if place.distance_to(last) > 1e-3:
+			prop.set_roll_direction(under - to_world * last)
+			last = place
+		turned += minf((float(now[1]) - gone) / maxf(round_gu, 0.001), BOWL_TURNS_MOST * delta)
+		gone = now[1]
+		prop.roll(turned * TAU)
+		prop.screen_position = under - Vector2(0.0, p.y * room.WALL_FLOOR_STEP_PX)
+		prop.set_flight_height_px(p.y * room.WALL_FLOOR_STEP_PX)
+		fuse_fx_set(grenade, lerpf(FUSE_AIM_INTENSITY, 1.0, minf(elapsed / lands, 1.0)) if lands > 0.0 else 1.0)
+	return cell
 
 
 ## The GU chosen for it to land on; his own while none is.

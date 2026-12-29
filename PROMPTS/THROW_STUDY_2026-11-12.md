@@ -247,3 +247,4 @@ grenade went ~45° off the facing, seen by the Director in Blender).
   **her skirt fix is the NEXT session's** (her `ThrowFix_*` keys are still empty). The
   "8 resources still in use at exit" line appears with the old rig too: it is the detonation still running when the take quits, not this
   work.
+- **The bowl (2026-12-29):** built, `MOVEMENT_MASTER_PLAN` §11.6 step 7. Its preview starts about where his low hand lets go (`GrenadeController.BOWL_HAND_GU`).

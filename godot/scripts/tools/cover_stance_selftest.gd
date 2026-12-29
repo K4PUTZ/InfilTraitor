@@ -399,9 +399,11 @@ func _test_knee(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 func _test_throw_past_an_end(fig: String, agent: Agent, figure: ActorMesh3D) -> void:
 	var pose: ActorPose = agent.pose
 	agent.set_grip("")
-	for knee: bool in [true, false]:
+	for how: String in ["from his knee", "on his feet", "low"]:
+		var knee: bool = how == "from his knee"
 		for end: Vector2i in [EAST, WEST]:
-			var who: String = "%s throws past the %s end %s" % [fig, "right" if end == EAST else "left", "from his knee" if knee else "on his feet"]
+			var who: String = "%s throws past the %s end %s" % [fig, "right" if end == EAST else "left", how]
+			pose.throws_low = how == "low"
 			pose.cover_step = NORTH if knee else Vector2i.ZERO
 			pose.cover_low = false
 			pose.cover_knee = knee
@@ -455,7 +457,7 @@ func _test_throw_past_an_end(fig: String, agent: Agent, figure: ActorMesh3D) -> 
 				if knee:
 					for side: String in ["LeftToeBase", "RightToeBase"]:
 						slid = maxf(slid, (now[side] as Vector3).distance_to(waits[side]))
-				for joint: String in ARMS + PackedStringArray(["Head"]):
+				for joint: String in ARMS + PackedStringArray(["Head"]) + (PackedStringArray(["LeftToeBase", "LeftLeg"]) if how == "low" else PackedStringArray()):
 					var at: Vector3 = now[joint]
 					var clear: float = maxf(at.x * end.x - figure._cover.edge, pose.cover_face / figure._tripo_units + at.z)
 					if clear < least:

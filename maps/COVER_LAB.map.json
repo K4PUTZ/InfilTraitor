@@ -1509,6 +1509,94 @@
             "AGENT_START_GU": "8,10"
           },
           "note": "MOVEMENT §11.10 step 6, 2026-12-28: behind the table, the grenade by the Agent's menu, over it; run with --shape portrait|landscape and INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "bowl_near",
+          "profile": "engine",
+          "at_key": 0,
+          "after_hold": 20,
+          "seed": 1,
+          "rail": "start_rail",
+          "steps": [
+            "wait 0.6",
+            "aim 13,15",
+            "wait 3.0",
+            "click left 13,15",
+            "wait 3.4"
+          ],
+          "length": 440,
+          "note": "MOVEMENT §11.6 step 7, 2026-12-29: two GUs away in the open he bowls it, in the coat; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "bowl_near_black",
+          "profile": "engine",
+          "at_key": 0,
+          "after_hold": 20,
+          "seed": 1,
+          "rail": "start_rail",
+          "steps": [
+            "dress black",
+            "place_guard 0 22,16",
+            "wait 0.6",
+            "draw pistol",
+            "wait 0.6",
+            "aim 15,14",
+            "wait 3.0",
+            "click left 15,14",
+            "wait 3.4"
+          ],
+          "length": 560,
+          "note": "MOVEMENT §11.6 step 7, 2026-12-29: the same in black, the pistol kept in his other hand; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "bowl_corner",
+          "profile": "engine",
+          "at_key": 0,
+          "after_hold": 20,
+          "seed": 1,
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 16,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 1.6",
+            "aim 16,6",
+            "wait 3.2",
+            "click left 16,6",
+            "wait 3.4"
+          ],
+          "length": 690,
+          "note": "MOVEMENT §11.6 step 7, 2026-12-29: past the wall's right end, on his feet, to a GU near it; run with INFILTRAITOR_TRIPO_FIGURE=male|female",
+          "env": {
+            "AGENT_START_GU": "10,5"
+          }
+        },
+        {
+          "id": "bowl_corner_left",
+          "profile": "engine",
+          "at_key": 0,
+          "after_hold": 20,
+          "seed": 1,
+          "rail": "wall_rail_left",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 12,4",
+            "wait 0.3",
+            "walk 13,8",
+            "wait 3.0",
+            "aim 12,6",
+            "wait 3.2",
+            "click left 12,6",
+            "wait 3.4"
+          ],
+          "length": 780,
+          "note": "MOVEMENT §11.6 step 7, 2026-12-29: past the wall's left end, on his feet, to a GU near it; run with INFILTRAITOR_TRIPO_FIGURE=male|female",
+          "env": {
+            "AGENT_START_GU": "6,3"
+          }
         }
       ]
     }

@@ -1,12 +1,13 @@
 ## GrenadeDraw: the whole throw as he plays it (Director, 2026-12-26: *"o saque da granada pode ser o mesmo da pistola com casaco e o mesmo da pistola com mochila"*; *"Se ele estiver com
 ## alguma arma ela fica empunhada pela outra mão"*). No timeline of its own, three put end to end:
 ##   the PISTOL's draw of his posture and dress, up to where it comes out of the coat or from under the pack, with the grenade in the hand
-##   the throw from its cocked pose on: his standing one, or `KneelDraw.throw_of`
+##   the throw from its cocked pose on: his standing one, `BowlThrow`, or `KneelDraw.throw_of`
 ##   with a weapon out, his left hand on it all along and the pose he aimed it in at the end. A long gun is there already, by its fore-end; a pistol changes hands first and last
 ## No `class_name`, as `AimSequence`: preload it.
 extends "res://godot/scripts/geometry/aim_sequence.gd"
 
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
+const LEGS: PackedStringArray = ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "LeftToe_End", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase", "RightToe_End"]
 const IDLE_T: float = 90.0 / 24.0   ## the idle frame every pose layer is made on
 const TO_COCKED: int = 7            ## frames from the last key of the draw to the cocked pose
 const CHANGE: int = 5               ## frames a pistol takes from one hand to the other
@@ -51,8 +52,9 @@ func _make(throw: RefCounted, draw: RefCounted, held: Dictionary, skeleton: Skel
 	_shown = _from + draw.first + roundi(float(reach[0]["weight"]) * span)
 	_cocked = _from + draw.first + roundi(float(reach.back()["weight"]) * span) + TO_COCKED
 	last = _cocked + throw.last - _own_cocked + (CHANGE if _changes else 0)
-	for marker: String in ["release", "follow"]:
-		markers[marker] = _cocked + roundi(throw.markers[marker]) - _own_cocked
+	for marker: String in ["low", "release", "follow", "back"]:
+		if throw.markers.has(marker):
+			markers[marker] = _cocked + roundi(throw.markers[marker]) - _own_cocked
 	markers["cocked"] = _cocked
 	markers["changed"] = first + _from
 	var idle: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, lib.get_animation("idle"), IDLE_T)
@@ -73,7 +75,8 @@ func _make(throw: RefCounted, draw: RefCounted, held: Dictionary, skeleton: Skel
 			grip[bone] = cocked[bone]
 	var follow: int = markers["follow"]
 	if not held.is_empty():   ## the way back is to the weapon as he aimed it, not to the stance
-		keys = keys.filter(func(key: Array) -> bool: return int(key[0]) <= follow)
+		var stands: int = markers.get("back", follow)   ## a bowl's feet come back first
+		keys = keys.filter(func(key: Array) -> bool: return int(key[0]) <= stands)
 	for i in range(keys.size()):
 		var rots: Dictionary = _rots(skeleton, idle, keys[i][1])
 		if i < reach.size():
@@ -124,6 +127,17 @@ func _take_left(keys: Array, held: Dictionary, skeleton: Skeleton3D, idle: Dicti
 	elif _from > 0:
 		keys.push_front([first + _from, held["pose"], false, aimed])
 	keys.append([last, held["pose"], false, aimed])
+	if not markers.has("back"):
+		return
+	var thrown: Dictionary = keys.filter(func(key: Array) -> bool: return int(key[0]) == int(markers["follow"]))[0][3]
+	var ends: Dictionary = keys.filter(func(key: Array) -> bool: return int(key[0]) > int(markers["back"]))[0][3]
+	for key: Array in keys:   ## over his steps back his arms go to the weapon
+		var u: float = smoothstep(float(markers["follow"]), float(markers["back"]) + 1.0, float(key[0]))
+		if u <= 0.0 or int(key[0]) > int(markers["back"]):
+			continue
+		for bone: int in key[3]:
+			if thrown.has(bone) and ends.has(bone) and not LEGS.has(skeleton.get_bone_name(bone).trim_prefix("mixamorig:").trim_prefix("mixamorig_")):
+				key[3][bone] = (thrown[bone] as Quaternion).slerp(ends[bone], u)
 
 
 static func _hold(skeleton: Skeleton3D, rots: Dictionary, wrist: Vector3, hand: Basis) -> void:

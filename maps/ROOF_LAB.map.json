@@ -1022,6 +1022,26 @@
      "length": 700,
      "seed": 1,
      "note": "ROOF_MASTER_PLAN v0.42: room D's cardboard awning (plates) is held by its two back walls and a post at its front corner (gu 28,15); a grenade under it cuts an irregular hole, throws and drops the pieces the roof already shed, removes the post, and the plates fall hinged along their creases"
+    },
+    {
+     "id": "bowl_under_roof",
+     "profile": "engine",
+     "at_key": 0,
+     "after_hold": 20,
+     "seed": 1,
+     "rail": "room_b_rail",
+     "steps": [
+      "wait 0.6",
+      "aim 21,13",
+      "wait 3.2",
+      "click left 21,13",
+      "wait 4.0"
+     ],
+     "length": 560,
+     "note": "MOVEMENT §11.6 step 7, 2026-12-29: the lob would go into the concrete roof: he bowls it in under it; run with INFILTRAITOR_TRIPO_FIGURE=male|female",
+     "env": {
+      "AGENT_START_GU": "20,4"
+     }
     }
    ]
   },

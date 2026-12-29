@@ -37,6 +37,8 @@ var steps_round: bool = false
 var throw_aim_dir: Vector2 = Vector2.ZERO
 ## Cover stands between him and where the grenade goes (`CoverQuery.toward`), asked as he aims: kneeling there he throws in its own way (`KneelDraw.throw_of`).
 var throws_from_cover: bool = false
+## The grenade goes low and rolls (`GrenadeController`, the one that says which throw it is): he bowls it (`BowlThrow`).
+var throws_low: bool = false
 ## Kneeling, the first tap on a destination turns the figure toward it in place; the next `face_step` (the move starting) clears it and the body keeps
 ## turning to the step's facing from where it is. ZERO = no turn asked.
 var turn_aim_dir: Vector2 = Vector2.ZERO
@@ -416,6 +418,7 @@ func mesh_state() -> Dictionary:
 		"throw_u": throw_u,
 		"throw_reversed": _throw_reversed,
 		"throw_dir": throw_aim_dir,
+		"throw_low": throws_low,
 		"turn_dir": turn_aim_dir,
 		"turn_clip": turn_clip,
 		"turn_t": turn_t,

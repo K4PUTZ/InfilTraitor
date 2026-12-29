@@ -347,7 +347,8 @@ func play_throw_cancel() -> bool:
 func play_throw_release() -> bool:
 	if pose == null:
 		return false
-	return pose.play_throw(ActorPose.THROW_RELEASE, THROW_RELEASE_SECONDS)
+	var figure: ActorMesh3D = pose.figure()
+	return pose.play_throw(ActorPose.THROW_RELEASE, figure.throw_release_seconds(THROW_RELEASE_SECONDS) if figure != null else THROW_RELEASE_SECONDS)
 
 
 ## WEAPON_MASTER_PLAN §6c / B4 — raise or lower the held weapon.

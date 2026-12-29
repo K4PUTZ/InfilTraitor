@@ -92,6 +92,9 @@ var _from: Vector2 = Vector2.ZERO
 var _to: Vector2 = Vector2.ZERO
 var _launch_px: float = 0.0
 var _visible: bool = false
+var _roll_at: PackedVector2Array = PackedVector2Array()   ## a bowled one's way instead: where it is, and the floor under it
+var _roll_floor: PackedVector2Array = PackedVector2Array()
+var _roll_down: int = 0                                   ## the first of them on the floor
 ## R3D-WORLD: on the 3D board the preview curve is world geometry (`WorldCanvas3D`), each sample lifted from the floor
 ## point under it, so the arc stays over the ground it crosses when the view turns. Drawn over the walls, as the 2D one was.
 var _world: RefCounted = null  ## WorldCanvas3D
@@ -197,6 +200,17 @@ func _ready() -> void:
 func show_arc(from_pos: Vector2, to_pos: Vector2) -> void:
 	_from = from_pos
 	_to = to_pos
+	_roll_at = PackedVector2Array()
+	_visible = true
+	visible = true
+	queue_redraw()
+
+
+## Show the way of a grenade that is bowled (`GrenadeRoll`): a line to where it comes down, `down` in the lists, and dashes along the floor from there.
+func show_roll(at: PackedVector2Array, floor_under: PackedVector2Array, down: int) -> void:
+	_roll_at = at
+	_roll_floor = floor_under
+	_roll_down = down
 	_visible = true
 	visible = true
 	queue_redraw()
@@ -215,6 +229,9 @@ func _draw() -> void:
 		return
 	if _world == null:
 		return
+	if not _roll_at.is_empty():
+		_draw_roll()
+		return
 	var apex: float = arc_height_for(_from, _to, arc_height_ratio, _launch_px)
 	var ground_from := _from + Vector2(0.0, _launch_px)
 	var pts3 := PackedVector3Array()
@@ -226,8 +243,25 @@ func _draw() -> void:
 	_world.end()
 
 
+const DASH: int = 2   ## of the roll's points, on and off
+
+
+func _draw_roll() -> void:
+	var points := PackedVector3Array()
+	for i in range(_roll_at.size()):
+		points.append(_world.lift(_roll_at[i], _roll_floor[i]))
+	_world.begin()
+	_world.polyline(points.slice(0, _roll_down + 1), arc_color, line_width)
+	var i: int = _roll_down
+	while i < points.size() - 1:
+		_world.polyline(points.slice(i, mini(i + DASH + 1, points.size())), arc_color, line_width)
+		i += DASH * 2
+	_world.end()
+
+
 func clear() -> void:
 	_visible = false
+	_roll_at = PackedVector2Array()
 	visible = false
 	if _world != null:
 		_world.clear()

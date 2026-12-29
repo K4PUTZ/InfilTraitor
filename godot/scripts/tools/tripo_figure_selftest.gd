@@ -12,6 +12,7 @@ const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd"
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
 const KneelDrawRef = preload("res://godot/scripts/geometry/kneel_draw.gd")
+const BowlThrowRef = preload("res://godot/scripts/geometry/bowl_throw.gd")
 const GrenadeDrawRef = preload("res://godot/scripts/geometry/grenade_draw.gd")
 const LEG_MAX_M: float = 0.03        ## how far a gun's middle line may go into a kneeling leg, a key of its draw
 const DRIFT_MAX_M: float = 0.001     ## the Hips' ground offset, last key against the first, after the decode (the 1 m figure)
@@ -119,6 +120,61 @@ func _test_kneeling_throw(figure: String, lib: AnimationLibrary, skeleton: Skele
 	_check(legs_off < 0.0001 and end_off < 0.0001 and above > 0.0, "%s: thrown from the knee%s his legs stay (%.6f), he ends in the kneel (%.6f), the hand %.3f m over the head's joint at the release" % [figure, " behind cover" if from_cover else "", legs_off, end_off, above])
 
 
+## The bowl: the grenade let go low and ahead of him, never through a leg, a foot down all along and none that slides on the floor, no jump.
+func _test_bowl(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
+	var own: RefCounted = AimSequenceRef.shared(figure, AimSequenceRef.THROW_OVERHAND)
+	var bowl: RefCounted = BowlThrowRef.bowl_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib)
+	_check(bowl != null, "%s: he has a bowl" % figure)
+	if bowl == null:
+		return
+	var rest: Vector3 = skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "Hips")).origin
+	var before: Dictionary = {}
+	var slid: Dictionary = {"LeftToeBase": 0.0, "RightToeBase": 0.0}
+	var floor_y: Dictionary = {}
+	var air: int = 0
+	var under: float = INF
+	var leg: float = -INF
+	var jump: Array = [0.0, "", 0]
+	var hand := Vector3.ZERO
+	var back: float = INF
+	for stop: Dictionary in bowl.stops:
+		var frame: int = roundi(float(stop["weight"]) * (bowl.last - bowl.first)) + bowl.first
+		var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stop["pose"], 0.0)
+		var off: Vector3 = KneelDrawRef._hips(stop["pose"], 0.0, skeleton) - rest
+		var now: Dictionary = {}
+		for bone: String in ["Hips", "Head", "LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg", "LeftUpLeg", "RightUpLeg", "RightHand", "RightForeArm", "LeftHand"]:
+			now[bone] = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, bone), rots, {}).origin + off
+		var hand_at: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), rots, {})
+		var held: Vector3 = hand_at * ((bowl.at(float(stop["weight"]))["gun"] as Transform3D).origin) + off
+		if frame <= bowl.markers["release"]:
+			under = minf(under, held.y)
+			back = minf(back, held.z)
+		if frame == bowl.markers["release"]:
+			hand = held
+		if frame >= bowl.markers["low"] and frame < bowl.markers["back"]:
+			for limb: Array in KneelDrawRef.LEG_CAPSULES + [["RightLeg", "RightFoot", 0.05]]:
+				var near: PackedVector3Array = Geometry3D.get_closest_points_between_segments(now["RightForeArm"], held, now[limb[0]], now[limb[1]])
+				leg = maxf(leg, float(limb[2]) - near[0].distance_to(near[1]))
+		var lifted: int = 0
+		for toe: String in slid:
+			if not floor_y.has(toe):
+				floor_y[toe] = now[toe].y
+			var down: bool = absf(now[toe].y - floor_y[toe]) < 0.008
+			lifted += int(not down)
+			if down and not before.is_empty() and absf(before[toe].y - floor_y[toe]) < 0.008:
+				slid[toe] += Vector2(now[toe].x - before[toe].x, now[toe].z - before[toe].z).length()
+		air += int(lifted == 2)
+		for bone: String in before:
+			if now[bone].distance_to(before[bone]) > float(jump[0]):
+				jump = [now[bone].distance_to(before[bone]), bone, frame]
+		before = now
+	print("[BOWL] %s: lets go %.3f ahead, %.3f up, %.3f aside; as far back as %.3f; lowest %.3f; into a leg %.3f; feet slid %s; most in a frame %s" % [figure, hand.z, hand.y, hand.x, back, under, leg, slid, jump])
+	_check(hand.z > 0.2 and hand.y < 0.35 and under > 0.05 and back < -0.2, "%s: he lets it go low and ahead of him, from behind him" % figure)
+	_check(leg < 0.02, "%s: his arm goes through no leg" % figure)
+	_check(air == 0 and float(slid.values().max()) < 0.04, "%s: a foot is always down, and none slides" % figure)
+	_check(float(jump[0]) < 0.17, "%s: nothing jumps" % figure)
+
+
 ## The whole throw, in either posture and dress, with his hands free or a pistol or the shotgun out: the grenade shows only once it is drawn, the weapon is in his left hand while it is held
 ## ready, and the end is the pose he aimed the weapon in. Kneeling behind cover the grenade is held out behind him.
 func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) -> void:
@@ -126,12 +182,14 @@ func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skelet
 	var made: int = 0
 	var right: int = TripoPoseKitRef.find_bone(skeleton, "RightHand")
 	var chest: int = TripoPoseKitRef.find_bone(skeleton, "Spine2")
-	for where: String in ["standing", "kneeling", "behind cover"]:
-		var kneels: bool = where != "standing"
+	for where: String in ["standing", "kneeling", "behind cover", "bowled"]:
+		var kneels: bool = where in ["kneeling", "behind cover"]
 		for pack: bool in [false, true]:
 			var own: RefCounted = AimSequenceRef.shared(figure, AimSequenceRef.THROW_OVERHAND)
 			if kneels:
 				own = KneelDrawRef.throw_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib, where == "behind cover")
+			elif where == "bowled":
+				own = BowlThrowRef.bowl_of(own, figure, AimSequenceRef.THROW_OVERHAND, skeleton, lib)
 			var draws: Dictionary = {}
 			for weapon: String in ["pistol", "shotgun"]:
 				var file: String = "draw_crouch_pistol" if kneels and weapon == "pistol" else "draw_" + weapon
@@ -167,7 +225,7 @@ func _test_grenade_draws(figure: String, lib: AnimationLibrary, skeleton: Skelet
 						var aimed: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, held["pose"], 0.0)
 						if aimed.keys().any(func(bone: int) -> bool: return _qdiff(rots[bone], aimed[bone]) > 0.0001):
 							bad.append(name + ": he does not end aiming it")
-	_check(made == 18 and bad.is_empty(), "%s: %d of 18 throws with their draw, in the coat and in black, his hands free or a weapon in the left one %s" % [figure, made, bad])
+	_check(made == 24 and bad.is_empty(), "%s: %d of 24 throws with their draw, in the coat and in black, his hands free or a weapon in the left one %s" % [figure, made, bad])
 
 
 func _hips_track(anim: Animation) -> int:
@@ -209,6 +267,7 @@ func _test_figure(figure: String) -> void:
 		_test_kneeling_draws(figure, lib, skeleton)
 		_test_kneeling_throw(figure, lib, skeleton, false)
 		_test_kneeling_throw(figure, lib, skeleton, true)
+		_test_bowl(figure, lib, skeleton)
 		_test_grenade_draws(figure, lib, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])

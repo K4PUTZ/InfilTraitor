@@ -101,7 +101,7 @@ var over_it: bool = false         ## and whether he throws over what is before h
 var out_to_throw: float = 0.0     ## set by the owner: how far through the wall's end the hand that throws is to be, from the arm drawn back to the grenade gone
 var gone_from_hand: bool = false  ## and whether it has left
 var _out_by: float = 0.0          ## what that took of him, held from the moment it left
-var aside: Dictionary = {"past": 0.06, "hand": 0.17, "leans": 0.2, "most": 0.6, "off": 0.18}   ## the grenade past the end as it leaves; how far to his right it is then; what of it he leans for, to his left; the most he leans, radians; and how far back from the wall he steps, for his arm to come down before it
+var aside: Dictionary = {"past": 0.06, "hand": 0.17, "leans": 0.2, "most": 0.6, "off": 0.18, "off_low": 0.44, "hand_low": 0.12}   ## the grenade past the end as it leaves; how far to his right it is then; what of it he leans for, to his left; the most he leans, radians; how far back from the wall he steps, for his arm to come down before it; and for a grenade bowled low, which a lean takes the wrong way, how far back and how far to his right it is
 var throwing: float = 0.0         ## set by the owner: how much of his body a throw from his knee has; what it does is drawn where he is
 var _arm_bones: Dictionary = {}   ## the bones from the shoulders to the fingertips
 var from: Dictionary = {}
@@ -154,7 +154,7 @@ static func _same(a: Dictionary, b: Dictionary) -> bool:
 		return false
 	if a["kind"] == STAND:
 		return absf(wrapf(float(a["yaw"]) - float(b["yaw"]), -PI, PI)) < 0.01
-	if _looks_out(a) != _looks_out(b):
+	if _looks_out(a) != _looks_out(b) or a.has("bowls") != b.has("bowls"):
 		return false
 	var by_end: bool = (int(a["end"]) == 0) == (int(b["end"]) == 0) if a["kind"] in [LOW, UP] else a["end"] == b["end"]   ## in the middle of his GU he is at neither
 	return by_end and _same_wall(a, b) and is_equal_approx(a["wall"], b["wall"])
@@ -266,6 +266,8 @@ func _after(at: Dictionary) -> Dictionary:
 				return goal
 			return place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
 		ASIDE:
+			if goal["kind"] == ASIDE and same_wall and at["end"] == goal["end"]:   ## a step further from the wall for a low throw, or nearer
+				return goal
 			if goal["kind"] == ASIDE:   ## the other end: by the middle of his GU
 				return place(STAND, at["yaw"])
 	if _is_low(goal):
@@ -931,9 +933,11 @@ func _body(skeleton: Skeleton3D, at: Dictionary, live: Dictionary, offset: Vecto
 		return _split(skeleton, _stand(skeleton, live, offset), live, wrapf(float(at["yaw"]) - frame, -PI, PI))
 	if at["kind"] == ASIDE:
 		var end_: float = float(at["end"])
-		var gone := Vector3(end_ * (edge + float(aside["past"]) + end_ * float(aside["hand"]) - (float(aside["leans"]) if end_ > 0.0 else 0.0)), 0.0, -float(aside["off"]))
+		var bowls: bool = at.has("bowls")
+		var gone := Vector3(end_ * (edge + float(aside["past"]) + end_ * float(aside["hand_low" if bowls else "hand"]) - (float(aside["leans"]) if end_ > 0.0 and not bowls else 0.0)), 0.0, -float(aside["off_low" if bowls else "off"]))
 		var leans: Dictionary = {"rots": live.duplicate()}
-		_lean_to_throw(skeleton, leans["rots"], end_, gone.x + offset.x)
+		if not bowls:
+			_lean_to_throw(skeleton, leans["rots"], end_, gone.x + offset.x)
 		if out_to_throw > 0.0:
 			for side: String in SIDES:
 				_before_the_wall(skeleton, leans["rots"], side, end_, offset + gone, float(at["wall"]))

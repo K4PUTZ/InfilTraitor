@@ -1,5 +1,5 @@
 ## CoverHands: where his hands are behind a cover while he aims at nothing (MOVEMENT §11.10; the Director's sheets "unnarmed" and "stealth", 2026-12-26). Empty, one steadies him, on the wall, on the
-## top of a low cover or on his forward knee, and the other is at his chest or hangs. A short weapon that goes with him low in both (`ActorPose.weapon_low`) stays low, by his knee when he kneels at a
+## face of a low cover or on his forward knee, and the other is at his chest or hangs. A short weapon that goes with him low in both (`ActorPose.weapon_low`) stays low, by his knee when he kneels at a
 ## wall's end (`low_hand`), and is by his face, the muzzle up, behind a low cover and as he looks round an end (`ActorCoverStance3D` brings it there).
 ##
 ## Every function takes a whole body as the cover's layer has it, in the cover's frame (+Z the way to the wall, +X his left when he faces it, the 1 m figure's lengths): `rots`, bone -> local rotation with
@@ -10,6 +10,7 @@ extends RefCounted
 const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const FINGERS: PackedStringArray = ["Index", "Middle", "Ring", "Pinky"]
 const PALM: float = 0.037       ## a hand's bones from what its palm lies on: the glove's skin, measured
+const HAND: float = 0.13        ## from its wrist to a little past the tips of its fingers
 const OPEN: float = 0.8         ## a hand laid on something: how much of its rest's curl is out of it
 const LOOSE: PackedFloat32Array = [48.0, 58.0, 38.0]   ## a loose fist: how far each joint of a finger is bent, degrees
 const HANG: Vector3 = Vector3(-0.072, -0.035, 0.05)   ## the wrist of the arm that hangs by his thigh, from that hip
@@ -45,17 +46,15 @@ static func empty(skeleton: Skeleton3D, rots: Dictionary, offset: Vector3, at: D
 			if end != 0.0:
 				_on_the_knee(body, relaxed, w)
 			else:
-				_on_the_top(body, top, wall, relaxed, w)
+				_on_the_face(body, top, wall, relaxed, w)
 			_arm(body, "Right", body.joint("RightUpLeg") + HANG, Vector3(0.08, -1.0, 0.18), Vector3(1.0, 0.1, 0.25), Vector3(-0.2, 0.0, -1.0), Hand.RELAXED, relaxed, w)
 
 
-## His left hand on the top of what he is behind, over its edge; on its face when it goes higher than his shoulder.
-static func _on_the_top(body: Body, top: float, wall: float, relaxed: Dictionary, w: float) -> void:
+## His left hand flat on the face of what he is behind, the tips of its fingers under its top (Director, 2026-12-28: on the top it was a hand in the air, and seen from the other side).
+static func _on_the_face(body: Body, top: float, wall: float, relaxed: Dictionary, w: float) -> void:
 	var from: Vector3 = body.joint("LeftArm")
-	if top <= 0.0 or top > from.y + 0.03:
-		_arm(body, "Left", Vector3(from.x + 0.01, from.y - 0.04, wall - PALM), Vector3(-0.12, 1.0, 0.0), Vector3.BACK, Vector3(0.6, -1.0, -0.2), Hand.OPEN, relaxed, w)
-		return
-	_arm(body, "Left", Vector3(from.x + 0.015, top + PALM, wall - 0.032), Vector3(-0.35, 0.0, 1.0), Vector3(0.0, -1.0, 0.0), Vector3(0.8, -0.7, -0.3), Hand.OPEN, relaxed, w)
+	var height: float = from.y - 0.04 if top <= 0.0 else minf(from.y - 0.04, top - HAND)
+	_arm(body, "Left", Vector3(from.x + 0.01, height, wall - PALM), Vector3(-0.12, 1.0, 0.0), Vector3.BACK, Vector3(0.6, -1.0, -0.2), Hand.OPEN, relaxed, w)
 
 
 ## His left wrist on his forward knee, the hand hanging off its inner side.

@@ -1794,7 +1794,11 @@ at a cover, and at a cover with his hands empty as well (measured: his head move
   (`ActorBreath3D`) takes his trunk back a little and his shoulders up, a breath in 3.6 s; his neck and his arms take the turn out, so his head stays level, his hands stay on what he holds and a gun points where it pointed. Not while he
   fires, throws, draws or moves. The Agent only: a guard has his idle acts. `cover_hands_selftest`; take `breath`.
 - ✅ **He looks over a low cover too** (ruled and built 2026-12-28; Director: *"Ele ergue só a cabeça sobre a mesa e volta, nos dois Agentes"*). The same key and the same row of his menu ("Peek"). From his knee he goes up part of
-  the crouch's own clip (`ActorCoverStance3D.PEEK`, 0.55 s), as far as takes his eyes 0.1 of the figure over its top and never less than 0.07 up, his feet held where they were, his free hand on it or the pistol by his face; he stays
+  the crouch's own clip (`ActorCoverStance3D.PEEK`, 0.55 s), as far as takes his eyes 0.1 of the figure over its top, his feet held where they were, his free hand on its face or the pistol by his own; he stays
   `look_s` and comes down. It reveals nothing yet, as the look round an end. Takes `look_over`, `look_over_pistol`.
-- Open: on his knee his eyes are already over a table (0.58 to 0.61 of the figure, the table's top 0.41 to 0.51), so the look goes from seeing over it to seeing more over it. Whether he waits lower is the Director's.
+- ✅ **Behind a low cover he makes himself small** (ruled and built 2026-12-28; Director: *"seria bom se os agentes efetivamente ficassem "cobertos" pela estrutura [...] Porém não queremos que ele fique abaixado demais também"*). On his
+  knee his hips go down onto his heel and his trunk bends over his knee, his feet and his face as they were, only as much as the cover's own height asks for (`ActorCoverStance3D.duck`): his eyes from 0.58 / 0.61 of the figure to 0.47 / 0.48
+  behind a desk (its top 0.41), and not at all behind one 0.75 GU high. Up to look, to shoot and to throw he leaves it. So the half covers keep the heights they have (0.5 to 0.625 GU today).
+- ✅ **His free hand is on the cover's face, its fingers under the top** (the same day; Director: *"Parece que os agentes estão apoiando a mão mais pra cima em relação ao tampo"*). The height was right and the distance was not: he went up to
+  0.8 GU at the most, and a desk seen from the side it stands away from is at 0.875, so the hand lay on the air before it. He goes up to its face now (`COVER_LOW_MOST_GU`).
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

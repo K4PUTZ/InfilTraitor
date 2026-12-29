@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**397 scripts · 118747 lines total** (under `godot/scripts/`)
+**397 scripts · 118808 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -752,7 +752,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1381 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1436 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -854,7 +854,8 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1381 lines
 - `var goal: Dictionary = {}`
 - `var here: Vector3 = Vector3.ZERO`
 - `var moving: bool = false`
-- `var peek_: Dictionary = {"eyes": 0.1, "least": 0.07, "most": 0.6}`
+- `var peek_: Dictionary = {"eyes": 0.1, "least": 0.0, "most": 0.6}`
+- `var duck: Dictionary = {"eyes": 0.02, "drop": 0.06, "lean": 28.0, "level": 0.6}`
 - `var turns_off: float = 0.07`
 - `var turns_wide: float = 0.6`
 - `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]`
@@ -1040,7 +1041,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1381 lines
 - `CLIMB_GU_S` = `1.5`
 - `REVEAL_PALETTES` = `{ &"agent": {"stripe_a": Color(0.86, 0.96, 1.0), "stripe_b": Color(0.16, 0.28, 0.38), "outline_color": Color(1.0, 1.0, 1.0)}, &"agency": {"stripe_a": Color(0.46, 0.64, 1.0), "stripe_b": Color(0.08, 0.14, 0.40), "outline_color": Color(0.30, 0.56, 1.0)}, &"militia": {"stripe_a": Color(1.0, 0.52, 0.36), "stripe_b": Color(0.40, 0.10, 0.06), "outline_color": Color(1.0, 0.34, 0.18)}, &"corporation": {"stripe_a": Color(1.0, 0.84, 0.30), "stripe_b": Color(0.38, 0.28, 0.04), "outline_color": Color(1.0, 0.74, 0.12)}, &"network": {"stripe_a": Color(0.46, 0.96, 0.62), "stripe_b": Color(0.06, 0.30, 0.14), "outline_color": Color(0.28, 0.90, 0.46)}, }`
 - `COVER_WALL_MOST_GU` = `0.625`
-- `COVER_LOW_MOST_GU` = `0.8`
+- `COVER_LOW_MOST_GU` = `0.875`
 - `COVER_PAST_SPEED` = `0.25`
 - `COVER_HIPS_AIM` = `0.4`
 - `COVER_READY_FROM` = `0.55`
@@ -1419,16 +1420,17 @@ extends `Node3D` · 3718 lines
 
 ### `cover_hands.gd`
 
-extends `RefCounted` · 133 lines
+extends `RefCounted` · 132 lines
 
 `godot/scripts/geometry/cover_hands.gd`
 
-> CoverHands: where his hands are behind a cover while he aims at nothing (MOVEMENT §11.10; the Director's sheets "unnarmed" and "stealth", 2026-12-26). Empty, one steadies him, on the wall, on the top of a low cover or on his forward knee, and the other is at his chest or hangs. A short weapon that goes with him low in both (`ActorPose.weapon_low`) stays low, by his knee when he kneels at a wall's end (`low_hand`), and is by his face, the muzzle up, behind a low cover and as he looks round an end (`ActorCoverStance3D` brings it there). Every function takes a whole body as the cover's layer has it, in the cover's frame (+Z the way to the wall, +X his left when he faces it, the 1 m figure's lengths): `rots`, bone -> local rotation with the Hips' as that frame sees it, and `offset`, the Hips from their rest. It writes the arms of `rots`, `w` of the way from what they are. No `class_name`: preload it.
+> CoverHands: where his hands are behind a cover while he aims at nothing (MOVEMENT §11.10; the Director's sheets "unnarmed" and "stealth", 2026-12-26). Empty, one steadies him, on the wall, on the face of a low cover or on his forward knee, and the other is at his chest or hangs. A short weapon that goes with him low in both (`ActorPose.weapon_low`) stays low, by his knee when he kneels at a wall's end (`low_hand`), and is by his face, the muzzle up, behind a low cover and as he looks round an end (`ActorCoverStance3D` brings it there). Every function takes a whole body as the cover's layer has it, in the cover's frame (+Z the way to the wall, +X his left when he faces it, the 1 m figure's lengths): `rots`, bone -> local rotation with the Hips' as that frame sees it, and `offset`, the Hips from their rest. It writes the arms of `rots`, `w` of the way from what they are. No `class_name`: preload it.
 
 **Constants / tuning**
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `FINGERS` = `["Index", "Middle", "Ring", "Pinky"]`
 - `PALM` = `0.037`
+- `HAND` = `0.13`
 - `OPEN` = `0.8`
 - `LOOSE` = `[48.0, 58.0, 38.0]`
 - `HANG` = `Vector3(-0.072, -0.035, 0.05)`
@@ -6827,7 +6829,7 @@ extends `SceneTree` · 31 lines
 
 ### `cover_hands_selftest.gd`
 
-extends `SceneTree` · 332 lines
+extends `SceneTree` · 339 lines
 
 `godot/scripts/tools/cover_hands_selftest.gd`
 

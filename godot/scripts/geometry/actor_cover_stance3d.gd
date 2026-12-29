@@ -303,7 +303,58 @@ func down() -> float:
 	return u if u < 1.0 and not from.is_empty() and from["kind"] in [UP, STAND] else 1.0
 
 
-var peek_: Dictionary = {"eyes": 0.1, "least": 0.07, "most": 0.6}   ## to look over a low cover: how far his eyes go over its top, how much they rise at the least, and the most of the way up he goes for it
+var peek_: Dictionary = {"eyes": 0.1, "least": 0.0, "most": 0.6}   ## to look over a low cover: how far his eyes go over its top, how much they rise at the least, and the most of the way up he goes for it
+var duck: Dictionary = {"eyes": 0.02, "drop": 0.06, "lean": 28.0, "level": 0.6}   ## on his knee behind a low cover he makes himself small: his eyes come down to this much over its top, or as far as his hips down onto his heel and his trunk bent over his knee take them (degrees; how much of it his head takes back)
+var _ducks_for: float = -1.0   ## the top `_ducks` was found for
+var _ducks: float = 0.0
+
+
+## How much of `duck` hides him behind what is before him, 0 to 1: nothing behind one as high as he is on his knee.
+func _hides() -> float:
+	if _ducks_for == top:
+		return _ducks
+	_ducks_for = top
+	var skeleton: Skeleton3D = get_skeleton()
+	var down_: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, kneel, kneel_s)
+	var least: float = 0.0
+	_ducks = 1.0
+	for i in range(8):
+		var by: float = (least + _ducks) * 0.5
+		var rots: Dictionary = down_.duplicate()
+		if _eyes_of(skeleton, rots) + _make_small(skeleton, rots, by).y + _hips_down(kneel_s).y - skeleton.get_bone_rest(_bone["Hips"]).origin.y > top + float(duck["eyes"]):
+			least = by
+		else:
+			_ducks = by
+	return _ducks
+
+
+## He on his knee, `rots`, `by` of the way to as small as he goes: his hips down and back about the knee he is on, his feet where they are, his trunk bent and his face still ahead. How far his hips went.
+func _make_small(skeleton: Skeleton3D, rots: Dictionary, by: float) -> Vector3:
+	var knelt: Dictionary = {"rots": rots.duplicate()}
+	var cache: Dictionary = {}
+	var leg: Vector3 = Vector3.UP * INF
+	for side: String in SIDES:
+		var knee: Vector3 = TripoPoseKitRef.bone_global(skeleton, _bone[side + "Leg"], rots, cache).origin
+		if knee.y < leg.y:
+			leg = knee
+			cache["on"] = TripoPoseKitRef.bone_global(skeleton, _bone[side + "UpLeg"], rots, {}).origin
+	var hip: Vector3 = (cache["on"] as Vector3) - leg
+	var height: float = hip.y - float(duck["drop"]) * by
+	var goes := Vector3(0.0, height - hip.y, -sqrt(maxf(0.0, hip.y * hip.y + hip.z * hip.z - height * height)) - hip.z)
+	_keep_the_feet(skeleton, knelt, rots, goes)
+	var lean: float = deg_to_rad(float(duck["lean"])) * by
+	for joint: String in TRUNK:
+		TripoPoseKitRef.turn_bone(skeleton, rots, _bone[joint], Basis(Vector3.RIGHT, lean / float(TRUNK.size())))
+	TripoPoseKitRef.turn_bone(skeleton, rots, _bone["Head"], Basis(Vector3.RIGHT, -lean * float(duck["level"])))
+	return goes
+
+
+## How high his eyes are in `rots`, his Hips at their rest.
+func _eyes_of(skeleton: Skeleton3D, rots: Dictionary) -> float:
+	var head: Transform3D = TripoPoseKitRef.bone_global(skeleton, _bone["Head"], rots, {})
+	return (head.origin + head.basis * (skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "HeadTop_End")).origin * 0.5)).y
+
+
 var _peeks_for: float = -1.0   ## the top `_peeks` was found for
 var _peeks: float = 0.0
 
@@ -329,8 +380,7 @@ func _rises_to_look() -> float:
 func _eyes_up(up: float) -> float:
 	var skeleton: Skeleton3D = get_skeleton()
 	var t: float = (1.0 - up) * kneel_s
-	var head: Transform3D = TripoPoseKitRef.bone_global(skeleton, _bone["Head"], TripoPoseKitRef.bone_rotations(skeleton, kneel, t), {})
-	return (head.origin + head.basis * (skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "HeadTop_End")).origin * 0.5)).y + _hips_down(t).y - skeleton.get_bone_rest(_bone["Hips"]).origin.y
+	return _eyes_of(skeleton, TripoPoseKitRef.bone_rotations(skeleton, kneel, t)) + _hips_down(t).y - skeleton.get_bone_rest(_bone["Hips"]).origin.y
 
 
 const LEANS_FROM: float = 0.42   ## how much of the way out from the middle of his GU is gone when he starts to lean, and by when he is at the end
@@ -434,6 +484,7 @@ func _go_down(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 	if throwing > 0.0 and throwing < 1.0 and w >= 1.0:
 		for bone: int in live:
 			body["rots"][bone] = (body["rots"][bone] as Quaternion).slerp(live[bone], throwing)
+		body["at"] = (body["at"] as Vector3).lerp(offset, throwing)
 	if w < 1.0 and PEEK in [to["kind"], from.get("kind", "")]:   ## his feet stay where they are on his knee: only the rest of him goes up
 		var knelt: Dictionary = _lowered(skeleton, live, rest, offset, 1.0)
 		_keep_the_feet(skeleton, knelt, body["rots"], (body["at"] as Vector3) - (knelt["at"] as Vector3))
@@ -639,6 +690,10 @@ func _lowered(skeleton: Skeleton3D, live: Dictionary, rest: Vector3, offset: Vec
 	for joint: String in TRUNK:
 		down_[_bone[joint]] = (from_up[_bone[joint]] as Quaternion).slerp(clip.get(_bone[joint], from_up[_bone[joint]]), trunk)
 	var at: Vector3 = (up["offset"] as Vector3).lerp(_hips_down(t) - rest, takes)
+	if end == 0 and top > 0.0:
+		var small: float = smoothstep(0.3, 1.0, w) * (1.0 - smoothstep(0.0, 1.0, _way_to(PEEK))) * _hides()
+		if small > 0.0:
+			at += _make_small(skeleton, down_, small)
 	if end != 0:
 		_at_a_wall(skeleton, down_, live, at + _to_cover(skeleton, there_), trunk)
 	elif drawn + low > 0.0:

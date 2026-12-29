@@ -267,7 +267,7 @@ func _test_low(who: String, low: bool) -> void:
 			_check(_muzzle().y > (_posed["RightHand"] as Vector3).y + 0.05 and _muzzle().y > top, "%s: on his knee, the muzzle is up by his face" % who)
 		elif way[1] == "low":
 			var hand: Vector3 = _posed["LeftHand"]
-			_check(absf(hand.y - top - Hands.PALM) < 0.015 and wall + (_posed["LeftHandMiddle1"] as Vector3).z < 0.0, "%s: on his knee, his left hand lies on it (%.3f of %.3f)" % [who, hand.y, top])
+			_check(absf(wall + hand.z - Hands.PALM) < 0.01 and hand.y + Hands.HAND < top + 0.005, "%s: on his knee, his left hand is flat on its face, its fingers under the top (%.3f of %.3f, %.3f off)" % [who, hand.y, top, wall + hand.z])
 	if not low:
 		pose.cover_top = 0.875
 		await _settle(NORTH, Vector2i.ZERO, true, false, false)
@@ -286,6 +286,7 @@ func _test_look_over(who: String, held: bool) -> void:
 		var top: float = high / _figure._tripo_units
 		var wall: float = pose.cover_face / _figure._tripo_units
 		var was: Dictionary = _posed.duplicate()
+		_check((was["eyes"] as Vector3).y < maxf(top, 0.45) + 0.05, "%s, a cover %.2f high: he waits with his eyes at its top (%.3f of %.3f)" % [who, high, (was["eyes"] as Vector3).y, top])
 		pose.cover_looks = true
 		await _settle(NORTH, Vector2i.ZERO, true, false, true)
 		var eyes: float = (_posed["eyes"] as Vector3).y
@@ -300,6 +301,12 @@ func _test_look_over(who: String, held: bool) -> void:
 		await _settle(NORTH, Vector2i.ZERO, true, false, false)
 		_check((_posed["eyes"] as Vector3).distance_to(was["eyes"]) < 0.02, "%s, a cover %.2f high: and down to where he was" % [who, high])
 	pose.cover_top = 0.5
+	var near: float = pose.cover_face
+	pose.cover_face = 0.875   ## a desk stands to one side of its GU: he goes up to it
+	await _settle(NORTH, Vector2i.ZERO, true, false, false)
+	var off: float = 0.875 / _figure._tripo_units + (_posed["LeftHand"] as Vector3).z
+	_check(held or absf(off - Hands.PALM) < 0.01, "%s, a cover that stands far: his hand is on it all the same (%.3f off)" % [who, off])
+	pose.cover_face = near
 
 
 ## Up from low to his eye at a tall wall's end, on his feet and on his knee: straight to where it waits by his face, never through the wall.

@@ -1354,10 +1354,10 @@ func _pose_at_cover(aimed: Animation) -> Animation:
 	return KneelDrawRef._written(_skeleton, body["rots"], _skeleton.get_bone_rest(TripoPoseKitRef.find_bone(_skeleton, "Hips")).origin + (body["at"] as Vector3))
 
 
-## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one; and with a weapon there, which end of it he waits by>".
+## The throw he is asked for: "<posture>|<FROM_PACK or nothing>|<the weapon's aim he keeps, or nothing>|<"cover", kneeling behind one; and with a weapon there, which end of it he waits by, and how high a low one is, which he waits lower or higher for>".
 func _throw_key(state: Dictionary) -> String:
 	return "%s|%s|%s|%s" % [_posture_kind(state), "" if bool(TripoFigureRef.DRESSES[_dress]["coat"]) else FROM_PACK, "%s@%.3f" % [_aim_kind, _aim_target] if _keeps_weapon() else "",
-		("cover%d" % int(_cover.to["end"]) if _cover_throws and _keeps_weapon() else "cover") if _source.throws_from_cover and _posture_kind(state) == "crouch" else ""]
+		("cover%d@%.2f" % [int(_cover.to["end"]), _cover.top if int(_cover.to["end"]) == 0 else 0.0] if _cover_throws and _keeps_weapon() else "cover") if _source.throws_from_cover and _posture_kind(state) == "crouch" else ""]
 
 
 ## A weapon he has out stays out while he throws, in his other hand (Director, 2026-12-26): a gun, not a club nor a launcher, whose own grenades these are not. Whoever wants it away first
@@ -2254,7 +2254,7 @@ var _cover_throws: bool = false   ## he throws from his knee at a cover (`_throw
 
 ## What stands narrow in the middle of the next GU he goes up to only so far (from the middle of his own): his body stays in his GU.
 const COVER_WALL_MOST_GU: float = 0.625
-const COVER_LOW_MOST_GU: float = 0.8
+const COVER_LOW_MOST_GU: float = 0.875   ## a desk seen from the side it stands away from: he goes up to its face
 const COVER_PAST_SPEED: float = 0.25   ## the 1 m figure's metres a second: a wall's 0.1 past his GU is there well before he is
 const COVER_HIPS_AIM: float = 0.4   ## `ActorTurnStance3D.hips_aim` on his feet
 const COVER_READY_FROM: float = 0.55   ## from here on in its draw the gun goes to where it waits at a wall

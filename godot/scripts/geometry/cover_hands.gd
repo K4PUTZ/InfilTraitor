@@ -35,7 +35,12 @@ static func empty(skeleton: Skeleton3D, rots: Dictionary, offset: Vector3, at: D
 			var near: String = "Left" if end > 0.0 else "Right"
 			var from: Vector3 = body.joint(near + "Arm")
 			_arm(body, near, Vector3(end * (edge - 0.052), from.y - 0.055, wall - PALM), Vector3(-end * 0.12, 1.0, 0.0), Vector3.BACK, Vector3(end * 0.55, -1.0, -0.25), Hand.OPEN, relaxed, w)
-			_across(body, "Right" if end > 0.0 else "Left", Vector3(0.03, -0.10, 0.115), Vector3(-0.62, 0.72, 0.16), relaxed, w)
+			if bool(at.get("look", false)):   ## near the wall there is no room for it at his chest: it hangs
+				var far: float = -1.0 if end > 0.0 else 1.0
+				var side: String = "Right" if end > 0.0 else "Left"
+				_arm(body, side, body.joint(side + "UpLeg") + Vector3(-far * HANG.x, HANG.y, HANG.z), Vector3(-far * 0.08, -1.0, 0.18), Vector3(-far, 0.1, 0.25), Vector3(far * 0.2, 0.0, -1.0), Hand.RELAXED, relaxed, w)
+			else:
+				_across(body, "Right" if end > 0.0 else "Left", Vector3(0.03, -0.10, 0.115), Vector3(-0.62, 0.72, 0.16), relaxed, w)
 		_:   ## on his knee
 			if end != 0.0:
 				_on_the_knee(body, relaxed, w)

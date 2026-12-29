@@ -936,7 +936,7 @@ detecção, etc."* (Director, 2026-08-14)
 - **The grenade in 3D** (HERITAGE T2 W5): its flight, hop and roll as world state, out of the 2D parabola. A future round.
 
 **⏳ Owed here (Director, 2026-12-28):**
-- **The turn outside a fight.** Ruled: turns there too, the calm turn light (`DESIGN_MASTER_PLAN` §3.5). To build: how far an enemy may walk in one turn, and the ring round the End Turn button (`INTERFACE`).
+- **The turn outside a fight.** Ruled: turns there too, the calm turn light (`DESIGN_MASTER_PLAN` §3.5). To build: how far an enemy may walk in one turn (ruled: by his class, humanoids about the Agent's; no numbers yet), and the ring round the End Turn button (`INTERFACE`).
 - **The moment of rupture** between the two (`DESIGN_MASTER_PLAN` §8.1): the rule (what sets a fight off is ruled there) and its one state are here and GAME-01's, the music, the cards and the fight's interface are `INTERFACE_MASTER_PLAN` Part 10's.
 
 **⏳ Owed here (Director, 2026-11-16, MOVEMENT):**

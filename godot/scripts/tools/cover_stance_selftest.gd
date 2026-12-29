@@ -755,7 +755,7 @@ func _test_rules(agent: Agent) -> void:
 	room._agent_shot_controller.target = Vector2i(6, 1)
 	for i in range(2):
 		rules.tick(0.1)
-	_check(pose.cover_step == NORTH and pose.cover_out, "a target marked round the end: out he comes")
+	_check(pose.cover_step == NORTH and pose.cover_out and not pose.cover_looks, "a target marked round the end: out he comes, to shoot")
 	room._agent_shot_controller.target = Vector2i(5, 5)
 	rules.tick(0.1)
 	_check(pose.cover_out, "let go, he stays out for the shot's kick")
@@ -764,7 +764,7 @@ func _test_rules(agent: Agent) -> void:
 	_check(pose.cover_step == NORTH and not pose.cover_out, "and is back at the wall after it")
 	_check(not rules.look(WEST) and rules.look(EAST), "told to look he does it round an end the wall has")
 	rules.tick(0.1)
-	_check(pose.cover_out and pose.cover_end == EAST, "out he comes to look, with nobody marked")
+	_check(pose.cover_out and pose.cover_looks and pose.cover_end == EAST, "out he comes to look, with nobody marked, his head alone")
 	for i in range(3):   ## the figure is not drawn in here: it never gets there, and the look waits for it
 		rules.tick(1.0)
 	_check(pose.cover_out, "the look lasts from when he is out there")

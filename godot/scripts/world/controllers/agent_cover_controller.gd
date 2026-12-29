@@ -82,7 +82,7 @@ func tick(delta: float) -> void:
 		_looks = 0.0
 		agent.leave_cover()
 	elif agent.take_cover(plan["step"], plan["end"], looks or (marked and not throws), plan["low"], plan["face"], knee and not plan["low"], plan["top"], _past(agent.cell, plan),
-			throws and marked and not plan["low"] and plan["end"] != Vector2i.ZERO):
+			throws and marked and not plan["low"] and plan["end"] != Vector2i.ZERO, looks):
 		_took = [agent.cell, agent.dress]
 	else:
 		_asked = []

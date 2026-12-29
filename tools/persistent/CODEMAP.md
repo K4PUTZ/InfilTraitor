@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**396 scripts · 118428 lines total** (under `godot/scripts/`)
+**396 scripts · 118503 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 464 lines
+`class_name ActorPose` · extends `Node` · 467 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -71,6 +71,7 @@
 - `var cover_step: Vector2i = Vector2i.ZERO`
 - `var cover_end: Vector2i = Vector2i.ZERO`
 - `var cover_out: bool = false`
+- `var cover_looks: bool = false`
 - `var cover_throw: bool = false`
 - `var cover_low: bool = false`
 - `var cover_knee: bool = false`
@@ -138,7 +139,7 @@
 
 ### `agent.gd`
 
-`class_name Agent` · extends `Node2D` · 817 lines
+`class_name Agent` · extends `Node2D` · 819 lines
 
 `godot/scripts/agents/agent.gd`
 
@@ -216,7 +217,7 @@
 - `func update_cover(blocked_cells: Dictionary) -> void:`
 - `func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = false, fighting: bool = false, by_cover: bool = false) -> void:`
 - `func turn_to(step: Vector2i, setting_off: bool = false) -> void:`
-- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false) -> bool:`
+- `func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false, looks: bool = false) -> bool:`
 - `func leave_cover() -> void:`
 - `func arriving() -> bool:`
 - `func turn_toward(dir: Vector2i) -> void:`
@@ -726,7 +727,7 @@ extends `ConfirmationDialog` · 64 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1262 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1311 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -771,6 +772,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1262 lines
 - `var armed: float = 0.0`
 - `var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 0.05, "drop": 0.018, "near_foot": 42.0, "far_foot": 8.0, "look": 62.0}`
 - `var out: Dictionary = {"side": 0.30, "most": 0.44, "arm": 0.075, "gap": 0.245, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6, "eyes": 0.03}`
+- `var look: Dictionary = {"lean": 0.95, "hips": 0.25, "gap": 0.13, "gap_gun": 0.182, "gap_long": 0.225, "knee_lean": 1.05, "knee_eyes": -0.12, "apart": 0.09, "feet": 0.02, "drop": 0.03, "toes": 14.0, "head_level": 0.35, "eyes": 0.012, "off": 0.08}`
 - `var clear: float = 0.045`
 - `var long_clear: float = 0.06`
 - `var aims: float = 0.0`
@@ -784,7 +786,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1262 lines
 - `var long_reach: float = 0.05`
 - `var long_side: Dictionary = {"at": Vector3(-0.1, -0.24, 0.05), "room": 0.1, "wide": 0.6, "leaves": 0.45, "comes": 0.2}`
 - `var long_closer: float = 0.024`
-- `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "eyes": 0.03, "rises": 0.05}`
+- `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}`
 - `var knee_off: float = 0.042`
 - `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}`
 - `var idle: Dictionary = {}`
@@ -887,7 +889,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1262 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3032 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3034 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1387,7 +1389,7 @@ extends `Node3D` · 3718 lines
 
 ### `cover_hands.gd`
 
-extends `RefCounted` · 128 lines
+extends `RefCounted` · 133 lines
 
 `godot/scripts/geometry/cover_hands.gd`
 
@@ -6795,7 +6797,7 @@ extends `SceneTree` · 31 lines
 
 ### `cover_hands_selftest.gd`
 
-extends `SceneTree` · 260 lines
+extends `SceneTree` · 268 lines
 
 `godot/scripts/tools/cover_hands_selftest.gd`
 
@@ -6819,7 +6821,7 @@ extends `SceneTree` · 260 lines
 
 ### `cover_long_selftest.gd`
 
-extends `SceneTree` · 314 lines
+extends `SceneTree` · 320 lines
 
 `godot/scripts/tools/cover_long_selftest.gd`
 

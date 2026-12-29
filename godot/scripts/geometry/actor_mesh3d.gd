@@ -2154,6 +2154,8 @@ func _update_cover(state: Dictionary) -> void:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.OUT, 0.0, wall_yaw, side, wall)
 	else:
 		_cover.goal = ActorCoverStanceRef.place(ActorCoverStanceRef.PRESSED, 0.0, wall_yaw, side, wall)
+	if bool(state["cover_looks"]) and _cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.ROUND]:
+		_cover.goal["look"] = true
 	var home: Vector2 = state["cover_home"]
 	_cover.here = _on_the_ground(position)
 	_cover.moving = bool(state["under_way"])

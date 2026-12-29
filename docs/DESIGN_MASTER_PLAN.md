@@ -1055,7 +1055,8 @@ Either way the fight begins and ends by the same moment of rupture (§8.1), so t
 
 **How B goes (Claude's proposal, ratified with it): its calm turn as light as it goes.** The turn ends by itself when the 2 AP are spent (built, an option today), the enemies all walk at once (built), and the ring round the End Turn button says that something is
 happening and how far it is (`INTERFACE`'s end-turn progress, chosen 2026-10-07, not built). One by one, the camera on each, stays for the fight. What it needs first is how far an enemy may go in one turn: a guard on patrol walks to his next post however far it is, and one far off his round walked 16 GU back to it in
-one turn, 10 s (`COVER_LAB`, 2026-12-28), while one who chases moves one GU a turn. That limit has no number yet.
+one turn, 10 s (`COVER_LAB`, 2026-12-28), while one who chases moves one GU a turn. **Ruled the same day (Director): how far an enemy walks varies with his class.** Humanoids in general have a perimeter like the Agent's, a little more or less by build and by what the unit is; bosses may have bonuses or
+handicaps. No numbers yet.
 
 ---
 
@@ -1317,12 +1318,15 @@ the player knows the game just changed.** A smoke bomb can reverse it (§8.5).
 - **From when they detect him, stealth is closed to him:** *"ele não tem mais a opção de entrar em stealth, enquanto não resolver o combate - ou fugir e despistar os guardas."* So he cannot change into black there; before it, with a
   guard looking, §8.11's penalties stand (Claude's reading).
 - **What sets it off** (Director, 2026-12-28): the Agent is **detected**; or he **shoots at someone without being properly hidden**; or a **camera, a turret or another alarm** gives him away. **It needs at least one enemy active in the
-  segment, a mechanical one too:** *"é preciso ter pelo menos um tipo de inimigo ativo no segmento, ainda que mecânico."* With none, an alarm starts no fight. Claude's reading: "detected" is the 100 % above, and a shot from proper hiding
-  does not start the fight by itself (its noise still counts).
+  segment, a mechanical one too:** *"é preciso ter pelo menos um tipo de inimigo ativo no segmento, ainda que mecânico."* With none, an alarm starts no fight. Claude's reading: "detected" is the 100 % above.
+- **Properly hidden** (Director, 2026-12-28): *"em modo stealth, atrás de um cover, numa sombra, usando tranquilizante, etc."* Each of these weighs on the detection, none is a switch. A shot from there does not start the fight by itself; its
+  noise sends the guards to look where he is, and so on from there.
+- **Who is in it** (same day): only the enemies that were activated; the alarm and their communications may bring in more of the segment. A guard knocked out or a blinded camera starts no fight. A healthy camera sets off the bust, but it needs
+  someone to go after him: with nobody, there is only the noise and the lights flashing.
 - **As it begins** the music changes, the interface gains what a fight needs (the enemies' health, more marks, the buttons that choose the weapon), and **a card shows the enemies that were activated**: *"assim separamos os dois momentos
   de forma bem clara."*
-- **It lasts until someone dies or is neutralised, or he loses them.** Then the usual music comes back and **a card tells how it ended**: the spoils of a victory, the losses of a defeat.
-- **What it needs of the code** (Claude): today there is no fight as such, only "some guard is alerted, chasing or searching" (`TurnController.guards_in_combat()`), asked by whoever needs it. The fight becomes ONE state, owned by the
+- **It lasts until every member of one side is neutralised, or he gets away: 2 or 3 turns without being seen** (Director, 2026-12-28; to be tested). After an escape the guards stay on the alert and go on searching, but the fight is over. Then the usual music comes back and **a card tells how it ended**: the spoils of a victory, the losses of a defeat.
+- **What it needs of the code** (Claude): today there is no fight as such, only "some guard is alerted, chasing or searching" (`TurnController.guards_in_combat()`), asked by whoever needs it; it counts the search as a fight, which the rule above does not. The fight becomes ONE state, owned by the
   turns, with one signal as it begins and one as it ends; the music, the cards, the interface and the closed stealth all hang on those two.
 
 ### 8.2 The four cover states
@@ -2487,8 +2491,7 @@ indicators in the others; `INTERFACE_MASTER_PLAN` Part 7.)*
   minors, and §16 sets the social defaults for them.
 
 **Still open — do not decide these unilaterally:**
-- [ ] From 2026-12-28 (§3.5, §8.1): how far an enemy may walk in one turn; and of the rupture, what counts as "properly hidden" for a shot, who is in the fight (those activated, or the whole segment), what "active" asks of an
-  enemy (a guard knocked out, a camera blinded or switched off), and what ends it when some are down and others lost him. (Ruled the same day: turns outside a fight; what sets the fight off.)
+- [ ] From 2026-12-28 (§3.5, §8.1): the numbers only. How much each part of being hidden weighs on a detection; two turns unseen or three to end a fight (to be tested); each class's walk in one turn.
 - [ ] From 2026-12-27 (§8.3, §8.4, §8.6): the NUMBERS of a shot against cover. The mechanism is ruled (`WEAPON_MASTER_PLAN` §5d, a middle ground between X-COM's percentages and Phoenix Point's rounds that really fly); still open:
   the chance in the open, what the second and third hits of one burst add, the 0.7 of the answering shot, the reach of a flank, what wears down a cover that is a mesh.
 - [ ] From 2026-12-25 (§8.11): whether the way back from black to the uniform costs what the way in does (2 AP by hand, 1 AP with the automated pack, none with the LED coat: ruled 2026-12-26); when and from whom the automated pack comes; what else the black dress changes for

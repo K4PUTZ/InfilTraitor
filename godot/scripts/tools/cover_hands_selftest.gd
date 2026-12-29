@@ -93,6 +93,8 @@ func _read() -> void:
 	var sk: Skeleton3D = _figure._skeleton
 	for joint: String in JOINTS:
 		_posed[joint] = (sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin - _figure.global_position) / _figure._tripo_units
+	var head: Transform3D = sk.get_bone_global_pose(Kit.find_bone(sk, "Head"))
+	_posed["eyes"] = (sk.global_transform * (head * (sk.get_bone_rest(Kit.find_bone(sk, "HeadTop_End")).origin * 0.5)) - _figure.global_position) / _figure._tripo_units
 	_posed["grip"] = (sk.get_bone_global_pose(Kit.find_bone(sk, "RightHand")).affine_inverse() * sk.get_bone_global_pose(Kit.find_bone(sk, "LeftHand"))).origin
 
 
@@ -134,6 +136,7 @@ func _pass(who: String, a: Dictionary, b: Dictionary, face: Callable, held: Vari
 	var layer: Stance = _figure._cover
 	var pose: ActorPose = _agent.pose
 	pose.cover_out = b["kind"] in ["out", "round", "up"]
+	pose.cover_looks = bool(b.get("look", false))
 	pose.cover_knee = b["kind"] in ["knee", "round"] or (b["kind"] == "low" and int(b["end"]) != 0) or (b["kind"] == "up" and int(b["end"]) != 0)
 	var was: Dictionary = {}
 	var worst: Array = [0.0, ""]
@@ -183,13 +186,18 @@ func _test_wall(who: String, end: int, low: bool) -> void:
 		_check(absf(other.x - (_posed["Hips"] as Vector3).x) < 0.12 and other.y > (_posed["Hips"] as Vector3).y and other.y < (_posed["LeftArm"] as Vector3).y - 0.1, "%s: and the other arm across his belly" % who)
 	var P := {"stand": Stance.place("stand", wall_yaw), "pressed": Stance.place("pressed", 0.0, wall_yaw, end, wall), "out": Stance.place("out", 0.0, wall_yaw, end, wall),
 		"over": Stance.low_place("up", wall_yaw, wall, end), "knee": Stance.low_place("low", wall_yaw, wall, end), "round": Stance.low_place("round", wall_yaw, wall, end)}
+	for out_there: String in ["out", "round"]:   ## with nothing aimed he is out there to look
+		P[out_there]["look"] = true
 	for way: Array in [["stand", "pressed"], ["pressed", "out"], ["out", "pressed"], ["pressed", "over"], ["over", "knee"], ["knee", "round"], ["round", "knee"], ["knee", "over"]]:
 		await _pass(who, P[way[0]], P[way[1]], face, held)
 		var knee: Vector3 = _posed["LeftLeg"]
 		if way[1] in ["out", "round"]:
 			var feet: float = maxf((_posed["LeftToeBase"] as Vector3).x * to_end, (_posed["RightToeBase"] as Vector3).x * to_end)
-			_check((_posed["Head"] as Vector3).x * to_end > edge and maxf(feet, (_posed["Hips"] as Vector3).x * to_end) < edge, "%s, %s: to look his head is past the end, his hips and his feet behind it (%.3f, %.3f of %.3f)"
-				% [who, way[1], (_posed["Head"] as Vector3).x * to_end, feet, edge])
+			var eyes: Vector3 = _posed["eyes"]
+			var sees_from: float = rad_to_deg(atan2(edge - eyes.x * to_end, wall + eyes.z))   ## how far aside of straight ahead what he sees past the end begins
+			_check(sees_from < (0.0 if way[1] == "out" else 42.0), "%s, %s: to look he sees past the end from %.0f degrees aside" % [who, way[1], sees_from])
+			var shoulder: float = maxf((_posed["LeftArm"] as Vector3).x * to_end, (_posed["RightArm"] as Vector3).x * to_end)
+			_check(maxf(feet, (_posed["Hips"] as Vector3).x * to_end) < edge - 0.1 and shoulder < edge, "%s, %s: to look he shows his head alone, both shoulders behind the end and the rest of him well behind it (%.3f of %.3f)" % [who, way[1], shoulder, edge])
 		if way[1] == "out" and not low:
 			var hand: Vector3 = _posed[("Left" if end > 0 else "Right") + "Hand"]
 			_check(absf(wall + hand.z - Hands.PALM) < 0.01 and hand.x * to_end < edge and hand.x * to_end > edge - 0.1, "%s, out: the hand by the end is on the wall just short of it" % who)

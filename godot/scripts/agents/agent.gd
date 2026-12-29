@@ -624,7 +624,7 @@ var _turned_at: int = -2   ## the frame his last turn on the spot ended on: the 
 
 
 ## False while he is turning, and until that is drawn: asked again, he goes then.
-func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false) -> bool:
+func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, face: float = 0.375, knee: bool = false, top: float = 0.5, past: float = 0.0, throws: bool = false, looks: bool = false) -> bool:
 	if _turning or Engine.get_process_frames() - _turned_at < 2:
 		return false
 	if pose.cover_step != step:
@@ -633,6 +633,7 @@ func take_cover(step: Vector2i, end: Vector2i, out: bool, low: bool = false, fac
 	pose.cover_step = step
 	pose.cover_end = end
 	pose.cover_out = out
+	pose.cover_looks = looks
 	pose.cover_throw = throws
 	pose.cover_low = low
 	pose.cover_knee = knee
@@ -651,6 +652,7 @@ func leave_cover() -> void:
 	pose.cover_step = Vector2i.ZERO
 	pose.cover_end = Vector2i.ZERO
 	pose.cover_out = false
+	pose.cover_looks = false
 	pose.cover_throw = false
 	pose.cover_low = false
 	pose.cover_knee = false

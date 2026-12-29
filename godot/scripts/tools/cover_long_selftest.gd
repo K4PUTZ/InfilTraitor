@@ -182,6 +182,11 @@ func _test_wall(who: String, end: int) -> void:
 	await _pass(P["knee"], P["round"], clear, worst)
 	_check(at_the_eye and _points_ahead() and (_posed["muzzle"] as Vector3).x * to_end > edge, "%s: from his knee it is as far up as it goes before he leans out, and points ahead past the end (%.0f degrees)" % [who, _aside_deg()])
 	pose.set_posture_name("standing")
+	for way: Array in [["pressed", "out"], ["knee", "round"]]:   ## to look, his head alone: the gun stays upright behind the end
+		var looks: Dictionary = (P[way[1]] as Dictionary).duplicate()
+		looks["look"] = true
+		await _pass(P[way[0]], looks, clear, worst)
+		_check((_posed["muzzle"] as Vector3).y > (_posed["RightHand"] as Vector3).y + 0.2 and (_posed["muzzle"] as Vector3).x * to_end < edge, "%s, %s: to look, it stays upright behind the end" % [who, way[1]])
 	_check(worst[0] >= ARM_CLEAR and worst[2] >= GUN_CLEAR, "%s: neither an arm nor the gun goes into the wall (%.3f %s, %.3f %s)" % [who, worst[0], worst[1], worst[2], worst[3]])
 	Engine.time_scale = 20.0
 	pose.cover_knee = false
@@ -272,6 +277,7 @@ func _points_ahead() -> bool:
 
 func _pass(a: Dictionary, b: Dictionary, clear: Callable, worst: Array) -> void:
 	_agent.pose.cover_out = b["kind"] in ["out", "round", "up"]
+	_agent.pose.cover_looks = bool(b.get("look", false))
 	_agent.pose.cover_knee = b["kind"] in ["knee", "round"] or (_agent.pose.cover_end != Vector2i.ZERO and b["kind"] in ["low", "up"])
 	for i in range(SAMPLES + 1):
 		var u: float = float(i) / SAMPLES

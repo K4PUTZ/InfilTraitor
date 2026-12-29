@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (end of the day) — BEHIND A LOW COVER HE WAITS SMALL, HIS HAND ON ITS FACE, AND RAISES HIS HEAD TO LOOK (§11.10, step 6); COVER IS DONE, THE BOWL THROW IS NEXT.** Approved by the Director with his hands empty, a pistol and
+> a sniper rifle. What the look reveals and how the guards answer is GAMEPLAY-01's. Next: `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`. Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_SMALL_BEHIND_A_LOW_COVER.md`.
+
 > ⏭️ **2026-12-28 (last) — HE BREATHES AS HE WAITS, AND LEANS TO HIS SIDE TO LOOK (§11.10, step 6).** Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_BREATH_AND_SIDE_LEAN.md`.
 
 > ⏭️ **2026-12-28 (after it) — TO LOOK ROUND A WALL'S END HE PUTS HIS HEAD PAST IT, NOT HIS BODY (§11.10, step 6).** Standing or from his knee; to shoot he comes out as before. Record:
@@ -1687,7 +1690,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 
 **A. Cover (step 6).** ✅ **B3 and B5 with the pistol built 2026-12-26** (pressed, out at the wall's end, the shot, back; `ActorCoverStance3D`, `AgentCoverController`); **B4 and B6 with the pistol 2026-12-27**, and the throw from the knee at either; **all four in stealth and with his hands empty the same day** (`CoverHands`), with the look round an end
 (`AgentCoverController.look`); **the long guns on the four, and cover -> run -> cover, the same day too**: that chain is made in code of the passages and the run's own start and stop, no take of §2 was generated for it
-(`ActorCoverStance3D.here` / `moving` / `lets_go`, `Agent.arriving`). What is left is the flow (6, below).
+(`ActorCoverStance3D.here` / `moving` / `lets_go`, `Agent.arriving`). The flow (6, below) was calibrated with the Director on 2026-12-28.
 
 **B. What those poses must ask the board, and it cannot answer yet.**
 - *Which cover is here, and on which side.* ✅ **Built 2026-12-26: `Room.cover_at(cell)` (`godot/scripts/world/cover_query.gd`)** answers, for each side that covers him, half or full and the ways it
@@ -1714,7 +1717,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 
 | What | Where |
 |---|---|
-| The bowl throw; the grenade's way into his hand (it appears there) | step 7 |
+| The bowl throw: **next, planned in `PROMPTS/MOVEMENT-11.6-7_BOWL_THROW.md`** (the grenade's way into his hand, listed here too until 2026-12-28, was built on 2026-12-26: `GrenadeDraw`) | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
 | The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits) |

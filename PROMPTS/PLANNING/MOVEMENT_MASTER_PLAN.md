@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). Waiting for the Director's generations.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Waits for the Director's eye. Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -763,6 +763,20 @@ asked for afterwards, written with what these five teach.
   0.03 heights a second). By half: the pick-up is a stoop with the left hand let down no lower than 0.44 of his height, at 2 s; the turn is a quarter and to his RIGHT, where half a turn to the left was asked. Lost: the two steps, the
   knee (no knee ever leaves its standing height), the search, the standing up. He stands idle from 3 to 5.5 s, so it was not time that lacked. A sequence is asked for in cards, one action each; a side is checked on the take.
 - *The tab with a camera* says "Coming Soon" (2026-12-29): text is the only way in.
+- **Attempt 5, what is not there (`tripo_male_Chokehold.glb`, 2026-12-29; the Director: *"Não gostei muito do que o tripo fez, mas vamos ver como fica"*).** *Good:* the step in, the right arm out at neck height, the right knee to the
+  floor, the way back, the standing up; 0.70 of his height ahead for a point at 1.13 (0.65 foretold). *Bad:* nobody is in the arm: the right hand comes back to his own chin and the left arm stays out BEHIND him for the whole hold (it never
+  takes the lock); the body is lowered with no weight, the back round and the head on the knee. *The ledge:* he does rise, 0.37 of his height, but as one climbs a step: no hand goes up, no pull.
+- **Attempts 1 and 5 together,** the guard 0.17 of a height ahead of the Agent, nothing adjusted: the times agree (the arm arrives as the guard arches back, both go down from 5.4 to 6.2 s, the Agent is up again by 9.8 s). To mend: the
+  guard's head goes through the Agent's in the hold, the Agent's front leg stands in the guard's body as he falls, both of the Agent's arms.
+
+**What the five teach** (one take each: signs, not proof):
+
+1. A card for each action, two orders in it at most; a sequence in one text is lost. Five cards did no harm.
+2. The point and the time are obeyed, the text only says how: give a walk the time and the room it needs. A GU is 1.42.
+3. Legs, weight and falls come out well; ARMS with a purpose do not (the neck, the lock, the search, the ledge), nor the fingers. The arms are our kit's, on Tripo's body.
+4. "Crouch" makes a ball. Getting up from the floor wants more than 5 s. Left and right are checked on the take.
+5. Two people cannot be asked for; two takes with the same times can be joined.
+
 - **The waist that opens on Tripo's model** (skin under the buckle when he lies; seen by the Director) is that mesh's: both takes on the game's LIGHT Agent, eight moments from two sides, show no hole.
 
 **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the

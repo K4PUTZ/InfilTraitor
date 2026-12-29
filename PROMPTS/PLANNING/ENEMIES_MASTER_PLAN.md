@@ -1002,6 +1002,7 @@ travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py 
 ⏰ **REMINDER: REVISIT THE FALLS (Director, 2026-12-24: *"A queda do inimigo também está estranha, dura e com a física meio esquisita. Deixa um lembrete pra
 gente revisitar as quedas depois, e ver se conseguimos deixar elas mais naturais"*).** All nine (six from behind, three from the front). They are poses keyed by
 hand (`club_hit.py`), with no weight simulated: a place to start looking. With them, a side fall to his left (none exists) and the female thug's.
+A limp fall is to be generated as a test (`MOVEMENT` §4.2, number 2).
 
 **Six falls (2026-12-13, male game set; played by the thugs).** `club_hit.py` `HIT_VAR=1..6`: face down straight / diagonal one way /
 the other, onto each side, backwards with the knees up; clips `club_ko_back`, `_2` .. `_6`. `swing_at` picks by guard index and

@@ -1,6 +1,8 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five short prompts, each a clip the game lacks: a crouched walk, a limp fall, a guard who wakes, then the chokehold's two. Waiting for the first three from the Director.
+>
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Waits for the Director's eye. Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
 > ⏭️ **2026-12-28 (end of the day) — BEHIND A LOW COVER HE WAITS SMALL, HIS HAND ON ITS FACE, AND RAISES HIS HEAD TO LOOK (§11.10, step 6); COVER IS DONE, THE BOWL THROW IS NEXT.** Approved by the Director with his hands empty, a pistol and
@@ -692,6 +694,32 @@ Before spending on 1-5: confirm S1-S3 on their sheets. If S1 is not hunched enou
    already up?
 8. **The pit threshold (brief §7a.1):** from what depth is a step down a drop (`jump_down`) and a step up a climb (`climb`)?
 9. **Unassigned clips** (`cast_a_spell`, `flip`, `freaky`): keep for the cast, or drop from the bank?
+
+### 4.2 Tripo's Text to Motion: what it can do (tests, opened 2026-12-29)
+
+*(Director: "poderia ser valioso a gente fazer alguns testes de prompt no início, pra entender melhor as capacidades da ferramenta, tentando aproveitar o que for gerado".)* Every test is a clip the game lacks. All on the
+male WITHOUT the coat: on the models that wear it the coat ruined the takes, and he threw several away (Director, same day).
+
+**Known before them:**
+
+- *Tripo's page* (`tripo3d.ai/product-doc/studio/module-post-processing/rigging-animation`, pasted by the Director; it refuses an automated read): a motion is asked for in free text, with examples of two or three words
+  ("walking forward slowly", "victory dance"). Rigging costs 20 credits. It says nothing of a motion's price or length, of the prompt's length or of stages: the generation screen has to. It advises FBX; our bank reads GLB,
+  and every clip in it came in one.
+- *The three takes he asked for before* (S1-S3, §4.1; 4.96 s each). S1, "Caminhar apressado furtivamente": bent, with quick steps, but the fists at the belly (*"parecia dor de barriga"*). S2, "Correr furtivamente segurando
+  uma pistola…": it never runs (0.39 of his height a second; the library's walk does 0.69). S3, "Walking briskly and stealthily, holding a pistol…": brisk (0.78), but upright. So a prompt asks for ONE action, and
+  describes the posture (hands, back, knees) instead of the mood.
+- *The steps can be trusted:* on the walk, the run and S1-S3, on both figures, the travel agrees with the standing foot within 7 %.
+
+| # | Prompt | What it tells us | What the game gets | Result |
+|---|---|---|---|---|
+| 1 | "A man walks forward in a low crouch, knees deeply bent, back straight, head up, hands open in front of his chest." | does a described posture come out better than a mood (S1)? | the crouched walk (§11.10 C) | |
+| 2 | "A man is hit on the back of the head, goes limp at once and collapses face down on the floor, motionless." | has the body weight, and does it end still? | a fall in place of the stiff ones (`ENEMIES` §12.16) | |
+| 3 | "A man lying face down on the floor wakes up, pushes himself up with both hands, gets on one knee and stands up, dazed." | can a take start on the floor, and keep an order of three? | the guard who wakes after a knockout (§11.10 D) | |
+| 4 | "A man standing still is grabbed around the neck from behind, pulls at the arm with both hands, goes limp and sinks slowly onto his back." | does he answer to somebody who is not there? | the chokehold's guard (§11.6 step 9) | |
+| 5 | "A man steps forward, locks his right arm around someone's neck from behind, squeezes hard, then kneels slowly, lowering the heavy body to the floor." | the same, with a weight in his arms | the chokehold's Agent (step 9) | |
+
+**The order:** 1 to 3 first, exported together as `tripo_male_tests.glb` into the male's `source/`; 4 and 5 are written again after what they show. **How a take is judged:** the Director's eye on a video, then measured: the
+standing foot's slide, what goes through the floor, how still it begins and ends (our own clips are joined there). A left and a right swapped are no failure: we mirror the clip (§5, item 4).
 
 ---
 
@@ -1480,7 +1508,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    cocked pose on. If the posture changes while he aims, the arm comes down first, then he kneels or rises, then it goes up again. Left: after that change the arc and the range drawn stay the
    old posture's until the aim moves. Takes `COVER_LAB`'s `grenade_throw_cover` and `grenade_throw_open`, `PLAYGROUND`'s `grenade_throw_crouch`, `grenade_aim_then_kneel`, `grenade_throw_armed`.
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
-9. **H8, the paired takedowns** (credits; §4.1's ranking). **Prompts written 2026-12-29, nothing generated yet** (Director: *"Posso gastar os creditos, prepara um prompt não muito longo descrevendo a animação"*; *"Vou usar o
+9. **H8, the paired takedowns** (credits; §4.1's ranking). **First the tests of §4.2: its 4 and 5 are the two prompts below in one sentence each; these, line by line, are for the stage mode, should the tests ask for it.** **Prompts written 2026-12-29, nothing generated yet** (Director: *"Posso gastar os creditos, prepara um prompt não muito longo descrevendo a animação"*; *"Vou usar o
    esqueleto do male sem casaco"*). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure. The Agent's first, the
    guard's once the Agent's is chosen; both on the same model, 7 s each. A line is a stage, should Tripo's multi-stage mode be used.
    - *The Agent:* "Sleeper hold from behind. He steps forward and grabs a person his own height. / His right forearm hooks around their neck, his left hand locks on his right wrist. / He holds tight for two seconds,
@@ -1726,7 +1754,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 - *Long guns (step 4).* ✅ Built the same day (§11.6 step 4).
 - *The grenade (step 7).* ✅ Built the same day: the standing throw on the kneel's legs in the open, the gesture of the Director's photographs behind cover.
 - *A crouched move (§4.1, P1).* There is none: he stands up, walks and kneels again, so he shows above a low object on the way. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a
-  cell for it and nothing reads it.
+  cell for it and nothing reads it. §4.2's test 1 generates its walk.
 
 **D. Also owed.**
 
@@ -1735,9 +1763,9 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits; the chokehold's prompts written 2026-12-29) |
+| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits; the chokehold's prompts written 2026-12-29, tested first: §4.2) |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
-| A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then) |
+| A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is §4.2's test 3 |
 | The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |
 | The draws from under the pack, seen on the handset | step 10 |
 | The pose glossary, at the milestone's end | step 10 |

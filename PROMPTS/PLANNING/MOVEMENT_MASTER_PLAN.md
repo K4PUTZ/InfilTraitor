@@ -769,6 +769,12 @@ asked for afterwards, written with what these five teach.
 - **Attempts 1 and 5 together,** the guard 0.17 of a height ahead of the Agent, nothing adjusted: the times agree (the arm arrives as the guard arches back, both go down from 5.4 to 6.2 s, the Agent is up again by 9.8 s). To mend: the
   guard's head goes through the Agent's in the hold, the Agent's front leg stands in the guard's body as he falls, both of the Agent's arms.
 
+- **The chokehold put together, a TEST in Blender (2026-12-29; the Director: *"Faz um teste usando as animações como achar melhor. Se não der certo podemos tentar 'mata-leão' ou outros termos específicos"*); waits for his eye, nothing
+  in the game.** 11 s, on the LIGHT Agent and the FID guard (`temp/prompt_tests/choke_build.py`, to be moved to `tools/` if he approves). The bodies are Tripo's, retimed: the guard goes from the struggle straight to the knees giving way
+  (his standing up again is skipped) and from sitting to lying (the kick of the legs is skipped), slower, so that he is lowered; he is dragged back 0.17 of a height and lifted 0.05 as he lies. Ours, by a two-bone IK that follows the
+  guard's neck: the Agent's right forearm across the throat, the left hand on the right one, the guard's hands at the arm, the fingers (+X closes them, 55 degrees a joint); then the Agent's front leg out of the way, his head beside the
+  guard's, two fingers on the neck before he stands. Left to do: the guard's hands do not close round the arm, the heads touch at about 2.7 s.
+
 **What the five teach** (one take each: signs, not proof):
 
 1. A card for each action, two orders in it at most; a sequence in one text is lost. Five cards did no harm.

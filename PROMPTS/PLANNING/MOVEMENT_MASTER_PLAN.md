@@ -1480,7 +1480,15 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    cocked pose on. If the posture changes while he aims, the arm comes down first, then he kneels or rises, then it goes up again. Left: after that change the arc and the range drawn stay the
    old posture's until the aim moves. Takes `COVER_LAB`'s `grenade_throw_cover` and `grenade_throw_open`, `PLAYGROUND`'s `grenade_throw_crouch`, `grenade_aim_then_kneel`, `grenade_throw_armed`.
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
-9. **H8, the paired takedowns** (credits; §4.1's ranking).
+9. **H8, the paired takedowns** (credits; §4.1's ranking). **Prompts written 2026-12-29, nothing generated yet** (Director: *"Posso gastar os creditos, prepara um prompt não muito longo descrevendo a animação"*; *"Vou usar o
+   esqueleto do male sem casaco"*). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure. The Agent's first, the
+   guard's once the Agent's is chosen; both on the same model, 7 s each. A line is a stage, should Tripo's multi-stage mode be used.
+   - *The Agent:* "Sleeper hold from behind. He steps forward and grabs a person his own height. / His right forearm hooks around their neck, his left hand locks on his right wrist. / He holds tight for two seconds,
+     leaning back slightly, knees bent, feet planted. / He steps back with his right foot and sinks slowly onto his right knee, lowering the heavy body to the floor. / He lets go and stands up, arms relaxed at his sides."
+   - *The guard:* "Caught in a sleeper hold. He stands relaxed, then jerks back as an arm locks around his neck. / Both hands grab at the arm, shoulders raised, back arched, for two seconds. / His arms drop and his body
+     goes limp, held up from behind. / He slides down slowly, knees folding, and ends flat on his back, motionless."
+   - *Why so:* the guard is one GU ahead, so he steps in and pulls him back, and ends on his own cell; the right knee is the game's kneel. *What to judge on a generation:* the weight, the steps and the way down; the arms are
+     solved onto the guard's neck by our kit. *Meant, not tried:* the chloroform and the neck snap from the same take with other arms, the zip ties from the kneel, with no more credits.
 10. **Moving with a weapon in the hands (B7): BUILT 2026-12-25, the short weapons and, in a fight, the long guns.** *(2026-12-20: the bank's stealth run S2 and stealth walk S3 belong to the Agent and the masked assassin, not to the guards; a guard's chase runs the Agent's run clip with the weapon held (`ENEMIES` §12.21 D). The pose glossary is planned for the END of this milestone.)* *"vamos precisar de uma animação específica pra correr
     com a arma em modo stealth. Claramente não vale a pena tentar só atachar a arma. Vamos deixar planejado em MOVEMENT pra fazer
     movimentação segurando armas."*
@@ -1727,7 +1735,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits) |
+| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits; the chokehold's prompts written 2026-12-29) |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
 | A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then) |
 | The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |

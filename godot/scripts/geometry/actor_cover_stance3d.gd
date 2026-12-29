@@ -39,8 +39,8 @@ var pressed: Dictionary = {"side": 0.12, "open": 18.0, "apart": 0.085, "ahead": 
 var out: Dictionary = {"side": 0.30, "most": 0.44, "arm": 0.075, "gap": 0.245, "feet": 0.235, "apart": 0.135, "stagger": 0.05, "drop": 0.03, "toes": 16.0, "lean": 23.0, "head_level": 0.6, "eyes": 0.03}
 ## To LOOK he shows his head and little more (Director, 2026-12-28: *"pode seguir só com a cabeça"*): an OUT or a ROUND with "look" in it, the trunk leaned along the wall by `lean` and his hips by `hips` (radians),
 ## and he as far in as leaves his eyes `eyes` past its end. From his knee, which keeps him off the wall, they stay short of it (`knee_eyes`): he sees what is some 30 to 40° aside and more, the diagonal with it, and
-## shows half of what he would. `gap`: how far off the wall's face, with nothing in his hands, with a short gun and with a long one; `off`: how much further off it he turns.
-var look: Dictionary = {"lean": 0.95, "hips": 0.25, "gap": 0.13, "gap_gun": 0.182, "gap_long": 0.225, "knee_lean": 1.05, "knee_eyes": -0.12, "apart": 0.09, "feet": 0.02, "drop": 0.03, "toes": 14.0, "head_level": 0.35, "eyes": 0.012, "off": 0.08}
+## shows half of what he would. `gap`: how far off the wall's face, with nothing in his hands, with a short gun and with a long one; `off` and `clear`: how much further off it he turns, and is once turned.
+var look: Dictionary = {"lean": 0.7, "hips": 0.15, "gap": 0.13, "gap_gun": 0.182, "gap_long": 0.225, "knee_lean": 1.05, "knee_eyes": -0.12, "apart": 0.09, "feet": 0.02, "drop": 0.03, "toes": 14.0, "head_level": 0.35, "eyes": 0.012, "off": -0.005, "clear": 0.085}
 var clear: float = 0.045                               ## how far past the wall's end the gun goes
 var long_clear: float = 0.06                           ## and the line of a long one, from its butt to its muzzle
 var aims: float = 0.0                                  ## set by the owner: how far his trunk is turned to what he aims at (`ActorTurnStance3D.aim`, which acts after this)
@@ -59,7 +59,7 @@ var long_closer: float = 0.024   ## and how much closer to him it is with a tall
 var _looks: int = 0
 var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}   ## out from the knee: how far his hips go over, the most he leans (radians), how much of it he would rather not go past with a long gun, and the least (degrees); how far behind the end his feet stay; and how far up off his knee he comes on his way there
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
-var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
+var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
 
 ## Set by the owner: the idle's rotations every place is made from, how far off the wall his hips are (his back and what he wears on it), the way the body node faces,
 ## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
@@ -217,6 +217,8 @@ func _seconds() -> float:
 		return seconds["stand"]
 	if ASIDE in [from["kind"], to["kind"]]:
 		return seconds["along"]
+	if _looks_out(from) or _looks_out(to):
+		return seconds["look"]
 	return seconds["out"] if OUT in [from["kind"], to["kind"]] else seconds["along"]
 
 
@@ -1201,9 +1203,19 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 	else:   ## his hips swing in a gait: he turns the way he began to, on the steps he began with
 		turn = float(_plan["turn"]) + wrapf(turn - float(_plan["turn"]), -PI, PI)
 	_plan["turn"] = turn
+	var out_t: float = _t    ## to look, he turns to the wall with his back straight, and only then leans to his side (Director, 2026-12-28)
+	var leans: float = -1.0
+	if _looks_out(_a) != _looks_out(_b) and OUT in [_a["kind"], _b["kind"]]:
+		var there_: float = _t if _looks_out(_b) else 1.0 - _t
+		leans = smoothstep(LOOK_LEANS, 1.0, there_)
+		_t = minf(1.0, there_ / LOOK_TURNED)
+		if not _looks_out(_b):
+			_t = 1.0 - _t
 	var w: float = smoothstep(0.0, 1.0, _t)
-	var reach: float = w
-	if drawn > 0.0 and OUT in [_a["kind"], _b["kind"]]:   ## the gun goes up to his eye once he is past the wall, and comes down before he is behind it
+	var reach: float = smoothstep(0.0, 1.0, out_t)
+	if leans >= 0.0 and drawn <= 0.0 and low <= 0.0:   ## his free hand off the wall first, or he would have to step away from it to turn
+		reach = smoothstep(0.0, 0.65, out_t) if _looks_out(_b) else smoothstep(0.35, 1.0, out_t)
+	if drawn > 0.0 and leans < 0.0 and OUT in [_a["kind"], _b["kind"]]:   ## the gun goes up to his eye once he is past the wall, and comes down before he is behind it
 		reach = smoothstep(OUT_AIMS, 1.0, _t) if _b["kind"] == OUT else smoothstep(0.0, 1.0 - OUT_AIMS, _t)
 	elif long_gun and STAND in [_a["kind"], _b["kind"]]:   ## a long barrel is up before he turns by the wall
 		reach = smoothstep(0.0, LONG_UP, _t) if _a["kind"] == STAND else smoothstep(1.0 - LONG_UP, 1.0, _t)
@@ -1212,6 +1224,18 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 		rots[bone] = (a["rots"].get(bone, b["rots"][bone]) as Quaternion).slerp(b["rots"][bone], reach if _arm_bones.has(bone) else w)
 	var now: Dictionary = {"rots": rots, "heading": float(a["heading"]) + turn * w, "pelvis": Basis((a["pelvis"] as Basis).get_rotation_quaternion().slerp((b["pelvis"] as Basis).get_rotation_quaternion(), w)),
 		"offset": (a["offset"] as Vector3).lerp(b["offset"], w)}
+	if leans >= 0.0:
+		var wall_: Dictionary = b if _looks_out(_b) else a
+		var before: Dictionary = a if _looks_out(_b) else b
+		for joint: String in TRUNK + HEAD:
+			var bone: int = _bone[joint]
+			var straight: Quaternion = (before["rots"][bone] as Quaternion).slerp(idle[bone], w if _looks_out(_b) else 1.0 - w)
+			rots[bone] = straight.slerp(wall_["rots"][bone], leans)
+		now["pelvis"] = Basis((before["pelvis"] as Basis).get_rotation_quaternion().slerp((wall_["pelvis"] as Basis).get_rotation_quaternion(), leans))
+		var goes: Vector3 = (before["offset"] as Vector3).lerp(wall_["offset"], smoothstep(0.0, 1.0, out_t if _looks_out(_b) else 1.0 - out_t))
+		var faces: float = w if _looks_out(_b) else 1.0 - w
+		goes.z = lerpf((before["offset"] as Vector3).z, (wall_["offset"] as Vector3).z, faces) - float(look["clear"]) * faces * (1.0 - leans)   ## off the wall as he turns, up to it as he leans: his hands are clear of it
+		now["offset"] = goes
 	now["offset"] += Vector3(0.0, 0.0, -(turns_off + (float(look["off"]) if _looks_out(_a) or _looks_out(_b) else 0.0)) * minf(1.0, absf(turn) / PI) * sin(PI * w))   ## off the wall as he turns round by it, or his side would go through it
 	var rest: Vector3 = get_skeleton().get_bone_rest(_bone["Hips"]).origin
 	var first: String = _plan["first"]
@@ -1224,11 +1248,14 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 			var ball: Vector3 = now[side]["ball"]
 			ball.z = minf(ball.z, float(to["wall"]) - FOOT_WIDE - TOES_LONG * maxf(0.0, cos(float(now[side]["heading"]))))
 			now[side]["ball"] = ball
+	_t = out_t
 	return now
 
 
 var _plan: Dictionary = {}       ## what was settled as this passage began, `_plan_of` which it is: {"turn": how far he turns, "first": the foot that opens, "wide": two steps of each}
 var _plan_of: Array = []
+const LOOK_TURNED: float = 0.72   ## to look round an end: how much of the way out is gone when he faces the wall
+const LOOK_LEANS: float = 0.4    ## and when he begins to lean
 const TURNS: float = 0.35        ## less than this is a step to the side, radians
 const FOOT_WIDE: float = 0.04    ## the shoe about the ball of the foot, to its side
 const TOES_LONG: float = 0.05    ## and how much further it goes ahead

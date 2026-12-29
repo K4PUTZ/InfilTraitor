@@ -74,13 +74,21 @@ func _go() -> void:
 		_figure._skeleton.skeleton_updated.connect(_read)
 		for i in range(5):
 			await process_frame
+		await _breathes("%s, at a wall with his hands free" % fig, func() -> void: await _settle(NORTH, WEST, false, false, false), false)
 		for low: bool in [false, true]:
 			if low:
 				await _take_low()
 			for end: int in [-1, 1]:
 				await _test_wall("%s, %s, the end on his %s" % [fig, "the pistol low" if low else "his hands free", "left" if end > 0 else "right"], end, low)
 			await _test_low("%s, %s, behind a low cover" % [fig, "the pistol low" if low else "his hands free"], low)
+		await _breathes("%s, behind a low cover with the pistol by his face" % fig, func() -> void: await _settle(NORTH, Vector2i.ZERO, true, false, false), true)
+		await _settle(Vector2i.ZERO, Vector2i.ZERO, false, false, false)
 		await _test_raise(fig)
+		_agent.pose.weapon_low = false
+		_agent.set_grip("_aimed")
+		await _breathes("%s, in the open with the pistol up" % fig, func() -> void:
+			Engine.time_scale = 20.0
+			await _until(func() -> bool: return _agent.weapon_at_stance() and not _figure.arms_busy()), true)
 		Engine.time_scale = 1.0
 		_figure.queue_free()
 		_agent.queue_free()
@@ -108,6 +116,36 @@ func _take_low() -> void:
 	_agent.pose.weapon_low = true
 	await _until(func() -> bool: return _figure.may_set_off())
 	_check(_figure._low_t >= 1.0, "the pistol is low in both hands")
+
+
+## Waiting there he is never stock-still: he breathes, a little; what he holds goes along and points where it pointed, and his feet stay.
+func _breathes(who: String, waits: Callable, armed: bool) -> void:
+	await waits.call()
+	Engine.time_scale = 4.0
+	var breath: float = 0.0
+	var least: Dictionary = {}
+	var most: Dictionary = {}
+	var points: Vector3 = Vector3.ZERO
+	var strays: float = 0.0
+	var turns: float = 0.0
+	while breath < 5.0:
+		await process_frame
+		breath += _figure.get_process_delta_time()
+		for joint: String in ["Head", "LeftToeBase", "RightToeBase"]:
+			least[joint] = (_posed[joint] as Vector3).min(least.get(joint, _posed[joint]))
+			most[joint] = (_posed[joint] as Vector3).max(most.get(joint, _posed[joint]))
+		if armed:
+			var along: Vector3 = (_muzzle() - (_posed["RightHand"] as Vector3)).normalized()
+			if points == Vector3.ZERO:
+				points = along
+				least["grip"] = _posed["grip"]
+			turns = maxf(turns, rad_to_deg(points.angle_to(along)))
+			strays = maxf(strays, (least["grip"] as Vector3).distance_to(_posed["grip"]))
+	var head: float = (most["Head"] as Vector3).distance_to(least["Head"])
+	var feet: float = maxf((most["LeftToeBase"] as Vector3).distance_to(least["LeftToeBase"]), (most["RightToeBase"] as Vector3).distance_to(least["RightToeBase"]))
+	_check(head > 0.01 and head < 0.03 and feet < 0.001, "%s: he breathes as he waits, his feet still (his head %.4f, a foot %.4f)" % [who, head, feet])
+	if armed:
+		_check(turns < 0.6 and strays < 0.006, "%s: the gun stays in both hands and points where it pointed (%.2f degrees, %.4f)" % [who, turns, strays])
 
 
 func _until(done: Callable) -> void:
@@ -197,7 +235,7 @@ func _test_wall(who: String, end: int, low: bool) -> void:
 			var sees_from: float = rad_to_deg(atan2(edge - eyes.x * to_end, wall + eyes.z))   ## how far aside of straight ahead what he sees past the end begins
 			_check(sees_from < (0.0 if way[1] == "out" else 42.0), "%s, %s: to look he sees past the end from %.0f degrees aside" % [who, way[1], sees_from])
 			var shoulder: float = maxf((_posed["LeftArm"] as Vector3).x * to_end, (_posed["RightArm"] as Vector3).x * to_end)
-			_check(maxf(feet, (_posed["Hips"] as Vector3).x * to_end) < edge - 0.1 and shoulder < edge, "%s, %s: to look he shows his head alone, both shoulders behind the end and the rest of him well behind it (%.3f of %.3f)" % [who, way[1], shoulder, edge])
+			_check(maxf(feet, (_posed["Hips"] as Vector3).x * to_end) < edge - 0.05 and shoulder < edge, "%s, %s: to look he shows his head alone, both shoulders behind the end and the rest of him further in (%.3f, %.3f of %.3f)" % [who, way[1], shoulder, maxf(feet, (_posed["Hips"] as Vector3).x * to_end), edge])
 		if way[1] == "out" and not low:
 			var hand: Vector3 = _posed[("Left" if end > 0 else "Right") + "Hand"]
 			_check(absf(wall + hand.z - Hands.PALM) < 0.01 and hand.x * to_end < edge and hand.x * to_end > edge - 0.1, "%s, out: the hand by the end is on the wall just short of it" % who)

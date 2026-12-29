@@ -756,13 +756,15 @@ The corner itself, by the same rule, with the Agent behind it: [`Screenshots/his
 | Pose | In the open: the guard on the diagonal past the end, and at a flatter angle | `DESIGN` |
 |---|---|---|
 | Pressed at a wall's end | 0 to 2 %, 26 to 34 % | 25 %, and §8.4's partial flank |
-| Round the end to look, standing (his head past it, since 2026-12-28; the wall's right end) | 29 to 34 % with his hands empty, 52 to 55 % with a gun; 71 to 100 % | 60 % |
+| Round the end to look, standing (his head past it, since 2026-12-28; the wall's right end) | 40 to 47 % with his hands empty, 65 to 71 % with a pistol; 84 to 100 % | 60 % |
 | Round the end to look, from the knee (the same) | 32 to 48 %, 77 to 89 % | 60 % |
 | Out at the end, standing, shooting | 100 %, 100 % | 60 % |
 | On his knee at the wall, waiting | 0 %, 10 to 24 % | 25 % |
 | Out from the knee, shooting | 92 to 100 %, 100 % | 60 % |
 | On his knee behind a table | 37 to 48 % | 50 % |
 | Up over the table, shooting | 84 % | no number |
+
+**These are not chances to hit** (Director, 2026-12-28): the detection and the hit are the dice's and the skills', most of the time. What really shows of him says where the rounds that hit land and what they break (`DESIGN` §8.1).
 
 They part in two places. The man who shows nothing is hit one time in four: point 3's case, and the reason it breaks the corner. And out at the end to shoot he shows nearly all of himself, where §8.3 says 60 %: more than on the 27th (71 to 90 %),
 since he comes out at the corner where the wall really ends. It is for the calibration of the poses (`MOVEMENT` §11.10, step 6). The third place, the knee at the wall's end that showed half of him and then 90 %, is closed: he waits further in.

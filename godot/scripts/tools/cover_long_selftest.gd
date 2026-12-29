@@ -186,7 +186,7 @@ func _test_wall(who: String, end: int) -> void:
 		var looks: Dictionary = (P[way[1]] as Dictionary).duplicate()
 		looks["look"] = true
 		await _pass(P[way[0]], looks, clear, worst)
-		_check((_posed["muzzle"] as Vector3).y > (_posed["RightHand"] as Vector3).y + 0.2 and (_posed["muzzle"] as Vector3).x * to_end < edge, "%s, %s: to look, it stays upright behind the end" % [who, way[1]])
+		_check((_posed["muzzle"] as Vector3).y > (_posed["RightHand"] as Vector3).y + 0.2 and (_posed["muzzle"] as Vector3).x * to_end < edge + 0.02, "%s, %s: to look, it stays upright by the end (%.3f of %.3f)" % [who, way[1], (_posed["muzzle"] as Vector3).x * to_end, edge])
 	_check(worst[0] >= ARM_CLEAR and worst[2] >= GUN_CLEAR, "%s: neither an arm nor the gun goes into the wall (%.3f %s, %.3f %s)" % [who, worst[0], worst[1], worst[2], worst[3]])
 	Engine.time_scale = 20.0
 	pose.cover_knee = false

@@ -1319,6 +1319,9 @@ the player knows the game just changed.** A smoke bomb can reverse it (§8.5).
   guard looking, §8.11's penalties stand (Claude's reading).
 - **What sets it off** (Director, 2026-12-28): the Agent is **detected**; or he **shoots at someone without being properly hidden**; or a **camera, a turret or another alarm** gives him away. **It needs at least one enemy active in the
   segment, a mechanical one too:** *"é preciso ter pelo menos um tipo de inimigo ativo no segmento, ainda que mecânico."* With none, an alarm starts no fight. Claude's reading: "detected" is the 100 % above.
+- **It comes with the "busted", and a search is not one yet** (Director, 2026-12-28): *"Procurando de fato ainda não é combate. O combate vem com o "busted" (que pode ser causado pelo proprio jogador, fazendo uma ação negativa)."*
+- **What decides a detection or a hit is the dice and the skills**, most of the time, not how much of his body shows (same day): a guard sees an Agent who looks round a corner because that Agent's level is very low, not because his head is more or less exposed. What shows of him counts for
+  the destruction: where the rounds that hit land, and what they do there (`WEAPON` §5d).
 - **Properly hidden** (Director, 2026-12-28): *"em modo stealth, atrás de um cover, numa sombra, usando tranquilizante, etc."* Each of these weighs on the detection, none is a switch. A shot from there does not start the fight by itself; its
   noise sends the guards to look where he is, and so on from there.
 - **Who is in it** (same day): only the enemies that were activated; the alarm and their communications may bring in more of the segment. A guard knocked out or a blinded camera starts no fight. A healthy camera sets off the bust, but it needs
@@ -1326,7 +1329,7 @@ the player knows the game just changed.** A smoke bomb can reverse it (§8.5).
 - **As it begins** the music changes, the interface gains what a fight needs (the enemies' health, more marks, the buttons that choose the weapon), and **a card shows the enemies that were activated**: *"assim separamos os dois momentos
   de forma bem clara."*
 - **It lasts until every member of one side is neutralised, or he gets away: 2 or 3 turns without being seen** (Director, 2026-12-28; to be tested). After an escape the guards stay on the alert and go on searching, but the fight is over. Then the usual music comes back and **a card tells how it ended**: the spoils of a victory, the losses of a defeat.
-- **What it needs of the code** (Claude): today there is no fight as such, only "some guard is alerted, chasing or searching" (`TurnController.guards_in_combat()`), asked by whoever needs it; it counts the search as a fight, which the rule above does not. The fight becomes ONE state, owned by the
+- **What it needs of the code** (Claude): today there is no fight as such, only "some guard is alerted, chasing or searching" (`TurnController.guards_in_combat()`), asked by whoever needs it; it counts the search as a fight, which it is not (ruled, above). The fight becomes ONE state, owned by the
   turns, with one signal as it begins and one as it ends; the music, the cards, the interface and the closed stealth all hang on those two.
 
 ### 8.2 The four cover states

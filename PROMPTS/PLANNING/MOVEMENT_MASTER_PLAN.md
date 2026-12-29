@@ -1,6 +1,8 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-28 (last) — HE BREATHES AS HE WAITS, AND LEANS TO HIS SIDE TO LOOK (§11.10, step 6).** Record: `PROMPTS/RESUMO_SESSAO_2026-12-28_BREATH_AND_SIDE_LEAN.md`.
+
 > ⏭️ **2026-12-28 (after it) — TO LOOK ROUND A WALL'S END HE PUTS HIS HEAD PAST IT, NOT HIS BODY (§11.10, step 6).** Standing or from his knee; to shoot he comes out as before. Record:
 > `PROMPTS/RESUMO_SESSAO_2026-12-28_LOOK_WITH_HIS_HEAD.md`.
 
@@ -1762,7 +1764,7 @@ decide se vai espiar, ou se vai atirar, encosta a cabeça e volta, etc)"*). What
 Today he goes to the wall by himself, and from there the player chooses: the look (P), a target (he comes out, shoots and goes back), the knee, a throw (over a low cover from his knee; past a tall one's end, on his feet or from his knee). For the
 calibration too, how much of him a guard on the diagonal past the end sees (measured, the table in `WEAPON` §5d): pressed 0 %; ✅ on his knee, only waiting, 0 % too since 2026-12-28 (below); out to shoot, 92 to 100 %,
 where `DESIGN` §8.3 says 60.
-Seen while the long guns were made, for the same calibration, none of it decided but the first: ✅ a way of one AP to the next cover he walked upright, in a fight too (ruled and built 2026-12-28, below); with anything raised he waits without the least movement, in the open as
+Seen while the long guns were made, for the same calibration, none of it decided but the first: ✅ a way of one AP to the next cover he walked upright, in a fight too (ruled and built 2026-12-28, below); ✅ with anything raised he waited without the least movement (he breathes since 2026-12-28, below), in the open as
 at a cover, and at a cover with his hands empty as well (measured: his head moves 0.04 of the 1 m figure's metres standing in the open, 0 at a wall or a table).
 
 **2026-12-28 — played through the Agent's menu** (`INTERFACE` Part 5; `COVER_LAB` takes `menu`, `menu_low`), three more, none decided:
@@ -1784,9 +1786,12 @@ at a cover, and at a cover with his hands empty as well (measured: his head move
   half way down. Now it is decided once, as he arrives: with a guard after him he goes down (or to the wall) and stays there when the guard loses him; with nobody after him he stands. He leaves it by walking or by a change of dress
   (`AgentCoverController._took`). Take `cover_keeps`. Behind a low cover the menu has no "stand up": he rises as he walks.
 - ✅ **To LOOK round an end he puts his head past it and little more** (ruled and built 2026-12-28; Director: *"pode seguir só com a cabeça"*). He came out as far as to shoot and showed 92 to 94 % of himself. A look is now told
-  apart from a shot (`AgentCoverController.tick()` → `ActorPose.cover_looks` → an `OUT` or a `ROUND` with `look` in it). *On his feet* he faces the wall near its face, his hips and feet behind its end, his trunk leaned along it until his
-  eyes are past it; a hand on the wall, or the gun upright by his face. *From his knee* he goes less far along the wall and leans more; the knee keeps him off the wall, so his eyes stay short of its end and he sees what is some 30 to 40°
-  aside and more, the diagonal with it, not straight ahead. **What shows is not the head alone:** to a guard on the diagonal 29 to 55 % (a shoulder and an arm go with the head), nearly all of him at a flatter angle, where no lean hides
-  him (`WEAPON` §5d). `cover_hands_selftest`, `cover_long_selftest`; takes `look_unarmed`, `look_stealth`.
+  apart from a shot (`AgentCoverController.tick()` → `ActorPose.cover_looks` → an `OUT` or a `ROUND` with `look` in it). *On his feet* he turns to the wall with his back straight and only then leans to his side, as he does
+  from his knee, until his eyes are past its end (Director, the same day: *"a coluna está fazendo um giro muito grande para trás antes de colocar a cabeça [...] um meio termo com o movimento da espiada de joelhos"*), his hips and feet behind it; a hand on the wall, or the gun upright by his face. *From his knee* he goes less far along the wall and leans more; the knee keeps him off the wall, so his eyes stay short of its end and he sees what is some 30 to 40°
+  aside and more, the diagonal with it, not straight ahead. **What shows is not the head alone:** to a guard on the diagonal 32 to 71 % (a shoulder and an arm go with the head), nearly all of him at a flatter angle (`WEAPON` §5d). **How
+  much shows is not to be calibrated** (Director): the dice and the skills decide who sees him and who hits him; the pose is to look well done. `cover_hands_selftest`, `cover_long_selftest`; takes `look_unarmed`, `look_stealth`.
+- ✅ **He breathes as he waits** (ruled and built 2026-12-28; Director: *"Sim põe a respiração"*). With something raised, at a cover or on his knee the idle is held at one frame, and he was stock-still. Now a layer after the others
+  (`ActorBreath3D`) takes his trunk back a little and his shoulders up, a breath in 3.6 s; his neck and his arms take the turn out, so his head stays level, his hands stay on what he holds and a gun points where it pointed. Not while he
+  fires, throws, draws or moves. The Agent only: a guard has his idle acts. `cover_hands_selftest`; take `breath`.
 - Behind a low cover there is no look over it: the look is for the ends of a wall only.
 - In his uniform and out of a fight he does not press himself to a wall, so there he has no look either.

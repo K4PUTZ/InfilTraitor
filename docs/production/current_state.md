@@ -112,6 +112,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - RESUMO_SESSAO_2026-12-27_STEALTH_UNARMED_COVER_SHOT_PROPOSAL.md
 - RESUMO_SESSAO_2026-12-28_AGENT_MENU.md
 - RESUMO_SESSAO_2026-12-28_BENT_FROM_COVER_TO_COVER.md
+- RESUMO_SESSAO_2026-12-28_BREATH_AND_SIDE_LEAN.md
 - RESUMO_SESSAO_2026-12-28_GRENADE_PAST_THE_END.md
 - RESUMO_SESSAO_2026-12-28_KNEEL_FURTHER_IN_COVER_KEPT.md
 - RESUMO_SESSAO_2026-12-28_LOOK_WITH_HIS_HEAD.md
@@ -123,7 +124,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 278
+- GDScript modules: 279
 - Test scripts: 108
 - Known maps: 3
 - Shipped facade files: 0

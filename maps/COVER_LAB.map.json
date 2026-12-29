@@ -1088,6 +1088,26 @@
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "breath",
+          "profile": "engine",
+          "rail": "desk_rail",
+          "steps": [
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "draw pistol",
+            "wait 9.0"
+          ],
+          "at_key": 0,
+          "after_hold": 20,
+          "length": 560,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT §11.10, 2026-12-28: he breathes as he waits, in the open with the pistol up; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "low_stealth",
           "profile": "engine",
           "rail": "desk_rail",

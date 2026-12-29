@@ -131,6 +131,7 @@ const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
 const ActorCoverStanceRef = preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")
+const ActorBreathRef = preload("res://godot/scripts/geometry/actor_breath3d.gd")
 const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
 const GrenadeDrawRef = preload("res://godot/scripts/geometry/grenade_draw.gd")
@@ -383,6 +384,7 @@ var _trail_on: bool = false
 var _club_ends: Array[Vector3] = []      ## the held club's head and middle, in its holder's space
 var _hold_clip: String = ""         ## the held melee row's idle loop in the game set (`WeaponDef.idle`), "" = none: the body stands still at the grip
 var _hold_t: float = 0.0             ## its clock
+var _breath: ActorBreathRef = null    ## the Agent's, while the idle that would breathe for him is held
 var _idle_cut: bool = false          ## the idle is held at `IDLE_REFERENCE_FRAME` while a pose layer is up
 var _off_cover: bool = false         ## and as he comes off a cover, gone over to while he is still at it: his feet land where whatever he does next has them
 ## A wall is two voxels thick (D16, 1/8 GU each) and centred on its edge: its face is a quarter GU short of the edge, 0.375 GU from the cell's middle.
@@ -640,6 +642,19 @@ func _load_gait(lib: AnimationLibrary, gait: String, g_pass: float) -> Dictionar
 		row["stops"][side] = {"len": stop.length, "fps": sfps, "morphs": stop.get_meta(&"start_morphs", {}), "reach": sdist[sdist.size() - 1]}
 		row["pose_stops"][side] = {"fps": sfps, "dist": sdist}
 	return row
+
+
+## He breathes while he waits on a held pose: something raised, a cover, his knee. Not while his arms are on their way, nor as he fires, throws or goes. A guard has the idle acts for it (ENEMIES §12.22).
+func _update_breath(state: Dictionary, walking: bool, dt: float) -> void:
+	var waits: bool = not walking and not _freeze_idle and not arms_busy() and (_recoil == null or not _recoil.busy()) and String(state["turn_clip"]) == "" and not bool(state["under_way"]) \
+		and (cover_settled() if _cover_live else _pose_layer_up(state) or _source.is_crouched()) and (_aim == null or not _aim.released)
+	if _breath == null:
+		if not waits:
+			return
+		_breath = ActorBreathRef.new()
+		_skeleton.add_child(_breath)
+		_breath.setup(_skeleton)
+	_breath.step(waits, dt)
 
 
 ## What the arms do beyond the clips: the draw of a weapon, its shot, the throw. The Agent has it from the start, anyone else from the first time it takes
@@ -2036,6 +2051,8 @@ func _sync() -> void:
 	_update_cover(state)
 	_update_stance_turn(state, aim_dir if on_feet else Vector2.ZERO)
 	_update_carry(float(state["walk"]) >= 0.0)
+	if _source.steps_round:
+		_update_breath(state, float(state["walk"]) >= 0.0, get_process_delta_time())
 	_update_impact()
 	_update_trail()
 	if _head != null:

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (1 = his height, a GU = 0.82). Waiting for the Director's generations.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). Waiting for the Director's generations.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Waits for the Director's eye. Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -712,7 +712,8 @@ male WITHOUT the coat: on the models that wear it the coat ruined the takes, and
 - *The screen* (the Director's prints). **One prompt:** a text box and a time from 1 to 10 s, 20 credits; beside it a tab with a camera, not opened yet. **Multi-stage Motion:** a card per stage, each with its own text, its own time
   (1 to 10 s by the slider) and a POINT on the floor where that stage begins; 20 credits with two cards and still 20 with three; up to five stages by Tripo's blog. Its help: "Describe the motion at each point, click Generate, then Apply to apply it to
   your model", so a take is seen on the mannequin before it goes to ours.
-- *The points' unit* (solved from one print: both rings, the head, the grid's lines; it then foretold another point of the next print within 4 px): **1 = his height.** Z is ahead of him, X is to his LEFT. He stands 1.96 m in the game (`TripoFigure.STAND_HEIGHT_M`), so **a GU is 0.82**.
+- *The points' unit* (solved from one print: both rings, the head, the grid's lines; it then foretold another point of the next print within 4 px): **1 = the MANNEQUIN's height.** Z is ahead of him, X is to his LEFT. He stands 1.96 m in the game (`TripoFigure.STAND_HEIGHT_M`), so a GU would be 0.82. ⚠️ **On our figure it is not:** attempt 3's four points all came out at one scale, 0.575 of his height a point (left over: under 0.03), so **a GU is 1.42**, and the farthest
+  point the screen takes (about 5 from the start, found by the Director) is 3.5 GU away.
 
 **How a stage is written:** it explains itself, since the tool may read one card at a time: "a man in a low crouch…", never "still" or "the body"; the posture, not the mood.
 
@@ -731,15 +732,15 @@ male WITHOUT the coat: on the models that wear it the coat ruined the takes, and
 3. **Who wins when the text, the time and the point disagree?** The first two cards agree, and show how near the points he passes; the other three cannot be done as they are asked.
    - Start, 4 s: "A man walks forward in a low crouch, knees deeply bent, back straight, head up, hands open in front of his chest."
    - A, 3 s, Z 2.00 X 0.00: "A man in a low crouch sidesteps to his left, facing forward."
-   - B, 2 s, Z 2.00 X 1.00: "A man walks forward slowly." *(the next point asks for a run)*
-   - C, 3 s, Z 6.00 X 1.00: "A man stands still, arms at his sides." *(the next point is behind him)*
-   - D, 1 s, Z 5.00 X 1.00: "A man lies down on his back." *(no time for it)*
+   - B, 1 s, Z 2.00 X 1.00: "A man walks forward slowly." *(the next point asks for a run)*
+   - C, 3 s, Z 4.90 X 0.98: "A man stands still, arms at his sides." *(the next point is behind him)*
+   - D, 1 s, Z 3.90 X 0.99: "A man lies down on his back." *(no time for it)*
 4. **How many orders, and which sides, does ONE prompt hold?** Seven of them, in the simple mode, 10 s.
    - "A man takes two steps forward, kneels on his right knee, searches a body on the floor with both hands, picks up something small with his left hand, stands up, turns around to his left and walks away."
 5. **What is not there: a person, a weight, a height.** The chokehold's Agent, his first four cards in the guard's times (2 + 3 + 3 + 2 s) so the two play together; then a ledge, when the points are only on the floor.
    - Start, 2 s: "A man steps forward and locks his right arm around someone's neck from behind."
-   - A, 3 s, Z 0.65 X 0.00: "A man holds someone in a chokehold from behind, squeezing hard, leaning back, knees bent, feet planted."
-   - B, 3 s, Z 0.65 X 0.00: "A man steps backward and kneels on his right knee, slowly lowering a heavy body to the floor."
+   - A, 3 s, Z 1.13 X 0.00: "A man holds someone in a chokehold from behind, squeezing hard, leaning back, knees bent, feet planted."
+   - B, 3 s, Z 1.13 X 0.00: "A man steps backward and kneels on his right knee, slowly lowering a heavy body to the floor."
    - C, 2 s, Z 0.00 X 0.00: "A man kneeling on one knee lets go, stands up and relaxes his arms."
    - D, 4 s, Z 0.00 X 0.00: "A man grabs a ledge above his head, pulls himself up and climbs onto it."
 
@@ -750,10 +751,14 @@ asked for afterwards, written with what these five teach.
 
 - **Attempt 1, five cards (`tripo_male_strangled.glb`, 2026-12-29; the Director: *"parece que ficou muito bom"*):** 15 s as asked, no jolt where the cards meet.
   *Good:* the fall (5.3 to 7 s) folds at the knees, sits and rolls onto the back, the legs coming up after it; he then lies nearly still. *Not obeyed:* in the struggle he arches back but his hands stay at his waist (never nearer
-  the neck than a quarter of his height), so the arms are our kit's; the waking ends SEATED, 5 s did not take him to his feet; he stopped at Z -0.20 for a point at -0.30. *To mend:* lying, he sinks into the floor (the hips' joint at
+  the neck than a quarter of his height), so the arms are our kit's; the waking ends SEATED, 5 s did not take him to his feet; he stopped at 0.20 of his height behind for a point at -0.30 (0.17 by the unit above). *To mend:* lying, he sinks into the floor (the hips' joint at
   0.02 of his height, the lowest joint 0.12 under it).
 - **Attempt 2, the same scene with three cards (`tripo_male_struggling.glb`, 2026-12-29):** the fall is as good, he lies stiller, no jolt. The struggle is WORSE: he bends forward with a hand at the belly instead of arching back. The
   last card, word for word the same, gets less far: he is still leaning on his elbows at 15 s (the head at 0.17 of his height, 0.22 in attempt 1). So on this one pair fewer cards did not obey more; one action a card did.
+- **Attempt 3, orders that disagree (`tripo_male_Crowching_Weird.glb`, 2026-12-29; as generated: C and D moved in, since the screen refuses Z 6, and B cut to 1 s): the POINT and the TIME win, the text says how he goes there.**
+  Every point is reached when it is due. "Walks forward slowly" over 1.7 of his height in 1 s became a crouched RUN (2 heights a second at its fastest); "stands still" with the next point behind him became a turn, steps
+  BACKWARDS to it, and only then the wait; "lies down" in 1 s he did, falling flat. The lower foot hardly slides while he walks (0.04 to 0.11 heights a second) and slides more in the run (0.23). The sidestep faces ahead as asked.
+  *Bad:* "low crouch, knees deeply bent" made him a ball, the back round and the hands at the face, whatever the text said of a straight back: not a stealth walk for the game.
 - **The waist that opens on Tripo's model** (skin under the buckle when he lies; seen by the Director) is that mesh's: both takes on the game's LIGHT Agent, eight moments from two sides, show no hole.
 
 **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the

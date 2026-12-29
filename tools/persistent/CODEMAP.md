@@ -8,7 +8,7 @@
 > Design rationale and the inviolable rules live in `CLAUDE.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**400 scripts · 119533 lines total** (under `godot/scripts/`)
+**400 scripts · 119544 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2774,7 +2774,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 963 lines
+`class_name TripoFigure` · extends `RefCounted` · 974 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2792,6 +2792,9 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 - `FRONT_YAW` = `PI`
 - `COAT_SHADER_PATH` = `"res://godot/shaders/actor_coat3d.gdshader"`
 - `EMBLEM_ID` = `"emblem_police"`
+- `UNDER_COAT_PIECES` = `["Outfit_Shirt_Coated", "Outfit_Trousers_Coated", "Outfit_Belt_Coated"]`
+- `UNDER_COAT` = `0.05`
+- `UNDER_COAT_FROM` = `Vector4(0.12, 0.25, 0.6, 0.72)`
 - `SHEEN` = `{"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}`
 - `OWN_DRESS` = `"uniform"`
 - `DRESSES` = `{ OWN_DRESS: {"maps": {}, "coat": true}, "black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false}, }`

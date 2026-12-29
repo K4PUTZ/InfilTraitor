@@ -20,7 +20,16 @@ and 59 % of the times. Claude's numbers, not ruled: the constants at the top of 
 **Tested.** `grenade_roll`, `tripo_figure`, `cover_stance`, `cover_hands`, `cover_long`, `cover_query`, `cover_run` selftests. `cover_stance_selftest` failed twice, each time on another line that is not the bowl's, while takes were being
 filmed at the same time, and passed three times out of three with the machine free: it waits by the clock. That may be the failure left without a name on 2026-12-28.
 
-**Known.** The female's trousers show through the back of the coat for some frames as she comes down for the bowl and as she comes up. From the knee it is still the overhand throw. A table or a crate stops the roll, legs or not. Where the
+**Known.** The female's trousers showed through the back of the coat (corrected the same day, below). From the knee it is still the overhand throw. A table or a crate stops the roll, legs or not. Where the
 line passes by the very end of a WALL the bowl may be shortened before it: the wall's skin is there. The choice between lob and bowl on a real map is seen in the takes, no selftest holds it. No cost measured, not seen on the Moto.
 
 **Where to resume.** The Director's eye on the takes. Then what comes after the bowl (§11.10 D: the interactions, the reloads, the takedowns), whose order is proposed and not ruled.
+
+## Later the same day: the trousers at her back
+
+Director: *"Tiro a calça que aparece nas costas; os desvios ficam como estão"* (the bumps' strengths and the 2.5 GU "near" stand).
+
+- The female's thigh came through the coat's back as she went down and as she rose. The shirt, trousers and belt worn under the coat are now drawn 0.05 (of the 1 m figure) further from the camera (`TripoFigure.UNDER_COAT`, `actor_mesh3d.gdshader`): the coat hides what comes through it by less. The board's camera is orthographic, so nothing moves on the screen. It fades out at the feet and at the neck, and applies in every pose, not only the bowl.
+- It hides the crossing, it does not remove it: a leg through the coat by more than that would still show.
+- Seen on sampled frames: `bowl_near` on both figures, `cover_long_left` (her, coat, tall wall), `cover_keeps` (him, coat, low cover): no trousers through the back, no leg lost in the wall. Not seen on the Moto.
+- **Intermittent selftests, cause not found:** in two `verify.py smoke` runs in a row one cover suite failed, a different one each time (`cover_long` `_test_throw`, then `cover_hands` `_pass`). Each run alone three times passed, with this change and without it.

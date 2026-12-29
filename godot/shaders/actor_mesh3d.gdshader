@@ -16,6 +16,10 @@ uniform float sheen_power = 6.0;
 // (a fire on the agent), 0 holds it (a stain, a glow).
 uniform vec4 status_tint = vec4(0.0);
 uniform float status_pulse = 0.0;
+// WORN UNDER THE COAT (`TripoFigure.UNDER_COAT`), in the skeleton's lengths: how much further from the camera the piece is taken to be, so that the coat hides a leg that comes through it by less.
+// The board's camera is orthographic: moved along its line of sight nothing moves on the screen. `under_from`: none at the feet (the shoes, the floor) nor at the neck, by height.
+uniform float under_coat = 0.0;
+uniform vec4 under_from = vec4(0.0);
 #include "res://godot/shaders/mesh_planes.gdshaderinc"
 #include "res://godot/shaders/coat_push.gdshaderinc"
 
@@ -23,6 +27,10 @@ void vertex() {
 	VERTEX = coat_push(VERTEX, NORMAL, COLOR);   // ACTOR D94: the legs push the coat's skirt (CoatPush3D drives it); every other piece returns at once
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (under_coat > 0.0 && !IN_SHADOW_PASS) {
+		float by = under_coat * smoothstep(under_from.x, under_from.y, VERTEX.y) * (1.0 - smoothstep(under_from.z, under_from.w, VERTEX.y));
+		VERTEX -= normalize((vec4(INV_VIEW_MATRIX[2].xyz, 0.0) * MODEL_MATRIX).xyz) * by;
+	}
 }
 
 void fragment() {

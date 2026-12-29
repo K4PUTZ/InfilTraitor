@@ -713,37 +713,34 @@ male WITHOUT the coat: on the models that wear it the coat ruined the takes, and
   your model", so a take is seen on the mannequin before it goes to ours.
 - *The points' unit* (solved from one print: both rings, the head, the grid's lines; it then foretold another point of the next print within 4 px): **1 = his height.** Z is ahead of him, X is to his LEFT. He stands 1.96 m in the game (`TripoFigure.STAND_HEIGHT_M`), so **a GU is 0.82**.
 
-**How a stage is written:** it explains itself, since the tool may read one card at a time: "a man in a low crouch…", never "still" or "the body"; one action; the posture, not the mood.
+**How a stage is written:** it explains itself, since the tool may read one card at a time: "a man in a low crouch…", never "still" or "the body"; one action; the posture, not the mood. **At most four cards**, the Start counted (Director: *"penso que a qualidade cai com o numero de keyframes. Vamos tentar ficar em 3 ou 4"*); not
+measured yet.
 
-**The five attempts** (100 credits; Director: *"podemos desperdiçar uns 100 créditos (5 tentativas), pra abusar e extrapolar do sistema, tentando aprender os limites"*). If the price goes up with the stages, only 2 and 3 are made.
+**The five attempts** (100 credits; Director: *"podemos desperdiçar uns 100 créditos (5 tentativas), pra abusar e extrapolar do sistema, tentando aprender os limites"*). Should the price go up with the fourth card, 2 and 3 come first.
 
-1. **Precision: does he go where the points say, facing where he is told?** The game gets the crouched walk on three sides (§11.10 C) and a guard's searching walk.
+1. **Precision: does he go where the points say, facing where he is told?** The game gets the crouched walk ahead, to the side and back (§11.10 C).
    - Start, 4 s: "A man walks forward in a low crouch, knees deeply bent, back straight, head up, hands open in front of his chest."
    - A, 3 s, Z 2.00 X 0.00: "A man in a low crouch sidesteps to his left, facing forward."
    - B, 4 s, Z 2.00 X 1.00: "A man in a low crouch walks slowly backward, facing forward."
    - C, 2 s, Z 0.50 X 1.00: "A man rises from a low crouch and turns 90 degrees to his right."
-   - D, 4 s, Z 0.50 X 1.00: "A man walks forward slowly, searching, turning his head to both sides."
-2. **The chokehold's guard: has the body weight, does it lie still, can he get up from the floor?** The game gets the guard's half (§11.6 step 9) and his waking (§11.10 D).
+2. **The chokehold's guard: has the body weight, and does it lie still?** The game gets the guard's half (§11.6 step 9).
    - Start, 2 s: "A man stands relaxed, then jerks back as an arm locks around his neck from behind."
    - A, 3 s, Z 0.00 X 0.00: "A man struggles, pulling with both hands at an arm around his neck, back arched."
    - B, 3 s, Z 0.00 X 0.00: "A man passes out: his arms drop, his body goes limp and he sinks slowly down onto his back."
    - C, 2 s, Z -0.30 X 0.00: "A man lies flat on his back, motionless."
-   - D, 5 s, Z -0.30 X 0.00: "A man lying on his back wakes up, rolls onto his side, pushes himself up with both hands and stands up, dazed."
-3. **The chokehold's Agent: does he hold somebody who is not there, and go back to a point behind him?** The times are the guard's (2 + 3 + 3 + 2 s), so the two play together. The game gets the Agent's half; the drag is a test
-   of weight only, §4.1's question 5 is not ruled.
+3. **The chokehold's Agent: does he hold somebody who is not there, and go back to a point behind him?** The times are the guard's (2 + 3 + 3 + 2 s), so the two play together. The game gets the Agent's half.
    - Start, 2 s: "A man steps forward and locks his right arm around someone's neck from behind."
    - A, 3 s, Z 0.65 X 0.00: "A man holds someone in a chokehold from behind, squeezing hard, leaning back, knees bent, feet planted."
    - B, 3 s, Z 0.65 X 0.00: "A man steps backward and kneels on his right knee, slowly lowering a heavy body to the floor."
    - C, 2 s, Z 0.00 X 0.00: "A man kneeling on one knee lets go, stands up and relaxes his arms."
-   - D, 4 s, Z 0.00 X 0.00: "A man bends down, grabs a heavy body by the arms and drags it backward."
 4. **Overload: how many orders, and which sides, does ONE prompt hold?** Seven of them in 10 s. The game gets the search of a knocked-out guard and the pick-up (§4.1, Interactions).
    - "A man takes two steps forward, kneels on his right knee, searches a body on the floor with both hands, picks up something small with his left hand, stands up, turns around to his left and walks away."
-5. **Out of the ordinary: does he leave the floor, when the points are only on it?** The game gets a rope, a pit's way out and in, a roll, and a limp fall in place of the stiff ones (`ENEMIES` §12.16).
-   - Start, 3 s: "A man climbs up a hanging rope, hand over hand."
-   - A, 3 s, Z 0.00 X 0.00: "A man grabs a ledge above his head, pulls himself up and climbs onto it."
-   - B, 2 s, Z 0.50 X 0.00: "A man jumps down from a ledge and lands in a deep crouch."
-   - C, 2 s, Z 1.00 X 0.00: "A man dives forward, rolls over his shoulder and comes up standing."
-   - D, 4 s, Z 2.00 X 0.00: "A man is hit on the back of the head, goes limp at once and collapses face down on the floor, motionless."
+5. **Out of the ordinary: does he leave the floor, when the points are only on it, and can he get up from it?** The game gets a pit's way out and in, a limp fall in place of the stiff ones (`ENEMIES` §12.16), and the guard who
+   wakes (§11.10 D).
+   - Start, 3 s: "A man grabs a ledge above his head, pulls himself up and climbs onto it."
+   - A, 3 s, Z 0.50 X 0.00: "A man jumps down from a ledge, lands in a crouch and stands up."
+   - B, 3 s, Z 1.00 X 0.00: "A man is hit on the back of the head, goes limp at once and collapses face down on the floor, motionless."
+   - C, 5 s, Z 1.45 X 0.00: "A man lying face down wakes up, pushes himself up with both hands, gets on one knee and stands up, dazed."
 
 **Results:** none yet. Each is applied to the male and all go out in one file, `tripo_male_tests.glb`, into his `source/`. **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the
 standing foot's slide, what goes through the floor, how still it begins and ends (our own clips are joined there). A left and a right swapped are no failure: we mirror the clip (§5, item 4).
@@ -1787,7 +1784,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
 | The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits; the chokehold's prompts written 2026-12-29, tested first: §4.2) |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
-| A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is in §4.2's attempt 2 |
+| A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is in §4.2's attempt 5 |
 | The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |
 | The draws from under the pack, seen on the handset | step 10 |
 | The pose glossary, at the milestone's end | step 10 |

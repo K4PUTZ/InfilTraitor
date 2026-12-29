@@ -746,7 +746,14 @@ male WITHOUT the coat: on the models that wear it the coat ruined the takes, and
 What the game may keep of them: the chokehold's two halves (§11.6 step 9), the waking up (§11.10 D), the crouched walk (§11.10 C), the search and the pick-up (§4.1, Interactions), a pit's way out. The takes meant for the game are
 asked for afterwards, written with what these five teach.
 
-**Results:** none yet. Each is applied to the male and all go out in one file, `tripo_male_tests.glb`, into his `source/`. **How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the
+**Results.** Each take is applied to the male and exported alone as GLB into his `source/`, "Animation stay in Place" OFF. Five cards are the most the screen takes ("Add Keyframe" goes grey), still 20 credits.
+
+- **Attempt 1, five cards (`tripo_male_strangled.glb`, 2026-12-29; the Director: *"parece que ficou muito bom"*):** 15 s as asked, no jolt where the cards meet.
+  *Good:* the fall (5.3 to 7 s) folds at the knees, sits and rolls onto the back, the legs coming up after it; he then lies nearly still. *Not obeyed:* in the struggle he arches back but his hands stay at his waist (never nearer
+  the neck than a quarter of his height), so the arms are our kit's; the waking ends SEATED, 5 s did not take him to his feet; he stopped at Z -0.20 for a point at -0.30. *To mend:* lying, he sinks into the floor (the hips' joint at
+  0.02 of his height, the lowest joint 0.12 under it).
+
+**How a take is judged:** the Director's eye on a video, then measured: how near the points he passes, the
 standing foot's slide, what goes through the floor, how still it begins and ends (our own clips are joined there). A left and a right swapped are no failure: we mirror the clip (§5, item 4).
 
 ---

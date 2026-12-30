@@ -1136,7 +1136,7 @@ func scenario_choke(index: int) -> bool:
 	return done
 
 
-## Scenario step `snap <guard>`: the agent right behind guard <guard> breaks his neck (`Chokehold.snap`).
+## Scenario step `snap <guard>`: the agent beside guard <guard>, not before him, breaks his neck (`Chokehold.snap`).
 func scenario_snap(index: int) -> bool:
 	var done: bool = await ChokeholdRef.snap(room, index)
 	if done:

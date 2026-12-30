@@ -3,7 +3,8 @@
 ## Two endings (Director, 2026-12-29). With room at his left, or else at his right, the guard goes down on his knees where he is and is laid over to that side, and the
 ## Agent ends in the cell he began in. Without it he is laid on his back across both cells, his head in the Agent's, who gets up and steps into another one, the first that is free.
 ## From the side (2026-12-30) an opening of its own turns him round as the arm lands; on JOIN_S it is the scene from behind.
-## The NECK SNAP (2026-12-30) is `snap`: the same leap and the same way down to his left, in one piece, and he is dead. Scenario step `snap <guard>`.
+## The NECK SNAP (Director, 2026-12-30: "Ele só pega a cabeça do cara, gira pra um dos lados com firmeza, e deixa o corpo desabar pra qualquer lado") is `snap`: he is dead,
+## and nobody lays him down. Scenario step `snap <guard>`; the clips are `chokehold_build.py`'s (SNAP=1) and `snap_fall.py`'s.
 extends RefCounted
 
 const AGENT_CLIP := "choke_agent"
@@ -29,8 +30,9 @@ const FORK_S: float = 190.0 / 24.0   ## the two endings part here (`chokehold_ex
 const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds falls, before his hands go up to it
 const OUT_S: float = 8.0      ## he passes out
 const SNAP_CLIP := "snap_agent"
-const SNAP_GUARD_CLIPS: Dictionary = {"male": "snap_guard", "female": "snap_guard_f"}   ## by the Agent's figure, as GUARD_CLIPS
-const SNAPPED_S: float = 1.38   ## the jerk
+const SNAP_GUARD_CLIP := "snap_guard"   ## + `_from_<side>`, `_f` with her, TALL; it ends where the Agent lets go
+const SNAP_FALL_CLIP := "snap_fall_"    ## + which one, TALL
+const SNAP_FALLS_AS := "club_ko_back"   ## the falls are these, in their order (`AgentShotController.FALL_REACH`)
 const BODY_REACH: Array = [0.3, 1.1, 0.4, 0.4]   ## GU from the middle of his cell to where he lies: ahead, behind, his left, his right
 
 
@@ -142,7 +144,7 @@ static func play(room: Node, index: int) -> bool:
 	return true
 
 
-## The neck snap, from right behind him and with the cells at the left of both free. First version: no side, no other body, no other way to lay him down.
+## The neck snap, from behind or from a side. The Agent stays in his cell; the guard falls one of the ways a man struck down does, one there is room for.
 static func snap(room: Node, index: int) -> bool:
 	var agent = room.agent
 	var guard = room._guards[index] if index >= 0 and index < room._guards.size() else null
@@ -150,26 +152,40 @@ static func snap(room: Node, index: int) -> bool:
 		push_error("[Chokehold] snap: no guard #%d on his feet" % index)
 		return false
 	var d: Vector2i = guard.cell - agent.cell
-	if absi(d.x) + absi(d.y) != 1 or side_of(guard.pose.facing_step(), d) != "behind" or guard.is_leaning() or room_aside(room, d, guard) != "left":
-		push_error("[Chokehold] snap: the agent at %s is not right behind guard %d at %s with room at the left of both" % [agent.cell, index, guard.cell])
+	var from: String = side_of(guard.lean_step if guard.is_leaning() else guard.pose.facing_step(), d) if absi(d.x) + absi(d.y) == 1 else ""
+	if from == "":
+		push_error("[Chokehold] snap: guard %d at %s is not beside the agent at %s with his back or a side to him" % [index, guard.cell, agent.cell])
 		return false
 	var figure: ActorMesh3D = agent.pose.figure()
 	var held: ActorMesh3D = guard.pose.figure()
-	var guard_clip: String = SNAP_GUARD_CLIPS[figure.figure_name()] if figure != null else ""
-	if held == null or held.family_scale() > 1.0 or not figure.has_clip(SNAP_CLIP) or not held.has_clip(guard_clip):
-		push_error("[Chokehold] snap: guard %d has no clip for it on his body" % index)
+	var tall: String = TALL if held != null and held.family_scale() > 1.0 else ""
+	var falls: PackedInt32Array = room._agent_shot_controller._falls_that_fit(SNAP_FALLS_AS, guard.cell, d)
+	var fall: int = falls[posmod(index + guard.cell.x * 7 + guard.cell.y * 13, falls.size())]
+	var fall_clip: String = "%s%d%s" % [SNAP_FALL_CLIP, fall, tall]
+	var side: String = "" if from == "behind" else "_from_" + from
+	var guard_clip: String = SNAP_GUARD_CLIP + side + ("_f" if figure != null and figure.figure_name() == "female" else "") + tall
+	if figure == null or held == null or not figure.has_clip(SNAP_CLIP + side) or not held.has_clip(guard_clip) or not held.has_clip(fall_clip):
+		push_error("[Chokehold] snap: guard %d: a figure has no clip for it" % index)
 		return false
 	room.set_agent_acting(true)
 	await agent.turn_to(d)
-	agent.pose.play_one_shot(SNAP_CLIP, false)
+	guard.leave_wall(true)
+	if from != "behind":   ## as in `play`: the clips are told from where he ends up facing
+		guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
+		guard.pose.face_direction(d)
+	agent.pose.play_one_shot(SNAP_CLIP + side, false)
 	guard.pose.play_one_shot(guard_clip, true)
-	await _until(room, agent, LOCKED_S)
+	await _until(room, guard, LOCKED_S)
 	if held.armed():
-		room._agent_shot_controller._drop_weapon_of(guard, d, SIDES["left"]["reach"])
-	await _until(room, agent, SNAPPED_S)
+		room._agent_shot_controller._drop_weapon_of(guard, d, room._agent_shot_controller.FALL_REACH[SNAP_FALLS_AS][fall - 1])
+	var let_go: float = held.clip_seconds(guard_clip)
+	await _until(room, guard, let_go)
 	guard.knocked_out = true
 	guard.killed = true
-	while agent.pose.one_shot != "":
+	var over: float = guard.pose.one_shot_t - let_go
+	guard.pose.play_one_shot(fall_clip, true)
+	guard.pose.one_shot_t = over
+	while agent.pose.one_shot != "" or guard.pose.one_shot_t < held.clip_seconds(fall_clip):
 		await room.get_tree().process_frame
 	_done(room)
 	return true

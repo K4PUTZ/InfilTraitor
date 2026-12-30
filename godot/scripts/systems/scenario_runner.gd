@@ -91,7 +91,7 @@
 ##                                        one frame apart, and print the set / 3D cutaway / total cost
 ##   place_guard <i> <x,y>                R3D-7: guard <i> onto a cell (position only), vision refreshed
 ##   choke <i>                            MOVEMENT §4.2: the agent, beside guard <i> and behind him, takes him in the chokehold (`Chokehold`); returns when it is over
-##   snap <i>                             MOVEMENT §4.2: the agent, right behind guard <i>, breaks his neck (`Chokehold.snap`); returns when it is over
+##   snap <i>                             MOVEMENT §4.2: the agent, beside guard <i> and not before him, breaks his neck (`Chokehold.snap`); returns when it is over
 ##   cover_dump <file>                    writes what covers who stands in each GU of the map (`Room.cover_at`), as JSON (`ScenarioSteps.scenario_cover_dump`)
 ##   walk <x,y>                           MOVEMENT MV-4: the agent walks to a cell the way a tap orders it (`Room.scenario_walk_agent`:
 ##                                        the real path, the AP spent); fails when the cell is unreachable or the AP is short

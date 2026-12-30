@@ -8,13 +8,14 @@
 # (`_f`) take over from the two on frame FORK. To his right, choke[_female]_side_right.blend (`chokehold_mirror.py`): -- <figure> side_right, `choke_agent_side_r`, `choke_guard_side_r` (`_f`).
 # Taken from the side, choke[_female]_<right|left>.blend (the side of the guard the Agent comes from): -- <figure> from_<right|left>, `choke_agent_from_<side>`, `choke_guard_from_<side>` (`_f`).
 # Only the opening: on frame JOIN both bodies are the scene's from behind, to 2 mm.
-# The neck snap, snap[_female]_side.blend: -- <figure> snap, the whole scene in one piece, `snap_agent` and `snap_guard` (`_f`).
+# The neck snap, snap[_female][_right|_left].blend: -- <figure> snap[_from_right|_from_left], `snap_agent[_from_<side>]` and `snap_guard[_from_<side>]` (`_f`), the guard's only until the Agent
+# lets go of him; then snap_fall.py.
 # Each figure's place is from the middle of the cell it begins in; where it goes from there is in the Hips; the way out is told from the cell it ends in.
 import bpy, sys, os, json, struct
 sys.path.insert(0, os.path.abspath('tools/asset_generation')); sys.path.insert(0, os.path.abspath('tools/asset_generation/tripo'))
 import model_paths as mp, tripo_pose_lab as tpl
 from mathutils import Matrix, Vector, Quaternion
-ARG = sys.argv[sys.argv.index('--') + 1:]; FIG = ARG[0]; WAY = ARG[1] if len(ARG) > 1 else ''; CUT = 326; FORK = 190; JOIN = 36; SIDE = {'side': '_side', 'side_right': '_side_r'}.get(WAY, ''); FROM = '_' + WAY if WAY.startswith('from_') else ''; SNAP = WAY == 'snap'; WAY = '' if SIDE or FROM or SNAP else WAY; GU = 1.6 / 1.96; GY = -.97; s = bpy.context.scene
+ARG = sys.argv[sys.argv.index('--') + 1:]; FIG = ARG[0]; WAY = ARG[1] if len(ARG) > 1 else ''; CUT = 326; FORK = 190; JOIN = 36; SIDE = {'side': '_side', 'side_right': '_side_r'}.get(WAY, ''); FROM = '_' + WAY if WAY.startswith('from_') else ''; SNAP = WAY.startswith('snap'); FROM = WAY[4:] if SNAP else FROM; WAY = '' if SIDE or FROM or SNAP else WAY; GU = 1.6 / 1.96; GY = -.97; s = bpy.context.scene
 
 
 def rest_of(path):  # every joint's rest in the file, as Godot has it: its turn and place in the world, and its parent
@@ -42,7 +43,7 @@ for name, cell, glb, fig, clip in (('AGENT', GY + GU, mp.agent(FIG, 'game', 'AGE
     s.frame_set(0); root = a.matrix_world.translation.copy(); worst = max((tpl.CM @ (a.matrix_world @ a.data.bones[tpl.PREFIX + n].matrix_local.translation - root) - rest[n][2]).length for n in order)
     if worst > 1e-3: raise SystemExit('[chokehold_export] %s: the joints are not where the file has them, by %.4f' % (name, worst))
     frames = []
-    for f in range(CUT, s.frame_end + 1) if WAY else range(FORK, s.frame_end + 1) if SIDE else range(JOIN + 1) if FROM else range(s.frame_end + 1) if SNAP else range(CUT + 1):
+    for f in range(CUT, s.frame_end + 1) if WAY else range(FORK, s.frame_end + 1) if SIDE else range((s['let_go'] if name == 'GUARD' else s.frame_end) + 1) if SNAP else range(JOIN + 1) if FROM else range(CUT + 1):
         s.frame_set(f); G, local = {}, {}
         for n in order:
             G[n] = tpl.to_g((a.matrix_world @ a.pose.bones[tpl.PREFIX + n].matrix).to_3x3().normalized()) @ BB[n].transposed(); p = rest[n][0]

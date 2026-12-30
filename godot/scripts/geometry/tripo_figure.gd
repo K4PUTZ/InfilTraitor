@@ -158,7 +158,11 @@ const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back
 	"choke_agent_w", "choke_agent_side_w", "choke_agent_side_r_w", "choke_agent_from_right_w", "choke_agent_from_left_w",
 	"choke_agent_on", "choke_agent_w_on", "choke_leave_left_on", "choke_leave_right_on",
 	"choke_guard_on", "choke_guard_f_on", "choke_guard_t_on", "choke_guard_f_t_on",
-	"snap_agent", "snap_guard", "snap_guard_f"]
+	"snap_agent", "snap_agent_from_left", "snap_agent_from_right", "snap_guard", "snap_guard_f", "snap_guard_from_left",
+	"snap_guard_from_left_f", "snap_guard_from_right", "snap_guard_from_right_f", "snap_guard_t", "snap_guard_f_t", "snap_guard_from_left_t",
+	"snap_guard_from_left_f_t", "snap_guard_from_right_t", "snap_guard_from_right_f_t", "snap_fall_1", "snap_fall_2", "snap_fall_3",
+	"snap_fall_4", "snap_fall_5", "snap_fall_6", "snap_fall_1_t", "snap_fall_2_t", "snap_fall_3_t",
+	"snap_fall_4_t", "snap_fall_5_t", "snap_fall_6_t"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
 	"run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90},

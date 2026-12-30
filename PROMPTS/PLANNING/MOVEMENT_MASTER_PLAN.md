@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; the same hold from the side is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -538,7 +538,7 @@ asked for afterwards, written with what these five teach.
   guard's right shoulder at 6.75 s; his left arm brushes the Agent's (5 cm) as he reaches back at 7.25 s; the guard's heels slip 6 cm as he is laid flat.
 
 - **Its fifth version (2026-12-29; the Director on the fourth: *"Se a gente aproximar eles na posição inicial, o bote pode ir mais diretamente no pescoço, e o guarda também pode responder levando as mãos ao braço no pescoço um pouquinho antes, assim que
-  eles se tocam [...] em alguns momentos elas estão torcendo ou girando os pulsos [...] o braço do agente está atravessando a própria perna quando ele apoia a cabeça no chão"*); shown, NOT ruled yet; nothing in the game.** 14.3 s; the times here are the video's.
+  eles se tocam [...] em alguns momentos elas estão torcendo ou girando os pulsos [...] o braço do agente está atravessando a própria perna quando ele apoia a cabeça no chão"*); APPROVED, *"Ficou ótimo"*; nothing in the game.** 14.3 s; the times here are the video's.
   *The start:* he was right, they stood 1.19 GU apart. Now they stand in the middle of two neighbouring cells (`GU` in the builder: 1.6 / 1.96 of the scene's unit) and there is no walk in: one leap, the chest low, the arm first. It is round the neck at 0.5 s and
   locked at 0.75; the guard's hands start at the touch and are on it by 0.9 (2.5 before). *The wrists:* two causes. This rig's left hand folds about -X and only the right one about +X, so the left fingers were bent backwards and its palm read upside down; and a
   hand was turned in the world, which wrung a wrist by up to 125 degrees. An arm is now posed as a body has it: where the wrist is, where the elbow points, and three angles of the wrist held inside a man's limits (`touch()` searches them, from the frame before).
@@ -547,6 +547,11 @@ asked for afterwards, written with what these five teach.
   *Still there:* the Agent's upper arm goes 6 cm into the guard's right shoulder at 1.7 and 5.5 s, which no camera of the game shows; the search finds a grip that takes it under 3 (`GRIP`: al -.0171, af -.1157, au .0716, yaw 25, cf 19.4, cu -8.2, wl .0559, wf .102,
   wu .0398, pl -2.64, pf .045, pu .14), left for the next round because he liked the hold as it is; the guard's feet slide 9 to 13 cm as he is laid flat, his legs limp; at the end he lies across both cells and the Agent stands 0.4 GU behind the middle of
   his own, to be settled when the scene enters the game. *To measure the next one:* `chokehold_wrists.py` (the wrists, the feet) and `chokehold_inside.py` (what goes through what, by winding number), both beside the builder.
+  *Ruled with the approval:* he seems to end outside his cell (the right foot is on its back edge): to be looked at in the game, and if so **he takes a step back or to the side and ends in another GU**.
+- **The same hold from the SIDE (2026-12-29; the Director: *"verificar a possibilidade de fazer a pegada de lado, caso o guarda entre numa posição perpendicular, de costas pra uma parede [...] girando ele rapidamente quando o agente dá o bote"*); it works, shown, NOT ruled
+  yet; nothing in the game.** `SIDE=right` / `SIDE=left` of the builder: the side of the guard the Agent comes from. The left hand lands on the near shoulder at 0.3 s, he is turned 90 degrees by 0.7 with a step of each foot, the right arm closes as he turns, and from 1.4 s on
+  it is the approved scene: in the game a side costs an opening of its own, not a scene. The wall's face is at `WALL_FACE_GU` (.375). From the guard's left nothing touches it. From his right the Agent's left foot went 22 cm into it as he knelt, so the leap also takes both
+  .165 GU away from the wall (`OFF`): 3 cm are left, and they end that far off the middle of their cells. Wrists and planted feet as in the approved one. *Still there, two frames of the turn:* upper arm in upper arm, 6 cm, from the right.
 
 **What the five teach** (one take each: signs, not proof):
 

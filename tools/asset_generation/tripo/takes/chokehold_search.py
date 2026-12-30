@@ -8,7 +8,7 @@ src=open('tools/asset_generation/tripo/takes/chokehold_build.py').read()
 h,b=src.split("for i in range(N + 1):\n    t = T0 + i / FPS\n"); b=b[:b.index("    if i % 12 == 0: log.append")]
 cut=b.index("    # ---- the Agent: his neck")
 stop=b.index("    # ---- the guard's: up to the arm")
-names="t tug fight claw g_w n u l f lie".split()
+names="t off tug fight claw g_w n u l f lie".split()
 set_i="    globals()['i']=i; KEPT.clear()\n"  # touch() reads the frame from outside, and must not start from another one's pose
 code=h+"def guard(i):\n"+set_i+"    t = T0 + i / FPS\n"+b[:cut]+"    return dict("+",".join(f"{k}={k}" for k in names)+")\n"+"def agent(i, "+", ".join(names)+"):\n"+set_i+b[cut:stop]+"    return m1,m2\n"
 exec(compile(code,'gen','exec'))

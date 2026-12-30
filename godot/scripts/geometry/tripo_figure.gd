@@ -149,7 +149,8 @@ const CLIP_FILE := "res://ASSETS/ANIMATIONS/sequences/%s/%s.json"
 ## Turns on the spot, a small step of each foot (`step_turn.gd`), the angle in the meta `turn_deg`: a quarter (corners, square rounds) and half a turn at once, the feet wider and with more
 ## intent (to go back the way he came; Director, 2026-12-23).
 const TURN_CLIPS: PackedStringArray = ["turn_right", "turn_left", "half_turn_right", "half_turn_left"]
-const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3"]
+const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3",
+	"choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
 	"run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90},

@@ -2426,6 +2426,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			_apply_blend()   ## struck where he leaned: over from the wall
 		else:
 			_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
+		_shadow_under_hips()
 		return
 	if _show_turn(state):
 		return
@@ -2807,11 +2808,22 @@ func _show_one_shot() -> bool:
 		_source.one_shot = ""
 		_action = ""
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0
+		if _contact_shadow != null:
+			_contact_shadow.position = Vector3.ZERO
 		return false
 	if _aim != null:
 		_aim.released = true   ## the clip holds the arms: the aim layer stands aside
 	_player.seek(minf(_source.one_shot_t, length), true)
 	return true
+
+
+## A one-shot may carry the body away from its cell's middle (the chokehold, a fall): the contact shadow goes with the hips.
+func _shadow_under_hips() -> void:
+	var hips: int = TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)
+	if hips < 0 or _contact_shadow == null:
+		return
+	var under: Vector3 = to_local(_skeleton.global_transform * _skeleton.get_bone_global_pose(hips).origin)
+	_contact_shadow.position = Vector3(under.x, 0.0, under.z)
 
 
 ## The comic burst behind a struck head (`ImpactBurst3D`): it follows the head, on the far side of it from the camera.

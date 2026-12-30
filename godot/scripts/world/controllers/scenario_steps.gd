@@ -5,6 +5,7 @@
 extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
+const ChokeholdRef = preload("res://godot/scripts/world/controllers/chokehold.gd")
 const FluidPlaneRef = preload("res://godot/scripts/systems/fluid_plane.gd")  ## M6: the gameplay truth of a body of liquid
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
 const LiquidRegistryRef = preload("res://godot/scripts/systems/liquid_registry.gd")  ## M6: the liquids a map may place
@@ -1124,6 +1125,15 @@ func _scenario_strike(index: int, special: bool) -> bool:
 	var guard = room._guards[index]
 	print("[STRIKE] guard %d: down %s, killed %s, disarmed %s, AP left %d" % [index, guard.knocked_out, guard.killed, guard.disarmed, room.turn_manager.current_ap])
 	return true
+
+
+## Scenario step `choke <guard>`: the agent beside guard <guard>, behind him, takes him in the chokehold (`Chokehold`).
+func scenario_choke(index: int) -> bool:
+	var from: Vector2i = room.agent.cell
+	var done: bool = await ChokeholdRef.play(room, index)
+	if done:
+		print("[CHOKE] guard %d down at %s; the agent from %s to %s" % [index, room._guards[index].cell, from, room.agent.cell])
+	return done
 
 
 ## Scenario step `swing <weak|strong|disarm>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).

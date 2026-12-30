@@ -10,9 +10,10 @@ R = os.getcwd() + '/'; S = R + mp.agent('male', 'source', 'tripo_male_'); FPS = 
 FIG = os.environ.get('FIG', 'male')  # which Agent: male | female
 OUT = 9.3        # he passes out
 T0 = 1.3         # where the scene begins: a second of the video is t - T0
-END = 15.6; N = int(round((END - T0) * FPS))
+LEAVE = os.environ.get('LEAVE', '')  # back | left | right: the grid unit he ends in, when he gets up: his own has the guard's head in it. A scene of its own, choke[...]_leave_<way>.blend
+END = 16.8 if LEAVE else 15.6; N = int(round((END - T0) * FPS))
 GU = 1.6 / 1.96  # a grid unit in this scene (TripoFigure: a GU is 1.6 m and the figure stands 1.96): they begin in neighbouring ones
-AW = [(0, .3), (2.4, .3), (12.9, 8.26), (13.3, 8.5), (15.1, 10.3), (END, 10.36)]  # the Agent's clip: our second -> its second. He stands, and at the end gets up
+AW = [(0, .3), (2.4, .3), (12.9, 8.26), (13.3, 8.5), (15.1, 10.3), (15.6, 10.36)]  # the Agent's clip: our second -> its second. He stands, and at the end gets up
 GW = [(0, .3), (2.4, .95), (END, .95)]     # the guard only stands there: what he does is ours
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 def pw(T, t):
@@ -196,6 +197,12 @@ if SIDE:
         GF[s][:1] = [(0, 0, at_[s].x, at_[s].y, THETA, 0), (a_, b_, *GF[s][0][2:4], 0, .03)]
 for F_ in (AF, GF):
     for s in F_: F_[s][1:] = [(a_, b_, x + OFF, *r_) for a_, b_, x, *r_ in F_[s][1:]]
+# out of there: as he stood at the start, in the middle of the next grid unit
+TO = {'': V((0, Y0, 0)), 'back': V((0, Y0 + GU, 0)), 'left': V((GU, Y0, 0)), 'right': V((-GU, Y0, 0))}[LEAVE]; L_ = (TO.x + .105, TO.y + .03, 6, .05); R_ = (TO.x - .11, TO.y + .01, -6, .05)
+OUTS = {'': ((), ()), 'back': (((15.35, 15.85, *L_),), ((15.0, 15.4, -.10, .47, -4, .05), (15.8, 16.2, *R_))),
+        'left': (((15.0, 15.4, .50, .06, 14, .05), (15.7, 16.1, *L_)), ((15.3, 15.75, .30, .10, -2, .05), (16.0, 16.45, *R_))),
+        'right': (((15.3, 15.75, -.28, .08, 2, .05), (16.0, 16.45, *L_)), ((15.0, 15.4, -.47, .10, -14, .05), (15.7, 16.1, *R_)))}[LEAVE]
+AF['Left'] += OUTS[0]; AF['Right'] += OUTS[1]
 HIP = -.455       # where he sits down, and lies
 # the lock, in the guard's own axes (l his left, f his front, u up) from his Neck: where the Agent's Neck stands (a*), how far his chest turns and his right
 # collarbone comes forward and up (degrees), where the wrist goes (w*), which way the elbow points (p*)
@@ -231,7 +238,7 @@ for i in range(N + 1):
     if SIDE and t < 2.7: back = Q().slerp(Q(Z, -math.atan2(f.x, -f.y)), 1 - ss(2.3, 2.7, t)); l, f = back @ l, back @ f  # while he is being turned the Agent goes by where he will face
     # ---- the Agent: his neck behind the guard's while he holds him; then he goes back, down on his right knee, and lays him down
     tr = ss(12.95, 13.7, t); a_w = ss(T0, T0 + .22, t) * (1 - tr); late = t > 8
-    Ae.location = (off, .18, .03 * (1 - ss(13.55, 14.0, t))) if late else (0, Y0, 0); apply(A, aS[i] if late else IDLE['AGENT'][0]); ch, cq = P(A, 'Hips'), rot(A, 'Hips')
+    go_ = ss(14.95, 16.25 if LEAVE == 'back' else 16.5, t); Ae.location = (off + ((TO.x - off) * go_ if LEAVE else 0), .18 + (TO.y - Y0 - .344) * go_ * bool(LEAVE), .03 * (1 - ss(13.55, 14.0, t))) if late else (0, Y0, 0); apply(A, aS[i] if late else IDLE['AGENT'][0]); ch, cq = P(A, 'Hips'), rot(A, 'Hips')
     apply(A, mix(IDLE['AGENT'][0], aS[i], tr)); put(A, 'Hips', cq, ch)  # the clip's own hips are read off the clip, not off the mix
     glued = n + f * (GRIP['af'] - .02 * tug) + l * GRIP['al'] + u * GRIP['au'] * g_w; kn = ss(9.5, 10.85, t)
     ap = keys([(1.3, -8), (1.8, -8), (2.4, 13), (OUT, 15), (9.9, 4)], t) + 3 * wob(t - .12, 4.7, 7.9) * fight - 17 * tug; ad = V((-.05, math.sin(math.radians(ap)), math.cos(math.radians(ap)))).normalized(); hg = glued - ad * TR
@@ -316,4 +323,4 @@ for o_ in (A, G):
 for x in bpy.data.objects:
     if x.type == 'MESH': x.hide_viewport = False
 sc.frame_start, sc.frame_end = 0, N
-bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s%s.blend' % ('_female' * (FIG == 'female'), SIDE and '_' + SIDE))
+bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s%s.blend' % ('_female' * (FIG == 'female'), (SIDE and '_' + SIDE) + (LEAVE and '_leave_' + LEAVE)))

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; with the female Agent it is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -554,6 +554,12 @@ asked for afterwards, written with what these five teach.
   .165 GU away from the wall (`OFF`): 3 cm are left, and they end that far off the middle of their cells. Wrists and planted feet as in the approved one. *Still there, two frames of the turn:* upper arm in upper arm, 6 cm, from the right.
 - **With the FEMALE Agent (2026-12-29); shown, NOT ruled yet; nothing in the game.** `FIG=female`, from behind and from both sides. The same scene and the same `GRIP`: her arms are 3 % shorter and her shoulders 3 cm narrower on each side, and the limbs are solved onto the
   holds. Two numbers are hers: hips to neck (`TR`), and the guard's hand that reaches back, 5 cm farther out because of her hair. Wrists, planted feet and the wall as with him; what goes through what stays under 5.5 cm. Next: hat and coat, on both.
+- **IN THE GAME, from behind, both Agents without hat and coat (2026-12-29; the Director: *"Quero ver no jogo antes. Levo a cena sem chapéu nem sobretudo para o jogo e vejo onde ele termina"*); shown, NOT ruled yet.** A test: scenario step `choke <guard>`
+  (`chokehold.gd`), no row of the menu and no AP (GAMEPLAY-01). `chokehold_export.py` reads the two bodies back as `choke_agent`, `choke_guard` (`choke_guard_f` with her) and the ways out. *Where he ends:* he was right. Up again he stands .4 GU behind the middle of
+  his cell, with the guard's head in it. So he walks out as he straightens up, into a cell of its own (`LEAVE=back|left|right` of the builder, `choke_leave_<way>`): behind him, else to his left, else to his right, the first that is free; he ends in the middle of it,
+  as he stands. All three ways were played. *Also:* the guard lets his weapon fall as the arm comes round his neck; the contact shadow follows the hips of any one-shot (it stayed behind in the cell, here and under a man struck down).
+  *Open:* **with a wall right behind the Agent** he goes into it as he kneels (his hips .42 GU from the middle of the cell, the wall's face at .375), and the game draws him black there: the pair must be taken forward, or the hold refused. The step refuses only an
+  Agent with no cell to leave by. The sides are not in the game yet. Only the male guard's figure has the clips.
 
 **What the five teach** (one take each: signs, not proof):
 

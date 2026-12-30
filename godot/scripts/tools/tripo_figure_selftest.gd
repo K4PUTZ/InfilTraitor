@@ -269,12 +269,12 @@ func _test_figure(figure: String) -> void:
 		_test_kneeling_throw(figure, lib, skeleton, true)
 		_test_bowl(figure, lib, skeleton)
 		_test_grenade_draws(figure, lib, skeleton)
+		for id: String in TripoFigureRef.GAME_CLIPS:
+			_test_clip(figure, id, lib, hips_rest, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])
 	if lib == null:
 		return
-	for id: String in TripoFigureRef.GAME_CLIPS:
-		_test_clip(figure, id, lib, hips_rest, skeleton)
 	var walk_m: float = TripoFigureRef.travel_m(lib.get_animation("walk"))
 	var run_m: float = TripoFigureRef.travel_m(lib.get_animation("run"))
 	_check(TripoFigureRef.travel_m(lib.get_animation("idle")) < 0.05, "%s: the idle covers no ground" % figure)

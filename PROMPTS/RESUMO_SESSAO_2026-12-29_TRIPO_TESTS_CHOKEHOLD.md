@@ -41,6 +41,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
     the cut-away has no silhouette. `ENEMIES` §12.22. The idles' feet were
     pinned and put back the same day: the knees trembled. Then the hold from the
     SIDE went into the game, a leaning guard too (`MOVEMENT` §4.2). **Session closed 2026-12-30. Next:** his word on it, a look at the silhouette on the Moto, then hat and coat.
+11. **2026-12-30, the next session: the hold from the side is APPROVED** (*"O golpe lateral está aprovado"*). He asked for what is left of the milestone before the coat: `MOVEMENT` §11.10 D, two rows added. Filmed
+    as it is today: the trousers show through both coats from the kneel on, and the hold does not fit the two taller thugs nor plays on the female one (`MOVEMENT` §4.2). **Next:** hat and coat.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):
 

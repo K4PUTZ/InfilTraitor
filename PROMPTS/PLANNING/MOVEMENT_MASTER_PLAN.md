@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, with two endings: laid to one side, left or right, approved 2026-12-30; across both cells where neither side is free). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; both play in the game on both figures, no hat nor coat, approved 2026-12-30, with two endings: laid to one side, left or right; across both cells where neither side is free; what it still owes: §11.10 D). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -569,11 +569,14 @@ asked for afterwards, written with what these five teach.
   is no trouble here. **Approved 2026-12-30** (*"ficou bem melhor usando só as duas GUs"*).
   *To his right* (2026-12-30, `chokehold_mirror.py`; `choke_agent_side_r`, `choke_guard_side_r`, `_f`): when only that side is free. It is the built ending in a mirror from the moment the guard's
   knees give (9.75 to 10.65 s), the Agent going back to his own stance as he steps back; same contacts (4 cm at worst), no planted foot over 1.2 cm. With neither side free, the ending across both cells. Accepted 2026-12-30 (*"De resto tudo certo, pode seguir e implementar no jogo"*).
-- **IN THE GAME, from the SIDE, both Agents (2026-12-30); shown, NOT ruled yet.** `Chokehold.side_of` tells where the Agent stands about him: behind, his left, his right, or in front (refused). From a side an
+- **IN THE GAME, from the SIDE, both Agents (2026-12-30); APPROVED the same day (*"O golpe lateral está aprovado"*).** `Chokehold.side_of` tells where the Agent stands about him: behind, his left, his right, or in front (refused). From a side an
   opening of 1.5 s plays (`choke_agent_from_<left|right>`, `choke_guard_from_<side>`, `_f` with her; `chokehold_export.py -- <figure> from_<side>`), and from `JOIN_S` on it is the scene from behind, with its endings: the bodies are
   1 to 2 mm apart there, and no jump shows on film. Built without the step away from the wall (`OFF`, now only with `WALL=1`): he is laid to the side that is free. *Played:* both sides on both figures, in the open and
   with the wall at the guard's back, and one who LEANS on the wall with his back (he comes off it as the Agent leaps). A guard with a shoulder on the wall faces who stands beside him: refused, as from the front. *Not played:* from
   his left with a wall at his back. **Next: hat and coat on both.** No row of the menu, no AP and no side vision before GAMEPLAY-01.
+- **What it still owes, looked at in the game before the work on the coat (2026-12-30; `IDLE_LAB`, `choke <guard>`, `dress uniform`).** *Hat and coat:* on their feet both Agents hold him well as they are. From the kneel until he is up
+  again the trousers show through the coat: at the hem and the open side on both, through the back on her. *The other bodies:* the hold fits the FID's guard and the Corporation's man. On the two who are 1.1 times as tall
+  (`ActorMesh3D.TRIPO_BY_FAMILY`: Calm Waters' soldier, the Bunsen man) the arm closes on the chest and the guard's hands hold the air; the female thug is refused, her set has no `choke_guard`.
 
 **What the five teach** (one take each: signs, not proof):
 
@@ -1625,7 +1628,9 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns from behind: chokehold, neck snap, chloroform, zip ties | step 9 (credits; the chokehold's prompts written 2026-12-29, tested first: §4.2) |
+| The silent takedowns. The chokehold is in the game and owes: the hat and the coat; the two taller bodies and the female thug; a wall right behind the Agent in the ending across both cells. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
+| A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
+| The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
 | A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is tried in §4.2 |
 | The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |

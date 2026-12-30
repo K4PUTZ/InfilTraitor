@@ -4,7 +4,9 @@
 ## the grid could whip. The maths and the why are in `tools/asset_generation/tripo/coat_push.py`; `tripo_coat_push.py` bakes the vertex data and the capsule radii
 ## (the coat's `coat_push` property, which arrives as `extras` metadata) into the Agent.
 ##
-## Use: `CoatPush3D.attach(skeleton, coat)`, `coat` being the figure's `Outfit_Coat` MeshInstance3D; its material must be a ShaderMaterial of a shader that includes
+## It also tells the pieces worn under the coat where the shins are (`under_ankles`, `under_knees` of `actor_mesh3d.gdshader`).
+##
+## Use: `CoatPush3D.attach(skeleton, coat, under)`, `coat` being the figure's `Outfit_Coat` MeshInstance3D; its material must be a ShaderMaterial of a shader that includes
 ## `coat_push.gdshaderinc` (`actor_mesh3d.gdshader` does), one material per figure (the capsules are per figure).
 class_name CoatPush3D
 extends SkeletonModifier3D
@@ -13,11 +15,13 @@ const MIXAMO_PREFIXES: PackedStringArray = ["mixamorig:", "mixamorig_", ""]
 ## the capsules, left leg then right: [start joint, end joint, radius key in the spec]
 const LEG: Array = [["UpLeg", "Leg", "r_thigh"], ["Leg", "Foot", "r_shin"], ["Foot", "ToeBase", "r_foot"]]
 const SIDES: PackedStringArray = ["Left", "Right"]
+const SHINS: PackedInt32Array = [1, 4]   ## each side's shin among the capsules: from the knee to the ankle
 const CULL_MARGIN_M: float = 0.4   ## the push moves a vertex up to ~30 cm past the skinned bounds
 
 var _skeleton: Skeleton3D = null
 var _coat: MeshInstance3D = null
 var _materials: Array[ShaderMaterial] = []
+var _under: Array[ShaderMaterial] = []
 var _from: PackedInt32Array = []
 var _to: PackedInt32Array = []
 var _hips: int = -1
@@ -39,7 +43,7 @@ static func spec_of(coat: MeshInstance3D) -> Dictionary:
 
 
 ## Makes `skeleton`'s coat (`coat`: the MeshInstance3D of `Outfit_Coat`) pushed out of the legs; returns false (and says why) when the model lacks the data.
-static func attach(skeleton: Skeleton3D, coat: MeshInstance3D) -> bool:
+static func attach(skeleton: Skeleton3D, coat: MeshInstance3D, under: Array[ShaderMaterial] = []) -> bool:
 	var spec: Dictionary = spec_of(coat)
 	if spec.is_empty():
 		push_error("[CoatPush3D] %s carries no `coat_push` data (run tripo_coat_push.py)" % coat.name)
@@ -48,6 +52,7 @@ static func attach(skeleton: Skeleton3D, coat: MeshInstance3D) -> bool:
 	if not modifier._configure(skeleton, coat, spec):
 		modifier.free()
 		return false
+	modifier._under = under
 	skeleton.add_child(modifier)
 	return true
 
@@ -98,6 +103,14 @@ func _process_modification_with_delta(_delta: float) -> void:
 		material.set_shader_parameter("push_cap_a", _cap_a)
 		material.set_shader_parameter("push_cap_b", _cap_b)
 		material.set_shader_parameter("push_pelvis", turn)
+	var ankles := PackedVector3Array()
+	var knees := PackedVector3Array()
+	for i: int in SHINS:
+		knees.append(Vector3(_cap_a[i].x, _cap_a[i].y, _cap_a[i].z))
+		ankles.append(Vector3(_cap_b[i].x, _cap_b[i].y, _cap_b[i].z))
+	for material: ShaderMaterial in _under:
+		material.set_shader_parameter("under_ankles", ankles)
+		material.set_shader_parameter("under_knees", knees)
 
 
 ## The importer may keep the colon of `mixamorig:Hips` or turn it into an underscore: try both, then the bare name.

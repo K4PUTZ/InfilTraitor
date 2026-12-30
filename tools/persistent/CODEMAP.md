@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119773 lines total** (under `godot/scripts/`)
+**401 scripts · 119788 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -1451,16 +1451,17 @@ extends `"res://godot/scripts/geometry/kneel_draw.gd"` · 173 lines
 
 ### `coat_push3d.gd`
 
-`class_name CoatPush3D` · extends `SkeletonModifier3D` · 109 lines
+`class_name CoatPush3D` · extends `SkeletonModifier3D` · 122 lines
 
 `godot/scripts/geometry/coat_push3d.gd`
 
-> CoatPush3D — the legs push the coat (ACTOR D94, 2026-11-01): feeds `coat_push.gdshaderinc` its capsules every frame. A `SkeletonModifier3D` for the same reason as `ActorHeadTurn3D`: it reads the skeleton AFTER the AnimationPlayer has posed it this frame. It writes no bone: the shader moves the coat's vertices (each one along the direction baked into the model, to the far side of the leg capsules its ray crosses), so the pose is a function of the current pose alone, with no state a yaw snap of the grid could whip. The maths and the why are in `tools/asset_generation/tripo/coat_push.py`; `tripo_coat_push.py` bakes the vertex data and the capsule radii (the coat's `coat_push` property, which arrives as `extras` metadata) into the Agent. Use: `CoatPush3D.attach(skeleton, coat)`, `coat` being the figure's `Outfit_Coat` MeshInstance3D; its material must be a ShaderMaterial of a shader that includes `coat_push.gdshaderinc` (`actor_mesh3d.gdshader` does), one material per figure (the capsules are per figure).
+> CoatPush3D — the legs push the coat (ACTOR D94, 2026-11-01): feeds `coat_push.gdshaderinc` its capsules every frame. A `SkeletonModifier3D` for the same reason as `ActorHeadTurn3D`: it reads the skeleton AFTER the AnimationPlayer has posed it this frame. It writes no bone: the shader moves the coat's vertices (each one along the direction baked into the model, to the far side of the leg capsules its ray crosses), so the pose is a function of the current pose alone, with no state a yaw snap of the grid could whip. The maths and the why are in `tools/asset_generation/tripo/coat_push.py`; `tripo_coat_push.py` bakes the vertex data and the capsule radii (the coat's `coat_push` property, which arrives as `extras` metadata) into the Agent. It also tells the pieces worn under the coat where the shins are (`under_ankles`, `under_knees` of `actor_mesh3d.gdshader`). Use: `CoatPush3D.attach(skeleton, coat, under)`, `coat` being the figure's `Outfit_Coat` MeshInstance3D; its material must be a ShaderMaterial of a shader that includes `coat_push.gdshaderinc` (`actor_mesh3d.gdshader` does), one material per figure (the capsules are per figure).
 
 **Constants / tuning**
 - `MIXAMO_PREFIXES` = `["mixamorig:", "mixamorig_", ""]`
 - `LEG` = `[["UpLeg", "Leg", "r_thigh"], ["Leg", "Foot", "r_shin"], ["Foot", "ToeBase", "r_foot"]]`
 - `SIDES` = `["Left", "Right"]`
+- `SHINS` = `[1, 4]`
 - `CULL_MARGIN_M` = `0.4`
 
 ---
@@ -2780,7 +2781,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 977 lines
+`class_name TripoFigure` · extends `RefCounted` · 979 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2800,7 +2801,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 - `EMBLEM_ID` = `"emblem_police"`
 - `UNDER_COAT_PIECES` = `["Outfit_Shirt_Coated", "Outfit_Trousers_Coated", "Outfit_Belt_Coated"]`
 - `UNDER_COAT` = `0.05`
-- `UNDER_COAT_FROM` = `Vector4(0.12, 0.25, 0.6, 0.72)`
+- `UNDER_COAT_FROM` = `Vector4(0.0, 0.025, 0.6, 0.72)`
 - `SHEEN` = `{"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}`
 - `OWN_DRESS` = `"uniform"`
 - `DRESSES` = `{ OWN_DRESS: {"maps": {}, "coat": true}, "black": {"maps": {"Outfit_Shirt": "shirt_black", "Outfit_Tie": "tie_black", "Outfit_Belt": "belt_black", "Outfit_Trousers": "trousers_black", "Body_Hands": "hands_black"}, "coat": false}, }`

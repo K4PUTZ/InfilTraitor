@@ -311,11 +311,11 @@ for i in range(N + 1):
     if t > 13.6: La = blend(La, [P(A, 'LeftArm') + V((.070, -.05 * (1 - ss(14.0, 14.6, t)) - .01, -.260)), V((.5, 1, 0)), V((-6, 12, 0))], ss(13.75, 14.25, t), X * .02)
     La = blend(La, base, ss(14.3, 14.95, t)); La = clear(A, 'Left', La, own_, hold(11.2, 11.4, 14.6, 14.9, t)); m2 = arm(A, 'Left', La); curl(A, 'Left', keys([(1.5, 4), (2.0, 4), (2.25, 30), (9.7, 30), (10.2, -18), (11.05, -18), (11.5, 0), (12.45, 0), (13, 8)], t), ss(1.45, 1.7, t) * (1 - ss(14.2, 14.9, t)), .45 * hold(1.95, 2.25, 9.6, 9.9, t) - ss(9.7, 10.0, t)); m3 = 0
     # ---- the guard's: up to the arm the moment it touches him, each hand hooked on it from outside; one lets go, then the other, and they hang, and lie
-    e, w_ = P(A, 'RightForeArm'), P(A, 'RightHand'); face = P(A, 'Head').lerp(P(A, 'HeadTop_End'), .42)
+    e, w_ = P(A, 'RightForeArm'), P(A, 'RightHand'); jaw = P(A, 'Head').lerp(P(A, 'HeadTop_End'), -.05)  # his hand goes to the Agent's cheek from under the brim of the hat: higher, or fingers up, it went through it
     for s, x, k, t0, t1 in (('Right', -1, .29, 1.76 + .14 * bool(SIDE), 8.95), ('Left', 1, .69, 1.82 + .14 * bool(SIDE), OUT + .1)):
         g = read(G, s); g[0] += X * (.022 if x > 0 else -.042); out_ = (f * .85 - u * .5).normalized(); pole = l * x * (.75 + .3 * wob(t + x, 6.1) * fight) - u * .8 + f * .3
         if t > t0: g = blend(g, touch('grip' + s, G, s, e.lerp(w_, k) + out_ * (.037 if x < 0 else .028), -out_, u * .85 + f * .5, pole, follow=.25), ss(t0, t0 + .34, t), f * .06 + l * x * .02); curl(G, s, (12 if x < 0 else 18) * ss(t0 + .2, t0 + .42, t), ss(t0, t0 + .2, t), -ss(t0 + .1, t0 + .4, t))
-        if x > 0 and claw > 0: g = blend(g, touch('claw', G, s, face + l * (.046 if FIG == 'male' else .070) + f * .030, -l - f * .55, u * .8 - f * .5, l * .7 + f * .8 - u * .1, avoid=[(P(A, 'LeftArm'), P(A, 'LeftForeArm'), .042), (P(A, 'LeftForeArm'), P(A, 'LeftHand'), .040)]), claw, f * .05 + l * .07)
+        if x > 0 and claw > 0: g = blend(g, touch('claw', G, s, jaw + l * (.062 if FIG == 'male' else .086) + f * .065, -l - f * .55, -u * .1 - f, l * .7 + f * .8 - u * .1, avoid=[(P(A, 'LeftArm'), P(A, 'LeftForeArm'), .042), (P(A, 'LeftForeArm'), P(A, 'LeftHand'), .040)]), claw, f * .05 + l * .07)
         if t > t1:  # nobody holds these any more
             sh = P(G, s + 'Arm'); hang = sh + V((x * (.055 if x > 0 else .08), (-.03 - .07 * (1 - ss(10.0, 10.6, t)) if x > 0 else -.06) + .02 * math.sin((t - t1) * 5) * math.exp(-(t - t1)), -.275)); hang.z = max(.10, hang.z)
             g = blend(g, [hang, V((x * .5, 1, .1)), V((-6, 14, -4))], ss(t1, t1 + .5, t), f * .04 + l * x * .05)

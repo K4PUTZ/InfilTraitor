@@ -18,9 +18,14 @@ uniform float sheen_power = 6.0;
 uniform vec4 status_tint = vec4(0.0);
 uniform float status_pulse = 0.0;
 // WORN UNDER THE COAT (`TripoFigure.UNDER_COAT`), in the skeleton's lengths: how much further from the camera the piece is taken to be, so that the coat hides a leg that comes through it by less.
-// The board's camera is orthographic: moved along its line of sight nothing moves on the screen. `under_from`: none at the feet (the shoes, the floor) nor at the neck, by height.
+// The board's camera is orthographic: moved along its line of sight nothing moves on the screen. `under_from`: none at the feet (the shoes), by how far up
+// the nearer shin (`CoatPush3D` feeds the ankles and knees: on his knees the whole shin is as low as a shoe), nor at the neck, by height; and never so much that the floor covers the piece.
 uniform float under_coat = 0.0;
 uniform vec4 under_from = vec4(0.0);
+uniform vec3 under_ankles[2];
+uniform vec3 under_knees[2];
+const vec2 UNDER_CLEAR = vec2(0.09, 0.12);   // this far from the ankle no shoe is near, whichever way the shin points
+const float UNDER_PER_HEIGHT = 1.5;   // the line of sight meets the floor 2 heights further on (the camera looks 30 degrees down)
 #include "res://godot/shaders/mesh_planes.gdshaderinc"
 #include "res://godot/shaders/coat_push.gdshaderinc"
 
@@ -29,7 +34,11 @@ void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (under_coat > 0.0 && !IN_SHADOW_PASS) {
-		float by = under_coat * smoothstep(under_from.x, under_from.y, VERTEX.y) * (1.0 - smoothstep(under_from.z, under_from.w, VERTEX.y));
+		int near = distance(VERTEX, under_ankles[0]) < distance(VERTEX, under_ankles[1]) ? 0 : 1;
+		vec3 off = VERTEX - under_ankles[near];
+		float up = dot(off, normalize(under_knees[near] - under_ankles[near] + vec3(0.0, 1e-5, 0.0)));
+		float by = under_coat * max(smoothstep(under_from.x, under_from.y, up), smoothstep(UNDER_CLEAR.x, UNDER_CLEAR.y, length(off))) * (1.0 - smoothstep(under_from.z, under_from.w, VERTEX.y));
+		by = min(by, UNDER_PER_HEIGHT * max(VERTEX.y, 0.0));
 		VERTEX -= normalize((vec4(INV_VIEW_MATRIX[2].xyz, 0.0) * MODEL_MATRIX).xyz) * by;
 	}
 }

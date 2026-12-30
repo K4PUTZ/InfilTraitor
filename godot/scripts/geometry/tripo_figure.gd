@@ -40,10 +40,10 @@ const EMBLEM_ID := "emblem_police"
 ## The leather pieces' matte sheen (CHARACTER §7a, 2026-11-06): the strength the board-lit shader adds on the key light's highlight.
 ## [strength, power]: the coat's matte leather (Director: "Suave está bom") on the trousers too; the shoes glossier, a tighter highlight.
 ## What the coat hides when it comes through it by less than UNDER_COAT, in the 1 m figure's metres (`actor_mesh3d.gdshader`; Director, 2026-12-29, of a bowl in the coat: the trousers showed at
-## her back); by height: from nothing to all of it, and back to nothing.
+## her back); from nothing to all of it up the shin from the ankle, and back to nothing by height.
 const UNDER_COAT_PIECES: Array[String] = ["Outfit_Shirt_Coated", "Outfit_Trousers_Coated", "Outfit_Belt_Coated"]
 const UNDER_COAT: float = 0.05
-const UNDER_COAT_FROM := Vector4(0.12, 0.25, 0.6, 0.72)
+const UNDER_COAT_FROM := Vector4(0.0, 0.025, 0.6, 0.72)
 const SHEEN: Dictionary = {"Outfit_Coat": [0.15, 6.0], "Outfit_Hat": [0.09, 6.0], "Outfit_Shoes": [0.45, 18.0]}
 ## THE AGENT'S DRESSES (`DESIGN` §10.6; how he walks in each is `Agent.DRESSES`'s): the maps laid over the model's own, piece -> part (`ModelPaths.agent_map`), and whether he has the
 ## coat on. `OWN_DRESS` is the model as it comes: the FID's mustard coat over the shirt, the hat, the jeans. "black" (Director, 2026-12-25) is that coat folded away in the pack on his
@@ -216,14 +216,16 @@ static func dress_coat(body: Node, skeleton: Skeleton3D, emblem: bool, push: boo
 		coat_mat.shader = BoardLook.graded_shader(COAT_SHADER_PATH)
 		took["emblem"] = CoatEmblem.apply(coat_mat, EMBLEM_ID if emblem else "")
 		apply_sides(coat, coat_mat)
-	if push and skeleton != null:
-		took["push"] = CoatPush3D.attach(skeleton, coat)
+	var worn_under: Array[ShaderMaterial] = []
 	for piece_name: String in UNDER_COAT_PIECES:
 		for node in body.find_children(piece_name, "MeshInstance3D", true, false):
 			var under := (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
 			if under != null:
 				under.set_shader_parameter("under_coat", UNDER_COAT)
 				under.set_shader_parameter("under_from", UNDER_COAT_FROM)
+				worn_under.append(under)
+	if push and skeleton != null:
+		took["push"] = CoatPush3D.attach(skeleton, coat, worn_under)
 	apply_sheen(body)
 	return took
 

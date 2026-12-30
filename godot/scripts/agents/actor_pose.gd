@@ -129,6 +129,8 @@ var one_shot_armed: bool = false
 var one_shot_brace: bool = false
 ## That clip is a special blow (the super strike): the weapon in the hand leaves a streak; and the burst on the man struck is a special one's.
 var one_shot_special: bool = false
+## The whole clip plays this far from the middle of his cell, on the ground (world units): the chokehold after its step forward (`Chokehold`).
+var one_shot_shift: Vector3 = Vector3.ZERO
 var impact_special: bool = false
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
@@ -230,6 +232,7 @@ func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 	one_shot_armed = armed
 	one_shot_brace = false
 	one_shot_special = false
+	one_shot_shift = Vector3.ZERO
 
 
 func is_crouched() -> bool:

@@ -2034,6 +2034,8 @@ func _sync() -> void:
 		return
 	## The pose node sits at its actor's origin, so the actor's 2D position IS where the feet are.
 	position = _board.call("ground_point", (parent as Node2D).global_position)
+	if _source.one_shot != "":
+		position += _source.one_shot_shift
 	var ground := Vector2(position.x, position.z)
 	## GRAVITY (Director, 2026-10-18): the feet rest on what is under them (`Board3DLive.stand_height`: a pit's bed, a crater, a crust's plate, ice, a
 	## quicksand), reached at a walking pace up and a falling one down, never snapped mid-step.

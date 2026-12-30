@@ -7,7 +7,8 @@
 import json, sys, struct, glob
 import numpy as np
 sys.path.insert(0, 'tools/asset_generation'); import model_paths as mp
-KIND = sys.argv[1]; S = {'tall': 1.1, 'female': 1.0}[KIND]; SUF = '_t' * (KIND == 'tall'); OUT = 'female' if KIND == 'female' else 'male'
+KIND = sys.argv[1] if __name__ == '__main__' else 'tall';   # chokehold_step.py takes its tools from here
+S = {'tall': 1.1, 'female': 1.0}[KIND]; SUF = '_t' * (KIND == 'tall'); OUT = 'female' if KIND == 'female' else 'male'
 SEQ = 'ASSETS/ANIMATIONS/sequences/'; LAND = (0, 10); JOIN = 36; PALM = .045; THROAT = {'tall': 0, 'female': .020}[KIND]; CHIN = {'tall': 0, 'female': 40}[KIND]; NAPE = {'tall': 0, 'female': 15}[KIND]; LOWER = {'tall': 0, 'female': .030}[KIND]; TIPTOE = 45; PRE = 'mixamorig:'
 SRC = mp.enemy('FID', 'guard_male', 'game', 'ENEMY_FID_MALE_LIGHT.glb'); BODY = 'ASSETS/MODELS/actors/enemies/shared/game/POOL_BODY_%s.glb' % OUT.upper()
 
@@ -75,34 +76,35 @@ def write(doc, fig, name):
     return len(F)
 
 
-D0 = None; worst = {}
-for clip in ('', '_side', '_side_r', '_from_left', '_from_right'):
-    for f_ in ('', '_f'):
-        doc = json.load(open(SEQ + 'male/choke_guard%s%s.json' % (clip, f_))); opening = not clip.startswith('_side'); start = None; short = 0; lifts = 0; deep = 0; prev = {}; heels = []; lows = []
-        for i, fr in enumerate(doc['frames']):
-            G = {}
-            for n in ORDER: m = mat(fr['bones'][n]); G[n] = G[RS[n][0]] @ m if n != 'Hips' else m
-            X = places(G, fr['hips_pos'], RS, 1); Y = places(G, fr['hips_pos'], RT, S); w = ss(*LAND, i) if opening else 1
-            feet = {x: Y[x + 'Foot'] - X[x + 'Foot'] for x in ('Left', 'Right')}
-            if start is None: start = feet
-            if D0 is None: D0 = feet
-            away = {x: start[x] + (D0[x] - start[x]) * ss(8, JOIN, i) for x in feet} if clip.startswith('_from') else D0
-            hands = {x: palm(Y, G, x, S) * (1 - w) + palm(X, G, x, 1) * w for x in feet}; H = {n: G[n].copy() for n in G}
-            up = w * ss(.3, .62, X['Neck'][1]); lows.append(-G['Neck'] @ np.array((0, LOWER, 0)) * up)
-            if CHIN:  # her chin goes up over the arm
-                for n, deg in (('Neck', NAPE), ('Head', CHIN)): a = -np.radians(deg * up); H[n] = G[n] @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-            neck = Y['Neck'] * (1 - w) + X['Neck'] * w; neck = neck + G['Neck'] @ np.array((0, THROAT, 0)) * up; neck[1] += .0075 * (S > 1) * w * (1 - ss(.12, .3, X['Neck'][1])); lift = 0
-            for _ in range(240):  # his knees stay off the floor and his feet on it: he comes up, or goes down, by what they need
-                T = {n: H[n].copy() for n in H}; hips = Y['Hips'] + neck + np.array((0, lift, 0)) - Y['Neck']; P = places(T, hips / S, RT, S); low = far = 0
-                for x in feet:
-                    e, K = limb(T, P, x + 'UpLeg', x + 'Leg', x + 'Foot', tiptoe(T, P, x, X[x + 'Foot'] + away[x], TIPTOE * up), X[x + 'Leg'] + P[x + 'UpLeg'] - X[x + 'UpLeg']); far = max(far, e); low = max(low, min(X[x + 'Leg'][1], .055) + .005 * (S > 1) - K[1])
-                if low < .001 and far < .001: break
-                lift += .0005 if low >= .001 else -.0005
-            short = max(short, far); lifts = lift if abs(lift) > abs(lifts) else lifts; deep = max(deep, low); P = places(T, hips / S, RT, S)
-            for x in feet: limb(T, P, x + 'Arm', x + 'ForeArm', x + 'Hand', hands[x] + lows[-1] - T[x + 'Hand'] @ np.array((0, PALM * S, 0)), X[x + 'ForeArm'] + P[x + 'Arm'] - X[x + 'Arm'])
-            for n in ORDER:
-                q = quat(T[RS[n][0]].T @ T[n] if n != 'Hips' else T[n]); q = -q if n in prev and prev[n] @ q < 0 else q; prev[n] = q; fr['bones'][n] = [round(float(v), 5) for v in q]
-            fr['hips_pos'] = [round(float(v), 5) for v in hips / S]
-        name = 'choke_guard%s%s%s' % (clip, f_, SUF); count = write(doc, OUT, name)
-        print('FIT %-28s %d frames, a leg short by %.1f cm, moved up by %.1f cm, a knee too low by %.1f cm, a heel up by %.0f degrees' % (name, count, short * 196, lifts * 196, deep * 196, max(heels, default=0)))
-        if LOWER: agent_low('female' if f_ else 'male', clip, lows)
+if __name__ == '__main__':
+    D0 = None
+    for clip in ('', '_side', '_side_r', '_from_left', '_from_right'):
+        for f_ in ('', '_f'):
+            doc = json.load(open(SEQ + 'male/choke_guard%s%s.json' % (clip, f_))); opening = not clip.startswith('_side'); start = None; short = 0; lifts = 0; deep = 0; prev = {}; heels = []; lows = []
+            for i, fr in enumerate(doc['frames']):
+                G = {}
+                for n in ORDER: m = mat(fr['bones'][n]); G[n] = G[RS[n][0]] @ m if n != 'Hips' else m
+                X = places(G, fr['hips_pos'], RS, 1); Y = places(G, fr['hips_pos'], RT, S); w = ss(*LAND, i) if opening else 1
+                feet = {x: Y[x + 'Foot'] - X[x + 'Foot'] for x in ('Left', 'Right')}
+                if start is None: start = feet
+                if D0 is None: D0 = feet
+                away = {x: start[x] + (D0[x] - start[x]) * ss(8, JOIN, i) for x in feet} if clip.startswith('_from') else D0
+                hands = {x: palm(Y, G, x, S) * (1 - w) + palm(X, G, x, 1) * w for x in feet}; H = {n: G[n].copy() for n in G}
+                up = w * ss(.3, .62, X['Neck'][1]); lows.append(-G['Neck'] @ np.array((0, LOWER, 0)) * up)
+                if CHIN:  # her chin goes up over the arm
+                    for n, deg in (('Neck', NAPE), ('Head', CHIN)): a = -np.radians(deg * up); H[n] = G[n] @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+                neck = Y['Neck'] * (1 - w) + X['Neck'] * w; neck = neck + G['Neck'] @ np.array((0, THROAT, 0)) * up; neck[1] += .0075 * (S > 1) * w * (1 - ss(.12, .3, X['Neck'][1])); lift = 0
+                for _ in range(240):  # his knees stay off the floor and his feet on it: he comes up, or goes down, by what they need
+                    T = {n: H[n].copy() for n in H}; hips = Y['Hips'] + neck + np.array((0, lift, 0)) - Y['Neck']; P = places(T, hips / S, RT, S); low = far = 0
+                    for x in feet:
+                        e, K = limb(T, P, x + 'UpLeg', x + 'Leg', x + 'Foot', tiptoe(T, P, x, X[x + 'Foot'] + away[x], TIPTOE * up), X[x + 'Leg'] + P[x + 'UpLeg'] - X[x + 'UpLeg']); far = max(far, e); low = max(low, min(X[x + 'Leg'][1], .055) + .005 * (S > 1) - K[1])
+                    if low < .001 and far < .001: break
+                    lift += .0005 if low >= .001 else -.0005
+                short = max(short, far); lifts = lift if abs(lift) > abs(lifts) else lifts; deep = max(deep, low); P = places(T, hips / S, RT, S)
+                for x in feet: limb(T, P, x + 'Arm', x + 'ForeArm', x + 'Hand', hands[x] + lows[-1] - T[x + 'Hand'] @ np.array((0, PALM * S, 0)), X[x + 'ForeArm'] + P[x + 'Arm'] - X[x + 'Arm'])
+                for n in ORDER:
+                    q = quat(T[RS[n][0]].T @ T[n] if n != 'Hips' else T[n]); q = -q if n in prev and prev[n] @ q < 0 else q; prev[n] = q; fr['bones'][n] = [round(float(v), 5) for v in q]
+                fr['hips_pos'] = [round(float(v), 5) for v in hips / S]
+            name = 'choke_guard%s%s%s' % (clip, f_, SUF); count = write(doc, OUT, name)
+            print('FIT %-28s %d frames, a leg short by %.1f cm, moved up by %.1f cm, a knee too low by %.1f cm, a heel up by %.0f degrees' % (name, count, short * 196, lifts * 196, deep * 196, max(heels, default=0)))
+            if LOWER: agent_low('female' if f_ else 'male', clip, lows)

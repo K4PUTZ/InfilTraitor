@@ -17,6 +17,12 @@ const FROM_CLIP := "choke_agent_from_"   ## + the side of the guard the Agent co
 const FROM_GUARD_CLIPS: Dictionary = {"male": "choke_guard_from_%s", "female": "choke_guard_from_%s_f"}
 const TALL := "_t"   ## a taller guard's clips are the same ones fitted to his height (`chokehold_fit.py`), so the Agent's serve as they are; a woman's are in her own set
 const HERS := "_w"   ## the Agent's own against a woman: his arms close lower, under her chin (the same tool)
+## With a wall right behind him he would kneel into it in the ending across both cells: the two take a step forward in the struggle, a clip of its own from STEP_FROM_S to
+## STEP_TO_S, and the rest of the scene plays STEP_GU farther on; his way out takes it back (`chokehold_step.py`).
+const STEP := "_on"
+const STEP_GU: float = 0.23
+const STEP_FROM_S: float = 44.0 / 24.0
+const STEP_TO_S: float = 90.0 / 24.0
 const JOIN_S: float = 36.0 / 24.0   ## where the openings end (`chokehold_export.py`, JOIN)
 const FORK_S: float = 190.0 / 24.0   ## the two endings part here (`chokehold_export.py`, FORK)
 const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds falls, before his hands go up to it
@@ -110,12 +116,20 @@ static func play(room: Node, index: int) -> bool:
 			await room.get_tree().process_frame
 		_done(room)
 		return true
+	var step: bool = not _free(room, agent.cell, agent.cell - d, room._movement_edge_set())
+	if step:
+		await _until(room, agent, STEP_FROM_S)
+		_go_on(agent, guard, AGENT_CLIP + hers + STEP, guard_clip + STEP, true, agent.pose.one_shot_t - STEP_FROM_S)
+		await _until(room, agent, STEP_TO_S - STEP_FROM_S)
+		_go_on(agent, guard, AGENT_CLIP + hers, guard_clip, true, agent.pose.one_shot_t + STEP_FROM_S)
+		agent.pose.one_shot_shift = Vector3(d.x, 0.0, d.y) * STEP_GU
+		guard.pose.one_shot_shift = agent.pose.one_shot_shift
 	await _until(room, agent, OUT_S)
 	guard.knocked_out = true
 	await _until(room, agent, figure.clip_seconds(AGENT_CLIP))
 	## The way out is told from the cell it ends in: he is given that cell on the frame it begins.
 	agent.set_cell(agent.cell + (way[1] as Vector2i))
-	agent.pose.play_one_shot(LEAVE_CLIP + String(way[0]), false)
+	agent.pose.play_one_shot(LEAVE_CLIP + String(way[0]) + (STEP if step else ""), false)
 	while agent.pose.one_shot != "":
 		await room.get_tree().process_frame
 	_done(room)

@@ -559,7 +559,7 @@ asked for afterwards, written with what these five teach.
   his cell, with the guard's head in it. So he walks out as he straightens up, into a cell of its own (`LEAVE=back|left|right` of the builder, `choke_leave_<way>`): behind him, else to his left, else to his right, the first that is free; he ends in the middle of it,
   as he stands. All three ways were played. *Also:* the guard lets his weapon fall as the arm comes round his neck; the contact shadow follows the hips of any one-shot (it stayed behind in the cell, here and under a man struck down).
   *His word on it:* *"Não tá ruim não, podemos usar assim"*, but it may bring errors in some places: so it stays for where there is no room at the sides, and a second ending is tried first.
-  *Open:* **with a wall right behind the Agent** he goes into it as he kneels (his hips .42 GU from the middle of the cell, the wall's face at .375), and the game draws him black there: the pair must be taken forward, or the hold refused. The step refuses only an
+  *Open (done 2026-12-30: "A wall right behind the Agent", below):* **with a wall right behind the Agent** he goes into it as he kneels (his hips .42 GU from the middle of the cell, the wall's face at .375), and the game draws him black there: the pair must be taken forward, or the hold refused. The step refuses only an
   Agent with no cell to leave by. The sides are not in the game yet. Only the male guard's figure has the clips.
 - **The second ending: LAID TO THE SIDE (2026-12-29; the Director: *"quando o guarda desmaia com o choke, ele cai de joelhos na própria GU, o agente deita o tronco e a cabeça pra um dos lados, e permanece na mesma GU onde começou o golpe. E aí se der certo, repropositamos a versão atual
   justamente pras situações onde não houver espaço pros lados"*); in the game on both Agents, shown, NOT ruled yet.** `FALL=side` of the builder; the same scene until he passes out (frame 190), then `choke_agent_side` and `choke_guard_side` (`_f` with her). He sinks on his knees, sits on
@@ -581,10 +581,13 @@ asked for afterwards, written with what these five teach.
   before). Only the guard's left arm changed, frames 136 to 164 of `choke_guard` and `choke_guard_f`, so in black too.
 - **The hand on the shoulder as he lays him down (2026-12-30; the Director: *"da a impressão que a mão está um pouco distante da posição do ombro do guarda"*).** The palm hung 2 to 7 cm off him from 11.2 to 12.3 s of the
   builder's clock, on both Agents; its place is now told from the shoulder joint nearer to it and closing as he goes over (`r shoulder` in `chokehold_build.py`): within 1 cm from 11.4 s on. Both endings, `choke_agent_side` and `_r`.
+- **A wall right behind the Agent (2026-12-30; both Agents, every body; shown, not ruled yet).** Only the ending across both cells needs it. He knelt with a foot .58 GU behind the middle of his cell, the wall's face at .375: the coat went in and
+  was drawn black. Now the two take a step forward of .23 GU in the struggle (1.8 to 3.8 s), on the steps the scene already has there, so no foot slides; from there the same clips play that much farther on (`ActorPose.one_shot_shift`) and his way out to
+  the side takes it back. `chokehold_step.py` writes the short clips (`*_on`), run after `chokehold_fit.py`. The cell ahead need not be free: the guard reaches .28 GU. With no free cell to step into the hold is still refused.
 - **What it still owed, looked at in the game before the work on the coat (2026-12-30; `IDLE_LAB`, `choke <guard>`, `dress uniform`).** *Hat and coat:* on their feet both Agents hold him well as they are. From the kneel until he is up
   again the trousers show through the coat: at the hem and the open side on both, through the back on her. *The other bodies:* the hold fits the FID's guard and the Corporation's man. On the two who are 1.1 times as tall
   (`ActorMesh3D.TRIPO_BY_FAMILY`: Calm Waters' soldier, the Bunsen man) the arm closes on the chest and the guard's hands hold the air; the female thug is refused, her set has no `choke_guard`. *Done, next bullet.*
-- **The other bodies (2026-12-30; both Agents; the two taller men APPROVED the same day, the woman remade and waiting for his verdict).** The guard's clips are fitted to each body by `chokehold_fit.py` (run it after `chokehold_export.py`, `tall` and `female`); the Agent's are the same for every man.
+- **The other bodies (2026-12-30; both Agents; APPROVED the same day, the woman after she was remade).** The guard's clips are fitted to each body by `chokehold_fit.py` (run it after `chokehold_export.py`, `tall` and `female`); the Agent's are the same for every man.
   Every bone keeps its turn but the limbs': the neck goes to where the built guard's is, the legs are solved down to the feet and the arms to the palms. The two taller men hang in the hold with their knees bent
   (`choke_guard*_t`, `Chokehold.TALL`, asked by `ActorMesh3D.family_scale()`). The woman's chin is about 7 cm lower on her neck, and the arm lay over her mouth (*"não encaixa o braço no pescoço"*):
   she is held up on her toes (`THROAT`), her neck and head go back 15 and 40 degrees (`NAPE`, `CHIN`; the female set's `choke_guard*`), and the Agent has clips of his own for her, the same with both arms 6 cm lower (`LOWER`; `choke_agent*_w` in
@@ -1640,7 +1643,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns. The chokehold is in the game and owes: his verdict on the female thug; a wall right behind the Agent in the ending across both cells. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
+| The silent takedowns. The chokehold is in the game and owes: his verdict on the step forward from a wall right behind the Agent. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |

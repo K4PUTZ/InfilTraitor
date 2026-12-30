@@ -269,12 +269,12 @@ func _test_figure(figure: String) -> void:
 		_test_kneeling_throw(figure, lib, skeleton, true)
 		_test_bowl(figure, lib, skeleton)
 		_test_grenade_draws(figure, lib, skeleton)
-		for id: String in TripoFigureRef.GAME_CLIPS:
-			_test_clip(figure, id, lib, hips_rest, skeleton)
 	body.free()
 	_check(lib != null, "%s: the game set loads (%s)" % [figure, TripoFigureRef.GAME_LIBRARY % figure])
 	if lib == null:
 		return
+	for id: String in TripoFigureRef.GAME_CLIPS:
+		_test_clip(figure, id, lib, hips_rest)
 	var walk_m: float = TripoFigureRef.travel_m(lib.get_animation("walk"))
 	var run_m: float = TripoFigureRef.travel_m(lib.get_animation("run"))
 	_check(TripoFigureRef.travel_m(lib.get_animation("idle")) < 0.05, "%s: the idle covers no ground" % figure)
@@ -444,7 +444,7 @@ func _foot_travel(skeleton: Skeleton3D, foot: int, a: Animation, b: Animation) -
 	return Vector2(at_b.x - at_a.x + hips.x, at_b.z - at_a.z + hips.z).length()
 
 
-func _test_clip(figure: String, id: String, lib: AnimationLibrary, hips_rest: Vector3, skeleton: Skeleton3D) -> void:
+func _test_clip(figure: String, id: String, lib: AnimationLibrary, hips_rest: Vector3) -> void:
 	_check(lib.has_animation(id), "%s: the game set has '%s'" % [figure, id])
 	if not lib.has_animation(id):
 		return
@@ -469,8 +469,6 @@ func _test_clip(figure: String, id: String, lib: AnimationLibrary, hips_rest: Ve
 	_check(anim.loop_mode == Animation.LOOP_LINEAR, "%s %s: loops" % [figure, id])
 	## The set is the bank decoded TODAY: a clip re-banked without re-running tripo_game_clips.gd fails here, not on the board.
 	var fresh: Animation = TripoFigureRef.bank_clip(figure, id, hips_rest)
-	if id == "idle" and fresh != null:   ## and its feet planted, as the tool does
-		fresh = PlantedIdle.planted(skeleton, fresh, fresh, TripoFigureRef.WALL_REFERENCE_SECONDS, "%s %s" % [figure, id])
 	var fresh_track: int = _hips_track(fresh) if fresh != null else -1
 	var worst: float = INF if fresh_track < 0 or fresh.track_get_key_count(fresh_track) != keys else 0.0
 	if worst == 0.0:
@@ -513,15 +511,6 @@ func _test_joins(figure: String, lib: AnimationLibrary, skeleton: Skeleton3D) ->
 		var gap: float = _furthest(_joints(skeleton, loop, loop.length), _joints(skeleton, loop, 0.0))
 		_check(gap < 0.005, "%s %s: the loop closes (%.4f m)" % [figure, id, gap])
 	var idle: PackedVector3Array = _joints(skeleton, lib.get_animation("idle"), 90.0 / 24.0)
-	for id: String in ["idle"] + Array(TripoFigureRef.IDLE_VARIANTS):   ## `PlantedIdle`: every act stands on the same two spots
-		var act: Animation = lib.get_animation(id)
-		var slid: float = 0.0
-		for k in range(int(act.length * 6.0) + 1):
-			var now: PackedVector3Array = _joints(skeleton, act, minf(float(k) / 6.0, act.length))
-			for toe: String in ["LeftToeBase", "RightToeBase"]:
-				var bone: int = TripoFigureRef.find_bone(skeleton, toe)
-				slid = maxf(slid, now[bone].distance_to(idle[bone]))
-		_check(slid < 0.002, "%s %s: the feet stay where they are (%.4f m)" % [figure, id, slid])
 	for id: String in ["crouch", "walk_start", "run_start", "sneak_start"]:
 		var off: float = _furthest(_joints(skeleton, lib.get_animation(id), 0.0), idle)
 		_check(off < 0.04, "%s %s: it starts on the idle's frame 90 (%.4f m)" % [figure, id, off])

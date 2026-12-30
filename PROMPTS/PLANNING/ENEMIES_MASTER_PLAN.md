@@ -1660,9 +1660,10 @@ a solid block that starts on the floor and has its face in his own GU, of any ma
 | The clips: `turn_*`, `half_turn_*`, `lean_*`, `wall_*` (one set per body size) | `TripoFigure.build_library`, `step_turn.gd`, `wall_pose.gd`, `TripoWallLean` |
 | The bench | `maps/WALL_LAB.map.json` (take `wall_turns`), scenario step `guard_lean <guard> <turns>`, `INFILTRAITOR_IDLE_WALL_POSE=<back, back_foot, back_pockets, side>` |
 
-**The feet do not slide (2026-12-30, Director: *"eles estão escorregando no lugar"*).** It was in Tripo's clips: the weight is shifted by dragging a foot with the sole on the floor, 9 to 13 cm in
-the plain idle, up to 20 in `scratch` (the 1 m figure). `PlantedIdle` (`tripo_game_clips.gd`) keeps both feet of every act where the plain idle's frame 90 has them and solves the legs again: 0 cm, both
-figures, the Agent's idle too. The price: `standing_relax` and `scratch` lose their wide stance (22 to 24 cm between the feet, now 10).
+**The feet slide a little, and it stays so (2026-12-30).** The Director saw it; it is in Tripo's clips: the weight is shifted by dragging a foot with the sole on the floor, 9 to 13 cm in the plain
+idle, up to 20 in `scratch` (the 1 m figure). Both feet were pinned and the legs solved again (`PlantedIdle`, commit `a83670a5`): 0 cm, but the knees trembled, and he had the clips put back as they
+were (*"Se estiver incomodando a gente corrige em outra oportunidade"*). If it is taken up again: look at the knees frame by frame first; the leg is near its full length there, where a small move of the Hips is
+a large one of the knee (likely, not measured).
 
 **The reveal silhouette (2026-12-30, Director).** Never over another figure (each marks the stencil where it is seen), and never where the cut-away shows him: the cut or the silhouette, not both
 (`Board3DLive.cut_shows`). Behind a wall that stands it is as it was. The pass no longer reads the screen's depth. *Owed:* one look on the Moto.

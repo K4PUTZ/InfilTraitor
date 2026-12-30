@@ -19,7 +19,6 @@ extends RefCounted
 
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
-const PlantedIdleRef = preload("res://godot/scripts/geometry/planted_idle.gd")
 const TripoWallLeanRef = preload("res://godot/scripts/geometry/tripo_wall_lean.gd")
 
 const FIGURES: PackedStringArray = ["female", "male"]
@@ -887,19 +886,6 @@ static func lean_clip(figure: String, id: String, idle: Animation, held: Animati
 	return clip
 
 
-## Every idle act of `lib` with its feet kept where the plain idle's reference frame has them (`PlantedIdle`), the plain one last: the others stand by it.
-static func _plant_idles(figure: String, lib: AnimationLibrary) -> bool:
-	var rig := _rig(figure)
-	if rig.is_empty():
-		return false
-	var done: bool = true
-	var idle: Animation = lib.get_animation("idle")
-	for id: String in Array(IDLE_VARIANTS) + ["idle"]:
-		done = done and PlantedIdleRef.planted(rig["skeleton"] as Skeleton3D, lib.get_animation(id), idle, WALL_REFERENCE_SECONDS, "%s %s" % [figure, id]) != null
-	(rig["holder"] as Node).free()
-	return done
-
-
 ## The game set of `figure` built from the bank, for a skeleton whose Hips rest at `hips_rest` (what the tool writes): the clips, then the poses.
 static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
@@ -913,8 +899,6 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if variant == null:
 			return null
 		lib.add_animation(id, variant)
-	if not _plant_idles(figure, lib):
-		return null
 	for suffix: String in WALL_SIZES[figure]:
 		for id: String in WALL_IDS:
 			var wall: Animation = wall_clip(figure, id + suffix, lib.get_animation("idle"))

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, with two endings: the one across both cells he accepted, the one laid to the side waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -558,8 +558,15 @@ asked for afterwards, written with what these five teach.
   (`chokehold.gd`), no row of the menu and no AP (GAMEPLAY-01). `chokehold_export.py` reads the two bodies back as `choke_agent`, `choke_guard` (`choke_guard_f` with her) and the ways out. *Where he ends:* he was right. Up again he stands .4 GU behind the middle of
   his cell, with the guard's head in it. So he walks out as he straightens up, into a cell of its own (`LEAVE=back|left|right` of the builder, `choke_leave_<way>`): behind him, else to his left, else to his right, the first that is free; he ends in the middle of it,
   as he stands. All three ways were played. *Also:* the guard lets his weapon fall as the arm comes round his neck; the contact shadow follows the hips of any one-shot (it stayed behind in the cell, here and under a man struck down).
+  *His word on it:* *"Não tá ruim não, podemos usar assim"*, but it may bring errors in some places: so it stays for where there is no room at the sides, and a second ending is tried first.
   *Open:* **with a wall right behind the Agent** he goes into it as he kneels (his hips .42 GU from the middle of the cell, the wall's face at .375), and the game draws him black there: the pair must be taken forward, or the hold refused. The step refuses only an
   Agent with no cell to leave by. The sides are not in the game yet. Only the male guard's figure has the clips.
+- **The second ending: LAID TO THE SIDE (2026-12-29; the Director: *"quando o guarda desmaia com o choke, ele cai de joelhos na própria GU, o agente deita o tronco e a cabeça pra um dos lados, e permanece na mesma GU onde começou o golpe. E aí se der certo, repropositamos a versão atual
+  justamente pras situações onde não houver espaço pros lados"*); in the game on both Agents, shown, NOT ruled yet.** `FALL=side` of the builder; the same scene until he passes out (frame 190), then `choke_agent_side` and `choke_guard_side` (`_f` with her). He sinks on his knees, sits on
+  his heels, and is laid over to HIS LEFT, a hand under the head and one on the shoulder; the Agent feels his neck, gets up and steps back to the middle of his own cell. The guard stays in his: only the head and a shoulder go .14 GU into the cell at his left.
+  *Which one plays* (`Chokehold.room_aside`): this one when the cells at the left of both are free, with no wall between; else the one across both cells. *Measured:* no planted foot slides over 1.1 cm (the first ending: 9 to 13 as he is laid flat); his feet lift as he goes over; the left hand
+  sinks 5 cm in his hair for an instant. The Agent never goes farther back than he stands, so a wall right behind him
+  is no trouble here. *Open:* laying him to his RIGHT, for when only that side is free, is not made.
 
 **What the five teach** (one take each: signs, not proof):
 

@@ -11,6 +11,7 @@ FIG = os.environ.get('FIG', 'male')  # which Agent: male | female
 OUT = 9.3        # he passes out
 T0 = 1.3         # where the scene begins: a second of the video is t - T0
 LEAVE = os.environ.get('LEAVE', '')  # back | left | right: the grid unit he ends in, when he gets up: his own has the guard's head in it. A scene of its own, choke[...]_leave_<way>.blend
+FALL = os.environ.get('FALL', '')    # side: he goes down on his knees in his own grid unit and is laid over to his left; the Agent ends where he began. choke[...]_side.blend
 END = 16.8 if LEAVE else 15.6; N = int(round((END - T0) * FPS))
 GU = 1.6 / 1.96  # a grid unit in this scene (TripoFigure: a GU is 1.6 m and the figure stands 1.96): they begin in neighbouring ones
 AW = [(0, .3), (2.4, .3), (12.9, 8.26), (13.3, 8.5), (15.1, 10.3), (15.6, 10.36)]  # the Agent's clip: our second -> its second. He stands, and at the end gets up
@@ -78,9 +79,9 @@ for a, L in ((A, aS), (G, gS)):
     apply(a, L[0]); IDLE[a.name] = ({k: (v[0].copy(), v[1].copy()) for k, v in L[0].items()}, {n: rot(a, n) for n in ('Hips', 'Neck', 'Head', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase')})
     for s in ('Left', 'Right'):
         BALL[a.name, s] = P(a, s + 'ToeBase') - P(a, s + 'Foot')
-def trunk(a, hips, neck, yaw, w, bend=.6):  # the hips here, the neck there (as far as it goes), the chest turned
-    n0 = P(a, 'Neck'); h0 = P(a, 'Hips'); hp = h0.lerp(hips, w); d = neck - hips; p = math.atan2(d.y, d.z) * bend
-    put(a, 'Hips', rot(a, 'Hips').slerp(Q(Z, yaw * .4) @ Q(X, -p) @ IDLE[a.name][1]['Hips'], w), hp)
+def trunk(a, hips, neck, yaw, w, bend=.6, lay=Q()):  # the hips here, the neck there (as far as it goes), the chest turned. lay: how the whole body is tipped over
+    n0 = P(a, 'Neck'); h0 = P(a, 'Hips'); hp = h0.lerp(hips, w); d = neck - hips; d0 = lay.inverted() @ d; p = math.atan2(d0.y, d0.z) * bend
+    put(a, 'Hips', rot(a, 'Hips').slerp(lay @ Q(Z, yaw * .4) @ Q(X, -p) @ IDLE[a.name][1]['Hips'], w), hp)
     T = n0.lerp(neck, w)
     if w > 0:
         turn(a, 'Spine1', Q(d.normalized(), yaw * .6 * w))
@@ -203,6 +204,9 @@ OUTS = {'': ((), ()), 'back': (((15.35, 15.85, *L_),), ((15.0, 15.4, -.10, .47, 
         'left': (((15.0, 15.4, .50, .06, 14, .05), (15.7, 16.1, *L_)), ((15.3, 15.75, .30, .10, -2, .05), (16.0, 16.45, *R_))),
         'right': (((15.3, 15.75, -.28, .08, 2, .05), (16.0, 16.45, *L_)), ((15.0, 15.4, -.47, .10, -14, .05), (15.7, 16.1, *R_)))}[LEAVE]
 AF['Left'] += OUTS[0]; AF['Right'] += OUTS[1]
+if FALL:  # he kneels close behind him, a foot out to the side he lays him on, and steps back to where he stood
+    AF['Left'][3:] = [(9.75, 10.2, .40, -.58, 38, .05), (13.95, 14.42, .105, Y0 + .03, 6, .06)]; AF['Right'][3:] = [(10.2, 10.7, -.03, -.36, -4, .05), (14.42, 14.85, -.11, Y0 + .01, -6, .04)]
+DY = -.66 if FALL else 0  # how far ahead of the clip he gets up
 HIP = -.455       # where he sits down, and lies
 # the lock, in the guard's own axes (l his left, f his front, u up) from his Neck: where the Agent's Neck stands (a*), how far his chest turns and his right
 # collarbone comes forward and up (degrees), where the wrist goes (w*), which way the elbow points (p*)
@@ -226,24 +230,37 @@ for i in range(N + 1):
     hz = keys([(1.78, .555), (2.45, .525), (OUT, .525), (10.05, .36), (10.95, .085), (11.4, .078)], t) - sag * (1 - ss(OUT, 10, t))
     gp = keys([(1.78, 4), (2.4, 24), (OUT, 21), (10.1, 27), (10.95, 45), (11.35, 49), (12.3, 93)], t) + 8 * wob(t, 4.7, 7.9) * fight - 15 * tug
     roll = 13 * wob(t + 2, 5.3, 8.6) * fight + 7 * sway - 5 * hold(OUT, 10.4, 11.4, 12.2, t); yaw = math.radians(26 * wob(t, 6.1, 3.7) * fight - 9 * sway + 8 * claw)
-    gh = V((off + .012 - .016 * ss(9.9, 11.0, t) + .02 * sway + .05 * wob(t, 5.3, 2.9) * fight, hy + .012 * wob(t, 7.3) * fight - .035 * tug, hz + .014 * wob(t + 1, 6.7) * fight))
-    gd = V((math.sin(math.radians(roll)), math.sin(math.radians(gp)), math.cos(math.radians(gp)))).normalized(); trunk(G, gh, gh + gd * .268, yaw, g_w)
+    over = ss(11.0, 12.05, t) if FALL else 0; tip_ = math.radians(88 * over); lay = Q(Y, tip_)  # laid over to his left, all of him
+    if FALL and t > OUT:
+        hy = keys([(OUT, GY + .20 + pair), (10.1, -.78), (10.6, -.90), (12.05, -.90)], t); hz = keys([(OUT, .47), (10.05, .36), (10.6, .205), (11.1, .20), (11.7, .165), (12.05, .122)], t); gp = keys([(OUT, 21), (10.1, 24), (10.6, 10), (11.1, 8), (12.05, 4)], t)
+    gh = V((off + .09 * over + .012 - .016 * ss(9.9, 11.0, t) + .02 * sway + .05 * wob(t, 5.3, 2.9) * fight, hy + .012 * wob(t, 7.3) * fight - .035 * tug, hz + .014 * wob(t + 1, 6.7) * fight))
+    gd = V((math.sin(math.radians(roll)), math.sin(math.radians(gp)), math.cos(math.radians(gp)))).normalized(); gd = lay @ gd; trunk(G, gh, gh + gd * .268, yaw, g_w, lay=Q(Y, tip_ * .95))
     n = P(G, 'Neck'); u = (n - P(G, 'Spine1')).normalized().slerp(gd, .5); l = P(G, 'LeftArm') - P(G, 'RightArm'); l = (l - u * l.dot(u)).normalized(); f = l.cross(u).normalized()
     nod = keys([(1.76, 0), (2.1, -17), (2.6, -16), (OUT - .1, -8), (9.7, -2), (10.05, 16), (10.65, 52), (11.35, 54), (12.0, 4), (12.45, -20)], t) - 7 * wob(t, 6.4, 9.1) * fight; side = math.radians(9 * wob(t, 5.1, 3.3) * fight + 15 * ss(OUT + .1, OUT + .8, t) * (1 - .6 * lie))
-    a_ = math.radians(nod); hu = u * math.cos(a_) + f * math.sin(a_); hf = f * math.cos(a_) - u * math.sin(a_); hu = hu * math.cos(side) + l * math.sin(side); head(G, hu, hf + l * .30 * ss(11.9, 12.5, t) + l * .35 * wob(t, 4.3) * fight, g_w)
+    if FALL and t > OUT: nod = keys([(OUT, -8), (9.7, -2), (10.05, 16), (10.65, 46), (11.1, 40), (12.05, 14)], t); side = math.radians(15 * ss(OUT + .1, OUT + .8, t) + 4 * over)
+    a_ = math.radians(nod); hu = u * math.cos(a_) + f * math.sin(a_); hf = f * math.cos(a_) - u * math.sin(a_); hu = hu * math.cos(side) + l * math.sin(side); head(G, hu, hf + l * .30 * ss(11.9, 12.5, t) * (not FALL) + l * .35 * wob(t, 4.3) * fight, g_w)
     for s, x in (('Left', 1), ('Right', -1)):
         p, yw, z = foot(GF[s], t); down = ss(10.1, 11.2, t); slide = ss(11.2, 12.3, t); p = p + V((x * (.05 if x > 0 else .02) * slide, (-.05 if x > 0 else -.085) * slide, 0))
         heels = -24 * hold(1.95, 2.4, OUT, 9.8, t) * (.45 + .55 * fight) - 8 * down
         leg(G, s, p, yw + x * 22 * slide, heels, z - .011 * slide, spin @ V((x * (.15 + .5 * down), -1, .3 * down)), *((1, None) if SIDE else (g_w, own[s])))
+        if FALL and t > 9.5:  # his knees give: down on them, on the balls of his feet; then the legs go over with him, one on the other
+            q = Q(Z, math.radians(yw)) @ Q(X, math.radians(62 * ss(9.6, 10.6, t))); T_ = V((p.x, p.y, .08)) + Q(Z, math.radians(yw)) @ BALL['GUARD', s] - q @ BALL['GUARD', s]; kd = ss(9.6, 10.6, t)
+            E_ = V((.045, -.88, .072)) if x > 0 else V((-.09, -.96, .10)); sh_ = (E_ - (V((.08, -1.14, .045)) if x > 0 else V((.05, -1.16, .115)))).normalized(); td = (sh_ * .75 - X * .65).normalized(); i_ = IDLE['GUARD'][1]
+            limb(G, s + 'UpLeg', s + 'Leg', s + 'Foot', T_.lerp(E_, over) + Z * (.045 if x > 0 else .02) * math.sin(math.pi * over), V((x * .15, -1, .3)).lerp(V((x * .10, -1, -.55)), kd).lerp(V((-.25, -1, -.05)), over)); fq = (q @ i_[s + 'Foot']).slerp(basis(-sh_, td) @ i_[s + 'Foot'], over); put(G, s + 'Foot', fq)
+            put(G, s + 'ToeBase', (Q(Z, math.radians(yw)) @ i_[s + 'ToeBase']).slerp(basis(-sh_, td) @ i_[s + 'ToeBase'], over))
     if SIDE and t < 2.7: back = Q().slerp(Q(Z, -math.atan2(f.x, -f.y)), 1 - ss(2.3, 2.7, t)); l, f = back @ l, back @ f  # while he is being turned the Agent goes by where he will face
     # ---- the Agent: his neck behind the guard's while he holds him; then he goes back, down on his right knee, and lays him down
     tr = ss(12.95, 13.7, t); a_w = ss(T0, T0 + .22, t) * (1 - tr); late = t > 8
-    go_ = ss(14.95, 16.25 if LEAVE == 'back' else 16.5, t); Ae.location = (off + ((TO.x - off) * go_ if LEAVE else 0), .18 + (TO.y - Y0 - .344) * go_ * bool(LEAVE), .03 * (1 - ss(13.55, 14.0, t))) if late else (0, Y0, 0); apply(A, aS[i] if late else IDLE['AGENT'][0]); ch, cq = P(A, 'Hips'), rot(A, 'Hips')
+    go_ = ss(13.6, 14.9, t) if FALL else ss(14.95, 16.25 if LEAVE == 'back' else 16.5, t); Ae.location = (off + ((TO.x - off) * go_ if LEAVE else 0) + .07 * bool(FALL) * (1 - go_), .18 + DY + (TO.y - Y0 - .344 - DY) * go_ * bool(LEAVE or FALL), .03 * (1 - ss(13.55, 14.0, t))) if late else (0, Y0, 0); apply(A, aS[i] if late else IDLE['AGENT'][0]); ch, cq = P(A, 'Hips'), rot(A, 'Hips')
     apply(A, mix(IDLE['AGENT'][0], aS[i], tr)); put(A, 'Hips', cq, ch)  # the clip's own hips are read off the clip, not off the mix
     glued = n + f * (GRIP['af'] - .02 * tug) + l * GRIP['al'] + u * GRIP['au'] * g_w; kn = ss(9.5, 10.85, t)
     ap = keys([(1.3, -8), (1.8, -8), (2.4, 13), (OUT, 15), (9.9, 4)], t) + 3 * wob(t - .12, 4.7, 7.9) * fight - 17 * tug; ad = V((-.05, math.sin(math.radians(ap)), math.cos(math.radians(ap)))).normalized(); hg = glued - ad * TR
     lean = math.radians(keys([(9.6, 0), (10.9, 50), (11.35, 50), (11.8, 44), (12.4, 67), (13.2, 62), (13.7, 48)], t)); hk = V((off + .02, keys([(9.5, -.45), (10.3, -.12), (11.1, .125), (11.8, .16), (12.3, .15), (13, .14)], t), keys([(9.5, .52), (10.2, .47), (11.1, .275), (12.3, .245), (13, .255)], t)))
-    nk = hk + V((-.01, -math.sin(lean), math.cos(lean))) * TR; hp, np_ = hg.lerp(hk, kn), glued.lerp(nk, kn)
+    nk = hk + V((-.01, -math.sin(lean), math.cos(lean))) * TR
+    if FALL and t > 9.4:
+        hk = V((off + keys([(9.5, .02), (11.1, .07), (12.05, .13), (13, .10)], t), keys([(9.5, -.45), (10.3, -.52), (10.7, -.56), (11.1, -.565), (12.05, -.60), (13, -.57)], t), keys([(9.5, .52), (10.2, .47), (11.1, .285), (12.3, .245), (13, .255)], t)))
+        nk = hk + keys([(9.6, V((-.05, -.1, 1))), (10.9, V((-.12, -.52, .85))), (11.1, V((-.10, -.57, .80))), (12.05, V((.62, -.65, .42))), (12.4, V((.62, -.65, .42))), (12.9, V((.35, -.75, .50))), (13.3, V((.2, -.7, .62))), (13.7, V((0, -.74, .67)))], t).normalized() * TR
+    hp, np_ = hg.lerp(hk, kn), glued.lerp(nk, kn)
     if t < 2.2:  # the leap: the chest goes first and low, the hips after it, and what he leaps at is the neck
         go = ss(1.34, 1.98 + .08 * bool(SIDE), t); hp = V((0, Y0 - .03, .555)).lerp(hp, go); np_ = V((0, Y0 + .02, .82)).lerp(np_, ss(1.31, 1.86 + .10 * bool(SIDE), t)); dip = Z * .05 * math.sin(math.pi * go) ** 2; hp -= dip; np_ -= dip * .8
     trunk(A, hp, np_, math.radians(GRIP['yaw']) * hold(1.4, 1.85, 9.6, 10.6, t), a_w, .6)
@@ -258,7 +275,7 @@ for i in range(N + 1):
             tip = min(48, tip + math.degrees(far / .07)); far = leg(A, s, p, yw, tip, z, pole, 1)
         mf = max(mf, far)
     # his head by the guard's, on the left of it; over him he keeps it up
-    look = V((-.10, -1, -.12)).lerp(V((-.05, -1, -.95)), ss(10.4, 11.3, t)); hu_ = (Z + l * .30 - f * .1).lerp(V((.05, -.55, .85)), ss(10.0, 11.0, t)); head(A, hu_, look, a_w * (1 - ss(12.9, 13.6, t)))
+    look = V((-.10, -1, -.12)).lerp(V((-.05, -1, -.95)), ss(10.4, 11.3, t)); hu_ = (Z + l * .30 - f * .1).lerp(V((.05, -.55, .85)), ss(10.0, 11.0, t)); look = look.lerp((P(G, 'Head') - P(A, 'Head')).normalized(), ss(10.4, 11.3, t) * bool(FALL)); head(A, hu_, look, a_w * (1 - ss(12.9, 13.6, t)))
     for _ in range(50):  # the heads side by side, never one in the other
         d = (P(A, 'Head') + P(A, 'HeadTop_End') - P(G, 'Head') - P(G, 'HeadTop_End')) / 2
         if d.length > .128 or kn > .6 or a_w < .5: break
@@ -272,22 +289,25 @@ for i in range(N + 1):
     way = keys([(1.40, n - f * .24 - l * .10 - u * .04), (1.60, n - f * .05 - l * .115 + u * .062), (1.74, n + f * .085 - l * .105 + u * .055), (1.86, thr + f * .118 + l * .01), (2.04, lock), (9.7, lock), (10.1, n + f * .112 - l * .035)], t)
     if SIDE == 'right': way = way + (f * .015 - l * .030) * hold(1.55, 1.72, 1.84, 2.02, t)  # round the throat, which has not turned yet
     Ra = blend(Ra, [way, f * GRIP['pf'] + l * GRIP['pl'] + u * (GRIP['pu'] + .9 * hold(1.5, 1.66, 1.86, 2.06, t)) + Z * .4 * kn, V((keys([(1.5, -12), (2.0, 34), (9.7, 34), (10.1, 10)], t), keys([(1.6, -4), (2.0, 18), (9.7, 18), (10.1, 6)], t), -4))], ss(1.31, 1.48, t))
-    if t > 9.8: Ra = blend(Ra, touch('r chest', A, 'Right', n + f * .054 - l * .058 - u * .055, -f - u * .28, f * .28 + l * .2 - u, u * .3 - l), ss(9.85, 10.4, t), f * .03)                       # let go, sideways: he holds him by the shoulders
-    if t > 12.0: Ra = blend(Ra, touch('r pulse', A, 'Right', n.lerp(hd, .35) + (f * .75 - l * .65).normalized() * .046, flat(l * .6 - f * .6 + u * .2, (-f * .5 - u * .75 + l * .4).normalized()), -f * .5 - u * .75 + l * .4, V((-1, .5, .2)), reach=.088, thick=.006, avoid=own_), ss(12.15, 12.7, t), Z * .045)  # two fingers on the neck
-    Ra = blend(Ra, base, ss(13.35, 13.95, t)); m1 = arm(A, 'Right', Ra); curl(A, 'Right', keys([(1.4, 5), (1.75, 5), (2.1, 58), (9.7, 58), (10.2, -18), (12.2, -18), (12.6, -12)], t), ss(1.35, 1.6, t) * (1 - ss(13.35, 13.95, t)), hold(1.8, 2.1, 9.7, 10.0, t) - ss(10.0, 10.3, t), keys([(1.4, 5), (1.75, 5), (2.1, 58), (9.7, 58), (10.2, -18), (12.2, -18), (12.6, 40)], t))
+    if t > 9.8: Ra = blend(Ra, touch('r chest', A, 'Right', n + f * .054 - l * .058 - u * (.022 if FALL else .055), -f - u * .28, f * .28 + l * .2 - u, u * .3 - l), ss(9.85, 10.4, t), f * .03)                       # let go, sideways: he holds him by the shoulders
+    if FALL and t > 10.9: Ra = blend(Ra, touch('r shoulder', A, 'Right', P(G, 'RightArm') - l * .062 + f * .01, l, (u * .3 + f).normalized(), V((-1, .3, .5)), free=20), ss(10.95, 11.35, t), Z * .07)
+    if FALL and t > 12.2: Ra = blend(Ra, touch('r pulse', A, 'Right', n.lerp(hd, .55) + Z * .062, -Z, V((.7, -.6, -.15)), V((-1, .3, .5)), reach=.088, thick=.006, avoid=own_), ss(12.25, 12.7, t), Z * .10)
+    if t > 12.0 and not FALL: Ra = blend(Ra, touch('r pulse', A, 'Right', n.lerp(hd, .35) + (f * .75 - l * .65).normalized() * .046, flat(l * .6 - f * .6 + u * .2, (-f * .5 - u * .75 + l * .4).normalized()), -f * .5 - u * .75 + l * .4, V((-1, .5, .2)), reach=.088, thick=.006, avoid=own_), ss(12.15, 12.7, t), Z * .045)  # two fingers on the neck
+    if FALL: Ra = blend(Ra, [P(A, 'RightArm') + V((-.115, .015, -.225)), V((-.7, 1, .1)), V((-6, 12, 0))], ss(12.95, 13.4, t), Z * .06)  # outside the knee that comes up
+    Ra = blend(Ra, base, ss(14.65, 15.2, t) if FALL else ss(13.35, 13.95, t)); m1 = arm(A, 'Right', Ra); curl(A, 'Right', keys([(1.4, 5), (1.75, 5), (2.1, 58), (9.7, 58), (10.2, -18), (12.2, -18), (12.6, -12)], t), ss(1.35, 1.6, t) * (1 - ss(13.35, 13.95, t)), hold(1.8, 2.1, 9.7, 10.0, t) - ss(10.0, 10.3, t), keys([(1.4, 5), (1.75, 5), (2.1, 58), (9.7, 58), (10.2, -18), (12.2, -18), (12.6, 40)], t))
     # the left one: round the guard's left shoulder, and over the right hand, which it holds there
     base = La = read(A, 'Left'); base[0] += X * .022 * (not late); rf, rt, rn = palm(A, 'Right'); rh = P(A, 'RightHand')
     La = blend(La, [keys([(1.62, n + l * .20 - f * .16 - u * .06), (1.86, n + l * .20 - f * .01 + u * .01), (2.05, n + l * .19 + f * .10)], t), l * .9 - u * .6 + f * .1, V((10, -6, 0))], ss(1.46, 1.72, t))
     if SIDE and t < 2.1: La = blend(La, [P(G, NEAR + 'Arm') + X * (.05 if SIDE == 'right' else .035) + Y * .060 + Z * .058, X * .9 - Z * .6 + Y * .2, V((-25, 10, 0))], hold(1.34, 1.62, 1.70, 1.92, t))  # on the near shoulder, and turns him by it
     if SIDE and t < 2.4: La = clear(A, 'Left', La, [(P(A, 'Spine'), P(A, 'Neck'), .070), (P(A, 'Neck'), P(A, 'HeadTop_End'), .055), (P(G, 'Hips'), P(G, 'Spine2'), .075), (P(G, 'Neck'), P(G, 'HeadTop_End'), .050)], hold(1.55, 1.68, 2.0, 2.2, t))
     if 1.8 < t < 10.4: La = blend(La, touch('l lock', A, 'Left', rh + rf * .040 - rn * .016, rn * .8 - rf * .5, -l * .6 + f * .5 + u * .2, l * .9 - u * (.5 - 1.3 * claw) + f * .1, follow=.10), ss(1.92, 2.22, t))
-    if t > 9.7: La = blend(La, touch('l chest', A, 'Left', n + f * .054 + l * .058 - u * .055, -f - u * .28, f * .28 - l * .2 - u, l + u * .3), ss(9.78, 10.4, t), f * .06 + l * .02)
+    if t > 9.7: La = blend(La, touch('l chest', A, 'Left', n + f * .054 + l * .058 - u * (.022 if FALL else .055), -f - u * .28, f * .28 - l * .2 - u, l + u * .3), ss(9.78, 10.4, t), f * .06 + l * .02)
     if t > 11.0:  # on the left side of his head, and down with it to the floor, his arm between his own chest and his knee
-        cup = ((hl + hu.cross(hl) * .35) * (1 - lie) + X * lie).normalized()
-        La = blend(La, touch('l head', A, 'Left', hc + cup * .045, -cup, V((0, -.8, -.4)).lerp(V((0, -.3, -.9)), lie), V((.55, 1, .45)).lerp(V((.3, 1, .3)), lie), free=45, avoid=own_ + [(P(A, 'Hips'), P(A, 'Spine2'), .062)]), ss(11.1, 11.6, t), X * .075 + Z * .02)
+        cup = ((hl + hu.cross(hl) * .35) * (1 - lie) + X * lie).normalized() if not FALL else (hl * (1 - .4 * over) + hu.cross(hl) * (.35 + .65 * over)).normalized()
+        La = blend(La, touch('l head', A, 'Left', hc + cup * (.045 + .018 * over), -cup, V((0, -.8, -.4)).lerp(V((.7, -.2, -.6)) if FALL else V((0, -.3, -.9)), over if FALL else lie), V((.55, 1, .45)).lerp(V((.3, 1, .3)), lie), free=45, avoid=own_ + [(P(A, 'Hips'), P(A, 'Spine2'), .062)]), ss(11.1, 11.6, t), X * .075 + Z * .02)
     # off the floor and before his own knee, where the arm hangs while he listens; then the hand on the knee, and he pushes himself up
-    La = blend(La, [P(A, 'LeftLeg') + V((-.080, -.135, -.02)), V((1, .4, 0)), V((-10, 10, 0))], ss(12.44, 12.85, t))
-    if t > 13.05: La = blend(La, touch('l knee', A, 'Left', P(A, 'LeftLeg').lerp(P(A, 'LeftUpLeg'), .14) + Z * .044, -Z, V((.15, -1, -.2)), V((1, .6, .2))), ss(13.12, 13.55, t), Z * .03)
+    if not FALL: La = blend(La, [P(A, 'LeftLeg') + V((-.080, -.135, -.02)), V((1, .4, 0)), V((-10, 10, 0))], ss(12.44, 12.85, t))
+    if t > (12.0 if FALL else 13.05): La = blend(La, touch('l knee', A, 'Left', P(A, 'LeftLeg').lerp(P(A, 'LeftUpLeg'), .14) + Z * .044, -Z, V((.15, -1, -.2)), V((1, .6, .2))), ss(12.05, 12.6, t) if FALL else ss(13.12, 13.55, t), Z * (.09 if FALL else .03))
     if t > 13.6: La = blend(La, [P(A, 'LeftArm') + V((.070, -.05 * (1 - ss(14.0, 14.6, t)) - .01, -.260)), V((.5, 1, 0)), V((-6, 12, 0))], ss(13.75, 14.25, t), X * .02)
     La = blend(La, base, ss(14.3, 14.95, t)); La = clear(A, 'Left', La, own_, hold(11.2, 11.4, 14.6, 14.9, t)); m2 = arm(A, 'Left', La); curl(A, 'Left', keys([(1.5, 4), (2.0, 4), (2.25, 30), (9.7, 30), (10.2, -18), (11.05, -18), (11.5, 0), (12.45, 0), (13, 8)], t), ss(1.45, 1.7, t) * (1 - ss(14.2, 14.9, t)), .45 * hold(1.95, 2.25, 9.6, 9.9, t) - ss(9.7, 10.0, t)); m3 = 0
     # ---- the guard's: up to the arm the moment it touches him, each hand hooked on it from outside; one lets go, then the other, and they hang, and lie
@@ -299,11 +319,13 @@ for i in range(N + 1):
         if t > t1:  # nobody holds these any more
             sh = P(G, s + 'Arm'); hang = sh + V((x * (.055 if x > 0 else .08), (-.03 - .07 * (1 - ss(10.0, 10.6, t)) if x > 0 else -.06) + .02 * math.sin((t - t1) * 5) * math.exp(-(t - t1)), -.275)); hang.z = max(.10, hang.z)
             g = blend(g, [hang, V((x * .5, 1, .1)), V((-6, 14, -4))], ss(t1, t1 + .5, t), f * .04 + l * x * .05)
-            if t > 10.2: g = blend(g, touch('floor', G, s, V((off - .225, HIP + .06, .032)), -Z, V((-.35, -1, 0)), V((-1, .5, .15)), thick=.014) if x < 0 else [V((off + .215, HIP - .055, .032)), V((.5, .2, -1)), V((72, 10, -6))], ss(10.45, 11.1, t))
+            if FALL and t > 10.7 and x < 0: g = blend(g, [sh + V((-.05, -.20, -.15)), V((-1, .2, .2)), V((0, 14, -4))], ss(10.8, 11.25, t))
+            if FALL and t > 11.2: g = blend(g, touch('floor', G, s, V((.27, -1.12, .032)), -Z, V((.2, -1, 0)), V((-.3, -.2, 1)), thick=.014) if x < 0 else [V((.35, -1.12, .060)), V((.6, -.4, .1)), V((60, 4, -6))], ss(11.45, 12.1, t) if x < 0 else ss(11.35, 12.05, t))
+            if t > 10.2 and not FALL: g = blend(g, touch('floor', G, s, V((off - .225, HIP + .06, .032)), -Z, V((-.35, -1, 0)), V((-1, .5, .15)), thick=.014) if x < 0 else [V((off + .215, HIP - .055, .032)), V((.5, .2, -1)), V((72, 10, -6))], ss(10.45, 11.1, t))
             if t < 11: g = clear(G, s, g, ([(p_, q_, r_ + .010) for p_, q_, r_ in own_[0 if x > 0 else 1::2]]) + [(P(G, z_ + 'UpLeg'), P(G, z_ + 'Leg'), .050) for z_ in ('Left', 'Right')], ss(t1, t1 + .15, t) * (1 - ss(10.6, 11, t)))
             curl(G, s, 9 if x < 0 else 20, ss(t1, t1 + .4, t))
         arm(G, s, g)
-    if i % 12 == 0: log.append('%5.2f miss arm R %.3f L %.3f check %.3f feet %.3f | hips apart %.3f | agent hips z %.2f neck z %.2f, his right knee z %.3f | guard neck z %.2f' % (t, m1, m2, m3, mf, P(A, 'Hips').y - P(G, 'Hips').y, P(A, 'Hips').z, P(A, 'Neck').z, P(A, 'RightLeg').z, n.z))
+    if i % 12 == 0 or t > 9.3 and i % 4 == 0: log.append('%5.2f miss arm R %.3f L %.3f check %.3f feet %.3f | hips apart %.3f | agent hips z %.2f neck z %.2f, his right knee z %.3f | guard neck z %.2f' % (t, m1, m2, m3, mf, P(A, 'Hips').y - P(G, 'Hips').y, P(A, 'Hips').z, P(A, 'Neck').z, P(A, 'RightLeg').z, n.z))
     for a, e_ in ((A, Ae), (G, Ge)):
         # the root's jump in the middle (the clip of the end is put down elsewhere) goes into the hips: the roots stay where they are
         if a is A: h0, q0 = P(A, 'Hips'), rot(A, 'Hips'); Ae.location = (0, 0, 0); up(); put(A, 'Hips', q0, h0)
@@ -323,4 +345,4 @@ for o_ in (A, G):
 for x in bpy.data.objects:
     if x.type == 'MESH': x.hide_viewport = False
 sc.frame_start, sc.frame_end = 0, N
-bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s%s.blend' % ('_female' * (FIG == 'female'), (SIDE and '_' + SIDE) + (LEAVE and '_leave_' + LEAVE)))
+bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s%s.blend' % ('_female' * (FIG == 'female'), (SIDE and '_' + SIDE) + (LEAVE and '_leave_' + LEAVE) + (FALL and '_' + FALL)))

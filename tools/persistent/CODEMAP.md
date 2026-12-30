@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119652 lines total** (under `godot/scripts/`)
+**401 scripts · 119690 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2777,7 +2777,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 975 lines
+`class_name TripoFigure` · extends `RefCounted` · 976 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2833,7 +2833,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 - `LOOP_CLOSE_S` = `{"run": 1.0 / 30.0}`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
 - `TURN_CLIPS` = `["turn_right", "turn_left", "half_turn_right", "half_turn_left"]`
-- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right"]`
+- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right", "choke_agent_side", "choke_guard_side", "choke_guard_side_f"]`
 - `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, ## the stealth walk's, made from the walk's (`sneak_gait.gd`) "sneak_start": {"next": "sneak"}, "sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90}, "crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"}, }`
 - `GAIT_LOOPS` = `["sneak"]`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
@@ -9547,19 +9547,23 @@ extends `Node` · 251 lines
 
 ### `chokehold.gd`
 
-extends `RefCounted` · 71 lines
+extends `RefCounted` · 108 lines
 
 `godot/scripts/world/controllers/chokehold.gd`
 
-> Chokehold: the Agent takes a guard from behind (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the scenario step `choke <guard>` plays it. The two bodies' clips are one scene (`chokehold_build.py`), started on the same frame, each told from its own cell. The guard ends lying across both cells, his head in the Agent's: the Agent gets up and steps into another one (Director, 2026-12-29), the first that is free.
+> Chokehold: the Agent takes a guard from behind (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the scenario step `choke <guard>` plays it. The two bodies' clips are one scene (`chokehold_build.py`), started on the same frame, each told from its own cell. Two endings (Director, 2026-12-29). With room at his left the guard goes down on his knees where he is and is laid over to that side, and the Agent ends in the cell he began in. Without it he is laid on his back across both cells, his head in the Agent's, who gets up and steps into another one, the first that is free.
 
 **Constants / tuning**
 - `AGENT_CLIP` = `"choke_agent"`
 - `GUARD_CLIPS` = `{"male": "choke_guard", "female": "choke_guard_f"}`
 - `LEAVE_CLIP` = `"choke_leave_"`
+- `SIDE_CLIP` = `"choke_agent_side"`
+- `SIDE_GUARD_CLIPS` = `{"male": "choke_guard_side", "female": "choke_guard_side_f"}`
+- `FORK_S` = `190.0 / 24.0`
 - `LOCKED_S` = `0.4`
 - `OUT_S` = `8.0`
 - `BODY_REACH` = `[0.3, 1.1, 0.4, 0.4]`
+- `SIDE_REACH` = `[0.3, 0.2, 0.7, 0.3]`
 
 ---
 

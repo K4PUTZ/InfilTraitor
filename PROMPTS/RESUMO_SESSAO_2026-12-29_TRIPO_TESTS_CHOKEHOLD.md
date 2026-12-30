@@ -34,6 +34,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 6. **The same hold from the side, the guard with his back to a wall (same session), APPROVED (*"Tudo ok, pode seguir com o giro"*).** The leap turns him 90 degrees into the approved scene; both sides work: `MOVEMENT` §4.2. How well a guard sees to his sides waits for the gameplay milestone: `DESIGN` §10.0.
 7. **With the female Agent, from behind and from both sides (same session), shown and not ruled.** Next: hat and coat, on both figures.
 8. **In the game, from behind, both Agents, no hat nor coat (same session), shown and not ruled.** *"Quero ver no jogo antes"*. Scenario step `choke <guard>`. He did end off his cell, so he steps out into the free one behind him, or to a side. Open: a wall right behind the Agent. `MOVEMENT` §4.2.
+   Director: *"podemos usar assim"*, kept for where there is no room at the sides.
+9. **A second ending, laid to the side (same session), in the game on both Agents, shown and not ruled.** The guard goes down on his knees in his own cell and is laid over to his left; the Agent ends where he began. It plays when the cells at the left are free. `MOVEMENT` §4.2.
    Open for him: the hand on the neck at the end; then the female, and the hat and the coat, which this test does not wear.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):

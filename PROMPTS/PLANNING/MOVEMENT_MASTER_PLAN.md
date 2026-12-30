@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; the same hold from the side is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; with the female Agent it is shown and waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -548,10 +548,12 @@ asked for afterwards, written with what these five teach.
   wu .0398, pl -2.64, pf .045, pu .14), left for the next round because he liked the hold as it is; the guard's feet slide 9 to 13 cm as he is laid flat, his legs limp; at the end he lies across both cells and the Agent stands 0.4 GU behind the middle of
   his own, to be settled when the scene enters the game. *To measure the next one:* `chokehold_wrists.py` (the wrists, the feet) and `chokehold_inside.py` (what goes through what, by winding number), both beside the builder.
   *Ruled with the approval:* he seems to end outside his cell (the right foot is on its back edge): to be looked at in the game, and if so **he takes a step back or to the side and ends in another GU**.
-- **The same hold from the SIDE (2026-12-29; the Director: *"verificar a possibilidade de fazer a pegada de lado, caso o guarda entre numa posição perpendicular, de costas pra uma parede [...] girando ele rapidamente quando o agente dá o bote"*); it works, shown, NOT ruled
-  yet; nothing in the game.** `SIDE=right` / `SIDE=left` of the builder: the side of the guard the Agent comes from. The left hand lands on the near shoulder at 0.3 s, he is turned 90 degrees by 0.7 with a step of each foot, the right arm closes as he turns, and from 1.4 s on
+- **The same hold from the SIDE (2026-12-29; the Director: *"verificar a possibilidade de fazer a pegada de lado, caso o guarda entre numa posição perpendicular, de costas pra uma parede [...] girando ele rapidamente quando o agente dá o bote"*); APPROVED, *"Tudo ok, pode seguir com o giro"*;
+  nothing in the game.** `SIDE=right` / `SIDE=left` of the builder: the side of the guard the Agent comes from. The left hand lands on the near shoulder at 0.3 s, he is turned 90 degrees by 0.7 with a step of each foot, the right arm closes as he turns, and from 1.4 s on
   it is the approved scene: in the game a side costs an opening of its own, not a scene. The wall's face is at `WALL_FACE_GU` (.375). From the guard's left nothing touches it. From his right the Agent's left foot went 22 cm into it as he knelt, so the leap also takes both
   .165 GU away from the wall (`OFF`): 3 cm are left, and they end that far off the middle of their cells. Wrists and planted feet as in the approved one. *Still there, two frames of the turn:* upper arm in upper arm, 6 cm, from the right.
+- **With the FEMALE Agent (2026-12-29); shown, NOT ruled yet; nothing in the game.** `FIG=female`, from behind and from both sides. The same scene and the same `GRIP`: her arms are 3 % shorter and her shoulders 3 cm narrower on each side, and the limbs are solved onto the
+  holds. Two numbers are hers: hips to neck (`TR`), and the guard's hand that reaches back, 5 cm farther out because of her hair. Wrists, planted feet and the wall as with him; what goes through what stays under 5.5 cm. Next: hat and coat, on both.
 
 **What the five teach** (one take each: signs, not proof):
 

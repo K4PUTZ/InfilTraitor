@@ -1,11 +1,13 @@
 # TEST (MOVEMENT 4.2; the movement approved by the Director 2026-12-29, not in the game): run by chokehold.sh from the repo root. Fifth version, saves
 # temp/work/choke/choke.blend. With SIDE=right or SIDE=left the guard has a wall at his back and is taken from that side of his: choke_right.blend, choke_left.blend
+# FIG=female: the female Agent, choke_female[_right|_left].blend
 # Of Tripo's Agent (attempt 5) only the getting up is left; the rest is ours: each body is driven by its hips, trunk, head, feet and hands, and the
 # limbs are solved onto them. Scene: 1 unit = a figure's height, +y is behind the guard, +x is the left of both.
 import bpy, sys, math, os
 sys.path.insert(0, os.path.join(os.getcwd(), 'tools/asset_generation')); import model_paths as mp
 from mathutils import Vector as V, Quaternion as Q, Matrix as M
 R = os.getcwd() + '/'; S = R + mp.agent('male', 'source', 'tripo_male_'); FPS = 24
+FIG = os.environ.get('FIG', 'male')  # which Agent: male | female
 OUT = 9.3        # he passes out
 T0 = 1.3         # where the scene begins: a second of the video is t - T0
 END = 15.6; N = int(round((END - T0) * FPS))
@@ -44,8 +46,9 @@ def fig(p, name):
     top.parent = e
     for b in a.pose.bones: b.rotation_mode = 'QUATERNION'
     return a, e
-A, Ae = fig(R + mp.agent('male', 'game', 'AGENT_MALE_LIGHT.glb'), 'AGENT'); G, Ge = fig(R + mp.enemy('FID', 'guard_male', 'game', 'ENEMY_FID_MALE_LIGHT.glb'), 'GUARD')
+A, Ae = fig(R + mp.agent(FIG, 'game', 'AGENT_%s_LIGHT.glb' % FIG.upper()), 'AGENT'); G, Ge = fig(R + mp.enemy('FID', 'guard_male', 'game', 'ENEMY_FID_MALE_LIGHT.glb'), 'GUARD')
 pre = [b.name for b in A.pose.bones if b.name.endswith('Hips')][0][:-4]
+TR = .268 if FIG == 'male' else .255  # the Agent's hips to neck
 def B(a, n): return a.pose.bones[pre + n]
 def W(a, n): return a.matrix_world @ B(a, n).matrix
 def P(a, n): return a.matrix_world @ B(a, n).head
@@ -231,9 +234,9 @@ for i in range(N + 1):
     Ae.location = (off, .18, .03 * (1 - ss(13.55, 14.0, t))) if late else (0, Y0, 0); apply(A, aS[i] if late else IDLE['AGENT'][0]); ch, cq = P(A, 'Hips'), rot(A, 'Hips')
     apply(A, mix(IDLE['AGENT'][0], aS[i], tr)); put(A, 'Hips', cq, ch)  # the clip's own hips are read off the clip, not off the mix
     glued = n + f * (GRIP['af'] - .02 * tug) + l * GRIP['al'] + u * GRIP['au'] * g_w; kn = ss(9.5, 10.85, t)
-    ap = keys([(1.3, -8), (1.8, -8), (2.4, 13), (OUT, 15), (9.9, 4)], t) + 3 * wob(t - .12, 4.7, 7.9) * fight - 17 * tug; ad = V((-.05, math.sin(math.radians(ap)), math.cos(math.radians(ap)))).normalized(); hg = glued - ad * .268
+    ap = keys([(1.3, -8), (1.8, -8), (2.4, 13), (OUT, 15), (9.9, 4)], t) + 3 * wob(t - .12, 4.7, 7.9) * fight - 17 * tug; ad = V((-.05, math.sin(math.radians(ap)), math.cos(math.radians(ap)))).normalized(); hg = glued - ad * TR
     lean = math.radians(keys([(9.6, 0), (10.9, 50), (11.35, 50), (11.8, 44), (12.4, 67), (13.2, 62), (13.7, 48)], t)); hk = V((off + .02, keys([(9.5, -.45), (10.3, -.12), (11.1, .125), (11.8, .16), (12.3, .15), (13, .14)], t), keys([(9.5, .52), (10.2, .47), (11.1, .275), (12.3, .245), (13, .255)], t)))
-    nk = hk + V((-.01, -math.sin(lean), math.cos(lean))) * .268; hp, np_ = hg.lerp(hk, kn), glued.lerp(nk, kn)
+    nk = hk + V((-.01, -math.sin(lean), math.cos(lean))) * TR; hp, np_ = hg.lerp(hk, kn), glued.lerp(nk, kn)
     if t < 2.2:  # the leap: the chest goes first and low, the hips after it, and what he leaps at is the neck
         go = ss(1.34, 1.98 + .08 * bool(SIDE), t); hp = V((0, Y0 - .03, .555)).lerp(hp, go); np_ = V((0, Y0 + .02, .82)).lerp(np_, ss(1.31, 1.86 + .10 * bool(SIDE), t)); dip = Z * .05 * math.sin(math.pi * go) ** 2; hp -= dip; np_ -= dip * .8
     trunk(A, hp, np_, math.radians(GRIP['yaw']) * hold(1.4, 1.85, 9.6, 10.6, t), a_w, .6)
@@ -285,7 +288,7 @@ for i in range(N + 1):
     for s, x, k, t0, t1 in (('Right', -1, .29, 1.76 + .14 * bool(SIDE), 8.95), ('Left', 1, .69, 1.82 + .14 * bool(SIDE), OUT + .1)):
         g = read(G, s); g[0] += X * (.022 if x > 0 else -.042); out_ = (f * .85 - u * .5).normalized(); pole = l * x * (.75 + .3 * wob(t + x, 6.1) * fight) - u * .8 + f * .3
         if t > t0: g = blend(g, touch('grip' + s, G, s, e.lerp(w_, k) + out_ * (.037 if x < 0 else .028), -out_, u * .85 + f * .5, pole, follow=.25), ss(t0, t0 + .34, t), f * .06 + l * x * .02); curl(G, s, (12 if x < 0 else 18) * ss(t0 + .2, t0 + .42, t), ss(t0, t0 + .2, t), -ss(t0 + .1, t0 + .4, t))
-        if x > 0 and claw > 0: g = blend(g, touch('claw', G, s, face + l * .046 + f * .030, -l - f * .55, u * .8 - f * .5, l * .7 + f * .8 - u * .1, avoid=[(P(A, 'LeftArm'), P(A, 'LeftForeArm'), .042), (P(A, 'LeftForeArm'), P(A, 'LeftHand'), .040)]), claw, f * .05 + l * .07)
+        if x > 0 and claw > 0: g = blend(g, touch('claw', G, s, face + l * (.046 if FIG == 'male' else .070) + f * .030, -l - f * .55, u * .8 - f * .5, l * .7 + f * .8 - u * .1, avoid=[(P(A, 'LeftArm'), P(A, 'LeftForeArm'), .042), (P(A, 'LeftForeArm'), P(A, 'LeftHand'), .040)]), claw, f * .05 + l * .07)
         if t > t1:  # nobody holds these any more
             sh = P(G, s + 'Arm'); hang = sh + V((x * (.055 if x > 0 else .08), (-.03 - .07 * (1 - ss(10.0, 10.6, t)) if x > 0 else -.06) + .02 * math.sin((t - t1) * 5) * math.exp(-(t - t1)), -.275)); hang.z = max(.10, hang.z)
             g = blend(g, [hang, V((x * .5, 1, .1)), V((-6, 14, -4))], ss(t1, t1 + .5, t), f * .04 + l * x * .05)
@@ -313,4 +316,4 @@ for o_ in (A, G):
 for x in bpy.data.objects:
     if x.type == 'MESH': x.hide_viewport = False
 sc.frame_start, sc.frame_end = 0, N
-bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s.blend' % (SIDE and '_' + SIDE))
+bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/choke%s%s.blend' % ('_female' * (FIG == 'female'), SIDE and '_' + SIDE))

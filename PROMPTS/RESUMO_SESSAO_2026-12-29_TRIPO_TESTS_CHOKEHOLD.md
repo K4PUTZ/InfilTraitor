@@ -31,7 +31,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 4. **Fourth version, 15.6 s (same session), shown: *"Melhorou muito!"*.** The forearm no longer goes through the neck: the Agent turns his chest and brings the shoulder forward. Feet, letting go and the end of the struggle mended: `MOVEMENT` §4.2.
 5. **Fifth version, 14.3 s (same session), APPROVED (*"Ficou ótimo"*).** His three remarks on the fourth: they begin one GU apart and he leaps straight at the neck (locked at 0.75 s, the guard's hands on the arm by 0.9); no wrist is twisted; the Agent's arm no longer
    goes through his own leg as he rests the head on the floor. How, and what is still wrong: `MOVEMENT` §4.2. If he ends outside his GU in the game, he takes a step back or to the side.
-6. **The same hold from the side, the guard with his back to a wall (same session), shown and not ruled.** The leap turns him 90 degrees into the approved scene; both sides work: `MOVEMENT` §4.2. How well a guard sees to his sides waits for the gameplay milestone: `DESIGN` §10.0.
+6. **The same hold from the side, the guard with his back to a wall (same session), APPROVED (*"Tudo ok, pode seguir com o giro"*).** The leap turns him 90 degrees into the approved scene; both sides work: `MOVEMENT` §4.2. How well a guard sees to his sides waits for the gameplay milestone: `DESIGN` §10.0.
+7. **With the female Agent, from behind and from both sides (same session), shown and not ruled.** Next: hat and coat, on both figures.
    Open for him: the hand on the neck at the end; then the female, and the hat and the coat, which this test does not wear.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):

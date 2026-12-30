@@ -581,7 +581,7 @@ asked for afterwards, written with what these five teach.
   before). Only the guard's left arm changed, frames 136 to 164 of `choke_guard` and `choke_guard_f`, so in black too.
 - **The hand on the shoulder as he lays him down (2026-12-30; the Director: *"da a impressão que a mão está um pouco distante da posição do ombro do guarda"*).** The palm hung 2 to 7 cm off him from 11.2 to 12.3 s of the
   builder's clock, on both Agents; its place is now told from the shoulder joint nearer to it and closing as he goes over (`r shoulder` in `chokehold_build.py`): within 1 cm from 11.4 s on. Both endings, `choke_agent_side` and `_r`.
-- **A wall right behind the Agent (2026-12-30; both Agents, every body; shown, not ruled yet).** Only the ending across both cells needs it. He knelt with a foot .58 GU behind the middle of his cell, the wall's face at .375: the coat went in and
+- **A wall right behind the Agent (2026-12-30; both Agents, every body; APPROVED the same day).** Only the ending across both cells needs it. He knelt with a foot .58 GU behind the middle of his cell, the wall's face at .375: the coat went in and
   was drawn black. Now the two take a step forward of .23 GU in the struggle (1.8 to 3.8 s), on the steps the scene already has there, so no foot slides; from there the same clips play that much farther on (`ActorPose.one_shot_shift`) and his way out to
   the side takes it back. `chokehold_step.py` writes the short clips (`*_on`), run after `chokehold_fit.py`. The cell ahead need not be free: the guard reaches .28 GU. With no free cell to step into the hold is still refused.
 - **What it still owed, looked at in the game before the work on the coat (2026-12-30; `IDLE_LAB`, `choke <guard>`, `dress uniform`).** *Hat and coat:* on their feet both Agents hold him well as they are. From the kneel until he is up
@@ -1643,7 +1643,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns. The chokehold is in the game and owes: his verdict on the step forward from a wall right behind the Agent. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
+| The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). Next: the neck snap; then the chloroform, the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |

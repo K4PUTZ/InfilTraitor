@@ -1276,7 +1276,7 @@ themselves; what sound does in play is M6.0, the music is SOUNDTRACK. Visual and
 - **Foley**: the game's sounds made and placed: each weapon, each effect, steps, cloth, objects, reviewed with the effects above.
 - **From M6.05 (merged):** the finish of the guard and Agent animations, the particles (noise, detection, alerts), the UI's animation
   and polish.
-- **The coat's slivers** (deferred 2026-11-12) and the other items recorded as "for the final polish" in the plans.
+- **The coat's slivers** (deferred 2026-11-12; with them the trousers that show at the ankle for a moment in the chokehold, Director, 2026-12-30: *"vamos deixar marcado pra fase de polimento"*) and the other items recorded as "for the final polish" in the plans.
 - **The four thugs' texture, looked at again** (Director, 2026-12-12: *"vamos revisitar a textura deles todos no polish"*):
   corp_male, soldier_male, biker_male and biker_female, heads and bodies, with the small faults accepted until then
   (`ENEMIES_MASTER_PLAN` §12.16, "What is left on the four thugs").

@@ -43,7 +43,9 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
     SIDE went into the game, a leaning guard too (`MOVEMENT` §4.2). **Session closed 2026-12-30. Next:** his word on it, a look at the silhouette on the Moto, then hat and coat.
 11. **2026-12-30, the next session: the hold from the side is APPROVED** (*"O golpe lateral está aprovado"*). He asked for what is left of the milestone before the coat: `MOVEMENT` §11.10 D, two rows added. Filmed
     as it is today: the trousers show through both coats from the kneel on, and the hold does not fit the two taller thugs nor plays on the female one (`MOVEMENT` §4.2). **Next:** hat and coat.
-12. **The hat and the coat (2026-12-30).** The trousers no longer come through the coat on his knees (the rule is measured from the ankle, not from the floor), and the guard's hand goes under the brim instead of through the hat. What, why and the numbers: `MOVEMENT` §4.2. Film: `temp/videos/choke_coat_hat.mp4` (disposable).
+12. **The hat and the coat (2026-12-30).** The trousers no longer come through the coat on his knees (the rule is measured from the ankle, not from the floor), and the guard's hand goes under the brim instead of through the hat. What, why and the numbers: `MOVEMENT` §4.2. APPROVED the same day; the bit of trousers left at the ankle goes to POLISH-01.
+13. **The hand on the guard's shoulder (2026-12-30).** It hung up to 7 cm off him while he was laid down; it now rests on him, in both endings, on both Agents (`MOVEMENT` §4.2).
+14. **The chokehold on the two taller thugs and the female one (2026-12-30).** Clips of their own, fitted by `chokehold_fit.py`: shown, not ruled yet (`MOVEMENT` §4.2).
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):
 

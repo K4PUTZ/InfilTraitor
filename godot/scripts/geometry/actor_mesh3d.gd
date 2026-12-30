@@ -1862,6 +1862,11 @@ func figure_name() -> String:
 	return _figure
 
 
+## How much taller than his figure he stands (`TRIPO_BY_FAMILY`'s `scale`).
+func family_scale() -> float:
+	return _family_scale
+
+
 ## MOVEMENT 2026-11-17 (Director: *"o agente saca, atira e guarda automaticamente antes de andar/correr/fazer outra coisa"*): whether the
 ## held weapon is still out: raised, held after a shot, or on its way back into the coat. What does not go with him waits for false (`may_set_off`).
 func weapon_out() -> bool:

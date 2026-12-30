@@ -584,6 +584,10 @@ asked for afterwards, written with what these five teach.
 - **A wall right behind the Agent (2026-12-30; both Agents, every body; APPROVED the same day).** Only the ending across both cells needs it. He knelt with a foot .58 GU behind the middle of his cell, the wall's face at .375: the coat went in and
   was drawn black. Now the two take a step forward of .23 GU in the struggle (1.8 to 3.8 s), on the steps the scene already has there, so no foot slides; from there the same clips play that much farther on (`ActorPose.one_shot_shift`) and his way out to
   the side takes it back. `chokehold_step.py` writes the short clips (`*_on`), run after `chokehold_fit.py`. The cell ahead need not be free: the guard reaches .28 GU. With no free cell to step into the hold is still refused.
+- **THE NECK SNAP, first version (2026-12-30; both Agents, coat and black); IN THE GAME, shown, NOT ruled yet.** Scenario step `snap <guard>` (`Chokehold.snap`), no row of the menu and no AP. `SNAP=1 FALL=side` of `chokehold_build.py`: the
+  chokehold's leap and its way down to his left on a clock of its own (`CLOCK`), 6.5 s in all, no new credits. The right hand takes the chin and the left the back of the head by 0.75 s; a small wind-up, and the jerk at 1.2 to 1.4 s turns the face 84 degrees to his right;
+  his arms fall, his knees give, the hands go to the chest and he is laid over; no pulse is felt for. He is `knocked_out` and `killed`. The neck bone takes 30 % of the turn, or the shirt's collar tears. *Measured:* no foot low on the floor moves over .35 cm a frame; the
+  chokehold's own clips come out byte for byte as before. *Played:* the FID's guard, from behind, from two views. *Owed after his verdict:* to the right (a mirror would also turn the head, so it wants its own), with no side free, from the side, the taller thugs and the woman: all refused for now.
 - **What it still owed, looked at in the game before the work on the coat (2026-12-30; `IDLE_LAB`, `choke <guard>`, `dress uniform`).** *Hat and coat:* on their feet both Agents hold him well as they are. From the kneel until he is up
   again the trousers show through the coat: at the hem and the open side on both, through the back on her. *The other bodies:* the hold fits the FID's guard and the Corporation's man. On the two who are 1.1 times as tall
   (`ActorMesh3D.TRIPO_BY_FAMILY`: Calm Waters' soldier, the Bunsen man) the arm closes on the chest and the guard's hands hold the air; the female thug is refused, her set has no `choke_guard`. *Done, next bullet.*
@@ -1643,7 +1647,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). Next: the neck snap; then the chloroform, the zip ties | step 9; §4.2 |
+| The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). Next: the neck snap, whose first version is in the game and waits for his verdict (§4.2); then the chloroform, the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |

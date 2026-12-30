@@ -1136,6 +1136,14 @@ func scenario_choke(index: int) -> bool:
 	return done
 
 
+## Scenario step `snap <guard>`: the agent right behind guard <guard> breaks his neck (`Chokehold.snap`).
+func scenario_snap(index: int) -> bool:
+	var done: bool = await ChokeholdRef.snap(room, index)
+	if done:
+		print("[SNAP] guard %d killed %s at %s; the agent at %s" % [index, room._guards[index].killed, room._guards[index].cell, room.agent.cell])
+	return done
+
+
 ## Scenario step `swing <weak|strong|disarm>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).
 func scenario_swing(mode: String) -> bool:
 	for i in range(room._guards.size()):

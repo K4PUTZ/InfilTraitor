@@ -154,7 +154,8 @@ const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back
 	"choke_agent_side", "choke_guard_side", "choke_guard_side_f", "choke_agent_side_r", "choke_guard_side_r", "choke_guard_side_r_f",
 	"choke_agent_from_right", "choke_agent_from_left", "choke_guard_from_right", "choke_guard_from_left", "choke_guard_from_right_f", "choke_guard_from_left_f",
 	"choke_guard_t", "choke_guard_f_t", "choke_guard_side_t", "choke_guard_side_f_t", "choke_guard_side_r_t", "choke_guard_side_r_f_t",
-	"choke_guard_from_right_t", "choke_guard_from_right_f_t", "choke_guard_from_left_t", "choke_guard_from_left_f_t"]
+	"choke_guard_from_right_t", "choke_guard_from_right_f_t", "choke_guard_from_left_t", "choke_guard_from_left_f_t",
+	"choke_agent_w", "choke_agent_side_w", "choke_agent_side_r_w", "choke_agent_from_right_w", "choke_agent_from_left_w"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
 	"run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90},

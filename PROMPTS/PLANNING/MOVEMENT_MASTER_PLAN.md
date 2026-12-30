@@ -584,10 +584,11 @@ asked for afterwards, written with what these five teach.
 - **What it still owed, looked at in the game before the work on the coat (2026-12-30; `IDLE_LAB`, `choke <guard>`, `dress uniform`).** *Hat and coat:* on their feet both Agents hold him well as they are. From the kneel until he is up
   again the trousers show through the coat: at the hem and the open side on both, through the back on her. *The other bodies:* the hold fits the FID's guard and the Corporation's man. On the two who are 1.1 times as tall
   (`ActorMesh3D.TRIPO_BY_FAMILY`: Calm Waters' soldier, the Bunsen man) the arm closes on the chest and the guard's hands hold the air; the female thug is refused, her set has no `choke_guard`. *Done, next bullet.*
-- **The other bodies (2026-12-30; both Agents, shown, not ruled yet).** The guard's clips are fitted to each body by `chokehold_fit.py` (run it after `chokehold_export.py`, `tall` and `female`); the Agent's are the same for everyone.
+- **The other bodies (2026-12-30; both Agents; the two taller men APPROVED the same day, the woman remade and waiting for his verdict).** The guard's clips are fitted to each body by `chokehold_fit.py` (run it after `chokehold_export.py`, `tall` and `female`); the Agent's are the same for every man.
   Every bone keeps its turn but the limbs': the neck goes to where the built guard's is, the legs are solved down to the feet and the arms to the palms. The two taller men hang in the hold with their knees bent
-  (`choke_guard*_t`, `Chokehold.TALL`, asked by `ActorMesh3D.family_scale()`). The woman's chin is about 7 cm lower on her neck, and the arm lay over her mouth: she is held up on her toes and her chin goes up over the arm
-  (`THROAT`, `CHIN`; the female set's `choke_guard*`). A new body of another height or figure needs its own run. Filmed from behind and from both sides, with the three endings.
+  (`choke_guard*_t`, `Chokehold.TALL`, asked by `ActorMesh3D.family_scale()`). The woman's chin is about 7 cm lower on her neck, and the arm lay over her mouth (*"não encaixa o braço no pescoço"*):
+  she is held up on her toes (`THROAT`), her neck and head go back 15 and 40 degrees (`NAPE`, `CHIN`; the female set's `choke_guard*`), and the Agent has clips of his own for her, the same with both arms 6 cm lower (`LOWER`; `choke_agent*_w` in
+  both sets, `Chokehold.HERS`): the arm closes under her chin, as on a man. A new body of another height or figure needs its own run. Filmed from behind and from both sides, with the three endings.
 
 **What the five teach** (one take each: signs, not proof):
 
@@ -1639,7 +1640,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns. The chokehold is in the game and owes: his verdict on the two taller bodies and the female thug; a wall right behind the Agent in the ending across both cells. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
+| The silent takedowns. The chokehold is in the game and owes: his verdict on the female thug; a wall right behind the Agent in the ending across both cells. Then the neck snap, the chloroform, the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, and all of it on the female; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |

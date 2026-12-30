@@ -16,6 +16,7 @@ const SIDES: Dictionary = {
 const FROM_CLIP := "choke_agent_from_"   ## + the side of the guard the Agent comes from
 const FROM_GUARD_CLIPS: Dictionary = {"male": "choke_guard_from_%s", "female": "choke_guard_from_%s_f"}
 const TALL := "_t"   ## a taller guard's clips are the same ones fitted to his height (`chokehold_fit.py`), so the Agent's serve as they are; a woman's are in her own set
+const HERS := "_w"   ## the Agent's own against a woman: his arms close lower, under her chin (the same tool)
 const JOIN_S: float = 36.0 / 24.0   ## where the openings end (`chokehold_export.py`, JOIN)
 const FORK_S: float = 190.0 / 24.0   ## the two endings part here (`chokehold_export.py`, FORK)
 const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds falls, before his hands go up to it
@@ -78,30 +79,31 @@ static func play(room: Node, index: int) -> bool:
 	var figure: ActorMesh3D = agent.pose.figure()
 	var held: ActorMesh3D = guard.pose.figure()
 	var tall: String = TALL if held != null and held.family_scale() > 1.0 else ""
+	var hers: String = HERS if held != null and held.figure_name() == "female" else ""
 	var guard_clip: String = GUARD_CLIPS[figure.figure_name()] + tall if figure != null else ""
-	if (way.is_empty() and aside == "") or held == null or not figure.has_clip(AGENT_CLIP) or not held.has_clip(guard_clip):
+	if (way.is_empty() and aside == "") or held == null or not figure.has_clip(AGENT_CLIP + hers) or not held.has_clip(guard_clip):
 		push_error("[Chokehold] guard %d: %s" % [index, "the agent has no free cell to end in" if way.is_empty() and aside == "" else "a figure has no clip for it"])
 		return false
 	room.set_agent_acting(true)
 	await agent.turn_to(d)
 	guard.leave_wall(true)
 	if from == "behind":
-		agent.pose.play_one_shot(AGENT_CLIP, true)
+		agent.pose.play_one_shot(AGENT_CLIP + hers, true)
 		guard.pose.play_one_shot(guard_clip, true)
 	else:   ## the clips are told from where he ends up facing: that is his facing from here, and the opening has his body still turned from it
 		guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
 		guard.pose.face_direction(d)
-		agent.pose.play_one_shot(FROM_CLIP + from, true)
+		agent.pose.play_one_shot(FROM_CLIP + from + hers, true)
 		guard.pose.play_one_shot(FROM_GUARD_CLIPS[figure.figure_name()] % from + tall, true)
 	await _until(room, agent, LOCKED_S)
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, SIDES[aside]["reach"] if aside != "" else BODY_REACH)
 	if from != "behind":
 		await _until(room, agent, JOIN_S)
-		_go_on(agent, guard, AGENT_CLIP, guard_clip, true, agent.pose.one_shot_t)
+		_go_on(agent, guard, AGENT_CLIP + hers, guard_clip, true, agent.pose.one_shot_t)
 	if aside != "":
 		await _until(room, agent, FORK_S)
-		_go_on(agent, guard, SIDES[aside]["agent"], SIDES[aside]["guard"][figure.figure_name()] + tall, false, agent.pose.one_shot_t - FORK_S)
+		_go_on(agent, guard, SIDES[aside]["agent"] + hers, SIDES[aside]["guard"][figure.figure_name()] + tall, false, agent.pose.one_shot_t - FORK_S)
 		await _until(room, agent, OUT_S - FORK_S)
 		guard.knocked_out = true
 		while agent.pose.one_shot != "":

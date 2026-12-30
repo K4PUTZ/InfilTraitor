@@ -1,7 +1,8 @@
-## Chokehold: the Agent takes a guard from behind (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the
+## Chokehold: the Agent takes a guard from behind or from his side, never from the front (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the
 ## scenario step `choke <guard>` plays it. The two bodies' clips are one scene (`chokehold_build.py`), started on the same frame, each told from its own cell.
 ## Two endings (Director, 2026-12-29). With room at his left, or else at his right, the guard goes down on his knees where he is and is laid over to that side, and the
 ## Agent ends in the cell he began in. Without it he is laid on his back across both cells, his head in the Agent's, who gets up and steps into another one, the first that is free.
+## From the side (2026-12-30) an opening of its own turns him round as the arm lands; on JOIN_S it is the scene from behind.
 extends RefCounted
 
 const AGENT_CLIP := "choke_agent"
@@ -12,6 +13,9 @@ const SIDES: Dictionary = {
 	"left": {"agent": "choke_agent_side", "guard": {"male": "choke_guard_side", "female": "choke_guard_side_f"}, "reach": [0.3, 0.2, 0.7, 0.3]},
 	"right": {"agent": "choke_agent_side_r", "guard": {"male": "choke_guard_side_r", "female": "choke_guard_side_r_f"}, "reach": [0.3, 0.2, 0.3, 0.7]},
 }
+const FROM_CLIP := "choke_agent_from_"   ## + the side of the guard the Agent comes from
+const FROM_GUARD_CLIPS: Dictionary = {"male": "choke_guard_from_%s", "female": "choke_guard_from_%s_f"}
+const JOIN_S: float = 36.0 / 24.0   ## where the openings end (`chokehold_export.py`, JOIN)
 const FORK_S: float = 190.0 / 24.0   ## the two endings part here (`chokehold_export.py`, FORK)
 const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds falls, before his hands go up to it
 const OUT_S: float = 8.0      ## he passes out
@@ -48,6 +52,15 @@ static func way_out(room: Node, d: Vector2i) -> Array:
 	return []
 
 
+## Where the Agent, `d` from the guard's cell to beyond, stands about a guard who faces `faces`: "behind", his "left", his "right", "" for in front of him.
+static func side_of(faces: Vector2i, d: Vector2i) -> String:
+	if faces == d:
+		return "behind"
+	if faces == Vector2i(-d.y, d.x):
+		return "right"
+	return "left" if faces == Vector2i(d.y, -d.x) else ""
+
+
 static func play(room: Node, index: int) -> bool:
 	var agent = room.agent
 	var guard = room._guards[index] if index >= 0 and index < room._guards.size() else null
@@ -55,8 +68,9 @@ static func play(room: Node, index: int) -> bool:
 		push_error("[Chokehold] no guard #%d on his feet" % index)
 		return false
 	var d: Vector2i = guard.cell - agent.cell
-	if absi(d.x) + absi(d.y) != 1 or guard.pose.mesh_state()["step"] != d:
-		push_error("[Chokehold] guard %d at %s is not beside the agent at %s with his back to him" % [index, guard.cell, agent.cell])
+	var from: String = side_of(guard.lean_step if guard.is_leaning() else guard.pose.facing_step(), d) if absi(d.x) + absi(d.y) == 1 else ""
+	if from == "":
+		push_error("[Chokehold] guard %d at %s is not beside the agent at %s with his back or a side to him" % [index, guard.cell, agent.cell])
 		return false
 	var aside: String = room_aside(room, d, guard)
 	var way: Array = way_out(room, d) if aside == "" else []
@@ -69,18 +83,23 @@ static func play(room: Node, index: int) -> bool:
 	room.set_agent_acting(true)
 	await agent.turn_to(d)
 	guard.leave_wall(true)
-	agent.pose.play_one_shot(AGENT_CLIP, true)
-	guard.pose.play_one_shot(guard_clip, true)
+	if from == "behind":
+		agent.pose.play_one_shot(AGENT_CLIP, true)
+		guard.pose.play_one_shot(guard_clip, true)
+	else:   ## the clips are told from where he ends up facing: that is his facing from here, and the opening has his body still turned from it
+		guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
+		guard.pose.face_direction(d)
+		agent.pose.play_one_shot(FROM_CLIP + from, true)
+		guard.pose.play_one_shot(FROM_GUARD_CLIPS[figure.figure_name()] % from, true)
 	await _until(room, agent, LOCKED_S)
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, SIDES[aside]["reach"] if aside != "" else BODY_REACH)
+	if from != "behind":
+		await _until(room, agent, JOIN_S)
+		_go_on(agent, guard, AGENT_CLIP, guard_clip, true, agent.pose.one_shot_t)
 	if aside != "":
 		await _until(room, agent, FORK_S)
-		var late: float = agent.pose.one_shot_t - FORK_S
-		agent.pose.play_one_shot(SIDES[aside]["agent"], false)
-		guard.pose.play_one_shot(SIDES[aside]["guard"][figure.figure_name()], true)
-		agent.pose.one_shot_t = late
-		guard.pose.one_shot_t = late
+		_go_on(agent, guard, SIDES[aside]["agent"], SIDES[aside]["guard"][figure.figure_name()], false, agent.pose.one_shot_t - FORK_S)
 		await _until(room, agent, OUT_S - FORK_S)
 		guard.knocked_out = true
 		while agent.pose.one_shot != "":
@@ -99,6 +118,14 @@ static func play(room: Node, index: int) -> bool:
 	room.agent.step_finished.emit(room.agent.cell)
 	room.agent.move_finished.emit(room.agent.cell)
 	return true
+
+
+## Both bodies over to the next two clips of the scene on the same frame, `at` seconds into them. `held`: whether the Agent stays on his last frame.
+static func _go_on(agent: Node, guard: Node, clip: String, guard_clip: String, held: bool, at: float) -> void:
+	agent.pose.play_one_shot(clip, held)
+	guard.pose.play_one_shot(guard_clip, true)
+	agent.pose.one_shot_t = at
+	guard.pose.one_shot_t = at
 
 
 static func _done(room: Node) -> void:

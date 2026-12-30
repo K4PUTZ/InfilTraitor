@@ -569,11 +569,11 @@ asked for afterwards, written with what these five teach.
   is no trouble here. **Approved 2026-12-30** (*"ficou bem melhor usando só as duas GUs"*).
   *To his right* (2026-12-30, `chokehold_mirror.py`; `choke_agent_side_r`, `choke_guard_side_r`, `_f`): when only that side is free. It is the built ending in a mirror from the moment the guard's
   knees give (9.75 to 10.65 s), the Agent going back to his own stance as he steps back; same contacts (4 cm at worst), no planted foot over 1.2 cm. With neither side free, the ending across both cells. Accepted 2026-12-30 (*"De resto tudo certo, pode seguir e implementar no jogo"*).
-- **NEXT (ordered 2026-12-30, not begun): the hold from the SIDE, in the game, both Agents.** *Proposed way:* (1) build `SIDE=right` and `SIDE=left` with `FIG=male|female` and `OFF` at 0, so that they meet the scene from behind:
-  in the game the side he is laid to is the free one, not the wall's; (2) export only the opening, up to the first frame where both bodies are the scene's from behind (about 2.7 s of the builder's clock; measure the seam, it
-  was 1e-5 at `FORK`), as four openings for the Agent (two figures, two sides) and four for the guard; (3) `Chokehold.play` refuses today a guard whose back is not to the Agent: a guard who stands across gets the opening
-  of his side, then `choke_agent` / `choke_guard` from the seam on. The guard's clip is told facing away from the Agent, so his facing goes over to that on the opening's first frame, his body still turned 90 degrees by the clip;
-  from the front it stays refused; (4) film all of it on both figures, with a wall at his back too, and measure as before. Then hat and coat on both. No row of the menu, no AP and no side vision before GAMEPLAY-01.
+- **IN THE GAME, from the SIDE, both Agents (2026-12-30); shown, NOT ruled yet.** `Chokehold.side_of` tells where the Agent stands about him: behind, his left, his right, or in front (refused). From a side an
+  opening of 1.5 s plays (`choke_agent_from_<left|right>`, `choke_guard_from_<side>`, `_f` with her; `chokehold_export.py -- <figure> from_<side>`), and from `JOIN_S` on it is the scene from behind, with its endings: the bodies are
+  1 to 2 mm apart there, and no jump shows on film. Built without the step away from the wall (`OFF`, now only with `WALL=1`): he is laid to the side that is free. *Played:* both sides on both figures, in the open and
+  with the wall at the guard's back, and one who LEANS on the wall with his back (he comes off it as the Agent leaps). A guard with a shoulder on the wall faces who stands beside him: refused, as from the front. *Not played:* from
+  his left with a wall at his back. **Next: hat and coat on both.** No row of the menu, no AP and no side vision before GAMEPLAY-01.
 
 **What the five teach** (one take each: signs, not proof):
 

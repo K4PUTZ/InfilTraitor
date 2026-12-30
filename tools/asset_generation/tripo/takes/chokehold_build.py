@@ -191,7 +191,7 @@ GF = {'Left': [(0, 0, *GL, 0, 0), (3.05, 3.4, .16, GL[1] - .06, 16, .14), (3.6, 
 # ---- taken from the side (SIDE=right|left: the side of the guard the Agent comes from). The guard stands with his back to a wall that runs beside both; the leap
 # turns him, and from there on it is the same scene. THETA: how he stands at first, from the way he ends up facing
 SIDE = os.environ.get('SIDE', ''); THETA = {'': 0, 'right': -90, 'left': 90}[SIDE]; NEAR = {'': '', 'right': 'Right', 'left': 'Left'}[SIDE]
-OFF = -.135 if SIDE == 'right' else 0  # from the guard's right the wall is on the Agent's left, where his foot goes out as he kneels: the leap takes both this far from it
+OFF = -.135 if SIDE == 'right' and os.environ.get('WALL') else 0  # WALL=1, not for the game (there he is laid to the side that is free): from the guard's right the wall is on the Agent's left, where his foot goes out as he kneels: the leap takes both this far from it
 if SIDE:
     c_ = V((0, GY, 0)); at_ = {s: c_ + Q(Z, math.radians(THETA)) @ (V((*p, 0)) - c_) for s, p in (('Left', GL), ('Right', GR))}
     for s, (a_, b_) in (('Left', (1.66, 1.92)), ('Right', (1.86, 2.12))) if SIDE == 'right' else (('Right', (1.66, 1.92)), ('Left', (1.86, 2.12))):

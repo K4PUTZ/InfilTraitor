@@ -6,7 +6,7 @@ for v in ${VIEWS:-side quarter other}; do $BL -b $O/choke.blend --python-exit-co
 python3 - $O ${VIEWS:-side quarter other} <<'P'
 import sys
 from PIL import Image,ImageDraw
-o,*V=sys.argv[1:]; ts=[1.5,2.0,2.5,3.5,4.5,6,7.5,9.0,10,10.5,11,11.5,12,12.5,13.25,15]; w=300
+o,*V=sys.argv[1:]; ts=[0,.25,.5,.75,1.25,2,4.5,6.25,8,9,9.75,10.5,11,11.75,12.5,14.25]; w=300
 for h in(0,1):
     im=Image.new('RGB',(8*w,len(V)*w))
     for i,t in enumerate(ts[h*8:h*8+8]):

@@ -16,4 +16,4 @@ for v,k,t in R:
     seen.setdefault(k,[]).append((round(v,4),t))
 for k,v in sorted(seen.items(),key=lambda x:-x[1][0][0])[:9]: print('JIT',k,v[:5])
 p=T[('AGENT','LeftFoot')]; q=T[('AGENT','RightFoot')]; g=T[('GUARD','LeftFoot')]; h=T[('GUARD','RightFoot')]
-for n,z in(('agent L',p),('agent R',q),('guard L',g),('guard R',h)): print('JIT feet drift 2.6-9.4 s',n,round(max((z[i]-z[62]).length for i in range(62,226)),3))
+for n,z in(('agent L',p),('agent R',q),('guard L',g),('guard R',h)): print('JIT feet, how far they go in the hold (steps count), 1.3-8.1 s',n,round(max((z[i]-z[31]).length for i in range(31,195)),3))

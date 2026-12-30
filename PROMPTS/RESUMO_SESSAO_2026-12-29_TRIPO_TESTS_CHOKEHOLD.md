@@ -28,7 +28,9 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 2. **Second version, 16.2 s.** The grip closes at 2.5 s, he gives way at 9.7. The left hand sits on the right one; the Agent's trunk follows the guard's neck, his feet pinned again; the heads kept 0.12 of a height apart.
 
 3. **Third version, 15.6 s (the next session, same day), shown: *"Está no caminho certo"*.** The bodies between the walk in and the rising are now ours, no longer Tripo's retimed. What changed and what is still wrong, measured: `MOVEMENT` §4.2.
-4. **Fourth version, 15.6 s (same session), shown and not ruled.** The forearm no longer goes through the neck: the Agent turns his chest and brings the shoulder forward. Feet, letting go and the end of the struggle mended: `MOVEMENT` §4.2.
+4. **Fourth version, 15.6 s (same session), shown: *"Melhorou muito!"*.** The forearm no longer goes through the neck: the Agent turns his chest and brings the shoulder forward. Feet, letting go and the end of the struggle mended: `MOVEMENT` §4.2.
+5. **Fifth version, 14.3 s (same session), shown and not ruled.** His three remarks on the fourth: they begin one GU apart and he leaps straight at the neck (locked at 0.75 s, the guard's hands on the arm by 0.9); no wrist is twisted; the Agent's arm no longer
+   goes through his own leg as he rests the head on the floor. How, and what is still wrong: `MOVEMENT` §4.2.
    Open for him: the hand on the neck at the end; then the female, and the hat and the coat, which this test does not wear.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):
@@ -41,7 +43,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
 
 **Kept for later:** "mata-leão" / "rear naked choke" as a prompt, if the bodies must be asked for again. The hold as a part that repeats, so that the time to pass out may differ from one enemy to another: an idea, not ruled.
 
-**Traps.** Setting `pose_bone.matrix` again and again lets the bone's SCALE drift (the guard's hand reached 1.9): reset it each time. A hand behind the guard's head hides the Agent's face. A correction in steps of 4 degrees trembles:
+**Traps.** The two hands of this rig are not each other's mirror: +X closes the right one and bends the left one BACKWARDS; read the axis off the rest pose. Never turn a hand in the world: give the wrist its angles. Counting the crossings of a ray lies
+about what is inside open or layered clothes; the winding number does not. Setting `pose_bone.matrix` again and again lets the bone's SCALE drift (the guard's hand reached 1.9): reset it each time. A hand behind the guard's head hides the Agent's face. A correction in steps of 4 degrees trembles:
 0.5 does not. The skin that opens at the waist is Tripo's model's, not the LIGHT Agent's.
 
 ## The documentation and the memory put in order (same day, before closing)

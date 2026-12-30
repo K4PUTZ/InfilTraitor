@@ -1,15 +1,16 @@
 # Searches chokehold_build.py's GRIP so that the Agent's arm lies ON the guard and presses 1 to 2 cm, his chest and head beside him. From the repo root, seeds in parallel:
-# blender -b --python-exit-code 1 -P tools/asset_generation/tripo/takes/chokehold_search.py -- <seed> <seconds> <times...>
+# blender -b --python-exit-code 1 -P tools/asset_generation/tripo/takes/chokehold_search.py -- <seed> <seconds> <times...>   (the builder's clock: 2.97 4.13 5 6.8 8.8 are in the hold)
 # Prints the best GRIP and, in cm, how deep the forearm (elbow to wrist) and the upper arm (shoulder to elbow) go. It cuts the builder's text at its comments: keep those.
 import sys,re,time,random,json
 import numpy as np
-seed,secs,*T=sys.argv[sys.argv.index('--')+1:]
+seed,secs,*WHEN=sys.argv[sys.argv.index('--')+1:]
 src=open('tools/asset_generation/tripo/takes/chokehold_build.py').read()
-h,b=src.split("for i in range(N + 1):\n    t = i / FPS\n"); b=b[:b.index("    if i % 12 == 0: log.append")]
+h,b=src.split("for i in range(N + 1):\n    t = T0 + i / FPS\n"); b=b[:b.index("    if i % 12 == 0: log.append")]
 cut=b.index("    # ---- the Agent: his neck")
-stop=b.index("    # laid down: a hand behind")
-names="t tug fight fade out pair n u l f lie hu hf".split()
-code=h+"def guard(i):\n    t = i / FPS\n"+b[:cut]+"    return dict("+",".join(f"{k}={k}" for k in names)+")\n"+"def agent(i, "+", ".join(names)+"):\n"+b[cut:stop]+"    return m1,m2\n"
+stop=b.index("    # ---- the guard's: up to the arm")
+names="t tug fight claw g_w n u l f lie".split()
+set_i="    globals()['i']=i; KEPT.clear()\n"  # touch() reads the frame from outside, and must not start from another one's pose
+code=h+"def guard(i):\n"+set_i+"    t = T0 + i / FPS\n"+b[:cut]+"    return dict("+",".join(f"{k}={k}" for k in names)+")\n"+"def agent(i, "+", ".join(names)+"):\n"+set_i+b[cut:stop]+"    return m1,m2\n"
 exec(compile(code,'gen','exec'))
 from mathutils.bvhtree import BVHTree
 C=192
@@ -37,8 +38,8 @@ def tree(PG):
 def sd(tr,p):
     c=tr.find_nearest(p); d=p-c[0]; return c[3]*(1 if d.dot(c[1])>=0 else -1)
 ST=[]
-for q in T:
-    i=round(float(q)*24);g=guard(i);ST.append((i,g,tree(pose(G,SG)),{b.name:(b.location.copy(),b.rotation_quaternion.copy()) for b in G.pose.bones}))
+for q in WHEN:
+    i=round((float(q)-T0)*24);g=guard(i);ST.append((i,g,tree(pose(G,SG)),{b.name:(b.location.copy(),b.rotation_quaternion.copy()) for b in G.pose.bones}))
 def rad(k): return .0285 if k<.3 else .0265
 def cost(show=False):
     tot=0;out=[]
@@ -59,7 +60,7 @@ def cost(show=False):
         nat=max(0,m1*C-.3)**2*9+max(0,m2*C-.3)**2*9+max(0,lo+7)**2*.4+max(0,9-ll)**2*.5
         e_u=((e-g['n']).dot(g['u']))*C;nat+=max(0,e_u-8)**2*.3
         tot+=pen+c_+h_+nat
-        if show: out.append((round(i/24,2),'fore',[round(x,1) for x in fa],'upper',[round(x,1) for x in ua],'chest',round(top(ch,6),1),'head',round(top(hd,6),1),'miss',round(m1*C,1),round(m2*C,1),'cost',round(pen+c_+h_+nat,1)))
+        if show: out.append((round(T0+i/24,2),'fore',[round(x,1) for x in fa],'upper',[round(x,1) for x in ua],'chest',round(top(ch,6),1),'head',round(top(hd,6),1),'miss',round(m1*C,1),round(m2*C,1),'cost',round(pen+c_+h_+nat,1)))
     q=GRIP;tot=tot/len(ST)+.0012*(q['yaw']-15)**2+.003*q['cf']**2+.006*q['cu']**2
     return (tot,out) if show else tot
 random.seed(int(seed));sc_=dict(al=.03,af=.015,au=.02,yaw=14,cf=12,cu=8,wl=.012,wf=.015,wu=.012,pl=.4,pf=.4,pu=.4)

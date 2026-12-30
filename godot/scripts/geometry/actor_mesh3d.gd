@@ -102,9 +102,9 @@ const ALERT_HOLDS: PackedStringArray = ["hip", "low"]
 const ALERT_TRUNK_SHARE: float = 0.55
 const ALERT_TRUNK_LIMIT_DEG: float = 35.0
 const TRUNK_BONES: PackedStringArray = ["Spine", "Spine1", "Spine2"]
-## The reveal silhouette's `depth_bias` for a figure with a weapon in sight: the gun stands further off the body than an arm does, and at the shader's
-## own 0.3 it striped the body behind it in the open. Below the 0.8 a wall half a GU away is from the figure's middle, down the camera's ray.
-const CARRY_REVEAL_DEPTH: float = 0.7
+## The figures are drawn after the board: a wall in front of one must be there already, or he would mark the stencil where nobody sees him
+## (`actor_mesh_silhouette3d.gdshader`).
+const FIGURE_PRIORITY := 1
 ## The family's `scale` (TRIPO_BY_FAMILY), 1 for every other actor.
 var _family_scale: float = 1.0
 const TripoFigureRef = preload("res://godot/scripts/geometry/tripo_figure.gd")
@@ -2421,6 +2421,7 @@ static func yaw_for_direction(dir: Vector2) -> float:
 ## The change between the two is a snap (D47's default; the transitions are MOVEMENT's next step).
 func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_mute_reveal(_source.one_shot != "")
+	_update_cut()
 	if _source.one_shot != "" and _show_one_shot():
 		if _taken:
 			_apply_blend()   ## struck where he leaned: over from the wall
@@ -2974,6 +2975,7 @@ func _apply_board_light(body: Node) -> void:
 			if not converted.has(src):
 				var sm := ShaderMaterial.new()
 				sm.shader = BoardLook.graded_shader(SHADER_PATH)
+				sm.render_priority = FIGURE_PRIORITY
 				var std := src as BaseMaterial3D
 				if std != null:
 					sm.set_shader_parameter("albedo", std.albedo_color)
@@ -3066,17 +3068,38 @@ func _mute_reveal(muted: bool) -> void:
 		_apply_reveal()
 
 
+## Where the cut-away already shows him there is no silhouette: one or the other, never both (Director, 2026-12-30). The board is asked again
+## when he has moved or what it shows has changed.
+const CUT_POINTS_GU: Array[float] = [0.15, 0.45, 0.75, 1.05]   ## up his middle, over the two levels of wall the cut-away always leaves
+var _in_cut: bool = false
+var _cut_asked: Array = []
+
+
+func _update_cut() -> void:
+	if not reveal_behind_walls:
+		return
+	var asked: Array = [position.snappedf(0.1), _board.get("cut_serial")]
+	if asked == _cut_asked:
+		return
+	_cut_asked = asked
+	var points := PackedVector3Array()
+	for height: float in CUT_POINTS_GU:
+		points.append(position + Vector3.UP * height)
+	var shown: bool = _board.call("cut_shows", points)
+	if shown != _in_cut:
+		_in_cut = shown
+		_apply_reveal()
+
+
 func _apply_reveal() -> void:
 	if reveal_behind_walls and _silhouette == null:
 		_silhouette = ShaderMaterial.new()
 		_silhouette.shader = load(SILHOUETTE_SHADER_PATH)
 		_silhouette.render_priority = SILHOUETTE_PRIORITY
 		_silhouette.set_shader_parameter("phase", silhouette_phase)
-		if _carry != null:
-			_silhouette.set_shader_parameter("depth_bias", CARRY_REVEAL_DEPTH)
 		_apply_reveal_palette()
 	for m: ShaderMaterial in _materials:
-		m.next_pass = _silhouette if reveal_behind_walls and not _reveal_muted else null
+		m.next_pass = _silhouette if reveal_behind_walls and not _reveal_muted and not _in_cut else null
 
 
 func _apply_reveal_palette() -> void:

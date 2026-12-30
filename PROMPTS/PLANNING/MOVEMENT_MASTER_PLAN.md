@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, with two endings: the one across both cells he accepted, the one laid to the side waits for his word). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; from behind it plays in the game on both figures, no hat nor coat, with two endings: laid to one side, left or right, approved 2026-12-30; across both cells where neither side is free). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
@@ -566,7 +566,9 @@ asked for afterwards, written with what these five teach.
   his heels, and is laid over to HIS LEFT, a hand under the head and one on the shoulder; the Agent feels his neck, gets up and steps back to the middle of his own cell. The guard stays in his: only the head and a shoulder go .14 GU into the cell at his left.
   *Which one plays* (`Chokehold.room_aside`): this one when the cells at the left of both are free, with no wall between; else the one across both cells. *Measured:* no planted foot slides over 1.1 cm (the first ending: 9 to 13 as he is laid flat); his feet lift as he goes over; the left hand
   sinks 5 cm in his hair for an instant. The Agent never goes farther back than he stands, so a wall right behind him
-  is no trouble here. *Open:* laying him to his RIGHT, for when only that side is free, is not made.
+  is no trouble here. **Approved 2026-12-30** (*"ficou bem melhor usando só as duas GUs"*).
+  *To his right* (2026-12-30, `chokehold_mirror.py`; `choke_agent_side_r`, `choke_guard_side_r`, `_f`): when only that side is free. It is the built ending in a mirror from the moment the guard's
+  knees give (9.75 to 10.65 s), the Agent going back to his own stance as he steps back; same contacts (4 cm at worst), no planted foot over 1.2 cm. With neither side free, the ending across both cells.
 
 **What the five teach** (one take each: signs, not proof):
 

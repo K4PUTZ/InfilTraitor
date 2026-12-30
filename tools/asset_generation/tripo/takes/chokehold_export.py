@@ -5,13 +5,13 @@
 # male set (the guards who can be taken so are men for now), `choke_guard` with him and `choke_guard_f` with her: his hands are on another arm.
 # and the way out, `choke_leave_<back|left|right>`, from choke[_female]_leave_<way>.blend: -- <figure> <way>. The scene ends on frame CUT, the way out begins on it.
 # The ending in which he is laid over to his side, choke[_female]_side.blend: -- <figure> side. It is the same scene until he passes out: `choke_agent_side` and `choke_guard_side`
-# (`_f`) take over from the two on frame FORK.
+# (`_f`) take over from the two on frame FORK. To his right, choke[_female]_side_right.blend (`chokehold_mirror.py`): -- <figure> side_right, `choke_agent_side_r`, `choke_guard_side_r` (`_f`).
 # Each figure's place is from the middle of the cell it begins in; where it goes from there is in the Hips; the way out is told from the cell it ends in.
 import bpy, sys, os, json, struct
 sys.path.insert(0, os.path.abspath('tools/asset_generation')); sys.path.insert(0, os.path.abspath('tools/asset_generation/tripo'))
 import model_paths as mp, tripo_pose_lab as tpl
 from mathutils import Matrix, Vector, Quaternion
-ARG = sys.argv[sys.argv.index('--') + 1:]; FIG = ARG[0]; WAY = ARG[1] if len(ARG) > 1 else ''; CUT = 326; FORK = 190; SIDE = WAY == 'side'; WAY = '' if SIDE else WAY; GU = 1.6 / 1.96; GY = -.97; s = bpy.context.scene
+ARG = sys.argv[sys.argv.index('--') + 1:]; FIG = ARG[0]; WAY = ARG[1] if len(ARG) > 1 else ''; CUT = 326; FORK = 190; SIDE = {'side': '_side', 'side_right': '_side_r'}.get(WAY, ''); WAY = '' if SIDE else WAY; GU = 1.6 / 1.96; GY = -.97; s = bpy.context.scene
 
 
 def rest_of(path):  # every joint's rest in the file, as Godot has it: its turn and place in the world, and its parent
@@ -32,7 +32,7 @@ for name, cell, glb, fig, clip in (('AGENT', GY + GU, mp.agent(FIG, 'game', 'AGE
                                    ('GUARD', GY, mp.enemy('FID', 'guard_male', 'game', 'ENEMY_FID_MALE_LIGHT.glb'), 'male', 'choke_guard' + '_f' * (FIG == 'female'))):
     if WAY and name == 'GUARD': continue
     a = bpy.data.objects[name]; rest = rest_of(glb); home = Vector((0, cell, 0)) + {'': Vector(), 'back': Vector((0, GU, 0)), 'left': Vector((GU, 0, 0)), 'right': Vector((-GU, 0, 0))}[WAY]; clip = 'choke_leave_' + WAY if WAY else clip; order = [b.name[len(tpl.PREFIX):] for b in a.pose.bones]
-    clip = clip.replace('_f', '') + '_side' + '_f' * clip.endswith('_f') if SIDE else clip
+    clip = clip.replace('_f', '') + SIDE + '_f' * clip.endswith('_f') if SIDE else clip
     turn = a.matrix_world.to_3x3().normalized()
     BB = {n: rest[n][1].transposed() @ tpl.to_g(turn @ a.data.bones[tpl.PREFIX + n].matrix_local.to_3x3().normalized()) for n in order}
     s.frame_set(0); root = a.matrix_world.translation.copy(); worst = max((tpl.CM @ (a.matrix_world @ a.data.bones[tpl.PREFIX + n].matrix_local.translation - root) - rest[n][2]).length for n in order)

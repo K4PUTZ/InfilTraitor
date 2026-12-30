@@ -8,14 +8,14 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119690 lines total** (under `godot/scripts/`)
+**402 scripts · 119872 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, cover_hands.gd, cover_shields3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, cover_hands.gd, cover_shields3d.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, planted_idle.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, grenade_roll.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
@@ -921,7 +921,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3099 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3122 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -966,7 +966,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 - `ALERT_TRUNK_SHARE` = `0.55`
 - `ALERT_TRUNK_LIMIT_DEG` = `35.0`
 - `TRUNK_BONES` = `["Spine", "Spine1", "Spine2"]`
-- `CARRY_REVEAL_DEPTH` = `0.7`
+- `FIGURE_PRIORITY` = `1`
 - `TripoFigureRef` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `TRIPO_FIGURE_FLAG` = `"TRIPO_FIGURE"`
@@ -1050,6 +1050,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 - `COVER_PAST_SPEED` = `0.25`
 - `COVER_HIPS_AIM` = `0.4`
 - `COVER_READY_FROM` = `0.55`
+- `CUT_POINTS_GU` = `[0.15, 0.45, 0.75, 1.05]`
 
 **Public vars**
 - `var eyes_at := Vector3.INF`
@@ -1206,7 +1207,7 @@ extends `RefCounted` · 135 lines
 
 ### `board3d_live.gd`
 
-extends `Node3D` · 3718 lines
+extends `Node3D` · 3748 lines
 
 `godot/scripts/geometry/board3d_live.gd`
 
@@ -1268,6 +1269,7 @@ extends `Node3D` · 3718 lines
 - `var last_occ_canon: int = 0`
 - `var occ_digest_on: bool = false`
 - `var last_occ_usec: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0])`
+- `var cut_serial: int = 0`
 
 **Public API**
 - `func build(room: Node, cell_to_world: Callable) -> void:`
@@ -1295,6 +1297,7 @@ extends `Node3D` · 3718 lines
 - `func px_per_unit() -> float:`
 - `func finish_occ_digests() -> void:`
 - `func on_occlusion(occ_set) -> void:`
+- `func cut_shows(points: PackedVector3Array) -> bool:`
 - `func register_prop_light_material(mat: ShaderMaterial) -> void:`
 - `func register_overlay_material(mat: ShaderMaterial) -> void:`
 - `func unregister_overlay_material(mat: ShaderMaterial) -> void:`
@@ -2248,6 +2251,23 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ---
 
+### `planted_idle.gd`
+
+`class_name PlantedIdle` · extends `RefCounted` · 100 lines
+
+`godot/scripts/geometry/planted_idle.gd`
+
+> PlantedIdle: an idle act of the bank with both feet kept on one spot (Director, 2026-12-30: the guards slid in place). Tripo's idles shift the weight by dragging a foot 6 to 19 cm (the 1 m figure) with the sole on the floor; here every act stands where the plain idle's reference frame does, so nothing slides within an act nor as one gives way to the next. The body keeps its own motion over the feet: the Hips lose only what the two feet moved together, the legs are solved again.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `FPS` = `24.0`
+- `LEG_BONES` = `["UpLeg", "Leg", "Foot", "ToeBase"]`
+- `DROP_M` = `0.004`
+- `DROPS` = `12`
+
+---
+
 ### `prop_block.gd`
 
 `class_name PropBlock` · extends `VoxelContainer` · 27 lines
@@ -2777,7 +2797,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 976 lines
+`class_name TripoFigure` · extends `RefCounted` · 992 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2786,6 +2806,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 **Constants / tuning**
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `AimSequenceRef` = `preload("res://godot/scripts/geometry/aim_sequence.gd")`
+- `PlantedIdleRef` = `preload("res://godot/scripts/geometry/planted_idle.gd")`
 - `TripoWallLeanRef` = `preload("res://godot/scripts/geometry/tripo_wall_lean.gd")`
 - `FIGURES` = `["female", "male"]`
 - `UNDRESSED_PIECES` = `["Outfit_Shirt", "Outfit_Trousers", "Outfit_Belt", "Body_Hair", "Icosphere"]`
@@ -2833,7 +2854,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 - `LOOP_CLOSE_S` = `{"run": 1.0 / 30.0}`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
 - `TURN_CLIPS` = `["turn_right", "turn_left", "half_turn_right", "half_turn_left"]`
-- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right", "choke_agent_side", "choke_guard_side", "choke_guard_side_f"]`
+- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right", "choke_agent_side", "choke_guard_side", "choke_guard_side_f", "choke_agent_side_r", "choke_guard_side_r", "choke_guard_side_r_f"]`
 - `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, ## the stealth walk's, made from the walk's (`sneak_gait.gd`) "sneak_start": {"next": "sneak"}, "sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90}, "crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"}, }`
 - `GAIT_LOOPS` = `["sneak"]`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
@@ -8738,7 +8759,7 @@ extends `SceneTree` · 390 lines
 
 ### `tripo_figure_selftest.gd`
 
-extends `SceneTree` · 554 lines
+extends `SceneTree` · 565 lines
 
 `godot/scripts/tools/tripo_figure_selftest.gd`
 
@@ -9547,23 +9568,21 @@ extends `Node` · 251 lines
 
 ### `chokehold.gd`
 
-extends `RefCounted` · 108 lines
+extends `RefCounted` · 110 lines
 
 `godot/scripts/world/controllers/chokehold.gd`
 
-> Chokehold: the Agent takes a guard from behind (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the scenario step `choke <guard>` plays it. The two bodies' clips are one scene (`chokehold_build.py`), started on the same frame, each told from its own cell. Two endings (Director, 2026-12-29). With room at his left the guard goes down on his knees where he is and is laid over to that side, and the Agent ends in the cell he began in. Without it he is laid on his back across both cells, his head in the Agent's, who gets up and steps into another one, the first that is free.
+> Chokehold: the Agent takes a guard from behind (MOVEMENT §4.2; a test in the game, 2026-12-29). No row of the menu and no AP yet: GAMEPLAY-01 owns them; the scenario step `choke <guard>` plays it. The two bodies' clips are one scene (`chokehold_build.py`), started on the same frame, each told from its own cell. Two endings (Director, 2026-12-29). With room at his left, or else at his right, the guard goes down on his knees where he is and is laid over to that side, and the Agent ends in the cell he began in. Without it he is laid on his back across both cells, his head in the Agent's, who gets up and steps into another one, the first that is free.
 
 **Constants / tuning**
 - `AGENT_CLIP` = `"choke_agent"`
 - `GUARD_CLIPS` = `{"male": "choke_guard", "female": "choke_guard_f"}`
 - `LEAVE_CLIP` = `"choke_leave_"`
-- `SIDE_CLIP` = `"choke_agent_side"`
-- `SIDE_GUARD_CLIPS` = `{"male": "choke_guard_side", "female": "choke_guard_side_f"}`
+- `SIDES` = `{ "left": {"agent": "choke_agent_side", "guard": {"male": "choke_guard_side", "female": "choke_guard_side_f"}, "reach": [0.3, 0.2, 0.7, 0.3]}, "right": {"agent": "choke_agent_side_r", "guard": {"male": "choke_guard_side_r", "female": "choke_guard_side_r_f"}, "reach": [0.3, 0.2, 0.3, 0.7]}, }`
 - `FORK_S` = `190.0 / 24.0`
 - `LOCKED_S` = `0.4`
 - `OUT_S` = `8.0`
 - `BODY_REACH` = `[0.3, 1.1, 0.4, 0.4]`
-- `SIDE_REACH` = `[0.3, 0.2, 0.7, 0.3]`
 
 ---
 

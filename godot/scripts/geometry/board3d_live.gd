@@ -1033,9 +1033,16 @@ func finish_occ_digests() -> void:
 var last_occ_usec: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0])
 
 
+## The set the board shows now, and a number that changes with it: an actor asks `cut_shows` again when it does.
+var _occ_set: OcclusionSet = null
+var cut_serial: int = 0
+
+
 func on_occlusion(occ_set) -> void:
 	if occ_set == null or _geometry_root == null:
 		return
+	_occ_set = occ_set
+	cut_serial += 1
 	var oc0: int = Time.get_ticks_usec()
 	var size: Vector2i = VoxelBoard.plane_size()
 	if _occ_image == null or _occ_image.get_width() != size.x or _occ_image.get_height() != size.y:
@@ -1171,11 +1178,16 @@ func _occ_merge_edges(edges: Dictionary) -> Array:
 	return out
 
 
-## True when a real, solid, non-ghosted voxel stands between `world` and the camera. The ray is marched through
+## What stands between a point and the camera (`_occ_ray`): nothing, only the ghosted volume, or a real wall.
+enum Seen {OPEN, THROUGH_CUT, HIDDEN}
+
+
+## HIDDEN when a real, solid, non-ghosted voxel stands between `world` and the camera. The ray is marched through
 ## the store half a voxel at a time; ghosted voxels (the volume itself) and glass do not stop it.
-func _occ_hidden(world: Vector3, toward: Vector3, occ_set) -> bool:
+func _occ_ray(world: Vector3, toward: Vector3, occ_set) -> Seen:
 	if _store == null:
-		return false
+		return Seen.OPEN
+	var seen: Seen = Seen.OPEN
 	var p := Vector3(world.x * 8.0, world.y * 8.0 + float(_ground_level), world.z * 8.0) + toward * 0.75
 	## R3D-7 (Moto): this loop ran ~9 000 steps per rebuild, each through three calls into the store. The reads are
 	## inlined below with the same arithmetic (`p` stays a Vector3: float32 rounding decides the floors), and a ray
@@ -1208,12 +1220,12 @@ func _occ_hidden(world: Vector3, toward: Vector3, occ_set) -> bool:
 		p += step
 		var level: int = floori(p.y)
 		if level > top:
-			return false
+			return seen
 		var cx: int = floori(p.x)
 		var cy: int = floori(p.z)
 		if cx < x0 or cy < y0 or level < l0 or cx >= x1 or cy >= y1 or level >= l1:
 			if entered:
-				return false
+				return seen
 			continue
 		entered = true
 		if rising:
@@ -1237,9 +1249,26 @@ func _occ_hidden(world: Vector3, toward: Vector3, occ_set) -> bool:
 		var column := Vector2i(cx, cy)
 		var entry: Variant = occ_set.entry_at(column)
 		if entry != null and level >= int((entry as Dictionary)["min_level"]) and level <= int((entry as Dictionary)["max_level"]):
+			seen = Seen.THROUGH_CUT
 			continue  ## part of the ghosted volume: the ray passes through it
-		return true
-	return false
+		return Seen.HIDDEN
+	return seen
+
+
+## Whether an actor with these `points` (world) is shown by the cut-away: more of them are seen through the ghosted volume than are behind a wall
+## that still stands. The cut or the silhouette, never both (Director, 2026-12-30).
+func cut_shows(points: PackedVector3Array) -> bool:
+	if _occ_set == null or _occ_set.is_empty() or _camera == null:
+		return false
+	var toward: Vector3 = _camera.global_transform.basis.z.normalized()
+	var balance: int = 0
+	for point: Vector3 in points:
+		match _occ_ray(point, toward, _occ_set):
+			Seen.THROUGH_CUT:
+				balance += 1
+			Seen.HIDDEN:
+				balance -= 1
+	return balance > 0
 
 
 ## One edge of the outline, cut into pieces; a piece is dropped when a real wall hides it, and a far edge (not
@@ -1257,7 +1286,7 @@ func _occ_segment(points: PackedVector3Array, a: Vector3, b: Vector3, solid: boo
 		var t1: float = minf(t + piece, length)
 		var p0: Vector3 = a.lerp(b, t / length)
 		var p1: Vector3 = a.lerp(b, t1 / length)
-		if not _occ_hidden((p0 + p1) * 0.5, toward, occ_set):
+		if _occ_ray((p0 + p1) * 0.5, toward, occ_set) != Seen.HIDDEN:
 			points.append(p0)
 			points.append(p1)
 		t += step
@@ -1328,7 +1357,7 @@ func _rebuild_occlusion_lines(occ_set) -> void:
 	## Which faces of the ghosted volume are painted: a side face is filled wherever the cell across it holds a
 	## SOLID, non-glass voxel (a wall that carries on behind it, a frame), per level, and left transparent
 	## where it holds glass or nothing. The mesher hid that neighbour's own face under the ghosted voxel.
-	## The store is read inline (one index per level from the across column's base), as in `_occ_hidden`.
+	## The store is read inline (one index per level from the across column's base), as in `_occ_ray`.
 	var store: VoxelStore = _store
 	var s_occ: PackedByteArray = store.occ
 	var s_owner: PackedInt32Array = store.owner
@@ -2343,6 +2372,7 @@ func sync_soot_levels(levels: Dictionary, reason: String) -> void:
 
 
 func _commit_touched(touched: Array, reason: String, whole_stack: bool) -> void:
+	cut_serial += 1   ## a wall that hid an actor may be gone
 	var t0: int = Time.get_ticks_usec()
 	## A voxel prop that lost voxels throws a smaller shadow: only the GUs this commit touched are looked at.
 	var touched_gus: Dictionary = {}
@@ -2582,7 +2612,7 @@ func _collect_store(store: VoxelStore) -> Dictionary:
 	var w: int = store.w
 	var h: int = store.h
 	## The highest solid non-glass cell of every OCC_BLOCK x OCC_BLOCK block of columns (by the cell's owner, the very claim
-	## `_occ_hidden` reads). Only ever an upper bound after a blast: destruction removes cells, never adds one.
+	## `_occ_ray` reads). Only ever an upper bound after a blast: destruction removes cells, never adds one.
 	_solid_top_bw = (w + OCC_BLOCK - 1) / OCC_BLOCK
 	var solid_n: int = _solid_top_bw * ((h + OCC_BLOCK - 1) / OCC_BLOCK)
 	var s_mat: PackedByteArray = store.mat

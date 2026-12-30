@@ -37,6 +37,8 @@ Tripo's two bodies (attempts 1 and 5), retimed, on the LIGHT Agent and the FID g
    Director: *"podemos usar assim"*, kept for where there is no room at the sides.
 9. **A second ending, laid to the side (same session), in the game on both Agents, shown and not ruled.** The guard goes down on his knees in his own cell and is laid over to his left; the Agent ends where he began. It plays when the cells at the left are free. `MOVEMENT` §4.2.
    Open for him: the hand on the neck at the end; then the female, and the hat and the coat, which this test does not wear.
+10. **2026-12-30: the ending to the side is approved, and made to the right too** (`chokehold_mirror.py`). In the same round, from his picture: guards no longer stripe one another, a guard seen through
+    the cut-away has no silhouette, and no idle slides (`PlantedIdle`). `ENEMIES` §12.22. Owed: a look on the Moto.
 
 **What the second version left to refine** (answered by the third; the first line is the Director's, the others are what Claude sees):
 

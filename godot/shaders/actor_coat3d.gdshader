@@ -5,6 +5,7 @@
 // in a scorched room darkens with it.
 shader_type spatial;
 render_mode unshaded, cull_disabled;   // the coat is a one-sided shell with the legs pushing it about: a face turned away must not let the trousers behind it show (Director, 2026-11-01: the coat's inside and the calf)
+stencil_mode write, compare_always, 1;   // where a figure is seen: the reveal silhouette stripes nothing there
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;

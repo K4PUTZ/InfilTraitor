@@ -19,6 +19,7 @@ extends RefCounted
 
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const AimSequenceRef = preload("res://godot/scripts/geometry/aim_sequence.gd")
+const PlantedIdleRef = preload("res://godot/scripts/geometry/planted_idle.gd")
 const TripoWallLeanRef = preload("res://godot/scripts/geometry/tripo_wall_lean.gd")
 
 const FIGURES: PackedStringArray = ["female", "male"]
@@ -151,7 +152,7 @@ const CLIP_FILE := "res://ASSETS/ANIMATIONS/sequences/%s/%s.json"
 const TURN_CLIPS: PackedStringArray = ["turn_right", "turn_left", "half_turn_right", "half_turn_left"]
 const ONE_SHOT_CLIPS: PackedStringArray = ["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3",
 	"choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right",
-	"choke_agent_side", "choke_guard_side", "choke_guard_side_f"]
+	"choke_agent_side", "choke_guard_side", "choke_guard_side_f", "choke_agent_side_r", "choke_guard_side_r", "choke_guard_side_r_f"]
 const FOOTED_CLIPS: Dictionary = {
 	"run_start": {"next": "run"},
 	"run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90},
@@ -886,6 +887,19 @@ static func lean_clip(figure: String, id: String, idle: Animation, held: Animati
 	return clip
 
 
+## Every idle act of `lib` with its feet kept where the plain idle's reference frame has them (`PlantedIdle`), the plain one last: the others stand by it.
+static func _plant_idles(figure: String, lib: AnimationLibrary) -> bool:
+	var rig := _rig(figure)
+	if rig.is_empty():
+		return false
+	var done: bool = true
+	var idle: Animation = lib.get_animation("idle")
+	for id: String in Array(IDLE_VARIANTS) + ["idle"]:
+		done = done and PlantedIdleRef.planted(rig["skeleton"] as Skeleton3D, lib.get_animation(id), idle, WALL_REFERENCE_SECONDS, "%s %s" % [figure, id]) != null
+	(rig["holder"] as Node).free()
+	return done
+
+
 ## The game set of `figure` built from the bank, for a skeleton whose Hips rest at `hips_rest` (what the tool writes): the clips, then the poses.
 static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
@@ -899,6 +913,8 @@ static func build_library(figure: String, hips_rest: Vector3) -> AnimationLibrar
 		if variant == null:
 			return null
 		lib.add_animation(id, variant)
+	if not _plant_idles(figure, lib):
+		return null
 	for suffix: String in WALL_SIZES[figure]:
 		for id: String in WALL_IDS:
 			var wall: Animation = wall_clip(figure, id + suffix, lib.get_animation("idle"))

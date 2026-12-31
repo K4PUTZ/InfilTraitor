@@ -1041,7 +1041,7 @@ his equipment is limited, so he chooses something to leave. Not built, only the 
 over his right shoulder: the run's own legs, the arms and the trunk of the grip (`ActorPose.grip_moves`, `ActorMesh3D._update_grip_arms`). He goes to the guard's
 back when it costs no more AP. A turn left with no AP ends after the blow.
 The SUPER STRIKE leaves a purple streak along the club's way (`SwingTrail3D`) and its burst is purple.
-**The burst's colour says what kind of blow it was (Director, 2026-12-30: "vermelho pra golpes mortais, amarelo golpes comuns e o roxo pra golpes especiais"):** yellow common, purple special, red deadly (`ImpactBurst3D.COLORS`, `ActorPose.impact_kind`). Red today: the neck snap. A super strike that happens to kill stays purple.
+**The burst's colour says what kind of blow it was (Director, 2026-12-30: "vermelho pra golpes mortais, amarelo golpes comuns e o roxo pra golpes especiais"):** yellow common, purple special, red deadly (`ImpactBurst3D.COLORS`, `ActorPose.impact_kind`). Red today: the neck snap. A super strike that kills has TWO (Director, same day: *"a gente pode fazer dois halos, pra intensificar o impacto"*): the purple one and a bigger red one behind it (`SPECIAL_DEADLY`).
 Takes `club_armed`, `club_armed_pistol`, `club_armed_ko`, `club_strike`, `club_super`, `club_choices` (with the mouse, the menus in sight).
 
 **Demands for the ENEMIES milestone (Director, 2026-12-14; not to be built now):**

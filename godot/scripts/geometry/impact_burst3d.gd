@@ -12,14 +12,17 @@ const BEHIND_GU: float = 0.13
 const SPIKES: int = 14
 const SPIKE_LENGTHS: PackedFloat32Array = [1.0, 0.80, 0.92, 0.76]
 
-## What kind of blow it was says its colour (Director, 2026-12-30): yellow a common one, purple a special one, red a deadly one.
+## What kind of blow it was says its colour (Director, 2026-12-30): yellow a common one, purple a special one, red a deadly one. A special one that kills
+## has both, the red star bigger and behind the purple one.
 const COMMON := "common"
 const SPECIAL := "special"
 const DEADLY := "deadly"
-const COLORS: Dictionary = {COMMON: Color(1.0, 0.82, 0.12), SPECIAL: Color(0.62, 0.22, 0.95), DEADLY: Color(0.80, 0.004, 0.008)}
+const SPECIAL_DEADLY := "special_deadly"
+const COLORS: Dictionary = {COMMON: Color(1.0, 0.82, 0.12), SPECIAL: Color(0.62, 0.22, 0.95), DEADLY: Color(0.80, 0.004, 0.008), SPECIAL_DEADLY: Color(0.62, 0.22, 0.95)}
 ## A deadly blow's is bigger, its white heart smaller: at a neck the shoulders and the hands cover most of it, and what shows has to be red.
 const DEADLY_SIZE: float = 1.4
 const DEADLY_HEART: float = 0.72
+const SECOND_SIZE: float = 1.7   ## the red star behind a special blow's
 
 var _material: StandardMaterial3D = null
 var _kind: String = COMMON
@@ -48,19 +51,22 @@ func set_kind(kind: String) -> void:
 func _build() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if _kind == SPECIAL_DEADLY:   ## its spikes between the other's
+		_star(st, 1.10 * SECOND_SIZE, 0.68 * SECOND_SIZE, Color(0.10, 0.08, 0.08), -0.002, 0.5)
+		_star(st, 1.00 * SECOND_SIZE, 0.62 * SECOND_SIZE, COLORS[DEADLY], -0.001, 0.5)
 	## three stars one over another: the dark outline, the blow's colour, the white heart (solid to the centre)
 	_star(st, 1.10, 0.68, Color(0.10, 0.08, 0.08), 0.0)
 	_star(st, 1.00, 0.62, COLORS[_kind], 0.001)
-	var heart: float = DEADLY_HEART if _kind == DEADLY else 1.0
+	var heart: float = DEADLY_HEART if _kind == DEADLY or _kind == SPECIAL_DEADLY else 1.0
 	_star(st, 0.80 * heart, 0.54 * heart, Color(1.0, 1.0, 0.95), 0.002)
 	mesh = st.commit()
 
 
-func _star(st: SurfaceTool, outer: float, inner: float, color: Color, lift: float) -> void:
+func _star(st: SurfaceTool, outer: float, inner: float, color: Color, lift: float, turned: float = 0.0) -> void:
 	var ring: PackedVector3Array = []
 	for i in range(SPIKES * 2):
 		var r: float = (outer * SPIKE_LENGTHS[(i / 2) % SPIKE_LENGTHS.size()] if i % 2 == 0 else inner) * RADIUS_GU
-		var a: float = PI * float(i) / float(SPIKES)
+		var a: float = PI * (float(i) + turned * 2.0) / float(SPIKES)
 		ring.append(Vector3(cos(a) * r, sin(a) * r, lift))
 	for i in range(ring.size()):
 		for v: Vector3 in [Vector3(0.0, 0.0, lift), ring[i], ring[(i + 1) % ring.size()]]:

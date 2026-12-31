@@ -131,6 +131,8 @@ var one_shot_brace: bool = false
 var one_shot_special: bool = false
 ## That clip is told from a facing he was given on the same frame, and opens with his body still turned as it was: a takedown from his side (`Chokehold`).
 var one_shot_turned: bool = false
+## He stays as he stood for so many seconds of that clip, and only then goes over to it: the hands are not on him yet (`Chokehold.snap`).
+var one_shot_waits: float = 0.0
 ## The whole clip plays this far from the middle of his cell, on the ground (world units): the chokehold after its step forward (`Chokehold`).
 var one_shot_shift: Vector3 = Vector3.ZERO
 ## The kind of the last blow he took, which the burst takes its colour from (`ImpactBurst3D.COLORS`).
@@ -236,6 +238,7 @@ func play_one_shot(id: String, held: bool, armed: bool = false) -> void:
 	one_shot_brace = false
 	one_shot_special = false
 	one_shot_turned = false
+	one_shot_waits = 0.0
 	one_shot_shift = Vector3.ZERO
 
 

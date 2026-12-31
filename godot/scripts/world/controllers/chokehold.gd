@@ -31,6 +31,7 @@ const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds fal
 const OUT_S: float = 8.0      ## he passes out
 const SNAP_CLIP := "snap_agent"
 const SNAP_GUARD_CLIP := "snap_guard"   ## + `_from_<side>` (`_l` from behind, his face turned to his left), `_f` with her, TALL; it ends where the Agent lets go
+const SNAP_TOUCH_S: float = 0.48   ## the hands reach his head: until then he stands as he stood (Director, 2026-12-30)
 const SNAP_BREAK_S: float = 0.08   ## the neck gives this long before he is let go: the red burst behind it
 const SNAP_FALL_CLIP := "snap_fall_"    ## + which one, `_l`, TALL
 const SNAP_FALLS_AS := "club_ko_back"   ## the falls are these, in their order (`AgentShotController.FALL_REACH`)
@@ -183,9 +184,10 @@ static func snap(room: Node, index: int) -> bool:
 		guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
 		guard.pose.face_direction(d)
 	agent.pose.play_one_shot(SNAP_CLIP + side, false)
-	guard.pose.play_one_shot(guard_clip, true)
+	guard.pose.play_one_shot(guard_clip, true, true)   ## what he holds stays in his hands until it falls
 	guard.pose.one_shot_turned = from != "behind"
-	await _until(room, guard, LOCKED_S)
+	guard.pose.one_shot_waits = SNAP_TOUCH_S
+	await _until(room, guard, SNAP_TOUCH_S)
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, room._agent_shot_controller.FALL_REACH[SNAP_FALLS_AS][fall - 1])
 	var let_go: float = held.clip_seconds(guard_clip)

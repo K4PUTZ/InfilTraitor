@@ -798,8 +798,8 @@ const BLOW_DISARM := "disarm"
 
 ## `fall` 1-6 (1-3 from the front) picks how a knocked-out body lands; 0 lets the guard and where he stands pick, among the falls there is room for (the same
 ## blow lands the same way). A weapon in his hand stays in it until the club lands, and through a weak blow; knocked out he drops it.
-## `special`: the super strike's look (the streak, the purple burst).
-func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = false) -> bool:
+## `special`: the super strike's look (the streak, the purple burst); `kills`: it is the blow that kills him (the red burst behind the purple).
+func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = false, kills: bool = false) -> bool:
 	var agent = room.agent
 	var row = Registries.get_weapon_registry().get_weapon(_weapon_id)
 	if not _held_melee() or not _is_drawn() or not _valid_guard(guard_index):
@@ -835,7 +835,7 @@ func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = fal
 	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
 	guard.pose.play_one_shot(clip, strong, armed)
 	agent.pose.one_shot_special = special
-	guard.pose.impact_kind = ImpactBurst3D.SPECIAL if special else ImpactBurst3D.COMMON
+	guard.pose.impact_kind = (ImpactBurst3D.SPECIAL_DEADLY if kills else ImpactBurst3D.SPECIAL) if special else ImpactBurst3D.COMMON
 	guard.pose.one_shot_brace = front   ## he sees it coming
 	guard.pose.impact_bone = "RightHand" if blow == BLOW_DISARM else ("LeftForeArm" if front and not strong else "Head")
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS
@@ -1050,7 +1050,7 @@ func _strike(index: int, approach: Dictionary, special: bool) -> void:
 	var blow: String = blow_for(guard.unaware_of(agent.cell), special, guard.heavy,
 		_faces(guard, agent.cell - guard.cell) and figure != null and figure.armed(), randf(), randf())
 	var kills: bool = special and not guard.heavy and randf() < super_kill_chance
-	if await swing_at(index, blow, 0, special) and is_instance_valid(guard):
+	if await swing_at(index, blow, 0, special, kills) and is_instance_valid(guard):
 		guard.killed = kills
 
 

@@ -2435,7 +2435,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_update_cut()
 	if _source.one_shot != "" and _show_one_shot():
 		if _taken:
-			_apply_blend()   ## struck where he leaned: over from the wall
+			_apply_blend(_source.one_shot_t < _source.one_shot_waits)   ## struck where he leaned: over from the wall
 		else:
 			_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
 		_shadow_under_hips()
@@ -2749,9 +2749,10 @@ func _end_blend() -> void:
 	_taken = false
 
 
-## The new act's pose (just sought) taken over from the old one's by `ACT_BLEND_S`, bone by bone.
-func _apply_blend() -> void:
-	_blend_t += get_process_delta_time() / (TAKEN_BLEND_S if _taken else ACT_BLEND_S)
+## The new act's pose (just sought) taken over from the old one's by `ACT_BLEND_S`, bone by bone. `waits`: he stays in the old one yet.
+func _apply_blend(waits: bool = false) -> void:
+	if not waits:
+		_blend_t += get_process_delta_time() / (TAKEN_BLEND_S if _taken else ACT_BLEND_S)
 	if _blend_t >= 1.0 or _blend_from.size() != _skeleton.get_bone_count():
 		_end_blend()
 		return

@@ -1009,8 +1009,10 @@ hand (`club_hit.py`), with no weight simulated: a place to start looking. With t
 Tripo's falls came out well, the weight with them (2026-12-29, `MOVEMENT` §4.2, "What the five teach"): the falls can be asked of it, the arms cannot.
 
 **The head no longer jumps in the falls (Director, 2026-12-30: *"A cabeça dos guardas está dando um jump cut durante a queda"*).** `rest_on_floor()` let a head in the air down to the floor
-from the fall's first frame, 36 degrees in one frame with the head over a metre up, in all nine, and 19 to 30 again at the landing in five. `club_hit_neck.py` (called by the export) has the
-neck give with the fall instead; the poses at both ends are as they were. The ankles still turn 36 to 45 degrees in that same frame in seven of the nine: left for the falls' own round.
+from the fall's first frame, 36 degrees in one frame with the head over a metre up, in all nine, and 19 to 30 again at the landing in five. `club_hit_ease.py` (called by the export) has the
+neck give with the fall instead; the poses at both ends are as they were. **The ankles, the same day:** kneeling, his toes were 2 cm under the floor, and
+came out of it by 36 to 45 degrees in one frame in seven of the nine; now that turn is made while he goes down on his knees, and the feet that turned up to 69 in a frame at the landing have it
+spread (24 at most now). Left for the falls' own round: in the backward fall and in `club_ko_front` the feet dip under the floor for four or five frames as the legs come round.
 
 **Six falls (2026-12-13, male game set; played by the thugs).** `club_hit.py` `HIT_VAR=1..6`: face down straight / diagonal one way /
 the other, onto each side, backwards with the knees up; clips `club_ko_back`, `_2` .. `_6`. `swing_at` picks by guard index and

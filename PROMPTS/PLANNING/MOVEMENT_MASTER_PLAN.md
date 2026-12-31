@@ -1671,6 +1671,8 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
   - *The jerk off a table* ✅ **fixed 2026-12-31, on his word ("só o tranco"), the approved walk untouched.** It was not the corner, as this line had said: in a step the heel comes up past the ball, the line a foot's heading was
     read by turned over (half a circle in one frame), and the foot the wall still held in part went round with it. `ActorCoverStance3D._level` reads a foot that steep by the axis across it, for the last foot off a cover on the move only.
     One frame of 0.08 is gone on both figures, and the stealth walk's 0.056 with it (0.033 now, what it has in the open). In the open every frame is the same as before; on his knee too. Take `low_creep` (COVER_LAB).
+  - *Off a cover he turns first* (Director, 2026-12-31: *"girar no lugar rapidinho e depois andar agachado na direção certa. Não precisa sair já andando pro lado"*): shown, NOT ruled yet. To walk crouched he goes round on his knee where he is, 0.55 s
+    (`ActorCoverStance3D.turns_first`, `seconds["round_knee"]`), and then sets off facing his way; he used to set off with 45 % of the turn made. A run, and the stealth walk, leave as before.
   - Checked by `creep_selftest` (one cell, three, a corner, a pistol up, wall to wall, off a table both ways); takes `agent_creep_front`, `agent_creep_side`, `agent_crouch_walk` (PLAYGROUND).
 
 **D. Also owed.**

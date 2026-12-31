@@ -529,6 +529,7 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 			pose.weapon_low = with_him
 		pose.shot_aim_dir = Vector2.ZERO
 		pose.under_way = true
+		pose.creeping = posture == Posture.CROUCHING and not dash and not in_hand   ## on his knee he goes crouched, his hands empty, and is on his knee again at the end (Director, 2026-12-31); a run and a club are on his feet
 	_turn_goal = path[1] - path[0]   ## a turn still to begin is to the way he goes now
 	_past_cover = _turn_goal
 	leave_cover()
@@ -541,7 +542,6 @@ func move_along_path(path: Array[Vector2i], dash: bool = false, in_hand: bool = 
 	if pose != null:
 		pose.set_dash(dash)
 		pose.stealth = (sneaks(fighting) or (by_cover and not long_at_hip)) and not in_hand   ## a club's hold is made for the upright walk
-		pose.creeping = posture == Posture.CROUCHING and not in_hand   ## on his knee he goes crouched, his hands empty, and is on his knee again at the end (Director, 2026-12-31); a run and a club are on his feet
 		pose.dash_len = float(path.size() - 1)
 		pose.stop_side = ""
 		pose.stop_t = -1.0

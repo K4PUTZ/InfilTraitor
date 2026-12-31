@@ -2297,6 +2297,7 @@ func _update_cover(state: Dictionary) -> void:
 	_cover.here = _on_the_ground(position)
 	_cover.moving = bool(state["under_way"])
 	_cover.from_knee = _source.is_crouched()
+	_cover.turns_first = _source.creeping
 	if asked and home != Vector2.INF:
 		_cover.goal["home"] = _on_the_ground(_board.call("ground_point", home))
 	if asked:   ## from one end to another, on his way there

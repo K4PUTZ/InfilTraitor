@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**406 scripts · 121849 lines total** (under `godot/scripts/`)
+**406 scripts · 121858 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -758,7 +758,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1477 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -825,7 +825,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1477 lines
 - `var long_closer: float = 0.024`
 - `var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}`
 - `var knee_off: float = 0.042`
-- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}`
+- `var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95, "round_knee": 0.55}`
 - `var idle: Dictionary = {}`
 - `var idle_at: Vector3 = Vector3.ZERO`
 - `var back: float = 0.09`
@@ -871,6 +871,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1477 lines
 - `var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]`
 - `var clear_of_leg: float = 0.09`
 - `var foot_lift: float = 0.035`
+- `var turns_first: bool = false`
 - `var from_knee: bool = false`
 
 **Public API**
@@ -930,7 +931,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1477 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3254 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3255 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -7182,11 +7183,11 @@ extends `SceneTree` · 318 lines
 
 ### `creep_selftest.gd`
 
-extends `SceneTree` · 222 lines
+extends `SceneTree` · 229 lines
 
 `godot/scripts/tools/creep_selftest.gd`
 
-> The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where they are, no joint jumps, and he ends as he knelt. Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
+> The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways, round where he is first. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where they are, no joint jumps, and he ends as he knelt. Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
 
 **Constants / tuning**
 - `Controller` = `preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")`
@@ -7202,7 +7203,6 @@ extends `SceneTree` · 222 lines
 - `PLANTED_Y` = `0.006`
 - `SLIDES` = `0.04`
 - `JUMP` = `0.06`
-- `KNEE_OFF_A_TABLE` = `0.07`
 - `ENDS` = `0.01`
 
 ---

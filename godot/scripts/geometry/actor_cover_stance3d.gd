@@ -60,7 +60,7 @@ var long_closer: float = 0.024   ## and how much closer to him it is with a tall
 var _looks: int = 0
 var round_: Dictionary = {"sway": 0.13, "sway_to_look": 0.03, "most": 1.0, "enough": 0.75, "lean": 14.0, "head_level": 0.7, "behind": 0.025, "rises": 0.05}   ## out from the knee: how far his hips go over, the most he leans (radians), how much of it he would rather not go past with a long gun, and the least (degrees); how far behind the end his feet stay; and how far up off his knee he comes on his way there
 var knee_off: float = 0.042                            ## behind a low cover, from its face to the joint of a knee or a toe at its nearest
-var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
+var seconds: Dictionary = {"stand": 0.95, "up": 0.5, "out": 0.85, "look": 1.1, "peek": 0.55, "along": 0.7, "round": 0.95, "brink": 0.57, "go": 0.95, "round_knee": 0.55}   ## "up": a step to a low cover he already faces; "go": from a gait to his knee, or to a gait from it
 
 ## Set by the owner: the idle's rotations every place is made from, how far off the wall his hips are (his back and what he wears on it), the way the body node faces,
 ## and how much of the gun's draw is done (0 = nothing aimed: his arms stay as they are).
@@ -123,9 +123,9 @@ var moving: bool = false
 const LETS_GO: float = 0.45   ## how much of the way off a cover is gone when he sets off; the rest is made on the way
 
 
-## He may set off.
+## He may set off. To walk crouched he goes round where he is first, all the way, and only then crouched the way he faces (Director, 2026-12-31: *"girar no lugar rapidinho e depois andar agachado na direção certa"*).
 func lets_go() -> bool:
-	return over() or (goal["kind"] == STAND and not to.is_empty() and to["kind"] == STAND and u >= LETS_GO)
+	return over() or (not turns_first and goal["kind"] == STAND and not to.is_empty() and to["kind"] == STAND and u >= LETS_GO)
 
 
 ## How far he is from the middle of the GU `at` is in, in the frame of the wall that is toward `frame`.
@@ -209,7 +209,7 @@ func _seconds() -> float:
 	if ROUND in [from["kind"], to["kind"]]:
 		return seconds["round"] * (1.0 if LOW in [from["kind"], to["kind"]] else 1.0 - LEANS_FROM)
 	if _on_the_go():
-		return seconds["go"]
+		return seconds["round_knee" if turns_first and to["kind"] == STAND else "go"]
 	if BRINK in [from["kind"], to["kind"]]:
 		return seconds["brink"]
 	if _kneeling():
@@ -1435,6 +1435,7 @@ func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array, about: Ar
 
 
 var foot_lift: float = 0.035
+var turns_first: bool = false  ## he is about to walk crouched: round on his knee, then off
 var from_knee: bool = false    ## he comes crouched: what he is in off the wall is his knee in the open
 const KNEE_RISES: float = 0.04 ## off a cover, crouched: from as low as a table has him his hips come up this much on the way, for the knee off the floor to pass under them
 const KNEE_EASES: float = 0.35 ## of the way: a knee on the floor looks down, which a heading does not say, so the legs go over from it in this much

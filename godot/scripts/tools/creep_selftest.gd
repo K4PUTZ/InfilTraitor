@@ -1,5 +1,5 @@
 ## The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a
-## corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where
+## corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways, round where he is first. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where
 ## they are, no joint jumps, and he ends as he knelt.
 ## Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
 extends SceneTree
@@ -18,7 +18,6 @@ const OVER: float = 0.02     ## his head over where it is on his knee
 const PLANTED_Y: float = 0.006
 const SLIDES: float = 0.04   ## a planted foot, in one step
 const JUMP: float = 0.06     ## how much further than in the last frame a joint may go in one (a cell's end eats part of a frame, in every gait)
-const KNEE_OFF_A_TABLE: float = 0.07   ## the knee that comes up off the floor there from under him, over several frames and not in one (0.067 on her)
 const ENDS: float = 0.01
 
 
@@ -39,8 +38,10 @@ class Run:
 	func read() -> void:
 		var sk: Skeleton3D = figure._skeleton
 		var row: Dictionary = {"turn": figure._body.rotation.y, "act": figure._action.get_file()}
+		row["coming_off"] = figure._cover_live and not figure._cover.over() and figure._cover.goal["kind"] == ActorMesh3D.ActorCoverStanceRef.STAND
 		for joint: String in JOINTS:
 			row[joint] = sk.global_transform * sk.get_bone_global_pose(Kit.find_bone(sk, joint)).origin / figure._tripo_units
+		row["at"] = figure.global_position / figure._tripo_units
 		rows.append(row)
 
 
@@ -174,6 +175,14 @@ func _run(board: Node3D, who: String, legs: Array) -> Run:
 
 func _judge(run: Run) -> void:
 	_check(run.agent.cell == run.path.back() and not run.agent.is_moving, "%s: he goes there" % run.who)
+	if run.walled:
+		var at_first: Vector3 = Vector3.INF
+		var strayed: float = 0.0
+		for row: Dictionary in run.rows:
+			if row["coming_off"]:
+				at_first = row["at"] if at_first == Vector3.INF else at_first
+				strayed = maxf(strayed, (row["at"] as Vector3).distance_to(at_first))
+		_check(at_first != Vector3.INF and strayed < 0.001, "%s: he goes round where he is and only then sets off (%.3f)" % [run.who, strayed])
 	_check(run.went.keys() == ["creep"], "%s: crouched all the way (%s)" % [run.who, run.went.keys()])
 	var rows: Array[Dictionary] = run.rows
 	var last: Dictionary = rows.back()
@@ -193,8 +202,6 @@ func _judge(run: Run) -> void:
 		var turned: bool = absf(angle_difference(row["turn"], rows[i - 1]["turn"])) > 0.02 or absf(angle_difference(rows[i - 1]["turn"], rows[i - 2]["turn"])) > 0.02   ## the facing snaps at a corner (D47)
 		for joint: String in JOINTS:
 			var by: float = ((row[joint] as Vector3) - rows[i - 1][joint] * 2.0 + rows[i - 2][joint]).length()
-			if run.who.ends_with("table") and joint.ends_with("Leg") and by < KNEE_OFF_A_TABLE:
-				continue
 			if by > jump[0] and not turned:
 				jump = [by, "%s, %s %d" % [joint, row["act"], i]]
 		for side: String in slid:

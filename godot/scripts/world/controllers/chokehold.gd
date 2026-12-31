@@ -31,6 +31,7 @@ const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds fal
 const OUT_S: float = 8.0      ## he passes out
 const SNAP_CLIP := "snap_agent"
 const SNAP_GUARD_CLIP := "snap_guard"   ## + `_from_<side>` (`_l` from behind, his face turned to his left), `_f` with her, TALL; it ends where the Agent lets go
+const SNAP_BREAK_S: float = 0.08   ## the neck gives this long before he is let go: the red burst behind it
 const SNAP_FALL_CLIP := "snap_fall_"    ## + which one, `_l`, TALL
 const SNAP_FALLS_AS := "club_ko_back"   ## the falls are these, in their order (`AgentShotController.FALL_REACH`)
 const BODY_REACH: Array = [0.3, 1.1, 0.4, 0.4]   ## GU from the middle of his cell to where he lies: ahead, behind, his left, his right
@@ -188,6 +189,10 @@ static func snap(room: Node, index: int) -> bool:
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, room._agent_shot_controller.FALL_REACH[SNAP_FALLS_AS][fall - 1])
 	var let_go: float = held.clip_seconds(guard_clip)
+	await _until(room, guard, let_go - SNAP_BREAK_S)
+	guard.pose.impact_kind = ImpactBurst3D.DEADLY
+	guard.pose.impact_bone = "Head"   ## where the neck ends: the bone sits at the base of the skull
+	guard.pose.impact_t = 0.0
 	await _until(room, guard, let_go)
 	guard.knocked_out = true
 	guard.killed = true

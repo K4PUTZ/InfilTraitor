@@ -835,7 +835,7 @@ func swing_at(guard_index: int, blow: String, fall: int = 0, special: bool = fal
 	agent.pose.play_one_shot(String(row.swing) + ("_low" if front and not strong else ""), false)
 	guard.pose.play_one_shot(clip, strong, armed)
 	agent.pose.one_shot_special = special
-	guard.pose.impact_special = special
+	guard.pose.impact_kind = ImpactBurst3D.SPECIAL if special else ImpactBurst3D.COMMON
 	guard.pose.one_shot_brace = front   ## he sees it coming
 	guard.pose.impact_bone = "RightHand" if blow == BLOW_DISARM else ("LeftForeArm" if front and not strong else "Head")
 	var impact_s: float = (SWING_IMPACT_FRAME - 1.0) / SWING_FPS

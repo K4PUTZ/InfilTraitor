@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119934 lines total** (under `godot/scripts/`)
+**401 scripts · 119950 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 476 lines
+`class_name ActorPose` · extends `Node` · 477 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -95,7 +95,7 @@
 - `var one_shot_special: bool = false`
 - `var one_shot_turned: bool = false`
 - `var one_shot_shift: Vector3 = Vector3.ZERO`
-- `var impact_special: bool = false`
+- `var impact_kind: String = ImpactBurst3D.COMMON`
 - `var impact_t: float = -1.0`
 - `var impact_bone: String = "Head"`
 - `var stealth: bool = false`
@@ -1945,7 +1945,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 207 lines
 
 ### `impact_burst3d.gd`
 
-`class_name ImpactBurst3D` · extends `MeshInstance3D` · 73 lines
+`class_name ImpactBurst3D` · extends `MeshInstance3D` · 83 lines
 
 `godot/scripts/geometry/impact_burst3d.gd`
 
@@ -1958,11 +1958,15 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 207 lines
 - `BEHIND_GU` = `0.13`
 - `SPIKES` = `14`
 - `SPIKE_LENGTHS` = `[1.0, 0.80, 0.92, 0.76]`
-- `COLOR` = `Color(1.0, 0.82, 0.12)`
-- `COLOR_SPECIAL` = `Color(0.62, 0.22, 0.95)`
+- `COMMON` = `"common"`
+- `SPECIAL` = `"special"`
+- `DEADLY` = `"deadly"`
+- `COLORS` = `{COMMON: Color(1.0, 0.82, 0.12), SPECIAL: Color(0.62, 0.22, 0.95), DEADLY: Color(0.80, 0.004, 0.008)}`
+- `DEADLY_SIZE` = `1.4`
+- `DEADLY_HEART` = `0.72`
 
 **Public API**
-- `func set_special(on: bool) -> void:`
+- `func set_kind(kind: String) -> void:`
 - `func show_at(head: Vector3, t: float) -> bool:`
 
 ---
@@ -9555,7 +9559,7 @@ extends `Node` · 251 lines
 
 ### `chokehold.gd`
 
-extends `RefCounted` · 217 lines
+extends `RefCounted` · 222 lines
 
 `godot/scripts/world/controllers/chokehold.gd`
 
@@ -9580,6 +9584,7 @@ extends `RefCounted` · 217 lines
 - `OUT_S` = `8.0`
 - `SNAP_CLIP` = `"snap_agent"`
 - `SNAP_GUARD_CLIP` = `"snap_guard"`
+- `SNAP_BREAK_S` = `0.08`
 - `SNAP_FALL_CLIP` = `"snap_fall_"`
 - `SNAP_FALLS_AS` = `"club_ko_back"`
 - `BODY_REACH` = `[0.3, 1.1, 0.4, 0.4]`

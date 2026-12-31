@@ -12,11 +12,17 @@ const BEHIND_GU: float = 0.13
 const SPIKES: int = 14
 const SPIKE_LENGTHS: PackedFloat32Array = [1.0, 0.80, 0.92, 0.76]
 
-const COLOR := Color(1.0, 0.82, 0.12)
-const COLOR_SPECIAL := Color(0.62, 0.22, 0.95)   ## a special blow's (Director, 2026-12-23: purple, to begin with)
+## What kind of blow it was says its colour (Director, 2026-12-30): yellow a common one, purple a special one, red a deadly one.
+const COMMON := "common"
+const SPECIAL := "special"
+const DEADLY := "deadly"
+const COLORS: Dictionary = {COMMON: Color(1.0, 0.82, 0.12), SPECIAL: Color(0.62, 0.22, 0.95), DEADLY: Color(0.80, 0.004, 0.008)}
+## A deadly blow's is bigger, its white heart smaller: at a neck the shoulders and the hands cover most of it, and what shows has to be red.
+const DEADLY_SIZE: float = 1.4
+const DEADLY_HEART: float = 0.72
 
 var _material: StandardMaterial3D = null
-var _special: bool = false
+var _kind: String = COMMON
 
 
 func _init() -> void:
@@ -30,19 +36,23 @@ func _init() -> void:
 	visible = false
 
 
-func set_special(on: bool) -> void:
-	if on != _special:
-		_special = on
+func set_kind(kind: String) -> void:
+	if not COLORS.has(kind):
+		push_error("[ImpactBurst3D] no kind of blow '%s'" % kind)
+		return
+	if kind != _kind:
+		_kind = kind
 		_build()
 
 
 func _build() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	## three stars one over another: the dark outline, the yellow, the white heart (solid to the centre)
+	## three stars one over another: the dark outline, the blow's colour, the white heart (solid to the centre)
 	_star(st, 1.10, 0.68, Color(0.10, 0.08, 0.08), 0.0)
-	_star(st, 1.00, 0.62, COLOR_SPECIAL if _special else COLOR, 0.001)
-	_star(st, 0.80, 0.54, Color(1.0, 1.0, 0.95), 0.002)
+	_star(st, 1.00, 0.62, COLORS[_kind], 0.001)
+	var heart: float = DEADLY_HEART if _kind == DEADLY else 1.0
+	_star(st, 0.80 * heart, 0.54 * heart, Color(1.0, 1.0, 0.95), 0.002)
 	mesh = st.commit()
 
 
@@ -66,7 +76,7 @@ func show_at(head: Vector3, t: float) -> bool:
 		visible = false
 		return false
 	visible = true
-	var grow: float = STEPS[step]
+	var grow: float = STEPS[step] * (DEADLY_SIZE if _kind == DEADLY else 1.0)
 	var basis: Basis = camera.global_transform.basis
 	global_transform = Transform3D(basis.scaled(Vector3(grow, grow, grow)), head - basis.z * BEHIND_GU)
 	material_override = _material

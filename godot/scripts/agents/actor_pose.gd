@@ -127,13 +127,14 @@ var one_shot_held: bool = false
 ## him, clear of his head (`ActorMesh3D._update_carry`).
 var one_shot_armed: bool = false
 var one_shot_brace: bool = false
-## That clip is a special blow (the super strike): the weapon in the hand leaves a streak; and the burst on the man struck is a special one's.
+## That clip is a special blow (the super strike): the weapon in the hand leaves a streak.
 var one_shot_special: bool = false
 ## That clip is told from a facing he was given on the same frame, and opens with his body still turned as it was: a takedown from his side (`Chokehold`).
 var one_shot_turned: bool = false
 ## The whole clip plays this far from the middle of his cell, on the ground (world units): the chokehold after its step forward (`Chokehold`).
 var one_shot_shift: Vector3 = Vector3.ZERO
-var impact_special: bool = false
+## The kind of the last blow he took, which the burst takes its colour from (`ImpactBurst3D.COLORS`).
+var impact_kind: String = ImpactBurst3D.COMMON
 ## Seconds since a blow landed on this head (the comic burst behind it); negative = none.
 var impact_t: float = -1.0
 ## Where that burst is: the bone the blow landed on.

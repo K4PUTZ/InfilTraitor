@@ -1281,6 +1281,9 @@ themselves; what sound does in play is M6.0, the music is SOUNDTRACK. Visual and
   corp_male, soldier_male, biker_male and biker_female, heads and bodies, with the small faults accepted until then
   (`ENEMIES_MASTER_PLAN` §12.16, "What is left on the four thugs").
 - ⏰ The enemies' falls, more natural (Director, 2026-12-24; `ENEMIES_MASTER_PLAN` §12.16, the reminder).
+- **The takedowns' and the club's animations, looked at again** (Director, 2026-12-31: *"depois na fase de polimento a gente da uma revisada nas animações"*). What is known: the feet dip under the floor for four or five
+  frames in `club_ko_back_6` and `club_ko_front`, on the men and on the female thug; the female thug's chokehold and neck snap were carried over from the man's by the bones' absolute turns (`chokehold_fit.py`), which measures about
+  54 degrees off at the right shoulder and 24 at the neck against her own rest pose. The turn from the rest pose is right (0.0 at the trunk and head against Tripo's own retarget; `club_hit_female.py` does it). Both were approved as they look.
 - **The grenade aim dome's effect** (Director, 2026-11-30: *"Vamos refinar o efeito na fase de polish"*): the 3D dome was adopted
   with ONE look (LED crosses on the sphere, the strong glow, the curtain running up, the lat/long grid, a light at the impact on the
   faces inside, the walls' section grid). Refine it here. The variations tried while choosing it on 2026-11-29 were removed at

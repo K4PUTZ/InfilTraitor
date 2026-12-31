@@ -1,6 +1,9 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-31 — THE CHLOROFORM IS NEXT (§11.6 step 9, §4.2).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
+> (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
+>
 > ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; both play in the game on both figures, approved 2026-12-30, in black and in the hat and coat, with two endings: laid to one side, left or right; across both cells where neither side is free; what it still owes: §11.10 D). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
 > ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.

@@ -8,23 +8,23 @@
 
 ---
 
-## Where the project stands — 2026-12-29 (the Agent moves, takes cover, throws; the guards hold and fire their weapons)
+## Where the project stands — 2026-12-31 (the Agent moves, takes cover, throws; the guards hold and fire their weapons)
 
 - **MOVEMENT (opened 2026-10-27), both Agents, in the game:** every basic move with its joins; turning on the feet as the player chooses; the draw, hold, shot and put-away of
   every short and long gun, the grenade launchers and the clubs; the stealth walk; a change of dress in play (coat or black, the weapons then coming from under the pack);
   cover at a tall wall and behind a low one, standing and kneeling, with every weapon and with empty hands, the look, the shot and the throw from it, and the run from one
   cover to the next; the grenade over the shoulder or bowled low. A click on the Agent lists what he can do where he is.
-  **What is left** (`MOVEMENT_MASTER_PLAN` §11.10 D): the silent takedowns (the chokehold is in the game from behind and from the side, with the hat and coat too, not yet on every body), hands on the world (buttons, levers, picking up), the pump,
+  **What is left** (`MOVEMENT_MASTER_PLAN` §11.10 D): the silent takedowns (the chokehold and the neck snap are in the game, from behind and from the side, on every body; the chloroform is next, then the zip ties), hands on the world (buttons, levers, picking up), the pump,
   the bolt and the reloads, six clubs' own swings, the rope and hook, the register of the poses.
 - **ENEMIES-01 (opened 2026-11-18):** the FID's guard and four thugs of three factions, each thug with a head of its own painted by the Director over one shared body per figure;
   they carry their weapon in sight, hold it at ease and on the alert, raise it, fire along the Agent's own shot path (forced to miss, for both sides, until GAMEPLAY-01), run when they
-  chase, idle and lean on walls; the club puts one down. Open: officers, leaders and the crowd; what is left of `PROMPTS/ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md`.
+  chase, idle and lean on walls; the club puts one down, the female thug too, in either Agent's hands. Open: officers, leaders and the crowd; what is left of `PROMPTS/ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md`.
 - **ITEMS-01 (opened 2026-11-16):** the inventory of what exists and what is missing; the Director generates the rest in Tripo.
 - **The engine:** closed but for the light, the roofs' last parts, and the 2D leftovers W4, W5 and T4 (`HERITAGE_AND_LOOSE_ENDS_PLAN`). On the Moto PLAYGROUND holds 740 to 771 MiB of the 1.0 GiB ceiling
   (2026-12-26). The Galaxy A16 is out of service since 2026-12-04: the Moto is the one handset.
 - **Not built yet:** the gameplay behind all this. AP costs, the chance to hit, resistance, what cover does to a shot (ruled, `WEAPON` §5d) and what sets a fight off wait for GAMEPLAY-01; the guards'
   AI beyond the state machine; sound; saves. POLISH-01 holds the finish.
-- Records: `PROMPTS/RESUMO_SESSAO_2026-12-29_*`; the older ones are in `PROMPTS/DONE/`. The status of 2026-11-25 is in git (`e552ddcc`).
+- Records: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md` and `PROMPTS/RESUMO_SESSAO_2026-12-29_*`; the older ones are in `PROMPTS/DONE/`. The status of 2026-11-25 is in git (`e552ddcc`).
 
 Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (domains, percentages): [`docs/history/CURRENT_STATE_TO_2026-11-11.md`](../history/CURRENT_STATE_TO_2026-11-11.md).
 
@@ -38,6 +38,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md
 - RESUMO_SESSAO_2026-12-29_BOWL_THROW.md
 - RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md
+- RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md
 <!-- AUTO:END pending_prompts -->
 
 ### Inventory

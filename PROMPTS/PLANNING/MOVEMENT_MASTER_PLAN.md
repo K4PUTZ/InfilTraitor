@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-31 (last) — THE CROUCHED WALK IS IN THE GAME, ON BOTH AGENTS (§11.10 C); SHOWN, NOT RULED YET.** From his knee he goes crouched and is on his knee again at the end, never standing. The next piece is not chosen.
+> ⏭️ **2026-12-31 (last) — THE CROUCHED WALK IS IN THE GAME, ON BOTH AGENTS, APPROVED (§11.10 C).** From his knee he goes crouched and is on his knee again at the end, never standing. The next piece is not chosen.
 >
 > **2026-12-31 — THE ZIP TIES ARE IN THE GAME, THEIR HANDS APPROVED (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
 > (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
@@ -278,7 +278,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 | Sneak, pistol down two hands (M1, brief §6.5 item 5) | loop | the same walk; the run is the game's | a hold of the arms laid over them (2026-12-25, §11.6 step 10); S2 and S3 are not used | — | done |
 | Look around while standing (M1 scanning) | additive / loop | `look_around` | head / neck-only mask as an additive on any idle or move | — | P1 |
 | Crouch, no wall (M4: one knee, hand on the fingertips) | enter / loop / exit | — | — | the M4 pose as a hold + down / up | P1 |
-| Crouched move | loop | the stealth walk's feet | made in code (`creep_gait.gd`, 2026-12-31, §11.10 C): the loop, off his knee, back onto it | — | in the game, shown |
+| Crouched move | loop | the stealth walk's feet | made in code (`creep_gait.gd`, 2026-12-31, §11.10 C): the loop, off his knee, back onto it | — | done, approved |
 | Crawl / prone (M5, minimal cover §8.2) | enter / loop / exit | `dive` (a way down?) | `dive` cut to its landing as the enter, if it lands prone | crawl loop, get up (1 AP and a pin, §8.2) | P1 |
 | Cloak on / off (D72, 1 AP each, standing still) | one-shot each + held still | `idle` underneath | the cloak is a shader on a still figure; the switch may be a gesture layer | a small "activate" gesture, if wanted (question 4) | P1 |
 | Style swap normal ↔ black (D70: the pack takes the coat, gloves on) | one-shot each way | — | the clothes change from one frame to the next, under an event card that covers him (built 2026-12-26, `INTERFACE` Part 8) | nothing, for the first way of changing; the absorption and the straps of D70 come with the LED coat | P1 |
@@ -1661,7 +1661,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 **C. The kneel's holes, which half cover needs filled.**
 - *Long guns (step 4).* ✅ Built the same day (§11.6 step 4).
 - *The grenade (step 7).* ✅ Built the same day: the standing throw on the kneel's legs in the open, the gesture of the Director's photographs behind cover.
-- *A crouched move (§4.1, P1).* ✅ **Built 2026-12-31, both figures; shown, NOT ruled yet.** On his knee by the player's order, a walk is the crouched walk (`ActorPose.creeping`, the gait "creep"): off his knee, crouched, on his knee again.
+- *A crouched move (§4.1, P1).* ✅ **Built 2026-12-31, both figures; APPROVED by the Director the same day, its pace too, not to be touched again unasked.** On his knee by the player's order, a walk is the crouched walk (`ActorPose.creeping`, the gait "creep"): off his knee, crouched, on his knee again.
   - *Made in code* (`godot/scripts/tools/creep_gait.gd`; its header has how), from the stealth walk's planted feet and the kneel: `sequences/<fig>/{creep,crouch_creep,creep_stop}.json`. His head stays at or under where it is on his knee (0.59 to 0.62
     of the 1 m figure as he goes; 0.63 and 0.67 kneeling). His knees go out, the coat wears the kneel's key (`CrouchFix_f16`).
   - *At a cover* where he kneels by order he is on his knee under the cover's own way in and out (`ActorMesh3D._knee_under`, `ActorCoverStance3D.from_knee`): before it he stood up under it for a moment.
@@ -1679,7 +1679,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
-| The crouched walk: built 2026-12-31, his word on it and on its pace; AP (GAMEPLAY-01) | C, above |
+| The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, on both Agents (club 25 is done on both, 2026-12-30); a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
 | A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is tried in §4.2 |

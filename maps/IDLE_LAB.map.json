@@ -173,6 +173,21 @@
        "hold": 700
       }
      ]
+    },
+    {
+     "id": "tie_rail_close",
+     "keys": [
+      {
+       "view": "E",
+       "hold": 700,
+       "zoom": 3.0,
+       "centre": [
+        2.125,
+        7.875
+       ],
+       "frame": "explicit"
+      }
+     ]
     }
    ],
    "takes": [
@@ -226,6 +241,39 @@
      "length": 700,
      "seed": 1,
      "note": "The same on the taller man, struck from behind: he ends face down. The gun in his hand is `lay`'s doing, a real blow drops it."
+    },
+    {
+     "id": "tie_hands_him",
+     "profile": "engine",
+     "rail": "tie_rail_close",
+     "steps": [
+      "lay 0 choke_guard_side",
+      "wait 0.5",
+      "tie 0"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "The zip ties' hands, close and from the side (MOVEMENT 4.2)."
+    },
+    {
+     "id": "tie_hands_her",
+     "profile": "engine",
+     "rail": "tie_rail_close",
+     "steps": [
+      "lay 3 club_ko_front_2",
+      "wait 0.5",
+      "tie 3"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "The zip ties' hands, close and from the side (MOVEMENT 4.2).",
+     "env": {
+      "TRIPO_FIGURE": "female"
+     }
     }
    ]
   }

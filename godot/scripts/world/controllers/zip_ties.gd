@@ -63,7 +63,11 @@ static func play(room: Node, index: int) -> bool:
 	guard.pose.play_one_shot(GUARD_CLIP % index, true)
 	var metre: float = figure.skeleton().global_transform.basis.get_scale().x
 	for ankles: bool in [false, true]:
-		await _until(room, agent, tie.step_s + (TieSceneRef.TIE_ANKLES if ankles else TieSceneRef.TIE_WRISTS).x + TieSceneRef.PULL_AT)
+		var times: Vector2 = tie.tie_times(1 if ankles else 0)
+		await _until(room, agent, times.x)
+		var strap: Node3D = figure.take_tie("RightHand")
+		await _until(room, agent, times.y)
+		strap.queue_free()
 		var at: Transform3D = tie.tie_place(ankles)
 		at.origin = origin + at.origin * metre
 		lying.wear_tie("LeftFoot" if ankles else "LeftHand", at)

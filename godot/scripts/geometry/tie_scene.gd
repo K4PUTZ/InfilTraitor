@@ -32,19 +32,33 @@ const REACH := Vector2(KNEEL_S - 0.1, KNEEL_S + 0.35)
 const REACH_LATE: float = 0.2                 ## the second hand goes to its arm this much later
 const ARM_FIRST := Vector2(KNEEL_S + 0.35, KNEEL_S + 1.05)
 const ARM_SECOND := Vector2(KNEEL_S + 0.65, KNEEL_S + 1.35)
-const TIE_WRISTS := Vector2(KNEEL_S + 1.4, KNEEL_S + 2.2)
-const MOVE := Vector2(KNEEL_S + 2.25, KNEEL_S + 3.0)      ## a foot in each half of it, whole frames
-const LEGS := Vector2(KNEEL_S + 3.05, KNEEL_S + 3.6)
-const TIE_ANKLES := Vector2(KNEEL_S + 3.65, KNEEL_S + 4.4)
-const BACK := Vector2(KNEEL_S + 4.4, KNEEL_S + 4.75)
-const WORK_S: float = KNEEL_S * 2.0 + 4.75
-const PULL_AT: float = 0.15                   ## a tie is seen this long after its pull begins
+## What his hands do at each of the two, the wrists and then the ankles (Director, 2026-12-31: hands with a purpose). His left one takes both limbs and keeps them; his right one goes to his
+## pocket for the tie, takes it round them and pulls it shut.
+const BOTH: Array[Vector2] = [Vector2(KNEEL_S + 1.2, KNEEL_S + 1.5), Vector2(KNEEL_S + 4.2, KNEEL_S + 4.45)]
+const FETCH: Array[Vector2] = [Vector2(KNEEL_S + 1.35, KNEEL_S + 2.1), Vector2(KNEEL_S + 4.3, KNEEL_S + 4.9)]
+const LOOP: Array[Vector2] = [Vector2(KNEEL_S + 2.05, KNEEL_S + 2.55), Vector2(KNEEL_S + 4.85, KNEEL_S + 5.2)]
+const PULL: Array[Vector2] = [Vector2(KNEEL_S + 2.5, KNEEL_S + 3.0), Vector2(KNEEL_S + 5.15, KNEEL_S + 5.55)]
+const FREE: Array[Vector2] = [Vector2(KNEEL_S + 2.9, KNEEL_S + 3.2), Vector2(KNEEL_S + 9.0, KNEEL_S + 9.1)]   ## and lets go of them; of the ankles by getting up
+const MOVE := Vector2(KNEEL_S + 3.0, KNEEL_S + 3.75)      ## a foot in each half of it, whole frames
+const LEGS := Vector2(KNEEL_S + 3.8, KNEEL_S + 4.35)
+const BACK := Vector2(KNEEL_S + 5.5, KNEEL_S + 5.875)
+const WORK_S: float = KNEEL_S * 2.0 + 5.875
+## How far each hand is closed, [seconds after he is down, 0 open to 1 a fist].
+const CLOSED: Array = [
+	[[0.2, 0.1], [0.38, 0.9], [1.2, 0.9], [1.32, 0.35], [1.5, 0.95], [2.95, 0.95], [3.1, 0.1], [3.74, 0.1], [3.9, 0.9], [4.2, 0.9], [4.3, 0.4], [4.45, 0.95], [5.55, 0.95], [5.7, 0.2]],
+	[[0.5, 0.1], [0.68, 0.9], [1.35, 0.9], [1.46, 0.15], [1.7, 0.2], [1.8, 1.0], [2.95, 1.0], [3.08, 0.1], [3.74, 0.1], [3.9, 0.9], [4.3, 0.9], [4.4, 0.15], [4.58, 0.2], [4.66, 1.0], [5.55, 1.0], [5.7, 0.2]]]
+const FIST: PackedFloat32Array = [62.0, 72.0, 45.0]   ## how far each joint of a finger is bent in it, degrees
+const OPEN: float = 0.75                      ## how much of its rest's curl is out of an open one
+const PALM: float = 0.045                     ## from the wrist to the middle of the palm
+const THICK: float = 0.032                    ## and from there to the middle of the limb it holds
+const HAND_TURN: float = 0.30                 ## radians a frame, the most a hand turns on its arm
+const WRIST_MOST: float = 1.15                ## radians, the most it is bent there
 
 const SHOE_AHEAD: float = 0.18                ## his front shoe reaches this far ahead of the middle of his stance
-const REACH_ARM: float = 0.30                 ## how far from his shoulder a hand takes hold with ease
+const REACH_ARM: float = 0.27                 ## how far from his shoulder a hand takes hold with ease
 const REACH_NEAR: float = 0.19                ## and nearer than this his elbow has nowhere to go
-const PUSH_MOST: float = 0.26                 ## how far his hips go after what he cannot reach
-const BEND_TURN: float = 0.22                 ## radians a frame, the most an elbow or a knee turns about its limb
+const PUSH_MOST: float = 0.24                 ## how far his hips go after what he cannot reach
+const BEND_TURN: float = 0.15                 ## radians a frame, the most an elbow or a knee turns about its limb
 const STEP_LEN: float = 0.30
 const STEP_S: float = 9.0 / FPS                ## whole frames: a foot is down before the other leaves
 const LIFT: float = 0.035
@@ -68,6 +82,9 @@ class Body:
 	var turns: Array[Basis] = []
 	var joints := PackedVector3Array()
 	var hips: Vector3
+	var held: PackedVector2Array = [Vector2.ZERO, Vector2.ZERO]   ## of each hand: how much its fingers are ours, how far closed
+	var short_hand: int = 0
+	var short: float = 0.0                                         ## how far the worse hand is from where it should be
 
 
 var error: String = ""
@@ -75,6 +92,7 @@ var behind: bool = true            ## the hands go behind his back; false: on hi
 var step_s: float = 0.0            ## how long the way there takes: the times above count from its end
 var leave_at: float = 0.0          ## where the second of the Agent's clips begins
 var worst_reach: float = 0.0       ## how far a hand of his fell short of its limb at worst, metres of the 1 m figure (for the tests)
+var worst_at := Vector2.ZERO       ## and which hand (0 the left one), how long after he was down
 
 var _guard: Rig
 var _agent: Rig
@@ -102,6 +120,7 @@ var _yaw_out: float = 0.0
 var _push := PackedVector3Array()
 var _bends: Dictionary = {}        ## limb -> the way its middle joint went out the frame before (`_eased_bend`); empty outside `write`
 var _easing: bool = false
+var _hand_was: Dictionary = {}     ## hand -> its turn on its forearm the frame before
 var _grips: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
 
 
@@ -271,8 +290,10 @@ func agent_at(t: float, on: Body, push: Vector3, grips: Vector2) -> Body:
 	var b: Body = _body(_agent, pose[0], root + _frame * h + push, _frame)
 	var aim: Vector3 = ((on.joints[ARM[0] + 2] + on.joints[ARM[1] + 2]) * 0.5).lerp((on.joints[LEG[0] + 2] + on.joints[LEG[1] + 2]) * 0.5, moved)
 	var yaw: float = clampf(atan2((aim - root).dot(_frame.x), 0.32), -0.6, 0.6) * reach
-	var tug: float = _tug(TIE_WRISTS, t) + _tug(TIE_ANKLES, t)
-	var lean: float = deg_to_rad(56.0) * reach - deg_to_rad(7.0) * tug - deg_to_rad(14.0) * hump
+	var pull: float = _pull(PULL[0], t) + _pull(PULL[1], t)
+	var fetch: float = _fetches(0, t) + _fetches(1, t)
+	yaw -= 0.34 * pull + 0.24 * fetch   ## his right shoulder goes back with the hand
+	var lean: float = deg_to_rad(48.0 + 21.0 * _ease(REACH, t) * (1.0 - _ease(ARM_SECOND, t))) * reach - deg_to_rad(17.0) * pull - deg_to_rad(20.0) * fetch - deg_to_rad(14.0) * hump
 	for i in range(SPINE, LEG[0]):
 		var share: float = 0.4 if i == SPINE else (0.7 if i == SPINE1 else 1.0)
 		b.turns[i] = Basis(Vector3.UP, yaw * share) * Basis(_frame.x, lean * share * (0.8 if i == HEAD else 1.0)) * b.turns[i]
@@ -288,10 +309,16 @@ func agent_at(t: float, on: Body, push: Vector3, grips: Vector2) -> Body:
 			continue
 		var out: Vector3 = _frame.x * OUT[x]
 		var shoulder: Vector3 = b.joints[ARM[x]]
-		var grip: Vector3 = _on_limb(on, ARM[_mine[x]], grips[x]).lerp(_on_limb(on, LEG[_legs_of[x]], grips[x]), moved) + _off(x, hump, tug)
-		var wrist: Vector3 = grip - ((grip - shoulder).normalized() + _look * 0.2 - Vector3.UP * 0.2).normalized() * 0.05
+		var aim_at: Array[Vector3] = _aim(x, t, on, grips[x], b, moved, hump)
+		var wrist: Vector3 = aim_at[0]
 		wrist = b.joints[ARM[x] + 2].lerp(wrist, on_it)
 		_limb(_agent, b, ARM[x], wrist, _eased_bend(b, ARM[x], wrist, b.joints[ARM[x] + 1].lerp(shoulder + out * 0.25 + Vector3.UP * 0.05, on_it)), false)
+		var misses: float = b.joints[ARM[x] + 2].distance_to(wrist)
+		if misses > b.short:
+			b.short = misses
+			b.short_hand = x
+		_turn_hand(b, x, aim_at[1], aim_at[2], on_it)
+		b.held[x] = Vector2(on_it, _closed(x, t))
 	return b
 
 
@@ -303,13 +330,14 @@ func _eased_bend(b: Body, root: int, to: Vector3, knee: Vector3) -> Vector3:
 	var a: Vector3 = b.joints[root]
 	var x: Vector3 = (to - a).normalized()
 	var wish: Vector3 = (knee - a) - x * (knee - a).dot(x)
-	var sure: float = clampf(wish.length() / 0.03, 0.0, 1.0)   ## near the line of the limb it says little
+	var sure: float = clampf(wish.length() / 0.06, 0.0, 1.0)   ## near the line of the limb it says little
 	var out: Vector3 = wish.normalized()
 	if _bends.has(root):
-		var was: Vector3 = _bends[root]
+		var before: Array = _bends[root]
+		var was: Vector3 = Quaternion(before[1], x) * (before[0] as Vector3)   ## carried along as the limb swings
 		was = (was - x * was.dot(x)).normalized()
 		out = was.rotated(x, clampf(was.signed_angle_to(out, x) * 0.5, -BEND_TURN, BEND_TURN) * sure)
-	_bends[root] = out
+	_bends[root] = [out, x]
 	return a + out
 
 
@@ -333,12 +361,13 @@ func prepare(slice: Callable) -> void:
 			var b: Body = agent_at(t, ons[k], _push[k], Vector2(_grips[0][k], _grips[1][k]))
 			var moved: float = _ease(MOVE, t)
 			var miss: Vector3 = Vector3.ZERO
+			var hump: float = sin(PI * clampf(inverse_lerp(MOVE.x, MOVE.y, t), 0.0, 1.0))   ## stepping along him he only carries his hands over
 			for x in range(2):
 				var limb: int = ARM[_mine[x]] if moved < 0.5 else LEG[_legs_of[x]]
-				var found: Vector2 = _easiest(ons[k], limb, b.joints[ARM[x]] - _off(x, 0.0, 0.0), 1.9 if moved < 0.5 else 1.4)
+				var found: Vector2 = _easiest(ons[k], limb, b.joints[ARM[x]], 1.9 if moved < 0.5 else 1.4)
 				wanted[x].append(found.x)
-				var to: Vector3 = _on_limb(ons[k], limb, found.x) - b.joints[ARM[x]]
-				miss += _flat(to).normalized() * maxf(0.0, found.y - REACH_ARM) * _hold(x, t)
+				var to: Vector3 = _aim(x, t, ons[k], found.x, b, moved, 0.0)[0] - b.joints[ARM[x]]
+				miss += _flat(to).normalized() * maxf(0.0, to.length() - REACH_ARM) * _hold(x, t) * 1.5 * (1.0 - hump)
 			more.append((_push[k] + miss).limit_length(PUSH_MOST))
 			if slice.is_valid():
 				await slice.call()
@@ -354,6 +383,7 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 	var ties: Array[Body] = []
 	worst_reach = 0.0
 	_bends.clear()
+	_hand_was.clear()
 	_easing = true
 	var first: int = ceili(step_s * FPS)
 	var work: int = ceili(WORK_S * FPS)
@@ -370,10 +400,10 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 			var i: int = mini(int(u), _push.size() - 2)
 			var grips := Vector2(lerpf(_grips[0][i], _grips[0][i + 1], u - i), lerpf(_grips[1][i], _grips[1][i + 1], u - i))
 			var b: Body = agent_at(t, on, _push[i].lerp(_push[i + 1], u - i), grips)
-			for x in range(2):
-				if _hold(x, t) >= 1.0 and (t < MOVE.x or t > MOVE.y):
-					var limb: int = ARM[_mine[x]] if t < MOVE.x else LEG[_legs_of[x]]
-					worst_reach = maxf(worst_reach, b.joints[ARM[x] + 2].distance_to(_on_limb(on, limb, grips[x])) - 0.11)
+			if _hold(0, t) >= 1.0 and _hold(1, t) >= 1.0 and (t < MOVE.x or t > MOVE.y):
+				if b.short > worst_reach:
+					worst_reach = b.short
+					worst_at = Vector2(b.short_hand, t - KNEEL_S)
 			go.append(b)
 		if slice.is_valid():
 			await slice.call()
@@ -410,19 +440,124 @@ static func _ease(span: Vector2, t: float) -> float:
 	return smoothstep(span.x, span.y, t)
 
 
-## Two pulls on the tie, 0 to 1.
-static func _tug(span: Vector2, t: float) -> float:
+## The pull that shuts the tie, 0 to 1: quick, held, let go.
+static func _pull(span: Vector2, t: float) -> float:
 	var c: float = inverse_lerp(span.x, span.y, t)
-	return sqrt(sin(PI * c)) * (0.5 - 0.5 * cos(TAU * 2.0 * c)) if c > 0.0 and c < 1.0 else 0.0
+	return smoothstep(0.0, 0.4, c) * (1.0 - smoothstep(0.65, 1.0, c))
+
+
+## How far his right hand is on its way to his pocket, 1 in it.
+static func _fetches(n: int, t: float) -> float:
+	var third: float = (FETCH[n].y - FETCH[n].x) / 3.0
+	return _ease(Vector2(FETCH[n].x, FETCH[n].x + third * 1.3), t) * (1.0 - _ease(Vector2(FETCH[n].x + third * 1.6, FETCH[n].y), t))
+
+
+static func _closed(x: int, t: float) -> float:
+	var keys: Array = CLOSED[x]
+	var at: float = t - KNEEL_S
+	for i in range(keys.size()):
+		if at < float(keys[i][0]):
+			return keys[0][1] if i == 0 else lerpf(keys[i - 1][1], keys[i][1], smoothstep(keys[i - 1][0], keys[i][0], at))
+	return keys[-1][1]
+
+
+## When the tie of his wrists (0) or his ankles (1) is in the Agent's hand, and when it is round them: seconds from the beginning of the scene.
+func tie_times(which: int) -> Vector2:
+	return Vector2(step_s + (FETCH[which].x + FETCH[which].y) * 0.5, step_s + PULL[which].x + 0.04)
+
+
+## Where a hand of his is wanted at `t`: [its wrist, where its fingers point, where its palm looks]. `grip` is the place on the limb it takes for itself (`_easiest`).
+func _aim(x: int, t: float, on: Body, grip: float, b: Body, moved: float, hump: float) -> Array[Vector3]:
+	var arm: int = ARM[_mine[x]]
+	var leg: int = LEG[_legs_of[x]]
+	var place: Vector3 = _on_limb(on, arm, grip).lerp(_on_limb(on, leg, grip), moved) + Vector3.UP * 0.09 * hump
+	var limb: Vector3 = _limb_way(on, arm, grip).lerp(_limb_way(on, leg, grip), moved)
+	var inward: Vector3 = -_frame.x * OUT[x]
+	var wish: Vector3 = _look + inward * 0.45
+	var palm: Vector3 = _look * 0.35 - Vector3.UP
+	var off: float = THICK
+	for n in range(2):
+		var root: int = LEG[0] if n == 1 else ARM[0]
+		var other: int = LEG[1] if n == 1 else ARM[1]
+		var way: Vector3 = _limb_way(on, root, 0.0) + _limb_way(on, other, 0.0)
+		way = way.normalized() if way.length() > 0.2 else _up
+		var kept: float = _ease(BOTH[n], t) * (1.0 - _ease(FREE[n], t))
+		if x == 0:
+			if kept > 0.0:   ## both of them in one hand, a little above where the tie goes
+				place = place.lerp((_on_limb(on, root, 0.3) + _on_limb(on, other, 0.3)) * 0.5, kept)
+				limb = limb.lerp(way, kept)
+				var apart: Vector3 = _on_limb(on, root, 0.3) - _on_limb(on, other, 0.3)
+				off = lerpf(off, THICK + absf(apart.dot(palm.normalized())) * 0.5 + 0.012, kept)
+			continue
+		if t <= FETCH[n].x or kept <= 0.0 and t > FREE[n].y:
+			continue
+		var third: float = (FETCH[n].y - FETCH[n].x) / 3.0
+		var fetch: float = _fetches(n, t)
+		var brings: float = _ease(Vector2(FETCH[n].x + third, FETCH[n].x + third * 1.6), t) * (1.0 - _ease(FREE[n], t))
+		var middle: Vector3 = (on.joints[root + 2] + on.joints[other + 2]) * 0.5
+		var top: Vector3 = (Vector3.UP - way * way.y - _look * 0.3).normalized()
+		var over: Vector3 = way.cross(top).normalized()
+		if over.dot(_look) < 0.0:
+			over = -over
+		var c: float = clampf(inverse_lerp(LOOP[n].x, LOOP[n].y, t), 0.0, 1.0)
+		var turn: float = lerpf(-1.0, 1.3, smoothstep(0.0, 0.6, c)) - 1.5 * smoothstep(0.55, 1.0, c)   ## from this side of them over to the far one, and back with the end of it
+		var round: Vector3 = middle + (top * cos(turn) + over * sin(turn)) * 0.05
+		round += (Vector3.UP * 0.5 - _look * 0.6 - inward * 0.5) * 0.13 * _pull(PULL[n], t)
+		place = place.lerp(round, brings)
+		wish = wish.lerp(_look * 0.8 + inward * 0.5 - Vector3.UP * 0.4, brings)
+		limb = limb.lerp(Vector3.ZERO, brings)
+		var pocket: Vector3 = b.joints[LEG[x]] - inward * 0.085 + Vector3.UP * 0.02 + _look * 0.03
+		place = place.lerp(pocket, fetch)
+		wish = wish.lerp(-Vector3.UP - _look * 0.3, fetch)
+		palm = palm.lerp(inward, fetch)
+		off = lerpf(off, 0.0, fetch)
+	wish -= limb * wish.dot(limb) * 0.75   ## across the limb, not along it
+	var fingers: Vector3 = wish.normalized()
+	palm = (palm - fingers * palm.dot(fingers)).normalized()
+	return [place - fingers * PALM - palm * off, fingers, palm]
+
+
+## The way a limb goes where it is held, toward its end.
+static func _limb_way(b: Body, limb: int, v: float) -> Vector3:
+	return (b.joints[limb + 2] - b.joints[limb + 1]).normalized().lerp((b.joints[limb + 1] - b.joints[limb]).normalized(), smoothstep(0.8, 1.2, v))
+
+
+## Turns his hand so that its fingers and its palm look where they are asked, as far as a wrist goes and a little a frame; the forearm takes half of the roll.
+func _turn_hand(b: Body, x: int, fingers: Vector3, palm: Vector3, share: float) -> void:
+	var fore: int = ARM[x] + 1
+	var hand: int = ARM[x] + 2
+	var side: String = "Left" if x == 0 else "Right"
+	var sk: Skeleton3D = _agent.skeleton
+	var along: Vector3 = sk.get_bone_rest(TripoPoseKitRef.find_bone(sk, side + "HandMiddle1")).origin
+	var across: Vector3 = sk.get_bone_rest(TripoPoseKitRef.find_bone(sk, side + "HandIndex1")).origin - sk.get_bone_rest(TripoPoseKitRef.find_bone(sk, side + "HandPinky1")).origin
+	var own: Vector3 = along.cross(across) if x == 0 else across.cross(along)
+	var free: Quaternion = b.turns[hand].get_rotation_quaternion()
+	var turn: Quaternion = TripoPoseKitRef.triad(along, own, fingers, palm).get_rotation_quaternion() * free.inverse()
+	if turn.w < 0.0:
+		turn = -turn
+	var axis: Vector3 = (b.turns[fore] * _agent.offset[hand]).normalized()
+	var roll := Quaternion(axis.x * axis.dot(Vector3(turn.x, turn.y, turn.z)), axis.y * axis.dot(Vector3(turn.x, turn.y, turn.z)), axis.z * axis.dot(Vector3(turn.x, turn.y, turn.z)), turn.w)
+	roll = roll.normalized() if roll.length_squared() > 0.0001 else Quaternion.IDENTITY
+	var bend: Quaternion = turn * roll.inverse()
+	bend = Quaternion.IDENTITY.slerp(bend, minf(1.0, WRIST_MOST / maxf(bend.get_angle(), 0.001)))
+	var rolls: float = wrapf(roll.get_angle() * signf(roll.get_axis().dot(axis)), -PI, PI) if roll.get_angle() > 0.001 else 0.0
+	var now := Vector4(clampf(rolls, -2.2, 2.2), 0.0, 0.0, 0.0) * share
+	var bent: Vector3 = b.turns[fore].transposed() * (bend.get_axis() * bend.get_angle() if bend.get_angle() > 0.001 else Vector3.ZERO) * share   ## told on the forearm, which moves
+	now = Vector4(now.x, bent.x, bent.y, bent.z)
+	if _easing:
+		var was: Vector4 = _hand_was.get(x, Vector4.ZERO)
+		var step: Vector4 = (now - was) * 0.6
+		now = was + step * minf(1.0, HAND_TURN / maxf(step.length(), 0.0001))
+		_hand_was[x] = now
+	bent = b.turns[fore] * Vector3(now.y, now.z, now.w)
+	var bends := Basis(Quaternion(bent.normalized(), bent.length())) if bent.length() > 0.001 else Basis.IDENTITY
+	b.turns[hand] = bends * Basis(axis, now.x) * b.turns[hand]
+	b.turns[fore] = Basis(axis, now.x * 0.5) * b.turns[fore]
 
 
 func _hold(x: int, t: float) -> float:
 	var late: float = REACH_LATE * x
 	return _ease(REACH + Vector2(late, late), t) * (1.0 - _ease(BACK, t))
-
-
-func _off(x: int, hump: float, tug: float) -> Vector3:
-	return Vector3.UP * (0.03 + 0.09 * hump) + _frame.x * OUT[x] * (0.012 + 0.05 * tug)
 
 
 ## A place on a limb, from its end (0) by its middle joint (1) to its root (2).
@@ -685,5 +820,26 @@ static func _animation(rig: Rig, frames: Array[Body], shift: Vector3, path: Node
 		if not rig.index.has(i):
 			var track: int = anim.add_track(Animation.TYPE_ROTATION_3D)
 			anim.track_set_path(track, NodePath(names + rig.skeleton.get_bone_name(i)))
-			anim.rotation_track_insert_key(track, 0.0, rig.skeleton.get_bone_pose_rotation(i))
+			var lies: Quaternion = rig.skeleton.get_bone_pose_rotation(i)
+			var finger: Array = _finger(rig.skeleton, i)
+			if finger.is_empty() or not frames.any(func(b: Body) -> bool: return b.held[finger[0]].x > 0.0):
+				anim.rotation_track_insert_key(track, 0.0, lies)
+				continue
+			for k in range(frames.size()):
+				var held: Vector2 = frames[k].held[finger[0]]
+				anim.rotation_track_insert_key(track, k / FPS, lies.slerp((finger[1] as Quaternion).slerp(finger[2], held.y), held.x))
 	return anim
+
+
+## A bone of a finger: [which hand, it open, it closed]; [] for any other.
+static func _finger(skeleton: Skeleton3D, bone: int) -> Array:
+	var id: String = skeleton.get_bone_name(bone)
+	var at: int = id.find("Hand")
+	if at < 0 or not id.right(1).is_valid_int():
+		return []
+	var joint: int = clampi(int(id.right(1)) - 1, 0, 2)
+	var rest: Quaternion = skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+	var x: int = 0 if id.contains("Left") else 1
+	if id.contains("Thumb"):
+		return [x, rest, rest * Quaternion(Vector3.RIGHT, deg_to_rad(20.0))]
+	return [x, rest.slerp(Quaternion.IDENTITY, OPEN), Quaternion(Vector3.RIGHT, deg_to_rad(FIST[joint]))]

@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**404 scripts · 121049 lines total** (under `godot/scripts/`)
+**404 scripts · 121242 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -925,7 +925,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3198 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3231 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1074,6 +1074,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 - `func clips() -> AnimationLibrary:`
 - `func add_clip(id: String, clip: Animation) -> void:`
 - `func wear_tie(bone: String, at: Transform3D) -> void:`
+- `func take_tie(bone: String) -> Node3D:`
 - `func has_clip(id: String) -> bool:`
 - `func drop_weapon() -> Node3D:`
 - `func throw_release_seconds(usual: float) -> float:`
@@ -2797,7 +2798,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tie_scene.gd`
 
-extends `RefCounted` · 689 lines
+extends `RefCounted` · 845 lines
 
 `godot/scripts/geometry/tie_scene.gd`
 
@@ -2823,18 +2824,27 @@ extends `RefCounted` · 689 lines
 - `REACH_LATE` = `0.2`
 - `ARM_FIRST` = `Vector2(KNEEL_S + 0.35, KNEEL_S + 1.05)`
 - `ARM_SECOND` = `Vector2(KNEEL_S + 0.65, KNEEL_S + 1.35)`
-- `TIE_WRISTS` = `Vector2(KNEEL_S + 1.4, KNEEL_S + 2.2)`
-- `MOVE` = `Vector2(KNEEL_S + 2.25, KNEEL_S + 3.0)`
-- `LEGS` = `Vector2(KNEEL_S + 3.05, KNEEL_S + 3.6)`
-- `TIE_ANKLES` = `Vector2(KNEEL_S + 3.65, KNEEL_S + 4.4)`
-- `BACK` = `Vector2(KNEEL_S + 4.4, KNEEL_S + 4.75)`
-- `WORK_S` = `KNEEL_S * 2.0 + 4.75`
-- `PULL_AT` = `0.15`
+- `BOTH` = `[Vector2(KNEEL_S + 1.2, KNEEL_S + 1.5), Vector2(KNEEL_S + 4.2, KNEEL_S + 4.45)]`
+- `FETCH` = `[Vector2(KNEEL_S + 1.35, KNEEL_S + 2.1), Vector2(KNEEL_S + 4.3, KNEEL_S + 4.9)]`
+- `LOOP` = `[Vector2(KNEEL_S + 2.05, KNEEL_S + 2.55), Vector2(KNEEL_S + 4.85, KNEEL_S + 5.2)]`
+- `PULL` = `[Vector2(KNEEL_S + 2.5, KNEEL_S + 3.0), Vector2(KNEEL_S + 5.15, KNEEL_S + 5.55)]`
+- `FREE` = `[Vector2(KNEEL_S + 2.9, KNEEL_S + 3.2), Vector2(KNEEL_S + 9.0, KNEEL_S + 9.1)]`
+- `MOVE` = `Vector2(KNEEL_S + 3.0, KNEEL_S + 3.75)`
+- `LEGS` = `Vector2(KNEEL_S + 3.8, KNEEL_S + 4.35)`
+- `BACK` = `Vector2(KNEEL_S + 5.5, KNEEL_S + 5.875)`
+- `WORK_S` = `KNEEL_S * 2.0 + 5.875`
+- `CLOSED` = `[ [[0.2, 0.1], [0.38, 0.9], [1.2, 0.9], [1.32, 0.35], [1.5, 0.95], [2.95, 0.95], [3.1, 0.1], [3.74, 0.1], [3.9, 0.9], [4.2, 0.9], [4.3, 0.4], [4.45, 0.95], [5.55, 0.95], [5.7, 0.2]], [[0.5, 0.1], [0.68, 0.9], [1.35, 0.9], [1.46, 0.15], [1.7, 0.2], [1.8, 1.0], [2.95, 1.0], [3.08, 0.1], [3.74, 0.1], [3.9, 0.9], [4.3, 0.9], [4.4, 0.15], [4.58, 0.2], [4.66, 1.0], [5.55, 1.0], [5.7, 0.2]]]`
+- `FIST` = `[62.0, 72.0, 45.0]`
+- `OPEN` = `0.75`
+- `PALM` = `0.045`
+- `THICK` = `0.032`
+- `HAND_TURN` = `0.30`
+- `WRIST_MOST` = `1.15`
 - `SHOE_AHEAD` = `0.18`
-- `REACH_ARM` = `0.30`
+- `REACH_ARM` = `0.27`
 - `REACH_NEAR` = `0.19`
-- `PUSH_MOST` = `0.26`
-- `BEND_TURN` = `0.22`
+- `PUSH_MOST` = `0.24`
+- `BEND_TURN` = `0.15`
 - `STEP_LEN` = `0.30`
 - `STEP_S` = `9.0 / FPS`
 - `LIFT` = `0.035`
@@ -2847,6 +2857,7 @@ extends `RefCounted` · 689 lines
 - `var step_s: float = 0.0`
 - `var leave_at: float = 0.0`
 - `var worst_reach: float = 0.0`
+- `var worst_at := Vector2.ZERO`
 
 **Public API**
 - `func places(side: float) -> Array[Vector3]:`
@@ -2860,6 +2871,7 @@ extends `RefCounted` · 689 lines
 - `func prepare(slice: Callable) -> void:`
 - `func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Callable) -> Dictionary:`
 - `func tie_place(ankles: bool) -> Transform3D:`
+- `func tie_times(which: int) -> Vector2:`
 
 ---
 
@@ -8842,7 +8854,7 @@ extends `SceneTree` · 152 lines
 - `MET` = `2.5`
 - `SLIDE` = `0.6`
 - `JUMP` = `20.0`
-- `REACH` = `10.0`
+- `REACH` = `19.0`
 - `FLOOR` = `-1.0`
 - `APART` = `16.0`
 
@@ -10080,7 +10092,7 @@ extends `Node` · 1188 lines
 
 ### `zip_ties.gd`
 
-extends `RefCounted` · 166 lines
+extends `RefCounted` · 170 lines
 
 `godot/scripts/world/controllers/zip_ties.gd`
 

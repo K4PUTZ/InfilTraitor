@@ -835,25 +835,58 @@ func add_clip(id: String, clip: Animation) -> void:
 	_lib.add_animation(id, clip)
 
 
-## A zip tie round two of his limbs, where `at` has it in the world (its middle; +Y goes through it): it stays on `bone` from here on. A plain ring stands in for the model.
+## A zip tie round two of his limbs, where `at` has it in the world (its middle; +Y goes through it): it is drawn shut and stays on `bone` from here on. A plain ring and its end stand in for the model.
 func wear_tie(bone: String, at: Transform3D) -> void:
-	var on := BoneAttachment3D.new()
-	on.bone_name = _skeleton.get_bone_name(TripoFigureRef.find_bone(_skeleton, bone))
-	_skeleton.add_child(on)
+	var on := _tie_on(bone)
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.028
 	ring.outer_radius = 0.037
 	ring.rings = 16
 	ring.ring_segments = 6
+	var drawn := _tie_part(ring)
+	on.add_child(drawn)
+	drawn.global_transform = at * Transform3D(Basis.from_scale(Vector3(1.5, 1.0, 1.0) * _tripo_units), Vector3.ZERO)
+	var shut: Vector3 = drawn.scale
+	drawn.scale = shut * Vector3(1.35, 1.0, 1.5)
+	drawn.create_tween().tween_property(drawn, "scale", shut, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	var tail := _tie_part(_strap(0.05))
+	drawn.add_child(tail)
+	tail.position = Vector3(0.0, 0.0, 0.055)
+
+
+## The tie in his hand, before it is round anything: the caller frees it.
+func take_tie(bone: String) -> Node3D:
+	var on := _tie_on(bone)
+	var strap := _tie_part(_strap(0.15))
+	on.add_child(strap)
+	## Across his closed hand, most of it out past the thumb.
+	strap.global_basis = on.global_basis.orthonormalized() * Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3.ONE * _tripo_units)
+	strap.global_position = on.global_transform.origin + on.global_basis.orthonormalized() * Vector3(0.035 if bone.begins_with("Left") else -0.035, 0.05, 0.02) * _tripo_units
+	return on
+
+
+func _tie_on(bone: String) -> BoneAttachment3D:
+	var on := BoneAttachment3D.new()
+	on.bone_name = _skeleton.get_bone_name(TripoFigureRef.find_bone(_skeleton, bone))
+	_skeleton.add_child(on)
+	return on
+
+
+func _strap(long: float) -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = Vector3(0.007, 0.004, long)
+	return box
+
+
+func _tie_part(mesh: PrimitiveMesh) -> MeshInstance3D:
 	var black := StandardMaterial3D.new()
 	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	black.albedo_color = Color(0.03, 0.03, 0.035)
 	black.render_priority = FIGURE_PRIORITY
-	ring.material = black
+	mesh.material = black
 	var drawn := MeshInstance3D.new()
-	drawn.mesh = ring
-	on.add_child(drawn)
-	drawn.global_transform = at * Transform3D(Basis.from_scale(Vector3(1.5, 1.0, 1.0) * _tripo_units), Vector3.ZERO)
+	drawn.mesh = mesh
+	return drawn
 
 
 func has_clip(id: String) -> bool:

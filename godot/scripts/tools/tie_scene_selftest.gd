@@ -14,7 +14,7 @@ const CM: float = 196.0
 const MET: float = 2.5         ## cm: where the scene meets the poses around it
 const SLIDE: float = 0.6       ## cm a frame, a foot on the floor
 const JUMP: float = 20.0       ## cm a frame more than the frame before, any joint of either: a quick move gathers speed, a jump does not
-const REACH: float = 10.0      ## cm his hand may fall short of the limb (9.3: she, on the far arm of a taller man on his back)
+const REACH: float = 19.0      ## cm his palm may be from where it should be, his pocket and the tie's way round included (18.5: she, as she takes the far arm of a taller man on his back; before 2026-12-31's second round 21 cm of it were not counted)
 const FLOOR: float = -1.0      ## cm, the lowest of the guard's limbs' joints
 const APART: float = 16.0      ## cm between the two wrists, and the two ankles, in the end
 
@@ -105,7 +105,7 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 	var end: PackedVector3Array = _joints(g, made["guard"], (made["guard"] as Animation).length)
 	row["apart"] = maxf(end[9].distance_to(end[13]), end[16].distance_to(end[20])) * CM
 	if OS.get_environment("DETAIL") != "":
-		print("%-45s reach %.1f met %.2f slide %.2f (%.1f s) jump %.0f (%s, %.1f s; work from %.1f) floor %.1f apart %.1f, way %s" % [what, row["reach"], row["met"], slid.x, slid.y, jumps[0], jumps[1], jumps[2], tie.step_s, low, row["apart"], tie.way_lengths()])
+		print("%-45s reach %.1f (%s) met %.2f slide %.2f (%.1f s) jump %.0f (%s, %.1f s; work from %.1f) floor %.1f apart %.1f, way %s" % [what, row["reach"], tie.worst_at, row["met"], slid.x, slid.y, jumps[0], jumps[1], jumps[2], tie.step_s, low, row["apart"], tie.way_lengths()])
 	for key: String in row:
 		var more: bool = float(row[key]) < float(_worst.get(key, INF)) if key == "floor" else float(row[key]) > float(_worst.get(key, -INF))
 		if more:

@@ -1,6 +1,8 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
+> ⏭️ **2026-12-31 (after it) — THE WALL BUTTON'S PRESS (I1) IS BUILT ON BOTH AGENTS, AS A TEST; SHOWN, NOT RULED YET (§11.6 step 8).** The other interactions wait for his word.
+>
 > ⏭️ **2026-12-31 (last) — THE CROUCHED WALK IS IN THE GAME, ON BOTH AGENTS, APPROVED (§11.10 C).** From his knee he goes crouched and is on his knee again at the end, never standing. The next piece is not chosen.
 >
 > **2026-12-31 — THE ZIP TIES ARE IN THE GAME, THEIR HANDS APPROVED (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
@@ -338,7 +340,7 @@ without it, **P2** = after the demo. Priorities are Claude's proposal, for the D
 
 | Situation | Need | Have (BY NAME) | Combine | Missing | Priority |
 |---|---|---|---|---|---|
-| Open a door / use a switch, a valve (`DESIGN` §5.4 scenery) | one-shot | — | — | a reach-and-turn | P1 |
+| Open a door / use a switch, a valve (`DESIGN` §5.4 scenery) | one-shot | the press (a button, a switch), solved by `PressScene` (§11.6 step 8) | — | a reach-and-turn | P1 |
 | Pick up an item / search a knocked-out guard | one-shot | `lift_heavy` (too heavy?), `dig` | cut a crouch-reach | a pick-up, a search-the-body | P1 |
 | Drag / carry a body | loop | `lift_heavy` (the lift only) | — | drag loop (question 5) | P2 |
 | Knock an object over (a distraction) | one-shot | `front_kick_01` | cut | — maybe | P2 |
@@ -1421,6 +1423,10 @@ Each step lands on both figures before the next; a step with a look ends in a ca
    cocked pose on. If the posture changes while he aims, the arm comes down first, then he kneels or rises, then it goes up again. Left: after that change the arc and the range drawn stay the
    old posture's until the aim moves. Takes `COVER_LAB`'s `grenade_throw_cover` and `grenade_throw_open`, `PLAYGROUND`'s `grenade_throw_crouch`, `grenade_aim_then_kneel`, `grenade_throw_armed`.
 8. **The devices and the interactions:** I1's solved reach first (it serves the most objects), then H6, H5, I2-I6, H7.
+   - **I1, the press (2026-12-31, shown, NOT ruled yet).** `PressScene` works the clip out from where the button is: his left foot goes a short step nearer, his trunk after it, his right forefinger pushes, and he is back as he
+     stood after 1.6 s. On his feet, from 1.1 to 1.7 m up; a point outside that is refused (a lower one wants his knee: not built). `WallPress` plays it: he leaves his cover, puts his weapon away and turns to the wall first. Scenario
+     steps `wall_button <n|e|s|w>` and `press`, take `wall_button` of COVER_LAB. The button drawn (`wall_button3d.gd`) is a STAND-IN. Owed: the real object and its anchor (`PROP_PIPELINE_PLAN` PP7), what the button does, the menu row
+     and the AP (GAMEPLAY-01), a look on the Moto.
 9. **H8, the paired takedowns** (credits; §4.1's ranking). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure.
    **Written 2026-12-29 in stages, with times and points: §4.2's attempts 1 and 2 (the guard) and 5 (the Agent); nothing generated yet** (Director: *"Posso gastar os creditos"*; *"Vou usar o esqueleto do male sem casaco"*).
    - *Why so:* the guard is one GU ahead, so he steps in and pulls him back, and ends on his own cell; the right knee is the game's kneel. *What to judge on a generation:* the weight, the steps and the way down; the arms are
@@ -1681,7 +1687,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
+| Buttons (the press is built, shown, not ruled), alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

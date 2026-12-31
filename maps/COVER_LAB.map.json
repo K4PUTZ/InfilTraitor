@@ -555,6 +555,21 @@
           ]
         },
         {
+          "id": "button_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                9.5,
+                2.5
+              ],
+              "zoom": 2.3,
+              "view": "N",
+              "hold": 900
+            }
+          ]
+        },
+        {
           "id": "desk_rail",
           "keys": [
             {
@@ -1086,6 +1101,29 @@
             "AGENT_START_GU": "10,5"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "wall_button",
+          "profile": "engine",
+          "rail": "button_rail",
+          "steps": [
+            "wall_button n",
+            "wait 1.0",
+            "press",
+            "wait 0.6",
+            "perspective W",
+            "wait 1.0",
+            "press",
+            "wait 0.6"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 430,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "9,3"
+          },
+          "note": "MOVEMENT 11.3 I1 (2026-12-31): he pushes a button on the brick wall, 1.25 m up, seen from two sides; the button is a stand-in. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "low_creep",

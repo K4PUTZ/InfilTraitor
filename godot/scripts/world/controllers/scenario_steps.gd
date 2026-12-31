@@ -6,6 +6,7 @@ extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
+const WallPressRef = preload("res://godot/scripts/world/controllers/wall_press.gd")
 const ChokeholdRef = preload("res://godot/scripts/world/controllers/chokehold.gd")
 const FluidPlaneRef = preload("res://godot/scripts/systems/fluid_plane.gd")  ## M6: the gameplay truth of a body of liquid
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
@@ -1173,6 +1174,16 @@ func scenario_tie(index: int) -> bool:
 	if done:
 		print("[TIE] guard %d tied at %s; the agent from %s to %s" % [index, room._guards[index].cell, from, room.agent.cell])
 	return done
+
+
+## Scenario step `wall_button <n|e|s|w>`: a button on that wall of the agent's cell (`WallPress`).
+func scenario_wall_button(way: String) -> bool:
+	return WallPressRef.put_up(room, {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "w": Vector2i.LEFT}[way]) != null
+
+
+## Scenario step `press`: the agent pushes the button in his cell (`WallPress`).
+func scenario_press() -> bool:
+	return await WallPressRef.play(room, WallPressRef.at_hand(room))
 
 
 ## Scenario step `swing <weak|strong|disarm>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).

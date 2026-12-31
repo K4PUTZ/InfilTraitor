@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119898 lines total** (under `godot/scripts/`)
+**401 scripts · 119934 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 473 lines
+`class_name ActorPose` · extends `Node` · 476 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -93,6 +93,7 @@
 - `var one_shot_armed: bool = false`
 - `var one_shot_brace: bool = false`
 - `var one_shot_special: bool = false`
+- `var one_shot_turned: bool = false`
 - `var one_shot_shift: Vector3 = Vector3.ZERO`
 - `var impact_special: bool = false`
 - `var impact_t: float = -1.0`
@@ -922,7 +923,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3129 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3160 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1033,6 +1034,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1441 lines
 - `WALK_COAT_KEY` = `"WalkFix"`
 - `RUN_COAT_KEY` = `"RunFix"`
 - `ACT_BLEND_S` = `0.45`
+- `LOOK_HELD_S` = `Vector2(0.38, 0.60)`
 - `TAKEN_BLEND_S` = `0.25`
 - `WALL_FACE_GU` = `0.375`
 - `WALL_LONG_GUN_HOLD` = `"two_low"`
@@ -9553,7 +9555,7 @@ extends `Node` · 251 lines
 
 ### `chokehold.gd`
 
-extends `RefCounted` · 215 lines
+extends `RefCounted` · 217 lines
 
 `godot/scripts/world/controllers/chokehold.gd`
 

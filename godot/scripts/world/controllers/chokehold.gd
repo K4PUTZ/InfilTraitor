@@ -107,6 +107,7 @@ static func play(room: Node, index: int) -> bool:
 		guard.pose.face_direction(d)
 		agent.pose.play_one_shot(FROM_CLIP + from + hers, true)
 		guard.pose.play_one_shot(FROM_GUARD_CLIPS[figure.figure_name()] % from + tall, true)
+		guard.pose.one_shot_turned = true
 	await _until(room, agent, LOCKED_S)
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, SIDES[aside]["reach"] if aside != "" else BODY_REACH)
@@ -182,6 +183,7 @@ static func snap(room: Node, index: int) -> bool:
 		guard.pose.face_direction(d)
 	agent.pose.play_one_shot(SNAP_CLIP + side, false)
 	guard.pose.play_one_shot(guard_clip, true)
+	guard.pose.one_shot_turned = from != "behind"
 	await _until(room, guard, LOCKED_S)
 	if held.armed():
 		room._agent_shot_controller._drop_weapon_of(guard, d, room._agent_shot_controller.FALL_REACH[SNAP_FALLS_AS][fall - 1])

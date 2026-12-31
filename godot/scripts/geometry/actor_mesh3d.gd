@@ -361,9 +361,12 @@ var _visit_hands: bool = false   ## the weapon was put where the visit wants it 
 var _taken: bool = false    ## what he was doing was taken from him half way (`_take_over`): the blend out of it goes on under whatever took him, a move included
 ## The cut between two idle acts, eased (Director, 2026-12-21: the jump is very visible): the skeleton as the old act left it, and how far the new one has taken over.
 const ACT_BLEND_S: float = 0.45
+const LOOK_HELD_S := Vector2(0.38, 0.60)   ## taken from a side he goes on looking where he looked until the hand is on him, and has let go of it by the second
 const TAKEN_BLEND_S: float = 0.25   ## out of what a move or a visit cut short
 var _blend_from: Array[Quaternion] = []
 var _blend_hips: Vector3 = Vector3.ZERO
+var _look_from: Dictionary = {}   ## neck and head bone -> how he held them as a takedown from his side began (`_hold_look`)
+var _yaw_jump: float = 0.0   ## how far the body's yaw went round since the last frame
 var _blend_t: float = 1.0
 var _idle_deck: IdleActsRef = null   ## a guard's idle acts (`IdleActs`), dealt one per loop; null for the Agent
 var _idle_rng := RandomNumberGenerator.new()   ## its own, seeded from the guard's name: the same guard plays the same sequence every run
@@ -2078,6 +2081,7 @@ func _sync() -> void:
 	_shown_yaw += clampf(turn, -THROW_TURN_RAD_S * get_process_delta_time(), THROW_TURN_RAD_S * get_process_delta_time())
 	_throw_turning_back = in_place != Vector2.ZERO or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) > 1e-4
 	_facing_aim = aim_dir == Vector2.ZERO or in_place != aim_dir or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
+	_yaw_jump = wrapf(_shown_yaw + _front_yaw - _body.rotation.y, -PI, PI)
 	_body.rotation.y = _shown_yaw + _front_yaw
 	var body_yaw: float = _shown_yaw
 	if not _arms_built and (String(state["grip"]) == "_aimed" or String(state["throw"]) != ""):
@@ -2435,6 +2439,7 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		else:
 			_end_blend()   ## it has the whole body from its first frame: nothing older comes back after it
 		_shadow_under_hips()
+		_hold_look(_source.one_shot_t)
 		return
 	if _show_turn(state):
 		return
@@ -2721,6 +2726,24 @@ func _take_over() -> void:
 	_taken = true
 
 
+## The start of the blend turned about the vertical: where the body's own yaw has just gone round, he is still seen as he stood.
+func _turn_blend(yaw: float) -> void:
+	var hips: int = TripoFigureRef.find_bone(_skeleton, TripoFigureRef.HIPS)
+	if hips < 0:
+		return
+	var turn := Quaternion((_skeleton.global_basis.inverse() * Vector3.UP).normalized(), yaw)
+	_blend_from[hips] = turn * _blend_from[hips]
+	_blend_hips = turn * _blend_hips
+
+
+func _hold_look(t: float) -> void:
+	if _look_from.is_empty() or t >= LOOK_HELD_S.y:
+		return
+	var w: float = smoothstep(LOOK_HELD_S.x, LOOK_HELD_S.y, t)
+	for bone: int in _look_from:
+		_skeleton.set_bone_pose_rotation(bone, (_look_from[bone] as Quaternion).slerp(_skeleton.get_bone_pose_rotation(bone), w))
+
+
 func _end_blend() -> void:
 	_blend_t = 1.0
 	_taken = false
@@ -2806,6 +2829,14 @@ func _show_one_shot() -> bool:
 	if clip != _action:
 		if not _taken and _is_idle_act(_action):
 			_take_over()   ## struck in any act, at any moment of it: the clip starts from its own stand
+		if _source.one_shot_turned and _blend_t < 1.0:
+			_turn_blend(-_yaw_jump)
+		_look_from.clear()
+		if _source.one_shot_turned and _blend_t < 1.0:
+			for id: String in ["Neck", "Head"]:
+				var bone: int = TripoFigureRef.find_bone(_skeleton, id)
+				if bone >= 0:
+					_look_from[bone] = _blend_from[bone]
 		_action = clip
 		_player.play(clip)
 	var length: float = _player.current_animation_length

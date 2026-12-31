@@ -1324,6 +1324,36 @@
           ]
         },
         {
+          "id": "walk_lane_creep_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                27.5,
+                11.0
+              ],
+              "zoom": 1.7,
+              "view": "W",
+              "hold": 600
+            }
+          ]
+        },
+        {
+          "id": "walk_lane_side_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                27.5,
+                11.4
+              ],
+              "zoom": 1.7,
+              "view": "S",
+              "hold": 600
+            }
+          ]
+        },
+        {
           "id": "walk_lane_front_rail",
           "keys": [
             {
@@ -1826,6 +1856,38 @@
           "note": "MOVEMENT 2026-11-16: the first tap turns the KNEELING agent toward the cell, the second makes him rise and walk; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "agent_creep_front",
+          "profile": "engine",
+          "rail": "walk_lane_creep_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.0",
+            "walk @agent_walk_south",
+            "wait 2.8"
+          ],
+          "at_key": 0,
+          "after_hold": 5,
+          "length": 270,
+          "seed": 1,
+          "note": "MOVEMENT 11.10 C (2026-12-31): on his knee, three cells crouched, and on his knee again, never standing; TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "agent_creep_side",
+          "profile": "engine",
+          "rail": "walk_lane_side_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.0",
+            "walk @agent_walk_south",
+            "wait 2.8"
+          ],
+          "at_key": 0,
+          "after_hold": 5,
+          "length": 270,
+          "seed": 1,
+          "note": "MOVEMENT 11.10 C (2026-12-31): on his knee, three cells crouched, and on his knee again, never standing; TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "agent_crouch_walk",
           "profile": "engine",
           "rail": "agent_close_rail",
@@ -1840,7 +1902,7 @@
           "after_hold": 30,
           "length": 420,
           "seed": 1,
-          "note": "MOVEMENT 2026-11-15 / 2026-12-25: the agent kneels (1 AP), then walks 2 cells with the other AP: it opens on the rise into the stealth walk (`crouch_sneak`; `crouch_walk` once a guard is after him, `guard_state 5 chase`); run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+          "note": "MOVEMENT 2026-11-15 / 2026-12-31: in black, the agent kneels (1 AP), then goes 2 cells crouched with the other AP; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "agent_crouch_run",

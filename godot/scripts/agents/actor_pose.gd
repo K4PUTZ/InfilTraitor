@@ -147,6 +147,7 @@ var _facing_step: Vector2i = START_STEP
 var _walk_progress: float = -1.0
 var _dash: bool = false   ## the walk in progress is a dash (both AP spent on one move): the figure runs
 var stealth: bool = false   ## and he keeps out of sight: a walk is the stealth walk (the Agent, 2026-12-25)
+var creeping: bool = false   ## and he goes crouched, from his knee to his knee: a walk is the crouched walk (the Agent, 2026-12-31)
 var dress: String = TripoFigure.OWN_DRESS   ## what he wears (the Agent's, `Agent.DRESSES`): the figure's clothes follow it
 ## THE PASSAGES of every gait (`gait()`), {"start", "rise", "stops"}, those the figure has (`ActorMesh3D` fills them from its game set).
 ## "start": {"fps", "dist": ground covered per frame, GU}, the authored start the actor's first step follows; "rise", the same for a move ordered while CROUCHED.
@@ -319,6 +320,7 @@ func stop_walking() -> void:
 	under_way = false
 	_dash = false
 	stealth = false
+	creeping = false
 	dash_rate = 0.0
 	dash_len = 0.0
 	stop_side = ""
@@ -330,10 +332,12 @@ func set_dash(on: bool) -> void:
 	_dash = on
 
 
-## How he covers the ground of the move in progress: "run", "sneak" (the stealth walk) or "walk".
+## How he covers the ground of the move in progress: "run", "creep" (the crouched walk), "sneak" (the stealth walk) or "walk".
 func gait() -> String:
 	if _dash:
 		return "run"
+	if creeping and passages.has("creep"):
+		return "creep"
 	return "sneak" if stealth and passages.has("sneak") else "walk"
 
 

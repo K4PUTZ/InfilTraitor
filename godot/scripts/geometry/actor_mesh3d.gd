@@ -292,7 +292,7 @@ const FAMILY_DRAWS := {
 	"shotgun": {"standing": AimSequenceRef.LONG_DRAW, "crouch": AimSequenceRef.LONG_DRAW},
 }
 const FROM_PACK := "pack/"   ## before a draw's name in an aim set's key: that weapon taken from under the pack, not out of the coat (`PackDraw`)
-const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
+const RISE_CLIPS := {"run": "crouch_run", "walk": "crouch_walk", "sneak": "crouch_sneak", "creep": "crouch_creep"}   ## rising from the crouch into the gait (Director, 2026-11-15): a move ordered while fully crouched opens on it, not on the gait's start
 ## A WEAPON THAT GOES WITH HIM (Director, 2026-12-25), as the Agent walks and runs, and stands until he raises it or puts it away (`ActorPose.weapon_low`): a SHORT one low in both hands, its
 ## muzzle at the floor; in a fight a LONG gun, at his hip. The body is the clip's; the arms are a hold's laid over it, as a guard's carry: a short weapon's `sneak` on a bent back (the stealth
 ## walk and the run) and `low` upright, a long gun's own hip shot. That stance has him side on, so the trunk is turned until the barrel points where he goes. The gun leaves the path of its draw
@@ -332,6 +332,7 @@ const GAIT_PASSAGES := {
 	"run": {"clip": "run", "start": "run_start", "stops": {"l": "run_stop_l", "r": "run_stop_r"}, "contacts": [[14.0, "r"], [21.0, "l"], [29.0, "r"], [36.0, "l"]]},
 	"walk": {"clip": "walk", "start": "walk_start", "stops": {"l": "walk_stop"}, "contacts": [[22.0, "l"], [50.0, "l"]]},
 	"sneak": {"clip": "sneak", "start": "sneak_start", "stops": {"l": "sneak_stop"}, "contacts": [[22.0, "l"]]},   ## the stealth walk (2026-12-25), one stride a pass
+	"creep": {"clip": "creep", "start": "", "stops": {"l": "creep_stop"}, "contacts": [[14.0, "l"]], "coat": "CrouchFix_f16"},   ## the crouched one (2026-12-31): off his knee and back onto it, the kneel's coat key on
 }   ## contacts: the clip's footfalls, 24 fps frames (the run's 36 = its next loop's 6; the game walk is two cycles, 56 frames)
 const PHASE_K_RANGE := Vector2(0.7, 1.4)   ## how far the stride may be evened; past it the move has no stop
 var _gaits: Dictionary = {}          ## gait -> `_load_gait`'s row
@@ -376,6 +377,7 @@ var _idle_phased: bool = false       ## a guard's idle starts at a phase of its 
 ## `_crouch_t`: clip seconds, -1 = neither crouched nor rising.
 var _crouch: Dictionary = {}
 var _crouch_t: float = -1.0
+var _knee_under: bool = false   ## he came crouched to a wall he kneels at: he is on his knee in the open under the cover's way in, until he is all the way there
 var _burst: ImpactBurst3DRef = null
 var _grip_arms: ActorAimPoseRef = null   ## the arms at the held club's grip over a walk or a run (`ActorPose.grip_moves`): its timeline's last stop, the arms alone
 var _grip_kind: String = ""
@@ -612,7 +614,7 @@ func _load_tripo(board: Node3D, figure: String, move_clip: String, rig: String =
 ## One gait's passages read off the game set (`GAIT_PASSAGES`): its start and its stops, their ground per frame in GU and their coat keys.
 func _load_gait(lib: AnimationLibrary, gait: String, g_pass: float) -> Dictionary:
 	var spec: Dictionary = GAIT_PASSAGES[gait]
-	var row: Dictionary = {"clip": spec["clip"], "pass": g_pass, "contacts": spec["contacts"], "start_clip": spec["start"], "stop_clips": spec["stops"],
+	var row: Dictionary = {"clip": spec["clip"], "coat": String(spec.get("coat", "")), "pass": g_pass, "contacts": spec["contacts"], "start_clip": spec["start"], "stop_clips": spec["stops"],
 		"start_len": 0.0, "start_handoff": 0.0, "start_morphs": {}, "start_fps": 24.0, "start_dist": {}, "stops": {}, "pose_stops": {}, "rise": {}}
 	if lib.has_animation(String(RISE_CLIPS[gait])):   ## rising from the crouch into the gait: the start's fields, from its own timeline
 		var rise: Animation = lib.get_animation(String(RISE_CLIPS[gait]))
@@ -2120,7 +2122,10 @@ func _sync() -> void:
 		_stand_y = move_toward(_stand_y, target, dt * (FALL_GU_S if target < _stand_y else CLIMB_GU_S))
 	position.y += _stand_y
 	var state: Dictionary = _source.mesh_state()
-	if String(state["posture"]) == "crouch" and (state["cover"] != Vector2i.ZERO or _cover_live):
+	if String(state["posture"]) == "crouch" and _cover_live and state["cover"] == Vector2i.ZERO:
+		if _crouch_t < 0.0 and float(state["walk"]) < 0.0:
+			_crouch_t = float(_crouch["len"])   ## off a wall he knelt at: the cover gives him back on his knee in the open, where the crouched walk opens
+	elif String(state["posture"]) == "crouch" and (state["cover"] != Vector2i.ZERO or _cover_live):
 		state["posture"] = "standing"   ## there his knee is the cover's (`ActorCoverStance3D`), and what he holds is as he holds it on his feet
 		if _aim_hip_w < 1.0:
 			state["stance"] = "aimed"   ## but for a long gun with both shots: from his knee it has the one at his eye alone, and is there before he leans out
@@ -2244,7 +2249,7 @@ func _update_cover(state: Dictionary) -> void:
 	var step: Vector2i = state["cover"]
 	var club: bool = _aim_t > 0.0 and _held_def != null and _held_def.is_melee()
 	var walks: bool = float(state["walk"]) >= 0.0
-	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws) and (not walks or float(state["stop_t"]) >= 0.0) and not club
+	var asked: bool = step != Vector2i.ZERO and String(state["posture"]) == "standing" and (_crouch_t < 0.0 or _cover_throws or _knee_under) and (not walks or float(state["stop_t"]) >= 0.0) and not club
 	_cover_out_throws = bool(state["cover_throw"]) or (_cover_out_throws and _throw_w > 0.0)   ## until his arm is down, whatever he is told meanwhile
 	var aside: bool = _cover_out_throws and step != Vector2i.ZERO and not bool(state["cover_knee"]) and not bool(state["cover_low"])
 	if _throwing() and not _cover_throws and not aside:
@@ -2291,6 +2296,7 @@ func _update_cover(state: Dictionary) -> void:
 	var home: Vector2 = state["cover_home"]
 	_cover.here = _on_the_ground(position)
 	_cover.moving = bool(state["under_way"])
+	_cover.from_knee = _source.is_crouched()
 	if asked and home != Vector2.INF:
 		_cover.goal["home"] = _on_the_ground(_board.call("ground_point", home))
 	if asked:   ## from one end to another, on his way there
@@ -2516,8 +2522,10 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	var gait: String = String(state["gait"]) if walking else ""
 	if gait == "run" and _run_pass <= 0.0:
 		gait = "walk"
+	var went: float = 0.0
 	if walking and not is_nan(_last_ground.x):
-		_walked += ground.distance_to(_last_ground) * (_phase_k if _start_t < 0.0 else 1.0)
+		went = ground.distance_to(_last_ground)
+		_walked += went * (_phase_k if _start_t < 0.0 else 1.0)
 	_last_ground = ground
 	## A move from standing opens on its gait's authored start; it hands over to the gait's clip on the start's last frame, its phase set to that frame.
 	if walking and not _was_walking:
@@ -2528,13 +2536,21 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 		var at_rest: bool = _action == "%s/%s" % [TripoFigureRef.LIBRARY_NAME, TRIPO_IDLE] and absf(_idle_t - IDLE_REFERENCE_FRAME / 24.0) < 0.1
 		if _start_t < 0.0 or not (at_rest or _rising()):
 			_take_over()   ## the start is authored on the idle's frame 90: out of any other moment of it, an idle act, half a kneel, or with no start at all
-	elif not walking:
+	var crept: bool = _was_walking and not walking and String(_gait.get("clip", "")) == "creep"
+	if not walking:
 		_gait = {}
 		_start_t = -1.0
 		_phase_k = 1.0
 		_stop_side = ""
 	var stop_t: float = float(state.get("stop_t", -1.0)) if walking and _stop_side != "" else -1.0
-	if _was_stopping and not walking:
+	if crept:
+		_idle_t = IDLE_REFERENCE_FRAME / 24.0
+		_knee_under = _source.is_crouched() and String(state["posture"]) != "crouch"
+		if _source.is_crouched():
+			_crouch_t = float(_crouch["len"])   ## he is on his knee already
+		if not _was_stopping or _crouch_t < 0.0:
+			_take_over()
+	elif _was_stopping and not walking:
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0   ## the stop ends on the idle's frame 90: the idle carries on from there
 	elif _was_walking and not walking:
 		_idle_t = IDLE_REFERENCE_FRAME / 24.0
@@ -2543,11 +2559,16 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 	_was_walking = walking
 	if _start_t >= 0.0:
 		_start_t += get_process_delta_time() * float(state.get("dash_rate", 1.0))
-		if _start_t >= float(_gait["start_len"]):
+		var over: float = _start_t - float(_gait["start_len"])
+		if over >= 0.0:
 			_start_t = -1.0
 			var g_len: float = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _gait["clip"]]).length
-			_walked = float(_gait["start_handoff"]) / g_len * float(_gait["pass"]) if g_len > 0.0 else 0.0
-	var crouched: bool = not walking and not _crouch.is_empty() and String(state["posture"]) == "crouch"
+			var past: float = clampf(over / maxf(get_process_delta_time() * float(state.get("dash_rate", 1.0)), 1e-6), 0.0, 1.0)   ## the part of this frame after the start's end is the gait's
+			_walked = (float(_gait["start_handoff"]) / g_len * float(_gait["pass"]) if g_len > 0.0 else 0.0) + went * past * _phase_k
+	if _knee_under and (walking or not _source.is_crouched() or (_cover_live and _cover.there())):
+		_knee_under = false
+		_crouch_t = -1.0   ## the cover has all of him
+	var crouched: bool = not walking and not _crouch.is_empty() and (String(state["posture"]) == "crouch" or _knee_under)
 	## The gun goes back into the coat BEFORE the kneel or the rise (Director, 2026-11-17): while the other posture's aim is still up, the body waits
 	## (`_update_aim` lowers it the moment the posture changes, then the new posture's own aim takes over, raised again if the aim is still held).
 	var gun_first: bool = (_aim_t > 0.0 and not _aim_kind.ends_with(":" + _posture_kind(state))) or (_throw_w > 0.0 and not _throw_kind.begins_with(_posture_kind(state)))
@@ -3054,6 +3075,8 @@ func _update_run_coat(dash: bool, walking: bool, stop_t: float = -1.0) -> void:
 			var a: int = clampi(int(floor(frame)), 0, vals.size() - 1)
 			var b: int = mini(a + 1, vals.size() - 1)
 			v = lerpf(vals[a], vals[b], clampf(frame - float(a), 0.0, 1.0))
+		elif walking and String(_gait.get("coat", "")) != "":
+			v = float(key == String(_gait["coat"]))
 		elif key == RUN_COAT_KEY and dash:
 			v = 1.0
 		elif key == WALK_COAT_KEY and walking and not dash:

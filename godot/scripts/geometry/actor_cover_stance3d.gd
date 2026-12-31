@@ -1340,6 +1340,8 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 		goes.z = lerpf((before["offset"] as Vector3).z, (wall_["offset"] as Vector3).z, faces) - float(look["clear"]) * faces * (1.0 - leans)   ## off the wall as he turns, up to it as he leans: his hands are clear of it
 		now["offset"] = goes
 	now["offset"] += Vector3(0.0, 0.0, -(turns_off + (float(look["off"]) if _looks_out(_a) or _looks_out(_b) else 0.0)) * minf(1.0, absf(turn) / PI) * sin(PI * w))   ## off the wall as he turns round by it, or his side would go through it
+	if from_knee and _b["kind"] == STAND:
+		now["offset"] += Vector3(0.0, KNEE_RISES * _hides() * sin(PI * smoothstep(0.0, 1.0, _t)), 0.0)
 	var rest: Vector3 = get_skeleton().get_bone_rest(_bone["Hips"]).origin
 	var first: String = _plan["first"]
 	for side: String in SIDES:
@@ -1406,6 +1408,9 @@ func _stepped(a: Dictionary, b: Dictionary, turn: float, steps: Array, about: Ar
 
 
 var foot_lift: float = 0.035
+var from_knee: bool = false    ## he comes crouched: what he is in off the wall is his knee in the open
+const KNEE_RISES: float = 0.04 ## off a cover, crouched: from as low as a table has him his hips come up this much on the way, for the knee off the floor to pass under them
+const KNEE_EASES: float = 0.35 ## of the way: a knee on the floor looks down, which a heading does not say, so the legs go over from it in this much
 
 
 ## The body onto the skeleton, all of it turned by `turn` (the wall's frame into the body node's): the hips as high as both legs let them, the legs to their feet.
@@ -1434,6 +1439,10 @@ func _put(skeleton: Skeleton3D, body: Dictionary, live: Dictionary, rest: Vector
 		var looks: float = float(body[side]["knee"]) + swing
 		if TripoPoseKitRef.solve_leg(skeleton, side, idle, rots, (ankles[side] as Vector3) - offset, feet[side][0], Vector3(sin(looks), 0.0, cos(looks))):
 			rots[_bone[side + "ToeBase"]] = ((feet[side][0] as Basis).transposed() * (feet[side][1] as Basis)).get_rotation_quaternion()
+	if from_knee and u < 1.0 and not from.is_empty() and from["kind"] == STAND:
+		for side: String in SIDES:
+			for part: String in ["UpLeg", "Leg", "Foot", "ToeBase"]:
+				rots[_bone[side + part]] = (live[_bone[side + part]] as Quaternion).slerp(rots[_bone[side + part]], smoothstep(0.0, KNEE_EASES, u))
 	for bone: int in rots:
 		if live.has(bone):
 			skeleton.set_bone_pose_rotation(bone, rots[bone])

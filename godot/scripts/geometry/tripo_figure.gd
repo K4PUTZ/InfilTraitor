@@ -183,9 +183,12 @@ const FOOTED_CLIPS: Dictionary = {
 	"sneak_start": {"next": "sneak"},
 	"sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90},
 	"crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"},
+	## the crouched walk, off his knee and back onto it (`creep_gait.gd`)
+	"crouch_creep": {"prev": "crouch", "prev_frame": 15, "next": "creep"},
+	"creep_stop": {"prev": "creep", "prev_frame": 14, "next": "crouch", "next_frame": 15},
 }
-## Gaits made in code, a loop whose file says the ground a pass of it covers: the stealth walk (`sneak_gait.gd`, 2026-12-25), one stride.
-const GAIT_LOOPS: PackedStringArray = ["sneak"]
+## Gaits made in code, a loop whose file says the ground a pass of it covers: the stealth walk (`sneak_gait.gd`, 2026-12-25) and the crouched one (`creep_gait.gd`, 2026-12-31), one stride.
+const GAIT_LOOPS: PackedStringArray = ["sneak", "creep"]
 
 static var _libraries: Dictionary = {}
 

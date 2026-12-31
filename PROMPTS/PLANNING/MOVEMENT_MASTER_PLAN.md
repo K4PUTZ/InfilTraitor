@@ -1657,7 +1657,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). Next: the chloroform, then the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
-| The swing of six of the seven clubs, on both Agents (club 25 is done on both, 2026-12-30); the female thug struck by a club; a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
+| The swing of six of the seven clubs, on both Agents (club 25 is done on both, 2026-12-30); a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |
 | A hit taken, a death by gunshot, waking up | the hits are GAMEPLAY-01's (every shot misses until then); waking up is tried in §4.2 |
 | The rope and hook of the start kit; a pit's way in and out | §4.1 (P1, P2) |
 | The draws from under the pack, seen on the handset | step 10 |

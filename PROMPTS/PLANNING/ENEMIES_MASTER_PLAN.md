@@ -989,7 +989,9 @@ down). Preview: `club_hit_video.py`. What makes a blow strong or weak is not des
 
 **The female Agent's swing (2026-12-30, on the Director's word).** `club_swing_female.py` makes `swing_right_club_25` and `_low` for her from his finished clips: she begins and
 ends at her own grip, the club goes over to HIS path by the windup so that it lands where his does, her arms and legs are solved to it (after the impact the club is drawn in by up to 6 cm,
-her arms being shorter). Seen in the game: the common blow, the special one that kills, the one from the front, in the coat and in black. The female THUG still cannot be struck, by either Agent: she has no `club_hit_*` clip.
+her arms being shorter). Seen in the game: the common blow, the special one that kills, the one from the front, in the coat and in black. **The female THUG can be struck too (2026-12-31):**
+`club_hit_female.py` makes her two hits and nine falls from the men's finished clips (run it after `club_hit_ease.py`): each bone's turn from the rest pose, her feet where theirs stand, her body, head and arms
+set on the floor by their skin. Seen in the game by both Agents: from behind, from the front, weak and strong; the menu offers the blow by itself.
 
 **In the game (2026-12-13), male Agent only (hers: just above).** `AgentShotController.swing_at` (the club row's `model.swing`), one-shot clips
 `swing_right_club_25`, `club_hit_back`, `club_ko_back` (`club_hit.py` then `club_hit_export.py` then `tripo_game_clips.gd`), the fall
@@ -1005,7 +1007,7 @@ travel); mirroring the Hips for the blow from behind slid them, so `club_hit.py 
 
 ⏰ **REMINDER: REVISIT THE FALLS (Director, 2026-12-24: *"A queda do inimigo também está estranha, dura e com a física meio esquisita. Deixa um lembrete pra
 gente revisitar as quedas depois, e ver se conseguimos deixar elas mais naturais"*).** All nine (six from behind, three from the front). They are poses keyed by
-hand (`club_hit.py`), with no weight simulated: a place to start looking. With them, a side fall to his left (none exists) and the female thug's.
+hand (`club_hit.py`), with no weight simulated: a place to start looking. With them, a side fall to his left (none exists).
 Tripo's falls came out well, the weight with them (2026-12-29, `MOVEMENT` §4.2, "What the five teach"): the falls can be asked of it, the arms cannot.
 
 **The head no longer jumps in the falls (Director, 2026-12-30: *"A cabeça dos guardas está dando um jump cut durante a queda"*).** `rest_on_floor()` let a head in the air down to the floor

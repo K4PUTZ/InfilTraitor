@@ -1344,6 +1344,9 @@ func _way(a: Dictionary, b: Dictionary, by: float) -> Dictionary:
 		now["offset"] += Vector3(0.0, KNEE_RISES * _hides() * sin(PI * smoothstep(0.0, 1.0, _t)), 0.0)
 	var rest: Vector3 = get_skeleton().get_bone_rest(_bone["Hips"]).origin
 	var first: String = _plan["first"]
+	if moving and _b["kind"] == STAND:   ## off on the move: the gait has the last foot in a step before the wall lets it go
+		var last: String = "Right" if first == "Left" else "Left"
+		b[last] = _level(b[last], last)
 	for side: String in SIDES:
 		var steps: Array = [[0.05, 0.52, 1.0]] if side == first else [[0.48, 0.95, 1.0]]
 		if _plan["wide"]:
@@ -1368,6 +1371,30 @@ var turns_off: float = 0.07     ## how far off the wall half a turn takes his hi
 var turns_wide: float = 0.6     ## more takes two steps of each foot
 var wide: Array = [[[0.0, 0.34, 0.5], [0.42, 0.82, 1.0]], [[0.14, 0.54, 0.5], [0.62, 1.0, 1.0]]]   ## and these are they, the one that opens first
 var clear_of_leg: float = 0.09   ## a foot in the air passes this far to its own side of the middle of him, or as near as it stands
+
+
+const FOOT_STEEP := Vector2(0.2, 0.5)   ## the cosine of a foot's slope: over the second its own line says where it points, under the first it does not
+
+
+## `foot` with its heading good for a step. As its heel comes up past the ball the line `_split` reads it by turns over, half a circle in one frame, and a foot between two places went round with it; one that steep
+## is read by the axis across it, which stays level.
+func _level(foot: Dictionary, side: String) -> Dictionary:
+	var skeleton: Skeleton3D = get_skeleton()
+	var points := Basis(Vector3.UP, float(foot["heading"]))
+	var stands: Basis = points * (foot["foot"] as Basis)
+	var line: Vector3 = skeleton.get_bone_rest(_bone[side + "ToeBase"]).origin
+	var up: Vector3 = skeleton.get_bone_global_rest(_bone[side + "Foot"]).basis.inverse() * Vector3.UP
+	var ahead: Vector3 = (stands * up.cross(line)).cross(Vector3.UP).normalized()
+	var by: float = smoothstep(FOOT_STEEP.x, FOOT_STEEP.y, (stands * line).normalized().dot(ahead))
+	var off: float = wrapf(_heading(ahead) - float(foot["heading"]), -PI, PI) * (1.0 - by)
+	if is_zero_approx(off):
+		return foot
+	var leveled: Dictionary = foot.duplicate()
+	var back_ := Basis(Vector3.UP, -off)
+	leveled["heading"] = float(foot["heading"]) + off
+	leveled["foot"] = back_ * (foot["foot"] as Basis)
+	leveled["toe"] = back_ * (foot["toe"] as Basis)
+	return leveled
 
 
 ## Where a foot is about him: {"middle": what of the floor his hips are over, "heading", "local": the foot from there as he faces}.

@@ -1668,8 +1668,10 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
   - *Found on the way:* a gait took over from its start up to a frame late, so a planted foot slid up to 5 cm at the join; every gait takes the rest of that frame now (`_show_tripo`, `past`).
   - *As it was:* a run (both AP) and a club in his hand take him to his feet; what he has drawn on his knee is put away before he goes. Kneeling by himself at a low cover, not by order, he still goes from cover to cover by the stealth walk
     (his ruling of 2026-12-28). It keeps the walk's pace, 0.56 s a cell. `Agent.POSTURE_MOVE_AP_COST` names +1 AP a cell and nothing reads it (GAMEPLAY-01).
-  - *Left:* off a table with a corner in his first cell, a foot jerks for one frame as the cover lets him go (0.08 of the 1 m figure on her, 0.07 on him; the stealth walk has 0.056 there).
-  - Checked by `creep_selftest` (one cell, three, a corner, a pistol up, wall to wall, table to table); takes `agent_creep_front`, `agent_creep_side`, `agent_crouch_walk` (PLAYGROUND).
+  - *The jerk off a table* ✅ **fixed 2026-12-31, on his word ("só o tranco"), the approved walk untouched.** It was not the corner, as this line had said: in a step the heel comes up past the ball, the line a foot's heading was
+    read by turned over (half a circle in one frame), and the foot the wall still held in part went round with it. `ActorCoverStance3D._level` reads a foot that steep by the axis across it, for the last foot off a cover on the move only.
+    One frame of 0.08 is gone on both figures, and the stealth walk's 0.056 with it (0.033 now, what it has in the open). In the open every frame is the same as before; on his knee too. Take `low_creep` (COVER_LAB).
+  - Checked by `creep_selftest` (one cell, three, a corner, a pistol up, wall to wall, off a table both ways); takes `agent_creep_front`, `agent_creep_side`, `agent_crouch_walk` (PLAYGROUND).
 
 **D. Also owed.**
 

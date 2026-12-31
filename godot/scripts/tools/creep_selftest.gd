@@ -1,5 +1,5 @@
 ## The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a
-## corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where
+## corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where
 ## they are, no joint jumps, and he ends as he knelt.
 ## Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
 extends SceneTree
@@ -18,7 +18,7 @@ const OVER: float = 0.02     ## his head over where it is on his knee
 const PLANTED_Y: float = 0.006
 const SLIDES: float = 0.04   ## a planted foot, in one step
 const JUMP: float = 0.06     ## how much further than in the last frame a joint may go in one (a cell's end eats part of a frame, in every gait)
-const JUMP_OFF_A_TABLE: float = 0.09   ## where his way turns at a cell's edge while he is still coming off it (`ActorCoverStance3D.step`; the stealth walk has 0.056 there, his feet nearer together)
+const KNEE_OFF_A_TABLE: float = 0.07   ## the knee that comes up off the floor there from under him, over several frames and not in one (0.067 on her)
 const ENDS: float = 0.01
 
 
@@ -88,10 +88,11 @@ func _go() -> void:
 		wall.walled = true
 		wall.room.covers = {FROM: _cover(false), wall.path.back(): _cover(false)}
 		runs.append(wall)
-		var table: Run = _run(board, fig + ", from table to table", [Vector2i(1, 0), Vector2i(0, 2), Vector2i(-1, 0)])
-		table.walled = true
-		table.room.covers = {FROM: _cover(true), table.path.back(): _cover(true)}
-		runs.append(table)
+		for way: Array in [["from table to table", 1], ["the other way off a table", -1]]:
+			var table: Run = _run(board, "%s, %s" % [fig, way[0]], [Vector2i(way[1], 0), Vector2i(0, 2), Vector2i(-way[1], 0)])
+			table.walled = true
+			table.room.covers = {FROM: _cover(true), table.path.back(): _cover(true)}
+			runs.append(table)
 	for run: Run in runs:
 		run.agent.set_posture(Agent.Posture.CROUCHING)
 	for i in range(90):
@@ -192,6 +193,8 @@ func _judge(run: Run) -> void:
 		var turned: bool = absf(angle_difference(row["turn"], rows[i - 1]["turn"])) > 0.02 or absf(angle_difference(rows[i - 1]["turn"], rows[i - 2]["turn"])) > 0.02   ## the facing snaps at a corner (D47)
 		for joint: String in JOINTS:
 			var by: float = ((row[joint] as Vector3) - rows[i - 1][joint] * 2.0 + rows[i - 2][joint]).length()
+			if run.who.ends_with("table") and joint.ends_with("Leg") and by < KNEE_OFF_A_TABLE:
+				continue
 			if by > jump[0] and not turned:
 				jump = [by, "%s, %s %d" % [joint, row["act"], i]]
 		for side: String in slid:
@@ -209,7 +212,7 @@ func _judge(run: Run) -> void:
 			print("  %d %s %s hips %s" % [i, rows[i]["act"], rows[i][(jump[1] as String).get_slice(",", 0)], rows[i]["Hips"]])
 	_check(top[0] < run.knee_top + OVER, "%s: his head goes no higher than on his knee (%.3f of %.3f, %s)" % [run.who, top[0], run.knee_top, top[1]])
 	_check(most[0] < SLIDES, "%s: his planted feet stay where they are (%.3f, %s)" % [run.who, most[0], most[1]])
-	_check(jump[0] < (JUMP_OFF_A_TABLE if run.who.ends_with("table") else JUMP), "%s: nothing jumps (%.3f, %s)" % [run.who, jump[0], jump[1]])
+	_check(jump[0] < JUMP, "%s: nothing jumps (%.3f, %s)" % [run.who, jump[0], jump[1]])
 	if not run.knelt.is_empty() and run.path.size() > 1:
 		var gone := Vector3(run.path.back().x - FROM.x, 0.0, run.path.back().y - FROM.y) / run.figure._tripo_units
 		var strays: float = 0.0

@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**406 scripts · 121819 lines total** (under `godot/scripts/`)
+**406 scripts · 121849 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -758,7 +758,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1450 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1477 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -799,6 +799,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1450 lines
 - `TURNS` = `0.35`
 - `FOOT_WIDE` = `0.04`
 - `TOES_LONG` = `0.05`
+- `FOOT_STEEP` = `Vector2(0.2, 0.5)`
 - `KNEE_RISES` = `0.04`
 - `KNEE_EASES` = `0.35`
 
@@ -7181,11 +7182,11 @@ extends `SceneTree` · 318 lines
 
 ### `creep_selftest.gd`
 
-extends `SceneTree` · 219 lines
+extends `SceneTree` · 222 lines
 
 `godot/scripts/tools/creep_selftest.gd`
 
-> The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where they are, no joint jumps, and he ends as he knelt. Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
+> The crouched walk (MOVEMENT §11.10 C, `creep_gait.gd`) on the real figure under the real `Agent.move_along_path`, both Agents, every run at once: from his knee, one cell, three and round a corner; with a pistol up, which goes away first; and from and to his knee behind a tall wall and behind a table, off it both ways. He goes by that gait alone, his head never higher than on his knee, his planted feet stay where they are, no joint jumps, and he ends as he knelt. Measured frame by frame, so it runs itself again at a fixed 60 frames a second.
 
 **Constants / tuning**
 - `Controller` = `preload("res://godot/scripts/world/controllers/agent_cover_controller.gd")`
@@ -7201,7 +7202,7 @@ extends `SceneTree` · 219 lines
 - `PLANTED_Y` = `0.006`
 - `SLIDES` = `0.04`
 - `JUMP` = `0.06`
-- `JUMP_OFF_A_TABLE` = `0.09`
+- `KNEE_OFF_A_TABLE` = `0.07`
 - `ENDS` = `0.01`
 
 ---

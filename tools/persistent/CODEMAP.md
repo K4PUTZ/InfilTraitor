@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**401 scripts · 119888 lines total** (under `godot/scripts/`)
+**401 scripts · 119898 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2783,7 +2783,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `tripo_figure.gd`
 
-`class_name TripoFigure` · extends `RefCounted` · 989 lines
+`class_name TripoFigure` · extends `RefCounted` · 992 lines
 
 `godot/scripts/geometry/tripo_figure.gd`
 
@@ -2839,7 +2839,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 - `LOOP_CLOSE_S` = `{"run": 1.0 / 30.0}`
 - `CLIP_FILE` = `"res://ASSETS/ANIMATIONS/sequences/%s/%s.json"`
 - `TURN_CLIPS` = `["turn_right", "turn_left", "half_turn_right", "half_turn_left"]`
-- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right", "choke_agent_side", "choke_guard_side", "choke_guard_side_f", "choke_agent_side_r", "choke_guard_side_r", "choke_guard_side_r_f", "choke_agent_from_right", "choke_agent_from_left", "choke_guard_from_right", "choke_guard_from_left", "choke_guard_from_right_f", "choke_guard_from_left_f", "choke_guard_t", "choke_guard_f_t", "choke_guard_side_t", "choke_guard_side_f_t", "choke_guard_side_r_t", "choke_guard_side_r_f_t", "choke_guard_from_right_t", "choke_guard_from_right_f_t", "choke_guard_from_left_t", "choke_guard_from_left_f_t", "choke_agent_w", "choke_agent_side_w", "choke_agent_side_r_w", "choke_agent_from_right_w", "choke_agent_from_left_w", "choke_agent_on", "choke_agent_w_on", "choke_leave_left_on", "choke_leave_right_on", "choke_guard_on", "choke_guard_f_on", "choke_guard_t_on", "choke_guard_f_t_on", "snap_agent", "snap_agent_from_left", "snap_agent_from_right", "snap_guard", "snap_guard_f", "snap_guard_from_left", "snap_guard_from_left_f", "snap_guard_from_right", "snap_guard_from_right_f", "snap_guard_t", "snap_guard_f_t", "snap_guard_from_left_t", "snap_guard_from_left_f_t", "snap_guard_from_right_t", "snap_guard_from_right_f_t", "snap_fall_1", "snap_fall_2", "snap_fall_3", "snap_fall_4", "snap_fall_5", "snap_fall_6", "snap_fall_1_t", "snap_fall_2_t", "snap_fall_3_t", "snap_fall_4_t", "snap_fall_5_t", "snap_fall_6_t"]`
+- `ONE_SHOT_CLIPS` = `["swing_right_club_25", "club_hit_back", "club_ko_back", "club_ko_back_2", "club_ko_back_3", "club_ko_back_4", "club_ko_back_5", "club_ko_back_6", "swing_right_club_25_low", "club_hit_front", "club_ko_front", "club_ko_front_2", "club_ko_front_3", "choke_agent", "choke_guard", "choke_guard_f", "choke_leave_back", "choke_leave_left", "choke_leave_right", "choke_agent_side", "choke_guard_side", "choke_guard_side_f", "choke_agent_side_r", "choke_guard_side_r", "choke_guard_side_r_f", "choke_agent_from_right", "choke_agent_from_left", "choke_guard_from_right", "choke_guard_from_left", "choke_guard_from_right_f", "choke_guard_from_left_f", "choke_guard_t", "choke_guard_f_t", "choke_guard_side_t", "choke_guard_side_f_t", "choke_guard_side_r_t", "choke_guard_side_r_f_t", "choke_guard_from_right_t", "choke_guard_from_right_f_t", "choke_guard_from_left_t", "choke_guard_from_left_f_t", "choke_agent_w", "choke_agent_side_w", "choke_agent_side_r_w", "choke_agent_from_right_w", "choke_agent_from_left_w", "choke_agent_on", "choke_agent_w_on", "choke_leave_left_on", "choke_leave_right_on", "choke_guard_on", "choke_guard_f_on", "choke_guard_t_on", "choke_guard_f_t_on", "snap_agent", "snap_agent_l", "snap_agent_from_left", "snap_agent_from_right", "snap_guard", "snap_guard_f", "snap_guard_l", "snap_guard_l_f", "snap_guard_from_left", "snap_guard_from_left_f", "snap_guard_from_right", "snap_guard_from_right_f", "snap_guard_t", "snap_guard_f_t", "snap_guard_l_t", "snap_guard_l_f_t", "snap_guard_from_left_t", "snap_guard_from_left_f_t", "snap_guard_from_right_t", "snap_guard_from_right_f_t", "snap_fall_1", "snap_fall_2", "snap_fall_3", "snap_fall_4", "snap_fall_5", "snap_fall_6", "snap_fall_1_l", "snap_fall_2_l", "snap_fall_3_l", "snap_fall_4_l", "snap_fall_5_l", "snap_fall_6_l", "snap_fall_1_t", "snap_fall_2_t", "snap_fall_3_t", "snap_fall_4_t", "snap_fall_5_t", "snap_fall_6_t", "snap_fall_1_l_t", "snap_fall_2_l_t", "snap_fall_3_l_t", "snap_fall_4_l_t", "snap_fall_5_l_t", "snap_fall_6_l_t"]`
 - `FOOTED_CLIPS` = `{ "run_start": {"next": "run"}, "run_stop_l": {"prev": "run", "prev_frame": 21, "next": "idle", "next_frame": 90}, "run_stop_r": {"prev": "run", "prev_frame": 14, "next": "idle", "next_frame": 90}, ## the walk's passages (2026-11-14): one start and one stop per figure (a walk cycle is exactly one GU, so every walk ends in the same phase) "walk_start": {"next": "walk"}, "walk_stop": {"prev": "walk", "prev_frame": 22, "next": "idle", "next_frame": 90}, ## the crouch (2026-11-15): idle frame 90 -> kneeling on the right knee; its last frame is HELD (the crouch pose, CrouchFix on) ## ("meet": its joints start where the idle's are and reach the authored ones by the end: the female's idle was remade after her kneel was) "crouch": {"prev": "idle", "prev_frame": 90, "hold": true, "meet": true}, ## rising from the crouch into the run (2026-11-15): the crouch's last frame (index 15 of 24 fps) -> the run's contact; must come AFTER "crouch" (its prev) "crouch_run": {"prev": "crouch", "prev_frame": 15, "next": "run"}, "crouch_walk": {"prev": "crouch", "prev_frame": 15, "next": "walk"}, ## the stealth walk's, made from the walk's (`sneak_gait.gd`) "sneak_start": {"next": "sneak"}, "sneak_stop": {"prev": "sneak", "prev_frame": 22, "next": "idle", "next_frame": 90}, "crouch_sneak": {"prev": "crouch", "prev_frame": 15, "next": "sneak"}, }`
 - `GAIT_LOOPS` = `["sneak"]`
 - `HELD_PROPS` = `{"grenade": "frag_grenade"}`
@@ -9553,7 +9553,7 @@ extends `Node` · 251 lines
 
 ### `chokehold.gd`
 
-extends `RefCounted` · 208 lines
+extends `RefCounted` · 215 lines
 
 `godot/scripts/world/controllers/chokehold.gd`
 

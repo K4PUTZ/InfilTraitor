@@ -30,8 +30,8 @@ const FORK_S: float = 190.0 / 24.0   ## the two endings part here (`chokehold_ex
 const LOCKED_S: float = 0.4   ## the arm comes round his neck: what he holds falls, before his hands go up to it
 const OUT_S: float = 8.0      ## he passes out
 const SNAP_CLIP := "snap_agent"
-const SNAP_GUARD_CLIP := "snap_guard"   ## + `_from_<side>`, `_f` with her, TALL; it ends where the Agent lets go
-const SNAP_FALL_CLIP := "snap_fall_"    ## + which one, TALL
+const SNAP_GUARD_CLIP := "snap_guard"   ## + `_from_<side>` (`_l` from behind, his face turned to his left), `_f` with her, TALL; it ends where the Agent lets go
+const SNAP_FALL_CLIP := "snap_fall_"    ## + which one, `_l`, TALL
 const SNAP_FALLS_AS := "club_ko_back"   ## the falls are these, in their order (`AgentShotController.FALL_REACH`)
 const BODY_REACH: Array = [0.3, 1.1, 0.4, 0.4]   ## GU from the middle of his cell to where he lies: ahead, behind, his left, his right
 
@@ -161,14 +161,21 @@ static func snap(room: Node, index: int) -> bool:
 	var tall: String = TALL if held != null and held.family_scale() > 1.0 else ""
 	var falls: PackedInt32Array = room._agent_shot_controller._falls_that_fit(SNAP_FALLS_AS, guard.cell, d)
 	var fall: int = falls[posmod(index + guard.cell.x * 7 + guard.cell.y * 13, falls.size())]
-	var fall_clip: String = "%s%d%s" % [SNAP_FALL_CLIP, fall, tall]
-	var side: String = "" if from == "behind" else "_from_" + from
-	var guard_clip: String = SNAP_GUARD_CLIP + side + ("_f" if figure != null and figure.figure_name() == "female" else "") + tall
-	if figure == null or held == null or not figure.has_clip(SNAP_CLIP + side) or not held.has_clip(guard_clip) or not held.has_clip(fall_clip):
+	var hers: String = "_f" if figure != null and figure.figure_name() == "female" else ""
+	if figure == null or held == null or not figure.has_clip(SNAP_CLIP) or not held.has_clip(SNAP_GUARD_CLIP + hers + tall):
 		push_error("[Chokehold] snap: guard %d: a figure has no clip for it" % index)
 		return false
 	room.set_agent_acting(true)
+	held.follow_eyes()
 	await agent.turn_to(d)
+	for frame in range(2):   ## his eyes are read as his skeleton is posed
+		await room.get_tree().process_frame
+	## His face goes away from where he was looking (Director, 2026-12-30): from a side that is the way he faced, from behind the way his head was turned.
+	var look: float = 0.0 if is_nan(held.eyes_yaw) else wrapf(held.eyes_yaw - atan2(float(d.x), float(-d.y)), -PI, PI)
+	var to_left: bool = from == "right" or (from == "behind" and look > 0.0)
+	var fall_clip: String = "%s%d%s%s" % [SNAP_FALL_CLIP, fall, "_l" if to_left else "", tall]
+	var side: String = ("_l" if to_left else "") if from == "behind" else "_from_" + from
+	var guard_clip: String = SNAP_GUARD_CLIP + side + hers + tall
 	guard.leave_wall(true)
 	if from != "behind":   ## as in `play`: the clips are told from where he ends up facing
 		guard.facing_angle_deg = rad_to_deg(atan2(float(d.x), float(-d.y)))
@@ -185,7 +192,7 @@ static func snap(room: Node, index: int) -> bool:
 	var over: float = guard.pose.one_shot_t - let_go
 	guard.pose.play_one_shot(fall_clip, true)
 	guard.pose.one_shot_t = over
-	while agent.pose.one_shot != "" or guard.pose.one_shot_t < held.clip_seconds(fall_clip):
+	while agent.pose.one_shot != "":   ## he is free again while the body still falls (Director, 2026-12-30)
 		await room.get_tree().process_frame
 	_done(room)
 	return true

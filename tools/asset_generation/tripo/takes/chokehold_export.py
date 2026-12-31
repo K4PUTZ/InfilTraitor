@@ -8,7 +8,7 @@
 # (`_f`) take over from the two on frame FORK. To his right, choke[_female]_side_right.blend (`chokehold_mirror.py`): -- <figure> side_right, `choke_agent_side_r`, `choke_guard_side_r` (`_f`).
 # Taken from the side, choke[_female]_<right|left>.blend (the side of the guard the Agent comes from): -- <figure> from_<right|left>, `choke_agent_from_<side>`, `choke_guard_from_<side>` (`_f`).
 # Only the opening: on frame JOIN both bodies are the scene's from behind, to 2 mm.
-# The neck snap, snap[_female][_right|_left].blend: -- <figure> snap[_from_right|_from_left], `snap_agent[_from_<side>]` and `snap_guard[_from_<side>]` (`_f`), the guard's only until the Agent
+# The neck snap, snap[_female][_right|_left|_l].blend: -- <figure> snap[_from_right|_from_left|_l], `snap_agent[_from_<side>]` and `snap_guard[_from_<side>]` (`_f`), the guard's only until the Agent
 # lets go of him; then snap_fall.py.
 # Each figure's place is from the middle of the cell it begins in; where it goes from there is in the Hips; the way out is told from the cell it ends in.
 import bpy, sys, os, json, struct

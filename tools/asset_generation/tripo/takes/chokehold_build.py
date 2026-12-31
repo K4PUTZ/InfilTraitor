@@ -2,7 +2,7 @@
 # temp/work/choke/choke.blend. With SIDE=right or SIDE=left the guard has a wall at his back and is taken from that side of his: choke_right.blend, choke_left.blend
 # FIG=female: the female Agent, choke_female[_right|_left].blend
 # SNAP=1 (with or without SIDE): the NECK SNAP (2026-12-30), snap[_female][_right|_left].blend: a shorter leap, a hand on each side of the head and no arm round him, one jerk, and he lets go
-# and steps back. The guard's fall is not here: `snap_fall.py` puts the game's own falls after it.
+# and steps back. His face goes to his right, or to his left with TWIST=left (snap[_female]_l.blend) and from SIDE=right: away from where he was looking. The guard's fall is not here: `snap_fall.py` puts the game's own falls after it.
 # Of Tripo's Agent (attempt 5) only the getting up is left; the rest is ours: each body is driven by its hips, trunk, head, feet and hands, and the
 # limbs are solved onto them. Scene: 1 unit = a figure's height, +y is behind the guard, +x is the left of both.
 import bpy, sys, math, os
@@ -14,7 +14,7 @@ OUT = 9.3        # he passes out
 T0 = 1.3         # where the scene begins: a second of the video is t - T0
 LEAVE = os.environ.get('LEAVE', '')  # back | left | right: the grid unit he ends in, when he gets up: his own has the guard's head in it. A scene of its own, choke[...]_leave_<way>.blend
 FALL = os.environ.get('FALL', '')    # side: he goes down on his knees in his own grid unit and is laid over to his left; the Agent ends where he began. choke[...]_side.blend
-SNAP = bool(os.environ.get('SNAP')); LATE = .15 if os.environ.get('SIDE') else 0  # a second of the snap waits this long for the guard to be turned
+SNAP = bool(os.environ.get('SNAP')); TWIST = -1 if os.environ.get('TWIST') == 'left' or os.environ.get('SIDE') == 'right' else 1; LATE = .15 if os.environ.get('SIDE') else 0  # a second of the snap waits this long for the guard to be turned
 END = 16.8 if LEAVE else 2.95 + LATE if SNAP else 15.6; N = int(round((END - T0) * FPS))
 GU = 1.6 / 1.96  # a grid unit in this scene (TripoFigure: a GU is 1.6 m and the figure stands 1.96): they begin in neighbouring ones
 AW = [(0, .3), (2.4, .3), (12.9, 8.26), (13.3, 8.5), (15.1, 10.3), (15.6, 10.36)]  # the Agent's clip: our second -> its second. He stands, and at the end gets up
@@ -238,7 +238,7 @@ for i in range(N + 1):
     hz = keys([(1.78, .555), (2.45, .525), (OUT, .525), (10.05, .36), (10.95, .085), (11.4, .078)], t) - sag * (1 - ss(OUT, 10, t))
     gp = keys([(1.78, 4), (2.4, 24), (OUT, 21), (10.1, 27), (10.95, 45), (11.35, 49), (12.3, 93)], t) + 8 * wob(t, 4.7, 7.9) * fight - 15 * tug
     roll = 13 * wob(t + 2, 5.3, 8.6) * fight + 7 * sway - 5 * hold(OUT, 10.4, 11.4, 12.2, t); yaw = math.radians(26 * wob(t, 6.1, 3.7) * fight - 9 * sway + 8 * claw)
-    if SNAP: hy = GY + .05 * hold(1.68, 1.95, 2.05, 2.35, v); hz = .555 - .02 * ss(1.8, 2.1, v); gp = 4 + 6 * hold(1.68, 1.95, 2.05, 2.3, v); yaw = math.radians(-14 * jerk)
+    if SNAP: hy = GY + .065 * hold(1.68, 1.95, 2.05, 2.35, v); hz = .555 - .02 * ss(1.8, 2.1, v); gp = 4 + 6 * hold(1.68, 1.95, 2.05, 2.3, v); yaw = math.radians(-14 * jerk * TWIST)
     over = ss(11.0, 12.05, t) if FALL else 0; tip_ = math.radians(88 * over); lay = Q(Y, tip_)  # laid over to his left, all of him
     if FALL and t > OUT:
         hy = keys([(OUT, GY + .20 + pair), (10.1, -.78), (10.6, -.90), (12.05, -.90)], t); hz = keys([(OUT, .47), (10.05, .36), (10.6, .205), (11.1, .20), (11.7, .165), (12.05, .122)], t); gp = keys([(OUT, 21), (10.1, 24), (10.6, 10), (11.1, 8), (12.05, 4)], t)
@@ -247,7 +247,7 @@ for i in range(N + 1):
     n = P(G, 'Neck'); u = (n - P(G, 'Spine1')).normalized().slerp(gd, .5); l = P(G, 'LeftArm') - P(G, 'RightArm'); l = (l - u * l.dot(u)).normalized(); f = l.cross(u).normalized()
     nod = keys([(1.76, 0), (2.1, -17), (2.6, -16), (OUT - .1, -8), (9.7, -2), (10.05, 16), (10.65, 52), (11.35, 54), (12.0, 4), (12.45, -20)], t) - 7 * wob(t, 6.4, 9.1) * fight; side = math.radians(9 * wob(t, 5.1, 3.3) * fight + 15 * ss(OUT + .1, OUT + .8, t) * (1 - .6 * lie))
     if FALL and t > OUT: nod = keys([(OUT, -8), (9.7, -2), (10.05, 16), (10.65, 46), (11.1, 40), (12.05, 14)], t); side = math.radians(15 * ss(OUT + .1, OUT + .8, t) + 4 * over)
-    a_ = math.radians(nod); hu = u * math.cos(a_) + f * math.sin(a_); hf = f * math.cos(a_) - u * math.sin(a_); hu = hu * math.cos(side) + l * math.sin(side); head(G, hu, hf + l * .30 * ss(11.9, 12.5, t) * (not FALL) + l * .35 * wob(t, 4.3) * fight, g_w, -84 * jerk)
+    nod -= 24 * max(0, jerk); a_ = math.radians(nod); hu = u * math.cos(a_) + f * math.sin(a_); hf = f * math.cos(a_) - u * math.sin(a_); hu = hu * math.cos(side) + l * math.sin(side); head(G, hu, hf + l * .30 * ss(11.9, 12.5, t) * (not FALL) + l * .35 * wob(t, 4.3) * fight, g_w, -84 * jerk * TWIST)
     for s, x in (('Left', 1), ('Right', -1)):
         p, yw, z = foot(GF[s], t); down = ss(10.1, 11.2, t); slide = ss(11.2, 12.3, t); p = p + V((x * (.05 if x > 0 else .02) * slide, (-.05 if x > 0 else -.085) * slide, 0))
         heels = -24 * hold(1.95, 2.4, OUT, 9.8, t) * (.45 + .55 * fight) - 8 * down
@@ -272,7 +272,7 @@ for i in range(N + 1):
     hp, np_ = hg.lerp(hk, kn), glued.lerp(nk, kn)
     if t < 2.2:  # the leap: the chest goes first and low, the hips after it, and what he leaps at is the neck
         go = ss(1.34, 1.84 if SNAP else 1.98 + .08 * bool(SIDE), t); hp = V((0, Y0 - .03, .555)).lerp(hp, go); np_ = V((0, Y0 + .02, .82)).lerp(np_, ss(1.31, 1.78 if SNAP else 1.86 + .10 * bool(SIDE), t)); dip = Z * .05 * math.sin(math.pi * go) ** 2; hp -= dip; np_ -= dip * .8
-    trunk(A, hp, np_, math.radians(GRIP['yaw'] - 26 * jerk) * hold(1.4, 1.85, 9.6, 10.6, t), a_w, .6)
+    trunk(A, hp, np_, math.radians(GRIP['yaw'] - 26 * jerk * TWIST) * hold(1.4, 1.85, 9.6, 10.6, t), a_w, .6)
     mf = 0
     for s, x in (('Left', 1), ('Right', -1)):
         p, yw, z = foot(AF[s], t); tip = 0
@@ -296,10 +296,12 @@ for i in range(N + 1):
     # the right one: straight over the guard's right shoulder and round the neck, the forearm on the throat, the elbow before it
     base = Ra = read(A, 'Right'); base[0] -= X * .030 * (not late); thr = n + u * GRIP['wu']; lock = thr + f * (GRIP['wf'] - .004 * wob(t, 9.0, 13.0) * hold(2.6, 3, OUT, 9.8, t)) + l * GRIP['wl']
     q_ = rot(G, 'Head') @ IDLE['GUARD'][1]['Head'].inverted(); HL_, HF_, HU_ = q_ @ X, q_ @ -Y, q_ @ Z  # the axes of his head as it is turned
+    def grab(x):  # the snap's hands, x 1 the left: the one his face goes away from is before the jaw and pulls it round and back, the other behind the ear
+        return (hd + HL_ * .050 * x + HF_ * .030 + HU_ * .018, -HL_ * x - HF_ * .25, HF_ * .85 + HU_ * .45) if x == TWIST else (hc + HL_ * .056 * x - HF_ * .012 - HU_ * .006, -HL_ * x + HF_ * .15, HF_ * .75 + HU_ * .65)
     way = keys([(1.40, n - f * .24 - l * .10 - u * .04), (1.60, n - f * .05 - l * .115 + u * .062), (1.74, n + f * .085 - l * .105 + u * .055), (1.86, thr + f * .118 + l * .01), (2.04, lock), (9.7, lock), (10.1, n + f * .112 - l * .035)], t)
     if SIDE == 'right': way = way + (f * .015 - l * .030) * hold(1.55, 1.72, 1.84, 2.02, t)  # round the throat, which has not turned yet
     if not SNAP: Ra = blend(Ra, [way, f * GRIP['pf'] + l * GRIP['pl'] + u * (GRIP['pu'] + .9 * hold(1.5, 1.66, 1.86, 2.06, t)) + Z * .4 * kn, V((keys([(1.5, -12), (2.0, 34), (9.7, 34), (10.1, 10)], t), keys([(1.6, -4), (2.0, 18), (9.7, 18), (10.1, 6)], t), -4))], ss(1.31, 1.48, t))
-    if SNAP and v < 2.5: Ra = blend(Ra, touch('r head', A, 'Right', hc - HL_ * .056 - HF_ * .012 - HU_ * .006, HL_ + HF_ * .15, HF_ * .75 + HU_ * .65, -l * .8 - u * .7), ss(1.34 if not SIDE else 1.4, 1.76, v), Z * .04 - X * .03)
+    if SNAP and v < 2.5: Ra = blend(Ra, touch('r head', A, 'Right', *grab(-1), -l * .8 - u * .7), ss(1.34 if not SIDE else 1.4, 1.76, v), Z * .04 - X * .03)
     if t > 9.8: Ra = blend(Ra, touch('r chest', A, 'Right', n + f * .054 - l * .058 - u * (.022 if FALL else .055), -f - u * .28, f * .28 + l * .2 - u, u * .3 - l), ss(9.85, 10.4, t), f * .03)                       # let go, sideways: he holds him by the shoulders
     if FALL and t > 10.9: Ra = blend(Ra, touch('r shoulder', A, 'Right', P(G, 'RightArm') - l * keys([(11.2, .048), (12.0, .023)], t) + f * .01 + u * .01, l, (u * .3 + f).normalized(), V((-1, .3, .5)), free=20), ss(10.95, 11.35, t), Z * .07)
     if FALL and t > 12.2: Ra = blend(Ra, touch('r pulse', A, 'Right', n.lerp(hd, .55) + Z * .062, -Z, V((.7, -.6, -.15)), V((-1, .3, .5)), reach=.088, thick=.006, avoid=own_), ss(12.25, 12.7, t), Z * .10)
@@ -311,7 +313,7 @@ for i in range(N + 1):
     if not SNAP: La = blend(La, [keys([(1.62, n + l * .20 - f * .16 - u * .06), (1.86, n + l * .20 - f * .01 + u * .01), (2.05, n + l * .19 + f * .10)], t), l * .9 - u * .6 + f * .1, V((10, -6, 0))], ss(1.46, 1.72, t))
     if SIDE and t < 2.1: La = blend(La, [P(G, NEAR + 'Arm') + X * (.05 if SIDE == 'right' else .035) + Y * .060 + Z * .058, X * .9 - Z * .6 + Y * .2, V((-25, 10, 0))], hold(1.34, 1.62, 1.70, 1.92, t))  # on the near shoulder, and turns him by it
     if SIDE and t < 2.4: La = clear(A, 'Left', La, [(P(A, 'Spine'), P(A, 'Neck'), .070), (P(A, 'Neck'), P(A, 'HeadTop_End'), .055), (P(G, 'Hips'), P(G, 'Spine2'), .075), (P(G, 'Neck'), P(G, 'HeadTop_End'), .050)], hold(1.55, 1.68, 2.0, 2.2, t))
-    if SNAP and v < 2.5: La = blend(La, touch('l jaw', A, 'Left', hd + HL_ * .050 + HF_ * .030 + HU_ * .018, -HL_ - HF_ * .25, HF_ * .85 + HU_ * .45, l * .8 - u * .7), ss(1.38 if not SIDE else 1.62, 1.78, v), Z * .04 + X * .03)
+    if SNAP and v < 2.5: La = blend(La, touch('l head', A, 'Left', *grab(1), l * .8 - u * .7), ss(1.38 if not SIDE else 1.62, 1.78, v), Z * .04 + X * .03)
     if 1.8 < t < 10.4 and not SNAP: La = blend(La, touch('l lock', A, 'Left', rh + rf * .040 - rn * .016, rn * .8 - rf * .5, -l * .6 + f * .5 + u * .2, l * .9 - u * (.5 - 1.3 * claw) + f * .1, follow=.10), ss(1.92, 2.22, t))
     if t > 9.7: La = blend(La, touch('l chest', A, 'Left', n + f * .054 + l * .058 - u * (.022 if FALL else .055), -f - u * .28, f * .28 - l * .2 - u, l + u * .3), ss(9.78, 10.4, t), f * .06 + l * .02)
     if t > 11.0:  # on the left side of his head, and down with it to the floor, his arm between his own chest and his knee
@@ -359,4 +361,4 @@ for x in bpy.data.objects:
     if x.type == 'MESH': x.hide_viewport = False
 sc.frame_start, sc.frame_end = 0, N
 if SNAP: sc['let_go'] = round((2.07 + LATE - T0) * FPS)  # the guard's fall begins here (snap_fall.py)
-bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/%s%s%s.blend' % ('snap' if SNAP else 'choke', '_female' * (FIG == 'female'), (SIDE and '_' + SIDE) + (LEAVE and '_leave_' + LEAVE) + (FALL and '_' + FALL)))
+bpy.ops.wm.save_as_mainfile(filepath=R + 'temp/work/choke/%s%s%s.blend' % ('snap' if SNAP else 'choke', '_female' * (FIG == 'female'), (SIDE and '_' + SIDE) + (LEAVE and '_leave_' + LEAVE) + (FALL and '_' + FALL) + '_l' * (SNAP and TWIST < 0 and not SIDE)))

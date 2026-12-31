@@ -2,14 +2,14 @@
 #   python3 tools/asset_generation/tripo/takes/snap_fall.py
 # 1. the openings (`snap_guard*`, until the Agent lets go) fitted to the other bodies: `_t` for the thugs 1.1 times as tall, the female set for the woman. The neck comes to where the built
 #    guard's is, the legs are solved from there to the feet and the arms to the palms (as chokehold_fit.py does).
-# 2. `snap_fall_1` to `_6`, for each body: from the pose he is let go in, the game's own falls of a man struck from behind (`club_ko_back*`, at PACE: our frame -> theirs, without their rest on the knees), in the same order, so that
+# 2. `snap_fall_1` to `_6`, and `_l` after his face was turned to his left (`snap_guard_l`, `_from_right`), for each body: from the pose he is let go in, the game's own falls of a man struck from behind (`club_ko_back*`, at PACE: our frame -> theirs, without their rest on the knees), in the same order, so that
 #    (every opening ends in that one pose, whoever held him and from wherever) `AgentShotController.FALL_REACH` and `_falls_that_fit` answer for them too. His head keeps its turn until he is nearly down.
 # then `Godot --headless --path . --script godot/scripts/tools/tripo_game_clips.gd`.
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, chokehold_fit as cf
 from chokehold_fit import SEQ, ORDER, ss
-TO = 74; PACE = [(0, 36), (7, 45), (10, 54), (25, 74)]; OVER = 8; LAND = (0, 11); LIMBS = [(x + 'UpLeg', x + 'Leg', x + 'Foot') for x in ('Left', 'Right')]
+TO = 74; PACE = [(0, 36), (8, 45), (12, 54), (32, 74)]; OVER = 8; LAND = (0, 11); LIMBS = [(x + 'UpLeg', x + 'Leg', x + 'Foot') for x in ('Left', 'Right')]
 POOL = {f: cf.rest('ASSETS/MODELS/actors/enemies/shared/game/POOL_BODY_%s.glb' % f.upper()) for f in ('male', 'female')}
 
 
@@ -55,7 +55,7 @@ def fall(n, first, R, S, fig, suf):
     ko = load('club_ko_back' + ('_%d' % n if n > 1 else ''))['frames']; A = world(first); PA = cf.places(A, first['hips_pos'], R, S); prev = {}; out = []; slip = 0; last = None
     END_ = ko[TO]; low = min(p[1] for p in cf.places(world(END_), END_['hips_pos'], R, S).values()); down = low - LOW.setdefault(n, low) * S  # another body lies as near the floor as the one the fall was made on
     for k in range(PACE[-1][0] + 1):
-        f = float(np.mean([np.interp(k + j, *zip(*PACE)) for j in (-1, 0, 1)])) if 0 < k < PACE[-1][0] else PACE[-1 if k else 0][1]; a, b = ko[int(f)], ko[min(int(f) + 1, len(ko) - 1)]; u = f - int(f); w = ss(0, OVER, k); T = {}
+        f = float(np.mean([np.interp(k + j, *zip(*PACE)) for j in (-2, -1, 0, 1, 2)])) if 0 < k < PACE[-1][0] else PACE[-1 if k else 0][1]; a, b = ko[int(f)], ko[min(int(f) + 1, len(ko) - 1)]; u = f - int(f); w = ss(0, OVER, k); T = {}
         for m in ORDER:
             q = slerp(first['bones'][m], slerp(a['bones'][m], b['bones'][m], u), ss(5, 18, k) if m in ('Neck', 'Head') else w); T[m] = T[cf.RS[m][0]] @ cf.mat(q) if m != 'Hips' else cf.mat(q)
         K = world({'bones': {m: slerp(a['bones'][m], b['bones'][m], u) for m in ORDER}}); PK = cf.places(K, np.array(a['hips_pos']) * (1 - u) + np.array(b['hips_pos']) * u, R, S)
@@ -68,14 +68,16 @@ def fall(n, first, R, S, fig, suf):
 
 
 for fig, R, S, suf in (('male', cf.RS, 1, ''), ('male', POOL['male'], 1.1, '_t'), ('female', POOL['female'], 1, '')):
-    cf.S = S; let_go = None
-    for side in ('', '_from_left', '_from_right'):
+    cf.S = S; ends = {}
+    for side in ('', '_l', '_from_left', '_from_right'):
+        turned = '_l' * (side in ('_l', '_from_right'))
         for f_ in ('', '_f'):
             doc = load('snap_guard%s%s' % (side, f_))
             doc = fitted(doc, R, S) if R is not cf.RS else doc
             end = cf.places(world(doc['frames'][-1]), doc['frames'][-1]['hips_pos'], R, S)
-            if let_go is None: let_go, first = end, doc['frames'][-1]
+            let_go, first = ends.setdefault(turned, (end, doc['frames'][-1]))
             print('OPEN %-6s snap_guard%s%s%s: %d frames, ends %.1f cm at most from the first one' % (fig, side, f_, suf, len(doc['frames']), 196 * max(np.linalg.norm(end[n] - let_go[n]) for n in end)))
             if let_go is not end: meet(doc, first)
             cf.write(dict(doc), fig, 'snap_guard%s%s%s' % (side, f_, suf))
-    for n in range(1, 7): fall(n, first, R, S, fig, suf)
+    for turned in ends:
+        for n in range(1, 7): fall(n, ends[turned][1], R, S, fig, turned + suf)

@@ -136,6 +136,16 @@
      "tags": [
       "detail"
      ]
+    },
+    {
+     "id": "tie",
+     "at": [
+      2.5,
+      8.0
+     ],
+     "tags": [
+      "detail"
+     ]
     }
    ]
   },
@@ -152,6 +162,70 @@
        "hold": 1100
       }
      ]
+    },
+    {
+     "id": "tie_rail_s",
+     "keys": [
+      {
+       "frame": "detail",
+       "target": "@tie",
+       "view": "S",
+       "hold": 700
+      }
+     ]
+    }
+   ],
+   "takes": [
+    {
+     "id": "tie_side",
+     "profile": "engine",
+     "rail": "tie_rail_s",
+     "steps": [
+      "lay 0 choke_guard_side",
+      "wait 0.4",
+      "tie 0",
+      "wait 0.5"
+     ],
+     "at_key": 0,
+     "after_hold": 10,
+     "length": 700,
+     "seed": 1,
+     "note": "MOVEMENT 4.2 (2026-12-31): the zip ties on a guard on his side, as the chokehold leaves him."
+    },
+    {
+     "id": "tie_front",
+     "profile": "engine",
+     "rail": "tie_rail_s",
+     "steps": [
+      "lay 3 club_ko_front_2",
+      "wait 0.4",
+      "tie 3",
+      "wait 0.5"
+     ],
+     "at_key": 0,
+     "after_hold": 10,
+     "length": 700,
+     "seed": 1,
+     "note": "The same, she on a guard face down, as a club leaves him.",
+     "env": {
+      "TRIPO_FIGURE": "female"
+     }
+    },
+    {
+     "id": "tie_back",
+     "profile": "engine",
+     "rail": "tie_rail_s",
+     "steps": [
+      "lay 2 club_ko_back_4",
+      "wait 0.4",
+      "tie 2",
+      "wait 0.5"
+     ],
+     "at_key": 0,
+     "after_hold": 10,
+     "length": 700,
+     "seed": 1,
+     "note": "The same on the taller man, on his back: his hands meet on his belly."
     }
    ]
   }

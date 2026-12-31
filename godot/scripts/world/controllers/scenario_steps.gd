@@ -5,6 +5,7 @@
 extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
+const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
 const ChokeholdRef = preload("res://godot/scripts/world/controllers/chokehold.gd")
 const FluidPlaneRef = preload("res://godot/scripts/systems/fluid_plane.gd")  ## M6: the gameplay truth of a body of liquid
 const GroundGridRef = preload("res://godot/scripts/geometry/ground_grid.gd")  ## R3D-5a: the cell lattice, no TileMapLayer
@@ -1141,6 +1142,36 @@ func scenario_snap(index: int) -> bool:
 	var done: bool = await ChokeholdRef.snap(room, index)
 	if done:
 		print("[SNAP] guard %d killed %s at %s; the agent at %s" % [index, room._guards[index].killed, room._guards[index].cell, room.agent.cell])
+	return done
+
+
+## Scenario step `lay <guard> <clip>`: guard <guard> lies knocked out as <clip> leaves him, on the free cell nearest before the agent.
+func scenario_lay(index: int, clip: String) -> bool:
+	var guard = room._guards[index] if index < room._guards.size() else null
+	var held: ActorMesh3D = guard.pose.figure() if is_instance_valid(guard) else null
+	if held == null or not held.has_clip(clip):
+		push_error("[Room] scenario_lay: no guard #%d, or no clip %s on him" % [index, clip])
+		return false
+	var step: Vector2i = room.agent.pose.facing_step()
+	for d: Vector2i in [step, Vector2i(step.y, step.x), -Vector2i(step.y, step.x), -step]:
+		var cell: Vector2i = room.agent.cell + d
+		if room.has_ground_cell(cell) and not room._blocked_cells.has(cell) and not room.cell_occupied_by_other(cell, guard):
+			scenario_place_guard(index, cell)
+			scenario_guard_back(str(index))
+			guard.pose.play_one_shot(clip, true)
+			guard.pose.one_shot_t = held.clip_seconds(clip)
+			guard.knocked_out = true
+			return true
+	push_error("[Room] scenario_lay: no free cell beside the agent at %s" % room.agent.cell)
+	return false
+
+
+## Scenario step `tie <guard>`: the agent beside guard <guard>, who lies knocked out, ties his wrists and ankles (`ZipTies`).
+func scenario_tie(index: int) -> bool:
+	var from: Vector2i = room.agent.cell
+	var done: bool = await ZipTiesRef.play(room, index)
+	if done:
+		print("[TIE] guard %d tied at %s; the agent from %s to %s" % [index, room._guards[index].cell, from, room.agent.cell])
 	return done
 
 

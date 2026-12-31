@@ -14,7 +14,7 @@
   every short and long gun, the grenade launchers and the clubs; the stealth walk; a change of dress in play (coat or black, the weapons then coming from under the pack);
   cover at a tall wall and behind a low one, standing and kneeling, with every weapon and with empty hands, the look, the shot and the throw from it, and the run from one
   cover to the next; the grenade over the shoulder or bowled low. A click on the Agent lists what he can do where he is.
-  **What is left** (`MOVEMENT_MASTER_PLAN` §11.10 D): the silent takedowns (the chokehold and the neck snap are in the game, from behind and from the side, on every body; the zip ties are next; the chloroform is shelved, 2026-12-31), hands on the world (buttons, levers, picking up), the pump,
+  **What is left** (`MOVEMENT_MASTER_PLAN` §11.10 D): the silent takedowns (the chokehold and the neck snap are in the game, from behind and from the side, on every body; the zip ties too, as a test, the Agent's hands in them owed a round; the chloroform is shelved, 2026-12-31), hands on the world (buttons, levers, picking up), the pump,
   the bolt and the reloads, six clubs' own swings, the rope and hook, the register of the poses.
 - **ENEMIES-01 (opened 2026-11-18):** the FID's guard and four thugs of three factions, each thug with a head of its own painted by the Director over one shared body per figure;
   they carry their weapon in sight, hold it at ease and on the alert, raise it, fire along the Agent's own shot path (forced to miss, for both sides, until GAMEPLAY-01), run when they
@@ -46,8 +46,8 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 <!-- AUTO:BEGIN inventory -->
 **Code & Test Inventory**
 
-- GDScript modules: 282
-- Test scripts: 109
+- GDScript modules: 284
+- Test scripts: 110
 - Known maps: 3
 - Shipped facade files: 0
 - Archived prompts: 305

@@ -819,6 +819,43 @@ func clip_seconds(id: String) -> float:
 	return _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, id]).length
 
 
+## His bones and his game set, for a scene that is worked out from how he is now (`TieScene`).
+func skeleton() -> Skeleton3D:
+	return _skeleton
+
+
+func clips() -> AnimationLibrary:
+	return _lib
+
+
+## A clip made for him in play, in the set his figure shares: one of the same name goes.
+func add_clip(id: String, clip: Animation) -> void:
+	if _lib.has_animation(id):
+		_lib.remove_animation(id)
+	_lib.add_animation(id, clip)
+
+
+## A zip tie round two of his limbs, where `at` has it in the world (its middle; +Y goes through it): it stays on `bone` from here on. A plain ring stands in for the model.
+func wear_tie(bone: String, at: Transform3D) -> void:
+	var on := BoneAttachment3D.new()
+	on.bone_name = _skeleton.get_bone_name(TripoFigureRef.find_bone(_skeleton, bone))
+	_skeleton.add_child(on)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.028
+	ring.outer_radius = 0.037
+	ring.rings = 16
+	ring.ring_segments = 6
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color(0.03, 0.03, 0.035)
+	black.render_priority = FIGURE_PRIORITY
+	ring.material = black
+	var drawn := MeshInstance3D.new()
+	drawn.mesh = ring
+	on.add_child(drawn)
+	drawn.global_transform = at * Transform3D(Basis.from_scale(Vector3(1.5, 1.0, 1.0) * _tripo_units), Vector3.ZERO)
+
+
 func has_clip(id: String) -> bool:
 	return _player != null and _player.has_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, id])
 

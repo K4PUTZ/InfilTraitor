@@ -5,6 +5,8 @@ import bpy, math, os, sys
 from mathutils import Matrix, Vector
 sys.path.insert(0, "tools/asset_generation/tripo")
 import tripo_pose_lab as tpl
+sys.path.insert(0, "tools/asset_generation/weapons")
+import club_hit_neck
 
 H = os.path.abspath("temp/m2_clubs/hit")
 OUT = os.path.abspath("ASSETS/ANIMATIONS/sequences/male")
@@ -153,3 +155,5 @@ for name, src, thug in TAKES:
     tmp = f"{H}/export_{name}.blend"
     bpy.ops.wm.save_as_mainfile(filepath=tmp, copy=True)
     tpl.clip_out(tmp, f"{OUT}/{name}.json", f"{H}/keys_{name}")
+    if name.startswith("club_ko"):
+        club_hit_neck.ease(f"{OUT}/{name}.json")   # the head goes down with the fall, not at once

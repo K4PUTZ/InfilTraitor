@@ -987,7 +987,11 @@ clear of the return). Waiting for his choice.
 blow leaves him standing, a strong one drops him unconscious after the sway (`HIT_KO=1`: the bank's `defeat_03` from frame 30, face
 down). Preview: `club_hit_video.py`. What makes a blow strong or weak is not designed yet; nothing in the engine.
 
-**In the game (2026-12-13), male Agent only.** `AgentShotController.swing_at` (the club row's `model.swing`), one-shot clips
+**The female Agent's swing (2026-12-30, on the Director's word).** `club_swing_female.py` makes `swing_right_club_25` and `_low` for her from his finished clips: she begins and
+ends at her own grip, the club goes over to HIS path by the windup so that it lands where his does, her arms and legs are solved to it (after the impact the club is drawn in by up to 6 cm,
+her arms being shorter). Seen in the game: the common blow, the special one that kills, the one from the front, in the coat and in black. The female THUG still cannot be struck, by either Agent: she has no `club_hit_*` clip.
+
+**In the game (2026-12-13), male Agent only (hers: just above).** `AgentShotController.swing_at` (the club row's `model.swing`), one-shot clips
 `swing_right_club_25`, `club_hit_back`, `club_ko_back` (`club_hit.py` then `club_hit_export.py` then `tripo_game_clips.gd`), the fall
 built as sway, knees where he stands, trunk down; `ImpactBurst3D` behind the head; a knocked-out guard draws no cone and detects
 nothing. Take `club_hit` (PLAYGROUND, `INFILTRAITOR_TRIPO_FIGURE=male`). Not designed: the player's input for it, AP, what makes a

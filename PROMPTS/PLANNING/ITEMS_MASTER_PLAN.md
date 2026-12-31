@@ -601,7 +601,7 @@ Generated LAID, stood up with `tripo_stand_up.py ... -90` (the rotors to +Z), zo
 `tripo_zones.py`: a whole part's zone from its bounds, for a model with too many parts to rank).
 Page 5 (`tripo_Props5.glb`, the Director's credit-saving page: SEVEN objects and more faces): alarm clock 2 324, radio-clock 904,
 controller 1 494, tablet 434, scrambler 1 012, shadow generator 940, gas grenade 1 108. **The drone gets a pass of its own** (it must
-be more sophisticated). **Next month (credits):** the EMP charge, the firework lure, the chloroform bottle, the baseball, the glass,
+be more sophisticated). **Next month (credits):** the EMP charge, the firework lure, the chloroform bottle (shelved 2026-12-31: no credits on it), the baseball, the glass,
 the can, the ring, the remote, the lockpicks, the zip ties, the sample case; the rag and the hand crossbow stay by hand / adapted.
 Page 4 (`tripo_Props4.glb`): C4 695, breaching charge 246, tripwire 543, rig 3 105 (the clamp is the cost). Each slot filled its
 page, so the breaching charge came out as long as the C4: its 60 cm is set by hand (rule 4).

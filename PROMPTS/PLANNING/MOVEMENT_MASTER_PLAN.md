@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-31 — THE CHLOROFORM IS NEXT (§11.6 step 9, §4.2).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
+> ⏭️ **2026-12-31 — THE ZIP TIES ARE NEXT (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
 > (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
 >
 > ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; both play in the game on both figures, approved 2026-12-30, in black and in the hat and coat, with two endings: laid to one side, left or right; across both cells where neither side is free; what it still owes: §11.10 D). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
@@ -606,6 +606,11 @@ asked for afterwards, written with what these five teach.
   (`choke_guard*_t`, `Chokehold.TALL`, asked by `ActorMesh3D.family_scale()`). The woman's chin is about 7 cm lower on her neck, and the arm lay over her mouth (*"não encaixa o braço no pescoço"*):
   she is held up on her toes (`THROAT`), her neck and head go back 15 and 40 degrees (`NAPE`, `CHIN`; the female set's `choke_guard*`), and the Agent has clips of his own for her, the same with both arms 6 cm lower (`LOWER`; `choke_agent*_w` in
   both sets, `Chokehold.HERS`): the arm closes under her chin, as on a man. A new body of another height or figure needs its own run. Filmed from behind and from both sides, with the three endings.
+- **THE ZIP TIES, a prototype in Blender (2026-12-31); shown, NOT ruled, NOT in the game.** The Director's worry: the guard lies in many poses, and no animation can fit them all; his idea was the Agent's body hiding a swap, turning over him as the camera may turn.
+  *Tried instead (Claude's):* nothing is swapped. The guard's trunk stays as it fell and his limbs are SOLVED, from whatever pose, to one place on his own body: the wrists behind his back (on his belly when he lies on it), the ankles together. The Agent
+  kneels beside him with the game's kneel, a hand on each arm as it is brought in, two tugs, one step along him to the feet, the same there, and up: 6.1 s. `zip_ties_build.py`, `zip_ties_draw.py`; no credits.
+  *Measured on the 12 ways a guard is knocked out now* (3 of the chokehold, 9 of the club), male Agent in black, FID's guard: his planted feet slide 0.2 cm a frame at most; a hand falls short of the limb by 14.5 cm on `club_ko_back_3` (the ankles) and 10.6 on `choke_guard` (the far arm), under 3 on the other ten.
+  *Open:* those two; the Agent's elbow, which jumps up to 47 cm in one frame on some (`club_ko_back_5`, `_6`, `club_ko_front_3`); the fingers; the way there and back from his cell, a wall beside the body; the female Agent, the coat, the other bodies; the ties have no model.
 
 **What the five teach** (one take each: signs, not proof):
 
@@ -1657,7 +1662,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
 | Buttons, alarms, terminals, levers, valves, picking up, placing, the hand devices | step 8 |
-| The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). Next: the chloroform, then the zip ties | step 9; §4.2 |
+| The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). Next: the zip ties | step 9; §4.2 |
 | A crouched move: from a kneel he still stands up, walks and kneels again | C, above; §4.1 (P1) |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |
 | The swing of six of the seven clubs, on both Agents (club 25 is done on both, 2026-12-30); a club thrown | `ENEMIES` §12.16, `WEAPON` D45 |

@@ -1028,6 +1028,11 @@ mode implemented (explicit non-goal).
 ### LE.5 Build order if ratified (each step measured on the Moto before the next)
 LE-1 the grid + the flood (pure, selftested: a room fills evenly, light enters a bore, falls into a pit, stops at a wall) on PIPE_LAB, desktop numbers; LE-2 the 3D texture + per-face term in the board shader, A/B against the buckets (`LIGHT_ENGINE=0`), Moto GPU cost; LE-3 props, actors, decals, ground transitions on the same term; LE-4 the oil fire and the map lamps on the grid, the bucket repaint retired for dynamic lights; LE-5 light events in the consequence beat (camera focus, SFX hook, reveal); LE-6 tactical exposure from the grid (if Q2 says so); LE-7 the light milestone's source catalogue (alarm, candle, bonfire, searchlight, light cannon, torch, intermittent, laser) and its manipulation (water, foam, extinguisher), with the Alan Wake research.
 
+### LE.5b What the milestone has to answer (Director, 2026-12-31)
+- **The milestone is confirmed, and what it is mainly for:** visibility, and above all *"refinar a questão das sombras determinísticas funcionais para o gameplay"*. The same map and the same lights give the same shadow every time, and the rules read it. Q2 below is the first thing to rule.
+- **A test case for LE-3: a figure over a table goes black.** `mesh_planes.gdshaderinc`'s `plane_texel` lights a mesh by the floor cell under each pixel, at any height, and the floor under a desk is dark. The grid has a height, so it should answer this
+  by itself. Held to: takes `pick_up` and `pick_up_pack` of COVER_LAB, his head and his hand over the desk as lit as the rest of him. Not patched before (recommended by Claude): the patch would be in the shaders LE-3 rewrites.
+
 ### LE.6 Questions for the Director
 - **Q1 — budget:** 33.3 ms per frame with the light on its own worker lane (recommended), or the literal 30 + 8 ms on the main thread (22.5 fps on the Moto while light changes)?
 - **Q2 — one light for eye and rules:** does tactical exposure read the same light grid (a guard sees what the player sees), retiring the 2D shadow projector?

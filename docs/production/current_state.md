@@ -8,7 +8,7 @@
 
 ---
 
-## Where the project stands — 2026-12-31 (the Agent moves, takes cover, throws; the guards hold and fire their weapons)
+## Where the project stands — 2027-01-01 (the Agent moves, takes cover, throws, works things with his hands; the guards hold and fire their weapons)
 
 - **MOVEMENT (opened 2026-10-27), both Agents, in the game:** every basic move with its joins; turning on the feet as the player chooses; the draw, hold, shot and put-away of
   every short and long gun, the grenade launchers and the clubs; the stealth walk; a change of dress in play (coat or black, the weapons then coming from under the pack);
@@ -24,7 +24,7 @@
   (2026-12-26). The Galaxy A16 is out of service since 2026-12-04: the Moto is the one handset.
 - **Not built yet:** the gameplay behind all this. AP costs, the chance to hit, resistance, what cover does to a shot (ruled, `WEAPON` §5d) and what sets a fight off wait for GAMEPLAY-01; the guards'
   AI beyond the state machine; sound; saves. POLISH-01 holds the finish.
-- Records: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md` and `PROMPTS/RESUMO_SESSAO_2026-12-29_*`; the older ones are in `PROMPTS/DONE/`. The status of 2026-11-25 is in git (`e552ddcc`).
+- Records: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`, `PROMPTS/DONE/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md` and `PROMPTS/DONE/RESUMO_SESSAO_2026-12-29_*`; the older ones are in `PROMPTS/DONE/`. The status of 2026-11-25 is in git (`e552ddcc`).
 
 Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (domains, percentages): [`docs/history/CURRENT_STATE_TO_2026-11-11.md`](../history/CURRENT_STATE_TO_2026-11-11.md).
 
@@ -36,9 +36,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 
 <!-- AUTO:BEGIN pending_prompts -->
 - ENEMIES-12.21_GUARDS_FIRE_LIKE_THE_AGENT.md
-- RESUMO_SESSAO_2026-12-29_BOWL_THROW.md
-- RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md
-- RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md
+- RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md
 <!-- AUTO:END pending_prompts -->
 
 ### Inventory
@@ -50,7 +48,7 @@ Older sections (2026-11-10 back to 2026-08-30) and the summer status blocks (dom
 - Test scripts: 115
 - Known maps: 3
 - Shipped facade files: 0
-- Archived prompts: 305
+- Archived prompts: 308
 <!-- AUTO:END inventory -->
 
 ### Version History

@@ -1,22 +1,15 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2027-01-01 — HE PICKS A LOCK (I5), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).** The left hand's fingers, which closed backwards, are right in every gesture. The same day: the terminal (I2), approved.
->
-> ⏭️ **2026-12-31 (the last of the year) — LEVERS (I3) AND VALVES (I4), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).** A lever on the floor, on a wall and on a desk's console; a valve on a wall and on a pipe.
->
-> ⏭️ **2026-12-31 (later still) — HE PICKS A THING UP, FROM THE FLOOR AND FROM A TABLE (I6), ON BOTH AGENTS, AS A TEST, APPROVED (§11.6 step 8).** With the pack on, the thing goes into it as his weapons do (built the same day at the Director's word). The other interactions wait for his word.
->
-> ⏭️ **2026-12-31 (after it) — THE WALL BUTTON'S PRESS (I1) IS BUILT ON BOTH AGENTS, AS A TEST, APPROVED (§11.6 step 8).** The other interactions wait for the Director's word; the next piece he chose is the block above.
->
-> ⏭️ **2026-12-31 (last) — THE CROUCHED WALK IS IN THE GAME, ON BOTH AGENTS, APPROVED (§11.10 C).** From his knee he goes crouched and is on his knee again at the end, never standing. The next piece is not chosen.
+> ⏭️ **2027-01-01 — THE AGENT'S HANDS ON THE WORLD (§11.6 step 8), ON BOTH AGENTS, AS TESTS, APPROVED:** the wall button (I1), the terminal (I2), the levers (I3), the valves (I4), the lock (I5), the pick-up (I6); and the crouched walk (§11.10 C).
+> The next piece is not chosen; proposed: searching a body, then the floor hatch. Record: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`.
 >
 > **2026-12-31 — THE ZIP TIES ARE IN THE GAME, THEIR HANDS APPROVED (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
-> (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
+> (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
 >
-> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; both play in the game on both figures, approved 2026-12-30, in black and in the hat and coat, with two endings: laid to one side, left or right; across both cells where neither side is free; what it still owes: §11.10 D). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
+> ⏭️ **2026-12-29 (later) — TRIPO'S PROMPTS ARE TESTED FIRST (§4.2).** Five attempts, 100 credits, to learn its limits before the takes meant for the game; its stage mode takes a time and a point on the floor per stage (up to 5 from the start; on our figure 1 = 0.575 of his height, a GU = 1.42). All five done (2026-12-29); what they teach is there. A chokehold is being built from two of them (a test in Blender; its fifth version is approved, "Ficou ótimo"; so is the same hold from the side; both play in the game on both figures, approved 2026-12-30, in black and in the hat and coat, with two endings: laid to one side, left or right; across both cells where neither side is free; what it still owes: §11.10 D). Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-29_TRIPO_TESTS_CHOKEHOLD.md`.
 >
-> ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
+> ⏭️ **2026-12-29 — HE BOWLS A GRENADE (§11.6, step 7).** Low, on his feet, in the open and past a wall's end, both figures; what it rolls over sends it a little off. Seen by the Director the same day (*"Tudo certo"*). Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-29_BOWL_THROW.md`.
 
 > ⏭️ **2026-12-28 (end of the day) — BEHIND A LOW COVER HE WAITS SMALL, HIS HAND ON ITS FACE, AND RAISES HIS HEAD TO LOOK (§11.10, step 6); COVER IS DONE, THE BOWL THROW IS NEXT.** Approved by the Director with his hands empty, a pistol and
 > a sniper rifle. What the look reveals and how the guards answer is GAMEPLAY-01's. Next: `PROMPTS/DONE/MOVEMENT-11.6-7_BOWL_THROW.md`. Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-28_SMALL_BEHIND_A_LOW_COVER.md`.

@@ -6,6 +6,7 @@ extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
+const BodySearchRef = preload("res://godot/scripts/world/controllers/body_search.gd")
 const ControlUseRef = preload("res://godot/scripts/world/controllers/control_use.gd")
 const LockUseRef = preload("res://godot/scripts/world/controllers/lock_use.gd")
 const PickUpRef = preload("res://godot/scripts/world/controllers/pick_up.gd")
@@ -1176,6 +1177,15 @@ func scenario_tie(index: int) -> bool:
 	var done: bool = await ZipTiesRef.play(room, index)
 	if done:
 		print("[TIE] guard %d tied at %s; the agent from %s to %s" % [index, room._guards[index].cell, from, room.agent.cell])
+	return done
+
+
+## Scenario step `search <guard>`: the agent beside guard <guard>, who lies knocked out or dead, searches him (`BodySearch`).
+func scenario_search(index: int) -> bool:
+	var from: Vector2i = room.agent.cell
+	var done: bool = await BodySearchRef.play(room, index)
+	if done:
+		print("[SEARCH] guard %d searched at %s; the agent from %s to %s" % [index, room._guards[index].cell, from, room.agent.cell])
 	return done
 
 

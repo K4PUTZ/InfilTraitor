@@ -88,6 +88,7 @@ class Body:
 
 
 var error: String = ""
+var work_s: float = WORK_S       ## how long he works on him, the kneel both ways in it (`SearchScene` has its own)
 var behind: bool = true            ## the hands go behind his back; false: on his belly
 var step_s: float = 0.0            ## how long the way there takes: the times above count from its end
 var leave_at: float = 0.0          ## where the second of the Agent's clips begins
@@ -227,7 +228,7 @@ func plan(side: float, from: Vector3, from_yaw: float, to: Vector3, to_yaw: floa
 	_yaw_from = from_yaw
 	_yaw_out = to_yaw
 	step_s = _steps(_path) * STEP_S
-	leave_at = step_s + WORK_S
+	leave_at = step_s + work_s
 	var x: Vector3 = _frame.x
 	_mine = [0, 1] if _lying.joints[ARM[0] + 2].dot(x) > _lying.joints[ARM[1] + 2].dot(x) else [1, 0]
 	_legs_of = [0, 1] if _ankles[0].dot(x) > _ankles[1].dot(x) else [1, 0]
@@ -277,7 +278,7 @@ func guard_at(t: float) -> Body:
 
 ## The Agent at `t` seconds from the moment he stands beside him, with the guard as `on` has him.
 func agent_at(t: float, on: Body, push: Vector3, grips: Vector2) -> Body:
-	var f: float = clampf(minf(t, WORK_S - t) * FPS, 0.0, float(KNEEL_FRAMES))
+	var f: float = clampf(minf(t, work_s - t) * FPS, 0.0, float(KNEEL_FRAMES))
 	var pose: Array = _kneel_at(f)
 	var moved: float = _ease(MOVE, t)
 	var mid: float = (MOVE.x + MOVE.y) * 0.5
@@ -344,7 +345,7 @@ func _eased_bend(b: Body, root: int, to: Vector3, knee: Vector3) -> Vector3:
 ## Where a hand takes hold and how far his hips must go after it, before anything is written: a pass over the whole of it, then smoothed, so that neither jumps. `slice` returns true when the
 ## caller should let a frame go by.
 func prepare(slice: Callable) -> void:
-	var n: int = ceili(WORK_S * FPS * 0.5) + 1
+	var n: int = ceili(work_s * FPS * 0.5) + 1
 	_push.resize(n)
 	_push.fill(Vector3.ZERO)
 	for x in range(2):
@@ -386,11 +387,11 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 	_hand_was.clear()
 	_easing = true
 	var first: int = ceili(step_s * FPS)
-	var work: int = ceili(WORK_S * FPS)
+	var work: int = ceili(work_s * FPS)
 	step_s = first / FPS
 	leave_at = (first + work) / FPS
 	for k in range(first + work + 1):
-		var t: float = minf((k - first) / FPS, WORK_S)
+		var t: float = minf((k - first) / FPS, work_s)
 		var on: Body = guard_at(maxf(t, 0.0))
 		ties.append(on)
 		if t < 0.0:
@@ -400,7 +401,7 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 			var i: int = mini(int(u), _push.size() - 2)
 			var grips := Vector2(lerpf(_grips[0][i], _grips[0][i + 1], u - i), lerpf(_grips[1][i], _grips[1][i + 1], u - i))
 			var b: Body = agent_at(t, on, _push[i].lerp(_push[i + 1], u - i), grips)
-			if _hold(0, t) >= 1.0 and _hold(1, t) >= 1.0 and (t < MOVE.x or t > MOVE.y):
+			if _works(t):
 				if b.short > worst_reach:
 					worst_reach = b.short
 					worst_at = Vector2(b.short_hand, t - KNEEL_S)
@@ -414,6 +415,11 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 			await slice.call()
 	_easing = false
 	return {"agent": _animation(_agent, go, Vector3.ZERO, path), "leave": _animation(_agent, out, leave_shift, path), "guard": _animation(_guard, ties, Vector3.ZERO, guard_path)}
+
+
+## Whether both his hands are at it at `t`, for `worst_reach`.
+func _works(t: float) -> bool:
+	return _hold(0, t) >= 1.0 and _hold(1, t) >= 1.0 and (t < MOVE.x or t > MOVE.y)
 
 
 ## Where the tie sits on his `foot`s or hands once it is closed: its middle and the way the limbs go through it, scene metres.

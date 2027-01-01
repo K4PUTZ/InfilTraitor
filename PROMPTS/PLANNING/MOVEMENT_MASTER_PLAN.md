@@ -2,7 +2,7 @@
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
 > ⏭️ **2027-01-01 — THE AGENT'S HANDS ON THE WORLD (§11.6 step 8), ON BOTH AGENTS, AS TESTS, APPROVED:** the wall button (I1), the terminal (I2), the levers (I3), the valves (I4), the lock (I5), the pick-up (I6); and the crouched walk (§11.10 C).
-> The next piece is not chosen; proposed: searching a body, then the floor hatch. Record: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`.
+> **Searching a body is built on both Agents (§11.6 step 8), shown to the Director, not yet approved; the floor hatch is shelved (Director: no map plans one).** Record: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`.
 >
 > **2026-12-31 — THE ZIP TIES ARE IN THE GAME, THEIR HANDS APPROVED (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
 > (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
@@ -840,7 +840,7 @@ USED (the EMP, the shadow generator, the camera-loop rig, the sound and firework
 | **I2** | **TYPE:** two hands at desk height, a loop | **terminal / computer** (`DESIGN` §14.2: "reach a terminal") · control panel · server console | a short loop, with its way in and out |
 | **I3** | **LEVER:** grab, then pull or push | wall lever (shoulder height) · floor lever (hip height, two hands) · a breaker's handle | one or two takes, by height |
 | **I4** | **WHEEL:** two hands turning, a loop | **valve** (`DESIGN` §5.4: steam, water) · the sluice gate's wheel (§14.2) | a loop, with its way in and out |
-| **I5** | **KNEEL AND WORK:** both hands low, a loop | lockpick (FID L2) · tying or searching a body (with H8) · a floor hatch | the kneel's legs + the arms |
+| **I5** | **KNEEL AND WORK:** both hands low, a loop | lockpick (FID L2) · tying or searching a body (with H8) · ~~a floor hatch~~ (shelved, Director, 2027-01-01: no map plans one; it comes back when one is needed) | the kneel's legs + the arms |
 | **I6** | **PICK UP** | from the floor (a stone pile, a dropped item, the alarm clock taken back, a thrown club or axe: crouched at its GU) · from a table (a glass, a weapon lying as scenery) | two reaches |
 | **I7** | **MOUNT / RIDE** | the getaway bike (Bunsen Burners L2; an extraction at marked points, `DESIGN` §15) | later, with the bike's model |
 
@@ -1449,9 +1449,13 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      - **I5, the lock (2027-01-01, APPROVED by the Director the same day: the gesture is not touched unasked).** Director: *"Abrir fechadura: faço só esse gesto, nos dois agentes"*. `LockScene`: he comes up to the door, goes down on the game's own kneel, takes a wrench
        (left hand) and a pick (right hand) from his pockets, works the pins with his head to them, loses them once and begins again, turns the cylinder, puts the tools away and gets up. 8.9 s, 10.1 s when he has to step nearer. `PINS` is
        the work, try by try: a harder lock is more rows. `LockUse` plays it: scenario steps `lock <n|e|s|w>` and `pick_lock`, take `pick_lock` of COVER_LAB, `lock_scene_selftest`. The door, the wrench and the pick are made here
-       (`controls.py -- door_lock lockpicks`). The door is a model on the wall that leads nowhere, and is 1.54 m tall, as a one-storey wall is 1.6: the game has no door that opens yet. Searching a body and the floor hatch, I5's other two, wait.
+       (`controls.py -- door_lock lockpicks`). The door is a model on the wall that leads nowhere, and is 1.54 m tall, as a one-storey wall is 1.6: the game has no door that opens yet. Searching a body is below; the floor hatch is shelved (Director, 2027-01-01) until a map needs one.
      - **Found in it and fixed the same day, on his word: the left hand's fingers bent toward its BACK** in every gesture on `TieScene._finger` (the zip ties, the levers and valves, the terminal). The two hands' finger bones are mirrored and the
        closing turn was one for both. Only the left fingers changed: no place, no time. `lock_scene_selftest` measures both hands closing toward the palm.
+     - **I5, a body searched (2027-01-01, BUILT on both Agents, shown to the Director, not yet approved).** `SearchScene`, on `TieScene`'s bodies, its way there and back and its hands: he kneels at the man's hips, pats him down with both hands from the chest to the
+       thigh, goes into the hip pocket, takes a pass out (a STAND-IN), looks at it and puts it in his pocket, or in the pack when he has it on. About 6.3 s of work with the pocket, 6.9 with the pack, and the steps there and back. Knocked out or dead, tied or not; the man's
+       trunk gives a little under the hands and he ends as he lay. `BodySearch` plays it: scenario step `search <i>`, takes `search_him`, `search_her`, `search_back`, `search_pack` of IDLE_LAB. `search_scene_selftest`: 144 cases (both Agents, three
+       bodies, the twelve falls, pocket and pack). *Seen:* beside a man on his back whose arm is out, the Agent's shoe may stand on that arm, by the ties' own choice of place. *Not run in the game:* a dead man, a tied one.
      - Owed: each as a prop of a map with its anchor (PP7), what it does (steam, water, a gate, the power), its noise, the menu row and the AP (GAMEPLAY-01), a look on the Moto.
 9. **H8, the paired takedowns** (credits; §4.1's ranking). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure.
    **Written 2026-12-29 in stages, with times and points: §4.2's attempts 1 and 2 (the guard) and 5 (the Agent); nothing generated yet** (Director: *"Posso gastar os creditos"*; *"Vou usar o esqueleto do male sem casaco"*).
@@ -1713,7 +1717,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), the lock (built, approved), a body searched, a floor hatch, alarms, placing, the hand devices | step 8 |
+| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), the lock (built, approved), a body searched (built 2027-01-01, to be approved), ~~a floor hatch~~ (shelved 2027-01-01 until a map needs one), alarms, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

@@ -91,16 +91,8 @@ func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, 
 			return null
 		_rig.index.append(i)
 		_rig.offset.append(skeleton.get_bone_rest(i).origin)
-	_pack = []
-	for pose: Animation in pack:
-		var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, pose, 0.0)
-		var chain: Array[Quaternion] = []
-		for i in range(Bodies.ARM[RIGHT] - 1, Bodies.ARM[RIGHT] + 3):
-			if not rots.has(_rig.index[i]):
-				error = "the pack's pose has no %s" % Bodies.BONES[i]
-				return null
-			chain.append(rots[_rig.index[i]])
-		_pack.append(chain)
+	if not _read_pack(pack):
+		return null
 	low = 1 if thing.y < FLOOR_MOST else 0
 	if low == 0 and (thing.y < TABLE.x or thing.y > TABLE.y):
 		error = "%.2v is neither on the floor nor on a table" % thing
@@ -127,6 +119,21 @@ func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, 
 	for k in range(roundi(_length() * FPS) + 1):
 		frames.append(_at(k / FPS))
 	return Bodies._animation(_rig, frames, Vector3.ZERO, path)
+
+
+## `PackDraw`'s two poses, his right arm's share of them.
+func _read_pack(pack: Array[Animation]) -> bool:
+	_pack = []
+	for pose: Animation in pack:
+		var rots: Dictionary = TripoPoseKitRef.bone_rotations(_rig.skeleton, pose, 0.0)
+		var chain: Array[Quaternion] = []
+		for i in range(Bodies.ARM[RIGHT] - 1, Bodies.ARM[RIGHT] + 3):
+			if not rots.has(_rig.index[i]):
+				error = "the pack's pose has no %s" % Bodies.BONES[i]
+				return false
+			chain.append(rots[_rig.index[i]])
+		_pack.append(chain)
+	return true
 
 
 func _length() -> float:

@@ -188,6 +188,21 @@
        "frame": "explicit"
       }
      ]
+    },
+    {
+     "id": "search_rail_close",
+     "keys": [
+      {
+       "view": "E",
+       "hold": 700,
+       "zoom": 2.1,
+       "centre": [
+        2.125,
+        7.875
+       ],
+       "frame": "explicit"
+      }
+     ]
     }
    ],
    "takes": [
@@ -271,6 +286,77 @@
      "length": 600,
      "seed": 1,
      "note": "The zip ties' hands, close and from the side (MOVEMENT 4.2).",
+     "env": {
+      "TRIPO_FIGURE": "female"
+     }
+    },
+    {
+     "id": "search_him",
+     "profile": "engine",
+     "rail": "search_rail_close",
+     "steps": [
+      "lay 0 choke_guard_side",
+      "wait 0.5",
+      "search 0",
+      "wait 0.3"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.3, I5): a guard on his side, close."
+    },
+    {
+     "id": "search_her",
+     "profile": "engine",
+     "rail": "search_rail_close",
+     "steps": [
+      "lay 3 club_ko_front_2",
+      "wait 0.5",
+      "search 3",
+      "wait 0.3"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.3, I5): she, a guard face down, close.",
+     "env": {
+      "TRIPO_FIGURE": "female"
+     }
+    },
+    {
+     "id": "search_back",
+     "profile": "engine",
+     "rail": "tie_rail_s",
+     "steps": [
+      "lay 0 choke_guard",
+      "wait 0.5",
+      "search 0",
+      "wait 0.3"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.3, I5): a guard on his back, at the game's zoom."
+    },
+    {
+     "id": "search_pack",
+     "profile": "engine",
+     "rail": "search_rail_close",
+     "steps": [
+      "dress black",
+      "lay 0 choke_guard",
+      "wait 0.5",
+      "search 0",
+      "wait 0.3"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 600,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.3, I5): she, in black: into the pack.",
      "env": {
       "TRIPO_FIGURE": "female"
      }

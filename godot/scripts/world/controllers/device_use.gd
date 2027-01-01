@@ -10,14 +10,15 @@ const CLIP := "use_device"
 const DARK := Color(0.13, 0.13, 0.15)
 const RED := Color(0.80, 0.14, 0.11)
 const PALE := Color(0.72, 0.74, 0.76)
-## Each one's parts, in shares of its size: [colour, middle, size].
+const KEY := Vector3(0.016, 0.008, 0.016)   ## metres
+## Each one's parts, in shares of its size: [colour, middle, size]. The keys are drawn where his fingers are (`DeviceScene.keys`).
 const PARTS: Dictionary = {
-	"remote": [[DARK, Vector3.ZERO, Vector3.ONE], [RED, Vector3(0.0, 0.30, 0.52), Vector3(0.35, 0.08, 0.2)], [PALE, Vector3(0.0, -0.05, 0.52), Vector3(0.7, 0.42, 0.12)]],
+	"remote": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, -0.12, 0.5), Vector3(0.7, 0.42, 0.12)]],
 	"spray": [[PALE, Vector3(0.0, -0.08, 0.0), Vector3(1.0, 0.84, 1.0)], [RED, Vector3(0.0, -0.10, 0.0), Vector3(1.03, 0.42, 1.03)], [DARK, Vector3(0.0, 0.42, 0.0), Vector3(0.45, 0.16, 0.45)]],
-	"detonator": [[DARK, Vector3.ZERO, Vector3.ONE], [RED, Vector3(0.0, 0.54, 0.0), Vector3(0.6, 0.12, 0.6)], [PALE, Vector3(0.40, 0.80, 0.0), Vector3(0.12, 0.65, 0.12)]],
+	"detonator": [[DARK, Vector3(0.0, -0.05, 0.0), Vector3(1.0, 0.9, 1.0)], [RED, Vector3(0.0, 0.45, 0.0), Vector3(0.6, 0.1, 0.6)], [PALE, Vector3(-0.40, 0.80, 0.0), Vector3(0.12, 0.65, 0.12)]],
 	"phone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.0, 0.52), Vector3(0.88, 0.86, 0.1)]],
-	"radio": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.18, 0.5), Vector3(0.7, 0.3, 0.1)], [DARK, Vector3(-0.32, 0.85, 0.0), Vector3(0.16, 0.75, 0.25)]],
-	"drone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.12, 0.5), Vector3(0.42, 0.5, 0.12)], [RED, Vector3(-0.34, 0.0, 0.7), Vector3(0.07, 0.12, 0.5)], [RED, Vector3(0.34, 0.0, 0.7), Vector3(0.07, 0.12, 0.5)]],
+	"radio": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.18, 0.5), Vector3(0.7, 0.3, 0.1)], [DARK, Vector3(-0.32, 0.72, 0.0), Vector3(0.16, 0.45, 0.25)]],
+	"drone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.12, 0.5), Vector3(0.42, 0.5, 0.12)]],
 }
 
 
@@ -50,7 +51,7 @@ static func play(room: Node, kind: String, step: Vector2i) -> bool:
 	var when: Vector2 = scene.moments()
 	await _until(tree, agent, when.x)
 	var hand: BoneAttachment3D = PickUpRef._in_hand(skeleton)
-	hand.add_child(_drawn(kind, scene.held))
+	hand.add_child(_drawn(kind, scene.held, scene.keys))
 	await _until(tree, agent, when.y)
 	hand.queue_free()   ## in his pocket, or his pack
 	while agent.pose.one_shot == CLIP:
@@ -59,15 +60,11 @@ static func play(room: Node, kind: String, step: Vector2i) -> bool:
 	return true
 
 
-static func _drawn(kind: String, at: Transform3D) -> Node3D:
+static func _drawn(kind: String, at: Transform3D, keys: Array[Transform3D]) -> Node3D:
 	var device := Node3D.new()
 	device.transform = at
 	var size: Vector3 = DeviceSceneRef.KINDS[kind]["size"]
 	for part: Array in PARTS[kind]:
-		var paint := StandardMaterial3D.new()
-		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		paint.albedo_color = part[0]
-		paint.render_priority = ActorMesh3D.FIGURE_PRIORITY
 		var mesh: PrimitiveMesh
 		if kind == "spray":
 			var tube := CylinderMesh.new()
@@ -80,13 +77,25 @@ static func _drawn(kind: String, at: Transform3D) -> Node3D:
 			var box := BoxMesh.new()
 			box.size = size * (part[2] as Vector3)
 			mesh = box
-		mesh.material = paint
-		var drawn := MeshInstance3D.new()
-		drawn.mesh = mesh
-		drawn.position = size * (part[1] as Vector3)
-		drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		device.add_child(drawn)
+		device.add_child(_part(mesh, part[0], Transform3D(Basis.IDENTITY, size * (part[1] as Vector3))))
+	for key: Transform3D in keys:
+		var cap := BoxMesh.new()
+		cap.size = KEY
+		device.add_child(_part(cap, RED, key.translated_local(Vector3.UP * KEY.y * 0.5)))
 	return device
+
+
+static func _part(mesh: PrimitiveMesh, colour: Color, at: Transform3D) -> MeshInstance3D:
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = colour
+	paint.render_priority = ActorMesh3D.FIGURE_PRIORITY
+	mesh.material = paint
+	var drawn := MeshInstance3D.new()
+	drawn.mesh = mesh
+	drawn.transform = at
+	drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return drawn
 
 
 static func _until(tree: SceneTree, agent: Node, seconds: float) -> void:

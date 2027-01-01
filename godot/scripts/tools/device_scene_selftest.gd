@@ -12,6 +12,8 @@ const MET: float = 0.003
 const REACHED: float = 0.012
 const SLIDE: float = 0.002
 const JUMP: float = 0.05        ## how much further than in the last frame a joint goes in one, at 24 a second
+const ON_IT: float = 0.004      ## a finger's end from its button
+const IN_IT: float = 0.005      ## how deep a finger may be in the thing: half of one is 0.0065
 const NEAR: float = 0.13        ## the device's middle from his wrist
 const JOINTS: PackedStringArray = ["Hips", "Head", "RightForeArm", "RightHand", "LeftForeArm", "LeftHand", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]
 
@@ -61,10 +63,16 @@ func _case(sk: Skeleton3D, stand: Animation, path: NodePath, kind: String, what:
 				var by: float = ((rows[i][joint] as Vector3) - rows[i - 1][joint] * 2.0 + rows[i - 2][joint]).length()
 				if by > jump[0]:
 					jump = [by, "%s at %.2f s" % [joint, i / 24.0]]
+	var miss: float = 0.0
+	var deep: float = 0.0
+	for grip: RefCounted in scene.grips:
+		if grip != null:
+			miss = maxf(miss, grip.misses)
+			deep = maxf(deep, grip.inside)
 	var off: float = scene.held.origin.length()
 	var upright: bool = scene.held.basis.determinant() > 0.0
-	_check(met < MET and slid < SLIDE and scene.short < REACHED and jump[0] < JUMP and off < NEAR and upright and scene.up_in_hand > 0.7,
-		"%s: %.2f s, met %.4f, slid %.4f, hands %.4f, jump %.3f (%s), held %.3f off, up %.2f, %s" % [what, clip.length, met, slid, scene.short, jump[0], jump[1], off, scene.up_in_hand, "right-handed" if upright else "MIRRORED"])
+	_check(met < MET and slid < SLIDE and scene.short < REACHED and jump[0] < JUMP and off < NEAR and upright and miss < ON_IT and deep < IN_IT and (scene.up_in_hand > 0.7 or not ["spray", "detonator", "radio"].has(kind)),
+		"%s: %.2f s, met %.4f, slid %.4f, hands %.4f, jump %.3f (%s), held %.3f off, up %.2f, finger %.4f off its button, %.4f in it, %s" % [what, clip.length, met, slid, scene.short, jump[0], jump[1], off, scene.up_in_hand, miss, deep, "right-handed" if upright else "MIRRORED"])
 
 
 func _joints(sk: Skeleton3D, clip: Animation, t: float) -> Dictionary:

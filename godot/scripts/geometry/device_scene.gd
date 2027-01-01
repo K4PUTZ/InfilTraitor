@@ -9,6 +9,7 @@ extends RefCounted
 
 const Bodies = preload("res://godot/scripts/geometry/tie_scene.gd")
 const PickSceneRef = preload("res://godot/scripts/geometry/pick_scene.gd")
+const HandGripRef = preload("res://godot/scripts/geometry/hand_grip.gd")
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 
 const FPS: float = 24.0
@@ -16,23 +17,24 @@ const LEFT: int = 0
 const RIGHT: int = 1
 const METRE: float = 1.0 / 1.96          ## a metre of the models'
 
-## `from`: the joint his hand is told from, and `at`: where its palm is from there; `aim` instead: the way his arm is out. `fingers`, `palm`: where they look. `elbow`: from his shoulder.
-## `long`: the device's own length lies along his fingers, or across them (a thing held in the fist, up past his thumb). `size`: metres, width, length, thickness.
+## `from`: the joint his hand is told from, and `at`: where its palm is from there (or `middle`, where the thing's is); `aim` instead: the way his arm is out. `fingers`, `palm`: where they look. `elbow`: from his shoulder.
+## `hold`: how it is in his hand, `HandGrip`'s: a `bar` stands in the fist, up past his thumb; what `lies` has its back in the palm; the one for `both` hands has an edge in each. `size`: metres, width, length,
+## thickness; `lean`: degrees a bar's top is out from the palm; `in_hand`: where its middle is along his fingers and toward his thumb. `presses`: the finger and the place, `top`, `face`, `edge` or `side`.
 ## `use`: seconds of it; `press`: when his thumb goes down in them, and how long; `looks`: his head's nod, [seconds, radians]; `tilt`: of his head to his right; `twist`: of his chest to his left;
 ## `by_chest`: to the pack and back his hand goes by the front of his chest, as the way from his ear is half a turn of the arm and could go either way round.
 const KINDS: Dictionary = {
-	"remote": {"aim": Vector3(0.10, 0.02, 1.0), "fingers": Vector3(0.10, 0.02, 1.0), "palm": Vector3(1.0, 0.15, 0.0), "elbow": Vector3(-0.10, -0.25, 0.0), "long": "fingers", "size": Vector3(0.05, 0.18, 0.02),
-		"use": 1.5, "press": [[0.35, 0.22], [0.80, 0.22]], "looks": [[0.0, 0.0]], "twist": 0.22, "curl": 0.55},
-	"spray": {"aim": Vector3(0.12, 0.42, 1.0), "fingers": Vector3(0.12, 0.20, 1.0), "palm": Vector3(1.0, 0.0, -0.1), "elbow": Vector3(-0.14, -0.22, 0.0), "long": "across", "size": Vector3(0.065, 0.20, 0.065),
-		"use": 2.5, "press": [[0.30, 1.75]], "looks": [[0.0, -0.18]], "twist": 0.22, "curl": 0.50, "sweep": 0.16},
-	"detonator": {"from": 3, "at": Vector3(-0.045, 0.0, 0.185), "fingers": Vector3(0.92, 0.12, 0.25), "palm": Vector3(0.25, 0.0, -1.0), "elbow": Vector3(-0.16, -0.22, -0.02), "long": "across", "size": Vector3(0.035, 0.13, 0.035),
-		"use": 2.3, "press": [[1.45, 0.35]], "looks": [[0.0, 0.42], [0.85, 0.42], [1.20, 0.0]], "twist": 0.0, "curl": 0.62},
-	"phone": {"from": 5, "at": Vector3(-0.090, 0.000, 0.040), "fingers": Vector3(0.10, 0.90, -0.30), "palm": Vector3(1.0, -0.10, 0.10), "elbow": Vector3(-0.20, -0.20, 0.08), "long": "fingers", "size": Vector3(0.07, 0.15, 0.010),
-		"use": 3.8, "press": [], "looks": [[0.0, 0.0], [1.2, 0.0], [1.45, 0.10], [1.7, 0.0], [1.95, 0.08], [2.2, 0.0]], "tilt": 0.14, "twist": 0.0, "curl": 0.34, "by_chest": true},
-	"radio": {"from": 5, "at": Vector3(-0.030, -0.010, 0.150), "fingers": Vector3(0.90, 0.15, 0.15), "palm": Vector3(0.20, 0.05, -1.0), "elbow": Vector3(-0.18, -0.22, 0.04), "long": "across", "size": Vector3(0.055, 0.15, 0.035),
-		"use": 2.8, "press": [[0.20, 1.50]], "looks": [[0.0, 0.10], [1.6, 0.10], [2.0, 0.0]], "tilt": 0.05, "twist": 0.0, "curl": 0.56},
-	"drone": {"from": 0, "at": Vector3(-0.085, 0.155, 0.205), "fingers": Vector3(0.30, 0.25, 1.0), "palm": Vector3(1.0, 0.25, -0.1), "elbow": Vector3(-0.15, -0.25, -0.08), "long": "both", "size": Vector3(0.19, 0.11, 0.04),
-		"use": 4.2, "press": [[0.40, 0.45], [1.10, 0.30], [1.75, 0.60], [2.75, 0.35], [3.30, 0.45]], "looks": [[0.0, 0.50], [1.9, 0.50], [2.2, 0.05], [2.7, 0.05], [3.0, 0.50]], "twist": 0.0, "curl": 0.42},
+	"remote": {"aim": Vector3(0.10, 0.02, 1.0), "fingers": Vector3(0.52, 0.0, 0.85), "palm": Vector3(0.15, 1.0, 0.0), "elbow": Vector3(-0.10, -0.25, 0.0), "hold": "lies", "size": Vector3(0.05, 0.18, 0.02),
+		"in_hand": Vector2(0.070, 0.0), "presses": ["Thumb", "face"], "use": 1.5, "press": [[0.35, 0.22], [0.80, 0.22]], "looks": [[0.0, 0.0]], "twist": 0.22},
+	"spray": {"aim": Vector3(0.12, 0.42, 1.0), "fingers": Vector3(0.12, 0.20, 1.0), "palm": Vector3(1.0, 0.0, -0.1), "elbow": Vector3(-0.14, -0.22, 0.0), "hold": "bar", "round": true, "size": Vector3(0.065, 0.20, 0.065),
+		"in_hand": Vector2(0.030, -0.042), "presses": ["Index", "top"], "use": 2.5, "press": [[0.30, 1.75]], "looks": [[0.0, -0.18]], "twist": 0.22, "sweep": 0.16},
+	"detonator": {"from": 3, "at": Vector3(-0.045, 0.0, 0.185), "fingers": Vector3(0.92, 0.12, 0.25), "palm": Vector3(0.25, 0.0, -1.0), "elbow": Vector3(-0.16, -0.22, -0.02), "hold": "bar", "size": Vector3(0.035, 0.13, 0.035),
+		"lean": 16.0, "in_hand": Vector2(0.048, -0.018), "presses": ["Thumb", "top"], "use": 2.3, "press": [[1.45, 0.35]], "looks": [[0.0, 0.42], [0.85, 0.42], [1.20, 0.0]], "twist": 0.0},
+	"phone": {"from": 5, "middle": Vector3(-0.069, -0.008, 0.036), "fingers": Vector3(0.08, 0.95, 0.20), "palm": Vector3(1.0, -0.10, 0.10), "elbow": Vector3(-0.17, -0.24, 0.04), "hold": "lies", "size": Vector3(0.07, 0.15, 0.010),
+		"in_hand": Vector2(0.070, -0.018), "presses": ["Thumb", "edge"], "use": 3.8, "press": [], "looks": [[0.0, 0.0], [1.2, 0.0], [1.45, 0.10], [1.7, 0.0], [1.95, 0.08], [2.2, 0.0]], "tilt": 0.14, "twist": 0.0, "by_chest": true},
+	"radio": {"from": 5, "at": Vector3(-0.030, -0.034, 0.150), "fingers": Vector3(0.90, 0.15, 0.15), "palm": Vector3(0.20, 0.05, -1.0), "elbow": Vector3(-0.18, -0.22, 0.04), "hold": "bar", "size": Vector3(0.055, 0.15, 0.035),
+		"lean": 16.0, "in_hand": Vector2(0.054, -0.018), "presses": ["Thumb", "side"], "use": 2.8, "press": [[0.20, 1.50]], "looks": [[0.0, 0.10], [1.6, 0.10], [2.0, 0.0]], "tilt": 0.05, "twist": 0.0},
+	"drone": {"from": 0, "middle": Vector3(0.0, 0.165, 0.235), "fingers": Vector3(0.0, 0.40, 1.0), "palm": Vector3(0.72, 0.70, 0.0), "elbow": Vector3(-0.15, -0.25, -0.08), "hold": "both", "size": Vector3(0.19, 0.11, 0.04),
+		"in_hand": Vector2(0.030, 0.0), "presses": ["Thumb", "face"], "use": 4.2, "press": [[0.40, 0.45], [1.10, 0.30], [1.75, 0.60], [2.75, 0.35], [3.30, 0.45]], "looks": [[0.0, 0.50], [1.9, 0.50], [2.2, 0.05], [2.7, 0.05], [3.0, 0.50]], "twist": 0.0},
 }
 
 ## Out of his pocket, seconds: the hand goes to it, closes, and comes up with the thing. The same away again.
@@ -47,14 +49,16 @@ const BY_CHEST_S: float = 0.50
 const LOWER_S: float = 0.40
 const SECOND := Vector2(-0.38, 0.06)      ## his left hand to the controller, from when it is there
 const EASY: float = 0.93                  ## of his arm's length, held out
-const OFF: float = 0.022                  ## from his palm to the middle of what he holds
-const THUMB_ON: float = 26.0              ## degrees each joint of his thumb is bent more to lie on what he holds
-const THUMB: float = 16.0                 ## and more as it presses
+const ACROSS: float = 32.0                ## degrees: what lies in his palm lies this much over toward his thumb, not in line with his fingers
+const EDGE: float = 45.0                  ## and the controller's face is this much out of his palm
+const RAISED: float = 0.004               ## a key stands this much out of its face, and a finger pushes it flush
 const SWAY: float = 0.012                 ## he is not a statue while he holds it
 
 var error: String = ""
 var short: float = 0.0                    ## how far a hand was from where it was asked while he uses it, at worst (for the tests)
 var up_in_hand: float = 0.0               ## how much the top of what stands in his fist is up, 1 straight (for the tests)
+var keys: Array[Transform3D] = []        ## the keys his fingers are on, in the device's own frame and metres: each one's Y is out of its face
+var grips: Array = [null, null]           ## of each hand that has it, its `HandGrip`
 var held := Transform3D.IDENTITY          ## the device in the frame of his right hand's bone, its metres ours: X its width, Y its length, Z its thickness
 
 var _rig: RefCounted
@@ -102,14 +106,21 @@ func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath,
 	_hands._agent = _rig
 	_hands._easing = true
 	short = 0.0
+	var turns: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stand, 0.0)
+	for x in range(2):
+		if x == RIGHT or _both():
+			grips[x] = _grip_of(x, turns)
+			if grips[x] == null:
+				return null
+	held = grips[RIGHT].held * Transform3D(Basis.from_scale(Vector3.ONE * METRE), Vector3.ZERO)
 	var frames: Array[Bodies.Body] = []
-	var middle: int = roundi((_out + float(_row["use"]) * 0.5) * FPS)
 	for k in range(ceili(length() * FPS) + 1):
 		frames.append(_at(k / FPS))
-		if k == middle:
-			held = _held(frames[k])
+		if k == roundi((_out + float(_row["use"]) * 0.5) * FPS):
+			var hand: int = Bodies.ARM[RIGHT] + 2
+			up_in_hand = ((frames[k].turns[hand] as Basis).orthonormalized() * (grips[RIGHT].held as Transform3D).basis).y.y
 	var anim: Animation = Bodies._animation(_rig, frames, Vector3.ZERO, path)
-	_press_with_the_thumb(anim, path)
+	_fingers(anim, frames, path)
 	return anim
 
 
@@ -202,6 +213,11 @@ func _uses(b: RefCounted, x: int, t: float) -> Array:
 		palm = turn * palm
 		var long: float = EASY * ((_rig.offset[Bodies.ARM[x] + 1] as Vector3).length() + (_rig.offset[Bodies.ARM[x] + 2] as Vector3).length())
 		place = b.joints[Bodies.ARM[x]] + turn * (_row["aim"] as Vector3).normalized() * long + fingers * Bodies.PALM
+	elif _row.has("middle"):   ## the thing is where it is wanted, and his hand where it has it
+		var grip: RefCounted = grips[x]
+		palm = (palm - fingers * palm.dot(fingers)).normalized()
+		var hand: Basis = TripoPoseKitRef.triad(grip.along, grip.palm, fingers, palm)
+		place = b.joints[int(_row["from"])] + (_row["middle"] as Vector3) - hand * (grip.held as Transform3D).origin + fingers * Bodies.PALM
 	else:
 		var at: Vector3 = _mirrored(_row["at"], x)
 		place = b.joints[int(_row["from"])] + at
@@ -216,7 +232,7 @@ func _at(t: float) -> RefCounted:
 	if _packer != null:
 		loose = _packer._chain(b)
 	for x in range(2):
-		if x == LEFT and String(_row["long"]) != "both":
+		if x == LEFT and not _both():
 			continue
 		var arm: int = Bodies.ARM[x]
 		var side: float = Bodies.OUT[x]
@@ -247,67 +263,96 @@ func _at(t: float) -> RefCounted:
 		var elbow: Vector3 = (b.joints[arm] as Vector3) + Vector3(0.14 * side, -0.15, -0.08).lerp(_mirrored(_row["elbow"], x), up)
 		Bodies._limb(_rig, b, arm, wrist, _hands._eased_bend(b, arm, wrist, (b.joints[arm + 1] as Vector3).lerp(elbow, ours)), false)
 		_hands._turn_hand(b, x, fingers, palm, ours)
-		var closed: float
-		if x == LEFT:
-			closed = float(_row["curl"])
-		elif _packer != null:
+		var closed: float = 1.0          ## on the thing, 0 open
+		if x == RIGHT and _packer != null:
 			var since: float = PACK_S - t if t < _out else t - ends - _late
 			if t < PACK_S or t > ends + _late:
 				_packer._to_pack(b, loose, since)
 				ours = 1.0 - _ease(PickSceneRef.DOWN_AGAIN, since)
-			closed = lerpf(float(_row["curl"]), 0.05, _ease(PickSceneRef.OPENS, since) if t < PACK_S or t > ends + _late else 0.0)
-		else:
-			closed = lerpf(0.05, float(_row["curl"]), _ease(TAKES, t) * (1.0 - _ease(Vector2(ends + 0.54, ends + 0.64), t)))
+				closed = 1.0 - _ease(PickSceneRef.OPENS, since)
+		elif x == RIGHT:
+			closed = _ease(TAKES, t) * (1.0 - _ease(Vector2(ends + 0.54, ends + 0.64), t))
 		b.held[x] = Vector2(ours, closed)
 		if t >= _out + 0.1 and t <= ends:
 			short = maxf(short, (b.joints[arm + 2] as Vector3).distance_to(asked))
 	return b
 
 
-## The device as his hands have it in `b`.
-func _held(b: RefCounted) -> Transform3D:
-	var middle := Vector3.ZERO
-	var use: Array = _uses(b, RIGHT, _out + float(_row["use"]) * 0.5)
-	var hand: int = Bodies.ARM[RIGHT] + 2
-	var fingers: Vector3 = use[1]
-	var palm: Vector3 = use[2]
-	var across: Vector3 = fingers.cross(palm).normalized()     ## to his thumb
-	var size: Vector3 = _row["size"]
-	middle = (b.joints[hand] as Vector3) + fingers * Bodies.PALM + palm * OFF
-	var turn: Basis
-	match String(_row["long"]):
-		"fingers":
-			var thin: Vector3 = palm if size.z < 0.015 else across   ## a phone lies in the palm, a remote on the fingers with its keys under the thumb
-			turn = Basis(fingers.cross(thin), fingers, thin)
-			middle += fingers * (0.35 if thin == palm else 0.22) * size.y * METRE + across * (0.0 if thin == palm else 0.022)
-		"across":
-			turn = Basis(across.cross(palm), across, palm)
-			middle += across * 0.16 * size.y * METRE
+func _both() -> bool:
+	return String(_row["hold"]) == "both"
+
+
+## The thing put in a hand, the hand closed on it and its finger on the button.
+func _grip_of(x: int, stand: Dictionary) -> RefCounted:
+	var grip := HandGripRef.new()
+	if not grip.setup(_rig.skeleton, "Left" if x == LEFT else "Right", stand):
+		error = "the rig has no fingers"
+		return null
+	var long: Vector3
+	var face: Vector3
+	match String(_row["hold"]):
+		"lies":
+			long = grip.along.rotated(grip.along.cross(grip.across).normalized(), deg_to_rad(ACROSS))
+			face = grip.palm
+		"bar":
+			long = grip.across.rotated(grip.across.cross(grip.palm).normalized(), deg_to_rad(float(_row.get("lean", 0.0))))
+			face = (grip.palm - long * grip.palm.dot(long)).normalized()
 		_:
-			middle = ((b.joints[hand] as Vector3) + (b.joints[Bodies.ARM[LEFT] + 2] as Vector3)) * 0.5 + Vector3(0.0, 0.02, Bodies.PALM + 0.01)
-			turn = Basis(Vector3.RIGHT, -PI * 0.5 + 0.45)
-			turn = Basis(-turn.x, -turn.z.cross(-turn.x), turn.z) if turn.determinant() < 0.0 else turn
-	up_in_hand = turn.y.y if String(_row["long"]) == "across" else 1.0
-	var at := Transform3D(turn.scaled(Vector3.ONE * METRE), middle)
-	return Transform3D((b.turns[hand] as Basis).orthonormalized(), b.joints[hand]).affine_inverse() * at
+			long = grip.along
+			face = (grip.across * cos(deg_to_rad(EDGE)) + grip.palm * sin(deg_to_rad(EDGE))).normalized()
+	var size: Vector3 = (_row["size"] as Vector3) * METRE
+	var at: Vector2 = _row["in_hand"]
+	var axes := Basis(long.cross(face).normalized(), long, face)
+	if _both():   ## its edge is on his palm, its middle over toward the other hand
+		var aside: float = -axes.x.dot(grip.across) * (1.0 if x == RIGHT else -1.0)
+		at.y += aside * size.x * 0.5
+	grip.put(axes, size, _row.has("round"), at)
+	var finger: String = _row["presses"][0]
+	grip.wrap(finger, 0.62 if String(_row["hold"]) == "lies" else 1.0)
+	var spot: Vector3
+	var out: Vector3
+	match String(_row["presses"][1]):
+		"top":
+			out = Vector3.UP
+			spot = Vector3(0.0, size.y * 0.5, 0.0)
+		"edge":
+			out = Vector3.RIGHT * signf(axes.x.dot(grip.across))
+			spot = grip.under_thumb(out)
+			spot.z = 0.0
+		"side":   ## of a bar, the one at the root of his thumb
+			out = Vector3.RIGHT * -signf(axes.x.dot(grip.along))
+			spot = grip.under_thumb(out)
+			spot.z = 0.0
+		_:
+			out = Vector3.BACK
+			spot = grip.under_thumb(out)
+	if String(_row["presses"][1]) != "top" and not (_row["press"] as Array).is_empty():
+		keys.append(Transform3D(Basis(Quaternion(Vector3.UP, out)), spot / METRE))
+		spot += out * RAISED
+	grip.press(finger, spot, out, RAISED)
+	if finger != "Thumb":   ## his thumb is round it with the others
+		var side: Array = grip.beside_thumb()
+		grip.press("Thumb", side[0], side[1], 0.0)
+	grip.measure()
+	return grip
 
 
-## His thumbs' own tracks: down on the key as he presses it.
-func _press_with_the_thumb(anim: Animation, path: NodePath) -> void:
+## The fingers' own tracks: as they hang, open on the way to the thing, closed on it, and the one on the button down and up.
+func _fingers(anim: Animation, frames: Array[Bodies.Body], path: NodePath) -> void:
 	for x in range(2):
-		var when: Vector2 = moments() if x == RIGHT else Vector2(_out - 0.2, _out + float(_row["use"]) + 0.1)
-		if x == LEFT and String(_row["long"]) != "both":
+		var grip: RefCounted = grips[x]
+		if grip == null:
 			continue
-		for n in range(2, 4):
-			var id: String = "%sHandThumb%d" % ["Left" if x == LEFT else "Right", n]
-			var bone: int = TripoPoseKitRef.find_bone(_rig.skeleton, id)
-			var track: int = anim.find_track(NodePath("%s:%s" % [path, _rig.skeleton.get_bone_name(bone)]), Animation.TYPE_ROTATION_3D) if bone >= 0 else -1
+		for bone: int in grip.bones():
+			var track: int = anim.find_track(NodePath("%s:%s" % [path, _rig.skeleton.get_bone_name(bone)]), Animation.TYPE_ROTATION_3D)
 			if track < 0:
 				continue
-			var about: Vector3 = Vector3.LEFT if x == LEFT else Vector3.RIGHT
-			for key in range(anim.track_get_key_count(track)):
-				var late: float = 0.17 if x == LEFT else 0.0   ## the two are not one
-				var t: float = anim.track_get_key_time(track, key)
-				var on: float = _ease(Vector2(when.x, when.x + 0.3), t) * (1.0 - _ease(Vector2(when.y - 0.3, when.y), t))
-				var down: float = THUMB_ON * on + THUMB * _presses(t - _out - late)
-				anim.track_set_key_value(track, key, (anim.track_get_key_value(track, key) as Quaternion) * Quaternion(about, deg_to_rad(down)))
+			for key in range(anim.track_get_key_count(track) - 1, -1, -1):
+				anim.track_remove_key(track, key)
+			var hangs: Quaternion = _rig.skeleton.get_bone_pose_rotation(bone)
+			for k in range(frames.size()):
+				var has: Vector2 = frames[k].held[x]
+				var on: Quaternion = grip.grip[bone]
+				if grip.pressed.has(bone):
+					on = on.slerp(grip.pressed[bone], _presses(k / FPS - _out - (0.17 if x == LEFT else 0.0)))   ## his two thumbs are not one
+				anim.rotation_track_insert_key(track, k / FPS, hangs.slerp((grip.open[bone] as Quaternion).slerp(on, has.y), has.x))

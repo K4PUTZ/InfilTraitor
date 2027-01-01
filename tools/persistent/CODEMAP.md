@@ -8,14 +8,14 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**427 scripts · 125379 lines total** (under `godot/scripts/`)
+**428 scripts · 125673 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, control3d.gd, control_scene.gd, cover_hands.gd, cover_shields3d.gd, device_scene.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, lock_scene.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, pick_scene.gd, press_scene.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, search_scene.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, small_thing3d.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tie_scene.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_button3d.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, control3d.gd, control_scene.gd, cover_hands.gd, cover_shields3d.gd, device_scene.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, hand_grip.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, lock_scene.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, pick_scene.gd, press_scene.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, search_scene.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, small_thing3d.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tie_scene.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_button3d.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, grenade_roll.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
@@ -1624,7 +1624,7 @@ extends `Node3D` · 149 lines
 
 ### `device_scene.gd`
 
-extends `RefCounted` · 313 lines
+extends `RefCounted` · 358 lines
 
 `godot/scripts/geometry/device_scene.gd`
 
@@ -1633,12 +1633,13 @@ extends `RefCounted` · 313 lines
 **Constants / tuning**
 - `Bodies` = `preload("res://godot/scripts/geometry/tie_scene.gd")`
 - `PickSceneRef` = `preload("res://godot/scripts/geometry/pick_scene.gd")`
+- `HandGripRef` = `preload("res://godot/scripts/geometry/hand_grip.gd")`
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `FPS` = `24.0`
 - `LEFT` = `0`
 - `RIGHT` = `1`
 - `METRE` = `1.0 / 1.96`
-- `KINDS` = `{ "remote": {"aim": Vector3(0.10, 0.02, 1.0), "fingers": Vector3(0.10, 0.02, 1.0), "palm": Vector3(1.0, 0.15, 0.0), "elbow": Vector3(-0.10, -0.25, 0.0), "long": "fingers", "size": Vector3(0.05, 0.18, 0.02), "use": 1.5, "press": [[0.35, 0.22], [0.80, 0.22]], "looks": [[0.0, 0.0]], "twist": 0.22, "curl": 0.55}, "spray": {"aim": Vector3(0.12, 0.42, 1.0), "fingers": Vector3(0.12, 0.20, 1.0), "palm": Vector3(1.0, 0.0, -0.1), "elbow": Vector3(-0.14, -0.22, 0.0), "long": "across", "size": Vector3(0.065, 0.20, 0.065), "use": 2.5, "press": [[0.30, 1.75]], "looks": [[0.0, -0.18]], "twist": 0.22, "curl": 0.50, "sweep": 0.16}, "detonator": {"from": 3, "at": Vector3(-0.045, 0.0, 0.185), "fingers": Vector3(0.92, 0.12, 0.25), "palm": Vector3(0.25, 0.0, -1.0), "elbow": Vector3(-0.16, -0.22, -0.02), "long": "across", "size": Vector3(0.035, 0.13, 0.035), "use": 2.3, "press": [[1.45, 0.35]], "looks": [[0.0, 0.42], [0.85, 0.42], [1.20, 0.0]], "twist": 0.0, "curl": 0.62}, "phone": {"from": 5, "at": Vector3(-0.090, 0.000, 0.040), "fingers": Vector3(0.10, 0.90, -0.30), "palm": Vector3(1.0, -0.10, 0.10), "elbow": Vector3(-0.20, -0.20, 0.08), "long": "fingers", "size": Vector3(0.07, 0.15, 0.010), "use": 3.8, "press": [], "looks": [[0.0, 0.0], [1.2, 0.0], [1.45, 0.10], [1.7, 0.0], [1.95, 0.08], [2.2, 0.0]], "tilt": 0.14, "twist": 0.0, "curl": 0.34, "by_chest": true}, "radio": {"from": 5, "at": Vector3(-0.030, -0.010, 0.150), "fingers": Vector3(0.90, 0.15, 0.15), "palm": Vector3(0.20, 0.05, -1.0), "elbow": Vector3(-0.18, -0.22, 0.04), "long": "across", "size": Vector3(0.055, 0.15, 0.035), "use": 2.8, "press": [[0.20, 1.50]], "looks": [[0.0, 0.10], [1.6, 0.10], [2.0, 0.0]], "tilt": 0.05, "twist": 0.0, "curl": 0.56}, "drone": {"from": 0, "at": Vector3(-0.085, 0.155, 0.205), "fingers": Vector3(0.30, 0.25, 1.0), "palm": Vector3(1.0, 0.25, -0.1), "elbow": Vector3(-0.15, -0.25, -0.08), "long": "both", "size": Vector3(0.19, 0.11, 0.04), "use": 4.2, "press": [[0.40, 0.45], [1.10, 0.30], [1.75, 0.60], [2.75, 0.35], [3.30, 0.45]], "looks": [[0.0, 0.50], [1.9, 0.50], [2.2, 0.05], [2.7, 0.05], [3.0, 0.50]], "twist": 0.0, "curl": 0.42}, }`
+- `KINDS` = `{ "remote": {"aim": Vector3(0.10, 0.02, 1.0), "fingers": Vector3(0.52, 0.0, 0.85), "palm": Vector3(0.15, 1.0, 0.0), "elbow": Vector3(-0.10, -0.25, 0.0), "hold": "lies", "size": Vector3(0.05, 0.18, 0.02), "in_hand": Vector2(0.070, 0.0), "presses": ["Thumb", "face"], "use": 1.5, "press": [[0.35, 0.22], [0.80, 0.22]], "looks": [[0.0, 0.0]], "twist": 0.22}, "spray": {"aim": Vector3(0.12, 0.42, 1.0), "fingers": Vector3(0.12, 0.20, 1.0), "palm": Vector3(1.0, 0.0, -0.1), "elbow": Vector3(-0.14, -0.22, 0.0), "hold": "bar", "round": true, "size": Vector3(0.065, 0.20, 0.065), "in_hand": Vector2(0.030, -0.042), "presses": ["Index", "top"], "use": 2.5, "press": [[0.30, 1.75]], "looks": [[0.0, -0.18]], "twist": 0.22, "sweep": 0.16}, "detonator": {"from": 3, "at": Vector3(-0.045, 0.0, 0.185), "fingers": Vector3(0.92, 0.12, 0.25), "palm": Vector3(0.25, 0.0, -1.0), "elbow": Vector3(-0.16, -0.22, -0.02), "hold": "bar", "size": Vector3(0.035, 0.13, 0.035), "lean": 16.0, "in_hand": Vector2(0.048, -0.018), "presses": ["Thumb", "top"], "use": 2.3, "press": [[1.45, 0.35]], "looks": [[0.0, 0.42], [0.85, 0.42], [1.20, 0.0]], "twist": 0.0}, "phone": {"from": 5, "middle": Vector3(-0.069, -0.008, 0.036), "fingers": Vector3(0.08, 0.95, 0.20), "palm": Vector3(1.0, -0.10, 0.10), "elbow": Vector3(-0.17, -0.24, 0.04), "hold": "lies", "size": Vector3(0.07, 0.15, 0.010), "in_hand": Vector2(0.070, -0.018), "presses": ["Thumb", "edge"], "use": 3.8, "press": [], "looks": [[0.0, 0.0], [1.2, 0.0], [1.45, 0.10], [1.7, 0.0], [1.95, 0.08], [2.2, 0.0]], "tilt": 0.14, "twist": 0.0, "by_chest": true}, "radio": {"from": 5, "at": Vector3(-0.030, -0.034, 0.150), "fingers": Vector3(0.90, 0.15, 0.15), "palm": Vector3(0.20, 0.05, -1.0), "elbow": Vector3(-0.18, -0.22, 0.04), "hold": "bar", "size": Vector3(0.055, 0.15, 0.035), "lean": 16.0, "in_hand": Vector2(0.054, -0.018), "presses": ["Thumb", "side"], "use": 2.8, "press": [[0.20, 1.50]], "looks": [[0.0, 0.10], [1.6, 0.10], [2.0, 0.0]], "tilt": 0.05, "twist": 0.0}, "drone": {"from": 0, "middle": Vector3(0.0, 0.165, 0.235), "fingers": Vector3(0.0, 0.40, 1.0), "palm": Vector3(0.72, 0.70, 0.0), "elbow": Vector3(-0.15, -0.25, -0.08), "hold": "both", "size": Vector3(0.19, 0.11, 0.04), "in_hand": Vector2(0.030, 0.0), "presses": ["Thumb", "face"], "use": 4.2, "press": [[0.40, 0.45], [1.10, 0.30], [1.75, 0.60], [2.75, 0.35], [3.30, 0.45]], "looks": [[0.0, 0.50], [1.9, 0.50], [2.2, 0.05], [2.7, 0.05], [3.0, 0.50]], "twist": 0.0}, }`
 - `TO_POCKET` = `Vector2(0.0, 0.42)`
 - `TAKES` = `Vector2(0.38, 0.50)`
 - `BRINGS` = `Vector2(0.48, 1.05)`
@@ -1649,15 +1650,17 @@ extends `RefCounted` · 313 lines
 - `LOWER_S` = `0.40`
 - `SECOND` = `Vector2(-0.38, 0.06)`
 - `EASY` = `0.93`
-- `OFF` = `0.022`
-- `THUMB_ON` = `26.0`
-- `THUMB` = `16.0`
+- `ACROSS` = `32.0`
+- `EDGE` = `45.0`
+- `RAISED` = `0.004`
 - `SWAY` = `0.012`
 
 **Public vars**
 - `var error: String = ""`
 - `var short: float = 0.0`
 - `var up_in_hand: float = 0.0`
+- `var keys: Array[Transform3D] = []`
+- `var grips: Array = [null, null]`
 - `var held := Transform3D.IDENTITY`
 
 **Public API**
@@ -2074,6 +2077,52 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 207 lines
 - `func detach() -> void:`
 - `func count() -> int:`
 - `func refresh(has_floor: Callable) -> void:`
+
+---
+
+### `hand_grip.gd`
+
+extends `RefCounted` · 232 lines
+
+`godot/scripts/geometry/hand_grip.gd`
+
+> HandGrip: the fingers of one hand closed on a small thing until they touch it, and the one that presses put on its button (MOVEMENT §11.3's H6 and H7, 2027-01-01). Worked out on the hand's own bones, as the two hands' and the two figures' are not rolled alike: an axis is told from the hand (along the fingers, toward the thumb, out of the palm), never from a bone. A finger's joints bend one way only, inward, each as far as a joint does. Pure: a skeleton in, the turns of its finger bones out. No `class_name`: preload it.
+
+**Constants / tuning**
+- `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `FINGERS` = `["Index", "Middle", "Ring", "Pinky"]`
+- `THICK` = `0.0065`
+- `SKIN` = `0.010`
+- `WRAP` = `[75.0, 90.0, 60.0]`
+- `STEP` = `3.0`
+- `BACK` = `24.0`
+- `THUMB_LEAST` = `[-25.0, -40.0, 0.0, 0.0]`
+- `THUMB_MOST` = `[50.0, 40.0, 45.0, 60.0]`
+- `INDEX_LEAST` = `[-15.0, -25.0, 5.0, 5.0]`
+- `INDEX_MOST` = `[75.0, 25.0, 95.0, 55.0]`
+
+**Public vars**
+- `var along: Vector3`
+- `var across: Vector3`
+- `var palm: Vector3`
+- `var held: Transform3D`
+- `var half: Vector3`
+- `var tube: bool = false`
+- `var grip: Dictionary = {}`
+- `var open: Dictionary = {}`
+- `var pressed: Dictionary = {}`
+- `var misses: float = 0.0`
+- `var inside: float = 0.0`
+
+**Public API**
+- `func setup(skeleton: Skeleton3D, side: String, stand: Dictionary) -> bool:`
+- `func put(axes: Basis, size: Vector3, round_: bool, at: Vector2) -> void:`
+- `func wrap(but: String, most: float = 1.0) -> void:`
+- `func press(finger: String, spot: Vector3, out: Vector3, travel: float) -> void:`
+- `func under_thumb(out: Vector3) -> Vector3:`
+- `func beside_thumb() -> Array:`
+- `func measure() -> void:`
+- `func bones() -> Array:`
 
 ---
 
@@ -7698,7 +7747,7 @@ extends `Node` · 134 lines
 
 ### `device_scene_selftest.gd`
 
-extends `SceneTree` · 87 lines
+extends `SceneTree` · 95 lines
 
 `godot/scripts/tools/device_scene_selftest.gd`
 
@@ -7714,6 +7763,8 @@ extends `SceneTree` · 87 lines
 - `REACHED` = `0.012`
 - `SLIDE` = `0.002`
 - `JUMP` = `0.05`
+- `ON_IT` = `0.004`
+- `IN_IT` = `0.005`
 - `NEAR` = `0.13`
 - `JOINTS` = `["Hips", "Head", "RightForeArm", "RightHand", "LeftForeArm", "LeftHand", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]`
 
@@ -10395,7 +10446,7 @@ extends `RefCounted` · 90 lines
 
 ### `device_use.gd`
 
-extends `RefCounted` · 94 lines
+extends `RefCounted` · 103 lines
 
 `godot/scripts/world/controllers/device_use.gd`
 
@@ -10409,7 +10460,8 @@ extends `RefCounted` · 94 lines
 - `DARK` = `Color(0.13, 0.13, 0.15)`
 - `RED` = `Color(0.80, 0.14, 0.11)`
 - `PALE` = `Color(0.72, 0.74, 0.76)`
-- `PARTS` = `{ "remote": [[DARK, Vector3.ZERO, Vector3.ONE], [RED, Vector3(0.0, 0.30, 0.52), Vector3(0.35, 0.08, 0.2)], [PALE, Vector3(0.0, -0.05, 0.52), Vector3(0.7, 0.42, 0.12)]], "spray": [[PALE, Vector3(0.0, -0.08, 0.0), Vector3(1.0, 0.84, 1.0)], [RED, Vector3(0.0, -0.10, 0.0), Vector3(1.03, 0.42, 1.03)], [DARK, Vector3(0.0, 0.42, 0.0), Vector3(0.45, 0.16, 0.45)]], "detonator": [[DARK, Vector3.ZERO, Vector3.ONE], [RED, Vector3(0.0, 0.54, 0.0), Vector3(0.6, 0.12, 0.6)], [PALE, Vector3(0.40, 0.80, 0.0), Vector3(0.12, 0.65, 0.12)]], "phone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.0, 0.52), Vector3(0.88, 0.86, 0.1)]], "radio": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.18, 0.5), Vector3(0.7, 0.3, 0.1)], [DARK, Vector3(-0.32, 0.85, 0.0), Vector3(0.16, 0.75, 0.25)]], "drone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.12, 0.5), Vector3(0.42, 0.5, 0.12)], [RED, Vector3(-0.34, 0.0, 0.7), Vector3(0.07, 0.12, 0.5)], [RED, Vector3(0.34, 0.0, 0.7), Vector3(0.07, 0.12, 0.5)]], }`
+- `KEY` = `Vector3(0.016, 0.008, 0.016)`
+- `PARTS` = `{ "remote": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, -0.12, 0.5), Vector3(0.7, 0.42, 0.12)]], "spray": [[PALE, Vector3(0.0, -0.08, 0.0), Vector3(1.0, 0.84, 1.0)], [RED, Vector3(0.0, -0.10, 0.0), Vector3(1.03, 0.42, 1.03)], [DARK, Vector3(0.0, 0.42, 0.0), Vector3(0.45, 0.16, 0.45)]], "detonator": [[DARK, Vector3(0.0, -0.05, 0.0), Vector3(1.0, 0.9, 1.0)], [RED, Vector3(0.0, 0.45, 0.0), Vector3(0.6, 0.1, 0.6)], [PALE, Vector3(-0.40, 0.80, 0.0), Vector3(0.12, 0.65, 0.12)]], "phone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.0, 0.52), Vector3(0.88, 0.86, 0.1)]], "radio": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.18, 0.5), Vector3(0.7, 0.3, 0.1)], [DARK, Vector3(-0.32, 0.72, 0.0), Vector3(0.16, 0.45, 0.25)]], "drone": [[DARK, Vector3.ZERO, Vector3.ONE], [PALE, Vector3(0.0, 0.12, 0.5), Vector3(0.42, 0.5, 0.12)]], }`
 
 ---
 

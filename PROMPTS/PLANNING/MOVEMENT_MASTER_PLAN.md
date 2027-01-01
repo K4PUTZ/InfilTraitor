@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2027-01-01 — HE TYPES AT A TERMINAL (I2), ON BOTH AGENTS, AS A TEST; SHOWN, NOT RULED YET (§11.6 step 8).**
+> ⏭️ **2027-01-01 — HE TYPES AT A TERMINAL (I2), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).**
 >
 > ⏭️ **2026-12-31 (the last of the year) — LEVERS (I3) AND VALVES (I4), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).** A lever on the floor, on a wall and on a desk's console; a valve on a wall and on a pipe.
 >
@@ -1448,7 +1448,7 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      - **Our figures' arms are short (0.57 m to the wrist):** a grip under about 1.0 m makes him stoop. The floor lever's is 1.2 m up and the pipe's wheel 1.1 m: models made for him, not to a catalogue's height.
      - The models are made here, `tools/asset_generation/items/controls.py` -> `ASSETS/props/controls/` (Poly Pizza has two free levers, a stub and a cube-world block, and no valve); `Control3D` lights them by the board. `ControlUse` plays it:
        scenario steps `control <kind> <n|e|s|w>` and `use_control`, takes `control_levers`, `control_valves` and `control_panel` of COVER_LAB, `control_scene_selftest`.
-     - **I2, the terminal (2027-01-01, shown, NOT ruled yet).** Director: *"Faço só o digitar na mesa, nos dois agentes"*. The sixth of `KINDS`, with `keys` in the place of a moving part: he goes to the desk, both hands go over the
+     - **I2, the terminal (2027-01-01, APPROVED by the Director the same day: the gesture is not touched unasked).** Director: *"Faço só o digitar na mesa, nos dois agentes"*. The sixth of `KINDS`, with `keys` in the place of a moving part: he goes to the desk, both hands go over the
        keys in three bursts, one hand's keys between the other's, he looks up at the screen between two, and steps back; 8.6 s. `sweeps` is how many bursts: a longer job is a larger number. The model is ours too, a console of one
        piece with a raised keyboard (our figures' arms again) and a tube screen whose letters shine by themselves (`Control3D.SHINES`). Takes `desk_terminal` and `desk_terminal_front`.
      - Owed: each as a prop of a map with its anchor (PP7), what it does (steam, water, a gate, the power), its noise, the menu row and the AP (GAMEPLAY-01), a look on the Moto.
@@ -1712,7 +1712,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, shown, not ruled), alarms, placing, the hand devices | step 8 |
+| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), alarms, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

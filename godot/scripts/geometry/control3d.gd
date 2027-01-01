@@ -1,0 +1,61 @@
+## Control3D: a lever or a valve (`ControlScene.KINDS`), its model in two parts, `Fixed` and the `Moving` one he turns (`tools/asset_generation/items/controls.py`). Lit as any prop of the
+## board's, its colours from our materials and paints. Its origin is where the model's is, +Z towards whoever uses it; metres, scaled by who puts it up. No `class_name`: preload it.
+extends PropMesh3D
+
+const ControlSceneRef = preload("res://godot/scripts/geometry/control_scene.gd")
+const MODEL := "res://ASSETS/props/controls/%s.glb"
+const SURFACES: Dictionary = {"body": "painted_metal@bone_white", "dark": "steel_dark", "bolt": "steel_dark", "steel": "metal", "grip": "painted_metal@signal_red", "warn": "painted_metal@safety_yellow",
+	"wheel": "painted_metal@signal_red", "pipe": "painted_metal@olive_drab", "pipe_dark": "steel_dark", "screen": "painted_metal@bone_white", "lamp_red": "painted_metal@signal_red", "lamp_green": "painted_metal@olive_drab"}
+
+var kind: String = ""
+var cell := Vector2i.ZERO           ## the cell he works it from
+var step := Vector2i.ZERO           ## and the side of it that it is on
+var edge: float = INF               ## how far from the middle of that cell what it stands on begins, GU
+var thrown: bool = false            ## it is at its `to` end
+var _moving: Node3D = null
+var _rests: float = 0.0             ## a wheel's angle before he turns it
+
+
+func setup_kind(board: Node3D, id: String) -> bool:
+	_board = board
+	kind = id
+	var scene: PackedScene = load(MODEL % id) as PackedScene
+	var body: Node3D = scene.instantiate() as Node3D if scene != null else null
+	_moving = body.find_child("Moving", true, false) as Node3D if body != null else null
+	if _moving == null:
+		push_error("[Control3D] no model with a Moving part at %s" % (MODEL % id))
+		return false
+	add_child(body)
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for s in range(part.mesh.get_surface_count()):
+			var named: String = part.mesh.surface_get_material(s).resource_name
+			if not SURFACES.has(named):
+				push_error("[Control3D] %s: no material for its surface '%s'" % [id, named])
+			var spec: Dictionary = PaintPalette.split_spec(String(SURFACES.get(named, "generic")))
+			var mat: ShaderMaterial = _material_for(String(spec["material"]))
+			if not String(spec["paint"]).is_empty():
+				mat.set_shader_parameter("albedo", PaintPalette.color_of(String(spec["paint"])))
+			part.set_surface_override_material(s, mat)
+			_extra_mats.append(mat)
+			board.call("register_prop_light_material", mat)
+	if not is_wheel():
+		turn_to(deg_to_rad(float(ControlSceneRef.KINDS[id]["from"])))
+	return true
+
+
+func is_wheel() -> bool:
+	return (ControlSceneRef.KINDS[kind] as Dictionary).has("wheel")
+
+
+func turn_to(angle: float) -> void:
+	_moving.basis = Basis(ControlSceneRef.KINDS[kind]["axis"], angle + _rests)
+
+
+## He is done with it: it stays as he left it.
+func leave_at(angle: float) -> void:
+	turn_to(angle)
+	if is_wheel():
+		_rests = wrapf(_rests + angle, -PI, PI)
+	thrown = not thrown

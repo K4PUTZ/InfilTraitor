@@ -110,3 +110,5 @@ model's own Poly Pizza page by `tools/asset_generation/items/pp_get.py`.
 | `medkits` | `First_Aid_Kit-wP00rePSRD.glb` | First Aid Kit | Quaternius | https://poly.pizza/m/wP00rePSRD |
 
 **Adapted (2026-11-17):** `ASSETS/MODELS/sources/hand_crossbow/` = CreativeTrio's Crossbow + Arrow (CC0, above), cut down by `tools/asset_generation/items/hand_crossbow.py`.
+
+**Made here (2026-12-31):** `controls/` = the levers and the valves, `tools/asset_generation/items/controls.py` (Blender); nothing in them comes from outside.

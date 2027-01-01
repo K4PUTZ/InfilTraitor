@@ -555,6 +555,21 @@
           ]
         },
         {
+          "id": "control_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                9.3,
+                2.7
+              ],
+              "zoom": 2.1,
+              "view": "N",
+              "hold": 1200
+            }
+          ]
+        },
+        {
           "id": "pick_rail",
           "keys": [
             {
@@ -1116,6 +1131,79 @@
             "AGENT_START_GU": "10,5"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "control_levers",
+          "profile": "engine",
+          "rail": "control_rail",
+          "steps": [
+            "place_guard 1 16,5",
+            "control lever_wall n",
+            "wait 0.8",
+            "use_control",
+            "wait 0.3",
+            "use_control",
+            "wait 0.3",
+            "control lever_floor s",
+            "wait 0.3",
+            "use_control",
+            "wait 0.3",
+            "use_control",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 960,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "9,3"
+          },
+          "note": "MOVEMENT 11.3 I3, I4 (2026-12-31): the lever on the wall, down and up; the one on the floor, pulled and pushed back. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "control_valves",
+          "profile": "engine",
+          "rail": "control_rail",
+          "steps": [
+            "place_guard 1 16,5",
+            "control valve_wall n",
+            "wait 0.8",
+            "use_control",
+            "wait 0.3",
+            "control valve_pipe s",
+            "wait 0.3",
+            "use_control",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 900,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "9,3"
+          },
+          "note": "MOVEMENT 11.3 I3, I4 (2026-12-31): the valve on the wall and the one on a pipe. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "control_panel",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "control lever_panel n",
+            "wait 0.8",
+            "use_control",
+            "wait 0.3",
+            "use_control",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 640,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 I3, I4 (2026-12-31): the lever of a console on the desk, pushed and pulled back. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "pick_up",

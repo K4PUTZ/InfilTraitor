@@ -1401,6 +1401,71 @@
           "note": "Putting a small thing down, on a table and on the floor (MOVEMENT 11.6, I6 backwards): in black, out of the pack. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "devices",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "use_device remote n",
+            "wait 0.3",
+            "use_device spray n",
+            "wait 0.3",
+            "use_device detonator n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 960,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 H6, H7 (2027-01-01): remote, spray, detonator, out of his pocket; the devices are stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_face",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "use_device phone n",
+            "wait 0.3",
+            "use_device radio n",
+            "wait 0.3",
+            "use_device drone n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1140,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 H6, H7 (2027-01-01): phone, radio, drone, out of his pocket; the devices are stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_pack",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "dress black",
+            "wait 0.4",
+            "use_device remote n",
+            "wait 0.3",
+            "use_device phone n",
+            "wait 0.3",
+            "use_device drone n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1560,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 H6, H7 (2027-01-01): remote, phone, drone, in black, out of the pack; the devices are stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "pick_lock",
           "profile": "engine",
           "rail": "lock_rail",

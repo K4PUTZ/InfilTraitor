@@ -6,6 +6,7 @@ extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
+const DeviceUseRef = preload("res://godot/scripts/world/controllers/device_use.gd")
 const BodySearchRef = preload("res://godot/scripts/world/controllers/body_search.gd")
 const ControlUseRef = preload("res://godot/scripts/world/controllers/control_use.gd")
 const LockUseRef = preload("res://godot/scripts/world/controllers/lock_use.gd")
@@ -1205,6 +1206,11 @@ func scenario_pick_up() -> bool:
 ## Scenario step `put <n|e|s|w> <floor|table>`: the agent puts a small thing down there (`PickUp.put`).
 func scenario_put(way: String, on: String) -> bool:
 	return await PickUpRef.put(room, WAYS[way], on == "table")
+
+
+## Scenario step `use_device <kind> <n|e|s|w>`: the agent takes a device out, uses it that way and puts it away (`DeviceUse`).
+func scenario_use_device(kind: String, way: String) -> bool:
+	return await DeviceUseRef.play(room, kind, WAYS[way])
 
 
 ## Scenario step `wall_button <n|e|s|w>`: a button on that wall of the agent's cell (`WallPress`).

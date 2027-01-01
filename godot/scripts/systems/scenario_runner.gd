@@ -93,6 +93,8 @@
 ##   choke <i>                            MOVEMENT §4.2: the agent, beside guard <i> and behind him, takes him in the chokehold (`Chokehold`); returns when it is over
 ##   snap <i>                             MOVEMENT §4.2: the agent, beside guard <i> and not before him, breaks his neck (`Chokehold.snap`); returns when it is over
 ##   lay <i> <clip>                       guard <i> lies knocked out as <clip> (`club_ko_back_3`) leaves him, on the free cell nearest before the agent, his back to him: a bench for `tie`
+##   thing <n|e|s|w> <floor|table>        MOVEMENT §11.3 I6: a small thing (a stand-in) on the floor of the agent's cell, or on what stands that side of it
+##   pick_up                              the agent takes the thing of his cell and puts it in his pocket (`PickUp`); returns when it is over
 ##   wall_button <n|e|s|w>                MOVEMENT §11.3 I1: a button (a stand-in) on that wall of the agent's cell
 ##   press                                the agent pushes the button in his cell (`WallPress`); returns when it is over
 ##   tie <i>                              MOVEMENT §4.2: the agent, beside guard <i> who lies knocked out, ties his wrists and ankles (`ZipTies`); returns when it is over
@@ -125,7 +127,7 @@ const ARITY: Dictionary = {
 	"framing": 1, "zoom": 1, "centre": 1, "wait": 1, "frames": 1,
 	"mark": -1, "window": 1, "capture": 1, "detonate": 1, "quit": 0,
 	"probe": 1, "alloc": 2, "capture_at": 3, "throw": 2, "aim": 1, "aim_cancel": 0, "canvas_check": 1,
-	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "choke": 1, "snap": 1, "tie": 1, "wall_button": 1, "press": 0, "lay": 2, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
+	"probe_store": 1, "guard_back": 1, "guard_front": 1, "guard_face": 2, "guard_state": 2, "guard_lean": 2, "swing": 1, "strike": 1, "strike_super": 1, "choke": 1, "snap": 1, "tie": 1, "wall_button": 1, "press": 0, "thing": 2, "pick_up": 0, "lay": 2, "shoot": 1, "shoot_aimed": 1, "weapon": 1, "attach": 1, "shot_aim": 1, "shot_cancel": 0, "draw": 1, "stance": 1, "trigger": 0, "reload": 0, "save_restore": 0, "perspective": 1, "relight": 0, "view_mode": 1,
 	"container_stats": 1, "gfx_census": 1, "gpu_alloc": 1, "passages": 1, "mirror_check": 1, "ground_check": 1, "pick_check": 1, "world_check": 1, "occ_bench": 3, "place_guard": 2, "walk": 1, "turn": 1, "click": 2, "key": 1, "menu": 1, "posture": 1, "dress": 1, "cover_dump": 1, "actor_bench": 2, "decal_wall": 2,
 	"skylight_hit": 0, "roof_gravity": 0, "flood": 1, "struct_audit": 0, "struct_cut": 0, "alert_reset": 0, "new_turn": 0, "end_turn": 0, "profile": -1, "hud": 1, "frame": -1, "frame_check": 1, "still": -1, "shake": 1, "rail": 1, "take": 1,
 }
@@ -305,6 +307,11 @@ static func _parse_args(op: String, arg: String, tokens: PackedStringArray,
 				return "guard_state takes a guard index >= 0 and patrol, suspicious, alert, chase or search"
 			step["index"] = int(arg)
 			step["state"] = tokens[2]
+		"thing":
+			if not ["n", "e", "s", "w"].has(arg) or not ["floor", "table"].has(tokens[2]):
+				return "thing takes n, e, s or w, and floor or table"
+			step["mode"] = arg
+			step["on"] = tokens[2]
 		"lay":
 			if not arg.is_valid_int() or int(arg) < 0:
 				return "lay takes a guard index >= 0 and a clip"
@@ -603,7 +610,7 @@ func _execute(room: Node, step: Dictionary) -> bool:
 				return _fail(step, "ScenarioSteps has no scenario_passages()")
 			if not bool(steps.call("scenario_passages", str(step["name"]))):
 				return _fail(step, "no passages were computed (see the error above)")
-		"shoot", "shoot_aimed", "shot_aim", "strike", "strike_super", "choke", "snap", "tie", "wall_button", "press", "shot_cancel", "weapon", "draw", "stance", "trigger", "attach", "reload", "save_restore", "perspective", "relight", "view_mode", "skylight_hit", "roof_gravity", "flood", "struct_audit", "struct_cut", "alert_reset", "new_turn", "end_turn", "guard_back", "guard_front", "swing":
+		"shoot", "shoot_aimed", "shot_aim", "strike", "strike_super", "choke", "snap", "tie", "wall_button", "press", "pick_up", "shot_cancel", "weapon", "draw", "stance", "trigger", "attach", "reload", "save_restore", "perspective", "relight", "view_mode", "skylight_hit", "roof_gravity", "flood", "struct_audit", "struct_cut", "alert_reset", "new_turn", "end_turn", "guard_back", "guard_front", "swing":
 			var method: String = "scenario_" + str(step["op"])
 			if not steps.has_method(method):
 				return _fail(step, "ScenarioSteps has no %s()" % method)
@@ -649,6 +656,9 @@ func _execute(room: Node, step: Dictionary) -> bool:
 		"guard_state":
 			if not bool(steps.call("scenario_guard_state", int(step["index"]), str(step["state"]))):
 				return _fail(step, "guard_state failed")
+		"thing":
+			if not bool(steps.call("scenario_thing", str(step["mode"]), str(step["on"]))):
+				return _fail(step, "thing failed")
 		"lay":
 			if not bool(steps.call("scenario_lay", int(step["index"]), str(step["clip"]))):
 				return _fail(step, "lay failed")

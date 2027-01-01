@@ -6,6 +6,7 @@ extends Node
 
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
+const PickUpRef = preload("res://godot/scripts/world/controllers/pick_up.gd")
 const WallPressRef = preload("res://godot/scripts/world/controllers/wall_press.gd")
 const ChokeholdRef = preload("res://godot/scripts/world/controllers/chokehold.gd")
 const FluidPlaneRef = preload("res://godot/scripts/systems/fluid_plane.gd")  ## M6: the gameplay truth of a body of liquid
@@ -1176,9 +1177,22 @@ func scenario_tie(index: int) -> bool:
 	return done
 
 
+const WAYS: Dictionary = {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "w": Vector2i.LEFT}
+
+
+## Scenario step `thing <n|e|s|w> <floor|table>`: a small thing for the agent to take (`PickUp`).
+func scenario_thing(way: String, on: String) -> bool:
+	return PickUpRef.put_down(room, WAYS[way], on == "table") != null
+
+
+## Scenario step `pick_up`: the agent takes the thing of his cell (`PickUp`).
+func scenario_pick_up() -> bool:
+	return await PickUpRef.play(room, PickUpRef.at_hand(room))
+
+
 ## Scenario step `wall_button <n|e|s|w>`: a button on that wall of the agent's cell (`WallPress`).
 func scenario_wall_button(way: String) -> bool:
-	return WallPressRef.put_up(room, {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "w": Vector2i.LEFT}[way]) != null
+	return WallPressRef.put_up(room, WAYS[way]) != null
 
 
 ## Scenario step `press`: the agent pushes the button in his cell (`WallPress`).

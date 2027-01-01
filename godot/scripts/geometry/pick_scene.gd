@@ -1,0 +1,254 @@
+## PickScene: a figure on his feet takes a small thing with his right hand and puts it in the pocket at his hip (MOVEMENT §11.3's I6). Its two reaches: from the floor ahead of him he goes down
+## on the game's own kneel and bends after it; from a table or a desk before him he goes a step nearer, one foot or both as it is near or far, and bends over it. Either way he ends as he began, on his feet.
+## Pure: a skeleton, his kneel's clip (its first frame is how he stands) and a point in, one animation out. It draws nothing and moves nobody; `PickUp` plays it.
+##
+## Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies, its hand and its pocket.
+## No `class_name`, as `TieScene`: preload it.
+extends RefCounted
+
+const Bodies = preload("res://godot/scripts/geometry/tie_scene.gd")
+const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
+
+const FPS: float = 24.0
+const LEFT: int = 0
+const RIGHT: int = 1
+
+## Seconds, [from a table, from the floor]. Each span is a movement eased at both its ends; they overlap, so that he never stops to begin the next.
+const DOWN: Array[Vector2] = [Vector2(0.0, 0.375), Vector2(0.0, 0.625)]        ## the step, or the kneel
+const BEND: Array[Vector2] = [Vector2(0.05, 0.60), Vector2(0.25, 0.95)]
+const OVER: Array[Vector2] = [Vector2(0.08, 0.55), Vector2(0.28, 0.88)]        ## the hand to a little short of it
+const ONTO: Array[Vector2] = [Vector2(0.46, 0.72), Vector2(0.76, 1.04)]
+const CLOSE: Array[Vector2] = [Vector2(0.70, 0.84), Vector2(1.02, 1.16)]
+const RAISE: Array[Vector2] = [Vector2(0.84, 1.14), Vector2(1.16, 1.52)]
+const UNBEND: Array[Vector2] = [Vector2(0.92, 1.50), Vector2(1.20, 1.85)]
+const UP: Array[Vector2] = [Vector2(1.04, 1.44), Vector2(1.38, 2.005)]
+const STOW: Array[Vector2] = [Vector2(1.06, 1.58), Vector2(1.46, 2.04)]
+const LET_GO: Array[Vector2] = [Vector2(1.58, 1.68), Vector2(2.04, 2.14)]
+const HANG: Array[Vector2] = [Vector2(1.66, 2.06), Vector2(2.12, 2.52)]
+const LENGTH_S: PackedFloat32Array = [52.0 / FPS, 64.0 / FPS]
+const LOOKS: float = 0.3                  ## his eyes are there before his hand
+
+const STEP_MOST: float = 0.62
+const BOTH_FROM: float = 0.14             ## a longer step than this takes his other foot along
+const BEHIND: float = 0.10                ## which stays this far behind the first
+const FOOT: float = 0.3                   ## seconds of each of the three steps that is
+const TOES_CLEAR: float = 0.045           ## his toes from what the table stands on
+const GOES_WITH: float = 0.6              ## of the step, his hips
+const LIFT: float = 0.03
+const NEAR: float = 0.11                  ## his hips from what the table stands on, at the nearest
+const SINKS: PackedFloat32Array = [0.05, 0.01]
+const PELVIS: float = 0.4                 ## of his lean, what his hips take; the spine has the rest, bone by bone
+const SHORT_OF: Array[Vector3] = [Vector3(-0.035, 0.05, -0.05), Vector3(-0.035, 0.06, -0.03)]
+const RAISED := Vector3(0.0, 0.10, -0.06)
+const FINGERS: Array[Vector3] = [Vector3(0.30, -0.35, 0.9), Vector3(0.30, -0.75, 0.6)]
+const PALM := Vector3(1.0, -0.15, -0.1)
+const THICK: float = 0.026                ## from his palm to the middle of what he holds
+const OPEN: float = 0.05
+const GRASP: float = 0.62
+const ELBOW := Vector3(-0.16, -0.10, -0.12)
+const TURN: float = 0.20                  ## radians his chest turns to the left, his right shoulder going first
+const ASIDE: PackedFloat32Array = [0.0, 0.22]   ## and he tips to the right
+const LEAN_MOST: PackedFloat32Array = [1.1, 1.4]
+const EASY: float = 0.93                  ## of his arm's length
+const HEAD_MOST: float = 0.45
+const FLOOR_MOST: float = 0.12            ## lower than this it lies on the floor
+const TABLE := Vector2(0.34, 0.66)        ## and the heights he takes it from on his feet
+
+var error: String = ""
+var short: float = 0.0                    ## how far his hand was from it as he closed it (for the tests)
+var low: int = 0                          ## 1: from the floor
+
+var _rig: RefCounted
+var _hands: RefCounted                    ## the `TieScene` that turns his hand
+var _kneel: Animation
+var _stands: RefCounted
+var _thing: Vector3
+var _step: float = 0.0
+var _after: float = 0.0                   ## how far his right foot goes after the left one
+var _walks: float = 0.0                   ## seconds that takes, there and again on the way back
+var _edge: float = 0.0
+var _lean: float = 0.0
+
+
+## `kneel` is the clip that takes him from his feet to his knee; `thing`: the middle of what he takes; `edge`: how far ahead of him the table's side is.
+func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath) -> Animation:
+	_rig = Bodies.Rig.new()
+	_rig.skeleton = skeleton
+	_rig.turn = Basis.IDENTITY
+	for bone: String in Bodies.BONES:
+		var i: int = TripoPoseKitRef.find_bone(skeleton, bone)
+		if i < 0:
+			error = "the rig has no %s" % bone
+			return null
+		_rig.index.append(i)
+		_rig.offset.append(skeleton.get_bone_rest(i).origin)
+	low = 1 if thing.y < FLOOR_MOST else 0
+	if low == 0 and (thing.y < TABLE.x or thing.y > TABLE.y):
+		error = "%.2v is neither on the floor nor on a table" % thing
+		return null
+	_kneel = kneel
+	_thing = thing
+	_stands = _posed(0.0)
+	_step = 0.0 if low == 1 else maxf(0.0, edge - TOES_CLEAR - _stands.joints[Bodies.LEG[LEFT] + 3].z - 0.05)
+	if _step > STEP_MOST:
+		error = "a table %.2f away is out of his reach" % edge
+		return null
+	_edge = edge
+	_after = maxf(0.0, _step - BEHIND) if _step > BOTH_FROM else 0.0
+	_walks = FOOT * 2.0 if _after > 0.0 else 0.0
+	_hands = Bodies.new()
+	_hands._agent = _rig
+	_lean = _lean_for()
+	if _lean < 0.0:
+		error = "%.2v is out of his reach" % thing
+		return null
+	_hands._easing = true
+	short = 0.0
+	var frames: Array[Bodies.Body] = []
+	for k in range(roundi((LENGTH_S[low] + _walks * 2.0) * FPS) + 1):
+		frames.append(_at(k / FPS))
+	return Bodies._animation(_rig, frames, Vector3.ZERO, path)
+
+
+## Seconds from the beginning: when it is in his hand, and when it is in his pocket.
+func moments() -> Vector2:
+	return Vector2(CLOSE[low].y - 0.04, STOW[low].y) + Vector2(_walks, _walks)
+
+
+## How far he has to lean for his hand to get there, -1 when he never does.
+func _lean_for() -> float:
+	var long: float = EASY * ((_rig.offset[Bodies.ARM[RIGHT] + 1] as Vector3).length() + (_rig.offset[Bodies.ARM[RIGHT] + 2] as Vector3).length())
+	var lean: float = 0.05
+	while lean < LEAN_MOST[low]:
+		if _trunk(CLOSE[low].x + _walks, lean).joints[Bodies.ARM[RIGHT]].distance_to(_wrist_on(_thing)) <= long:
+			return lean
+		lean += 0.01
+	return -1.0
+
+
+func _fingers() -> Vector3:
+	return FINGERS[low].normalized()
+
+
+func _palm() -> Vector3:
+	return (PALM - _fingers() * PALM.dot(_fingers())).normalized()
+
+
+func _wrist_on(what: Vector3) -> Vector3:
+	return what - _fingers() * Bodies.PALM - _palm() * THICK
+
+
+## How far into `span` it is at `t`, 0 to 1, slow at both ends.
+static func _ease(span: Vector2, t: float) -> float:
+	var x: float = clampf((t - span.x) / (span.y - span.x), 0.0, 1.0)
+	return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
+## How he is `share` of the way down, his own clip's.
+func _posed(share: float) -> RefCounted:
+	var pose: Array = Bodies._read(_rig, _kneel, _kneel.length * share)
+	return Bodies._body(_rig, pose[0], pose[1], Basis.IDENTITY)
+
+
+## His body at `t` but for the right arm.
+func _trunk(at: float, lean: float) -> RefCounted:
+	var t: float = at - _walks          ## what he does once he is there; the way back is at its end
+	var bent: float = _ease(BEND[low], t) * (1.0 - _ease(UNBEND[low], t))
+	## The kneel's own clip has its own way of beginning and ending: in time with it, not eased twice.
+	var clip: float = clampf(inverse_lerp(DOWN[1].x, DOWN[1].y, t), 0.0, 1.0) * (1.0 - clampf(inverse_lerp(UP[1].x, UP[1].y, t), 0.0, 1.0)) if low == 1 else 0.0
+	var b: RefCounted = _posed(clip)
+	var still: RefCounted = _posed(clip)
+	var free: Array[Basis] = b.turns.duplicate()
+	b.hips += Vector3(0.0, -SINKS[low] * bent, 0.02 * bent if low == 1 else _nearer(at))
+	b.turns[Bodies.HIPS] = Basis(Vector3.RIGHT, lean * PELVIS * bent) * free[Bodies.HIPS]
+	for n in range(3):
+		var share: float = bent * lerpf(PELVIS, 1.0, (n + 1) / 3.0)
+		b.turns[Bodies.SPINE + n] = Basis(Vector3.UP, TURN * share) * Basis(Vector3.BACK, ASIDE[low] * share) * Basis(Vector3.RIGHT, lean * share) * free[Bodies.SPINE + n]
+	var chest: Basis = b.turns[Bodies.SPINE2] * free[Bodies.SPINE2].transposed()
+	for x in range(2):
+		b.turns[Bodies.ARM[x] - 1] = chest * free[Bodies.ARM[x] - 1]
+	Bodies._place(_rig, b, Bodies.HIPS)
+	var look: float = _ease(Vector2(0.0, LOOKS), at) * (1.0 - _ease(UNBEND[low], t))
+	b.turns[Bodies.NECK] = Basis(Vector3.RIGHT, lean * bent * 0.55 + 0.1 * look) * free[Bodies.NECK]
+	b.turns[Bodies.HEAD] = Basis(Vector3.RIGHT, lean * bent * 0.55 + HEAD_MOST * look) * free[Bodies.HEAD]
+	Bodies._place(_rig, b, Bodies.HIPS)
+	var ankles := PackedVector3Array()
+	var sinks: float = 0.0             ## as far as his feet are apart he is lower, so that both are on the floor
+	for x in range(2):
+		var leg: int = Bodies.LEG[x]
+		var ankle: Vector3 = still.joints[leg + 2]
+		if low == 0:
+			var goes: Vector2 = _foot_at(x, at)
+			ankle += Vector3(0.0, LIFT * goes.y, goes.x)
+		ankles.append(ankle)
+		var long: float = ((_rig.offset[leg + 1] as Vector3).length() + (_rig.offset[leg + 2] as Vector3).length()) * 0.997
+		long = maxf(long, (still.joints[leg] as Vector3).distance_to(still.joints[leg + 2]))
+		var off: Vector3 = (b.joints[leg] as Vector3) - ankle
+		sinks = maxf(sinks, off.y - sqrt(maxf(0.0, long * long - off.x * off.x - off.z * off.z)))
+	b.hips.y -= sinks
+	Bodies._place(_rig, b, Bodies.HIPS)
+	for x in range(2):
+		var leg: int = Bodies.LEG[x]
+		var moved: Vector3 = ankles[x] - still.joints[leg + 2]
+		var carried: Vector3 = (b.joints[leg] as Vector3) - still.joints[leg]
+		var ahead: float = 0.2 * smoothstep(0.0, 0.1, moved.length() + carried.length())   ## his knees go ahead of him, wherever his feet are
+		Bodies._limb(_rig, b, leg, ankles[x], (still.joints[leg + 1] as Vector3) + (moved + carried) * 0.5 + Vector3(0.0, 0.0, ahead), true)
+	if low == 1:   ## his left hand is on his shin, under the knee
+		var rest: Vector3 = (b.joints[Bodies.ARM[LEFT] + 2] as Vector3).lerp((b.joints[Bodies.LEG[LEFT] + 1] as Vector3).lerp(b.joints[Bodies.LEG[LEFT] + 2], 0.35) + Vector3(0.035, 0.0, 0.03), bent)
+		Bodies._limb(_rig, b, Bodies.ARM[LEFT], rest, (b.joints[Bodies.ARM[LEFT] + 1] as Vector3).lerp(b.joints[Bodies.ARM[LEFT]] + Vector3(0.2, -0.1, -0.05), bent), false)
+	return b
+
+
+## Where a foot of his is on its way to the table and back: [how far ahead, how high 0 to 1]. A short way is one step of the left foot; a longer one is three, left, right, left.
+func _foot_at(x: int, at: float) -> Vector2:
+	var steps: Array = [[0.0, _step]] if _after == 0.0 else ([[0.0, _step * 0.5], [FOOT * 2.0, _step]] if x == LEFT else [[FOOT, _after]])
+	if _after == 0.0 and x == RIGHT:
+		return Vector2.ZERO
+	var long: float = DOWN[0].y if _after == 0.0 else FOOT
+	var out: float = UP[0].x + _walks          ## the way back is the same steps the other way round
+	var ends: float = long if _after == 0.0 else FOOT * 3.0
+	var ahead: float = 0.0
+	var high: float = 0.0
+	var was: float = 0.0
+	for step: Array in steps:
+		var there: float = _ease(Vector2(step[0], step[0] + long), at)
+		var back: float = _ease(Vector2(out + ends - step[0] - long, out + ends - step[0]), at)
+		ahead += (float(step[1]) - was) * (there - back)
+		high += sin(PI * there) + sin(PI * back)
+		was = step[1]
+	return Vector2(ahead, high)
+
+
+## How far ahead his hips are, over his feet as they go.
+func _nearer(at: float) -> float:
+	var ahead: float = minf(_step * GOES_WITH if _after == 0.0 else _step - 0.02, _edge - NEAR - _stands.hips.z)
+	var out: float = UP[0].x + _walks
+	var long: float = BEND[0].y if _after == 0.0 else FOOT * 3.0 + 0.1
+	return ahead * (smoothstep(0.03, long, at) - smoothstep(out - 0.1, out + long - 0.13, at))
+
+
+func _at(at: float) -> RefCounted:
+	var t: float = at - _walks
+	var b: RefCounted = _trunk(at, _lean)
+	var arm: int = Bodies.ARM[RIGHT]
+	var shoulder: Vector3 = b.joints[arm]
+	var hangs: Vector3 = b.joints[arm + 2]
+	var free: float = _ease(HANG[low], t)
+	var stows: float = _ease(STOW[low], t)
+	var pocket: Vector3 = (b.joints[Bodies.LEG[RIGHT]] as Vector3) + Vector3(-0.085, 0.02, 0.03)
+	var in_pocket: Vector3 = pocket + Vector3(0.0, 0.6, 0.3).normalized() * Bodies.PALM
+	var on_it: Vector3 = _wrist_on(_thing)
+	var to: Vector3 = hangs.lerp(on_it + SHORT_OF[low], _ease(OVER[low], t))
+	to = to.lerp(on_it, _ease(ONTO[low], t)).lerp(on_it + RAISED, _ease(RAISE[low], t))
+	to = to.lerp(in_pocket, stows) + Vector3(-0.02, 0.07, 0.0) * sin(PI * stows)
+	to = to.lerp(hangs, free)
+	var ours: float = _ease(OVER[low], t) * (1.0 - free)
+	Bodies._limb(_rig, b, arm, to, (b.joints[arm + 1] as Vector3).lerp(shoulder + ELBOW, ours), false)
+	var fingers: Vector3 = _fingers().slerp(Vector3(0.1, -1.0, -0.15).normalized(), stows)
+	var palm: Vector3 = _palm().lerp(Vector3(1.0, 0.0, 0.0), stows)
+	_hands._turn_hand(b, RIGHT, fingers, (palm - fingers * palm.dot(fingers)).normalized(), ours)
+	var closed: float = lerpf(OPEN, GRASP, _ease(CLOSE[low], t) * (1.0 - _ease(LET_GO[low], t)))
+	b.held[RIGHT] = Vector2(ours, closed)
+	if absf(t - CLOSE[low].y) < 0.5 / FPS:
+		short = (b.joints[arm + 2] as Vector3).distance_to(on_it)
+	return b

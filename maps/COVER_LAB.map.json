@@ -555,6 +555,21 @@
           ]
         },
         {
+          "id": "pick_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                7.4,
+                8.2
+              ],
+              "zoom": 2.2,
+              "view": "E",
+              "hold": 1200
+            }
+          ]
+        },
+        {
           "id": "button_rail",
           "keys": [
             {
@@ -1101,6 +1116,39 @@
             "AGENT_START_GU": "10,5"
           },
           "note": "MOVEMENT §11.10, 2026-12-27: the same with the pistol low in both hands; run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "pick_up",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "thing n table",
+            "wait 0.8",
+            "pick_up",
+            "wait 0.4",
+            "thing n floor",
+            "wait 0.8",
+            "pick_up",
+            "wait 0.4",
+            "perspective N",
+            "wait 0.8",
+            "thing n table",
+            "wait 0.4",
+            "pick_up",
+            "wait 0.4",
+            "thing n floor",
+            "wait 0.8",
+            "pick_up",
+            "wait 0.6"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1120,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 I6 (2026-12-31): he takes a can from the desk and from the floor, seen from two sides; the can is a stand-in. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "wall_button",

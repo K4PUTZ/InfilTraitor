@@ -1201,12 +1201,12 @@ func scenario_press() -> bool:
 	return await WallPressRef.play(room, WallPressRef.at_hand(room))
 
 
-## Scenario step `control <kind> <n|e|s|w>`: a lever or a valve on that side of the agent's cell (`ControlUse`).
+## Scenario step `control <kind> <n|e|s|w>`: a lever, a valve or a terminal on that side of the agent's cell (`ControlUse`).
 func scenario_control(kind: String, way: String) -> bool:
 	return ControlUseRef.put_up(room, kind, WAYS[way]) != null
 
 
-## Scenario step `use_control`: the agent works the lever or the valve of his cell (`ControlUse`).
+## Scenario step `use_control`: the agent works the lever, the valve or the terminal of his cell (`ControlUse`).
 func scenario_use_control() -> bool:
 	return await ControlUseRef.play(room, ControlUseRef.at_hand(room))
 

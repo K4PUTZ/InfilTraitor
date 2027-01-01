@@ -96,7 +96,7 @@
 ##   thing <n|e|s|w> <floor|table>        MOVEMENT §11.3 I6: a small thing (a stand-in) on the floor of the agent's cell, or on what stands that side of it
 ##   pick_up                              the agent takes the thing of his cell and puts it in his pocket (`PickUp`); returns when it is over
 ##   wall_button <n|e|s|w>                MOVEMENT §11.3 I1: a button (a stand-in) on that wall of the agent's cell
-##   control <kind> <n|e|s|w>             MOVEMENT §11.3 I3, I4: a lever or a valve (`ControlScene.KINDS`) on that side of the agent's cell; the one before it goes
+##   control <kind> <n|e|s|w>             MOVEMENT §11.3 I2, I3, I4: a lever, a valve or a terminal (`ControlScene.KINDS`) on that side of the agent's cell; the one before it goes
 ##   use_control                          the agent works it, and back the next time (`ControlUse`); returns when it is over
 ##   press                                the agent pushes the button in his cell (`WallPress`); returns when it is over
 ##   tie <i>                              MOVEMENT §4.2: the agent, beside guard <i> who lies knocked out, ties his wrists and ankles (`ZipTies`); returns when it is over

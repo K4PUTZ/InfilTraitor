@@ -1,4 +1,4 @@
-## ControlScene selftest, on the game sets themselves: both Agents work every lever and valve, there and back, from as near as the game has them and from further (MOVEMENT §11.3's I3 and I4).
+## ControlScene selftest, on the game sets themselves: both Agents work every lever, valve and terminal, there and back, from as near as the game has them and from further (MOVEMENT §11.3's I2, I3 and I4).
 ## It begins and ends on how he stands, each hand is on its grip all the while it holds it, his feet do not slide nor go into what it stands on, nothing jumps, and the model's moving part
 ## has its grip where the scene thinks it is.
 extends SceneTree
@@ -13,6 +13,7 @@ const PLACES: Dictionary = {
 	"lever_floor": [[0.48, 0.0, INF], [0.56, 0.0, INF]],
 	"lever_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]],
 	"lever_panel": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]],
+	"terminal": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]],
 	"valve_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]],
 	"valve_pipe": [[0.48, 0.0, INF], [0.56, 0.0, INF]],
 }
@@ -56,6 +57,18 @@ func _model(kind: String) -> void:
 	var row: Dictionary = Scene.KINDS[kind]
 	var body: Node3D = (load("res://ASSETS/props/controls/%s.glb" % kind) as PackedScene).instantiate()
 	var part := body.find_child("Moving", true, false) as MeshInstance3D
+	if row.has("keys"):
+		part = body.find_child("Fixed", true, false) as MeshInstance3D
+		var top: AABB = part.mesh.get_aabb()
+		var over: float = INF
+		for face: Vector3 in part.mesh.get_faces():
+			for hand: Array in row["hands"]:
+				var tips: Vector3 = hand[1] as Vector3 + Vector3.FORWARD * 0.06
+				if Vector2(face.x - tips.x, face.z - tips.z).length() < 0.03:
+					over = minf(over, tips.y - face.y)
+		_check(top.position.y > -0.001 and over > 0.02 and over < 0.07, "%s: his palms are %.3f m over its keys" % [kind, over])
+		body.free()
+		return
 	var points: Array = []
 	if row.has("wheel"):
 		points = [(row["pivot"] as Vector3) + Vector3.RIGHT * float(row["wheel"])]

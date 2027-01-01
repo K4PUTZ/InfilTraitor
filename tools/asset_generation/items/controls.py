@@ -1,6 +1,6 @@
-"""MOVEMENT §11.3 I3 / I4 — the levers and the valves, made here (no free model had a handle a hand can hold: Poly Pizza, 2026-12-31). Five GLBs in ASSETS/props/controls/,
-in metres, each of two meshes: `Fixed`, and `Moving` with its origin on the axis it turns about. In the game's axes: +Y up, +Z towards whoever uses it; a wall's has its origin on
-the wall's face, a floor's on the floor, the panel's on the desk's top. Every surface is named after what it is (body, dark, grip, pipe, wheel, lamp_*): `Control3D` gives it a material.
+"""MOVEMENT §11.3 I2 / I3 / I4 — the terminal, the levers and the valves, made here (no free model had a handle a hand can hold: Poly Pizza, 2026-12-31). Six GLBs in ASSETS/props/controls/,
+in metres, each of two meshes: `Fixed`, and `Moving` with its origin on the axis it turns about (the terminal has only the first). In the game's axes: +Y up, +Z towards whoever uses it; a wall's has its origin on
+the wall's face, a floor's on the floor, the panel's and the terminal's on the desk's top. Every surface is named after what it is (body, dark, grip, pipe, wheel, text, lamp_*): `Control3D` gives it a material.
 The axis, the grip and the travel are `ControlScene.KINDS`'s: change them together.
 Run: /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/asset_generation/items/controls.py"""
 import math, os
@@ -198,8 +198,31 @@ def valve_pipe():
     return f, m
 
 
+def terminal():
+    """A console of one piece: a raised keyboard, high enough for our figures' short arms, and a tube screen behind it."""
+    f = Part("Fixed")
+    f.box("body", (0, 0.07, 0.01), (0.46, 0.14, 0.32), 0.012)
+    f.box("body", (0, 0.145, 0.095), (0.46, 0.05, 0.16), 0.008, turn=12)
+    for row in range(4):
+        z = 0.145 - 0.030 * row
+        y = 0.1705 - math.tan(math.radians(12)) * (z - 0.095) + 0.006
+        if row == 0:
+            f.box("dark", (0, y, z), (0.17, 0.014, 0.022), 0.0, turn=12)        # the space bar
+            continue
+        for k in range(11):
+            f.box("grip" if (row, k) == (1, 10) else "dark", (-0.17 + 0.034 * k, y, z), (0.027, 0.014, 0.022), 0.0, turn=12)
+    f.box("dark", (0, 0.16, -0.08), (0.22, 0.05, 0.14), 0.006)                  # the neck
+    f.box("body", (0, 0.335, -0.09), (0.40, 0.31, 0.16), 0.016)
+    f.box("body", (0, 0.335, -0.20), (0.28, 0.22, 0.10), 0.016)                 # the tube's back
+    f.box("bolt", (0, 0.345, -0.008), (0.33, 0.235, 0.010), 0.0)
+    for n, (x, wide) in enumerate(((-0.05, 0.19), (-0.02, 0.25), (-0.09, 0.11), (-0.035, 0.22), (-0.07, 0.15), (-0.13, 0.03))):
+        f.box("text", (x, 0.435 - 0.036 * n, -0.002), (wide, 0.016, 0.004), 0.0)    # what is written on it
+    f.rod("lamp_red", (0.16, 0.205, -0.012), (0.16, 0.205, -0.002), 0.008)
+    return (f,)
+
+
 os.makedirs(OUT, exist_ok=True)
-for make in (lever_floor, lever_wall, lever_panel, valve_wall, valve_pipe):
+for make in (lever_floor, lever_wall, lever_panel, valve_wall, valve_pipe, terminal):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     faces = [p.build() for p in make()]
     path = os.path.join(OUT, make.__name__ + ".glb")

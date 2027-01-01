@@ -555,6 +555,36 @@
           ]
         },
         {
+          "id": "terminal_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                8.1,
+                6.9
+              ],
+              "zoom": 3.0,
+              "view": "N",
+              "hold": 1200
+            }
+          ]
+        },
+        {
+          "id": "terminal_front_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                7.1,
+                8.3
+              ],
+              "zoom": 2.6,
+              "view": "E",
+              "hold": 1200
+            }
+          ]
+        },
+        {
           "id": "control_rail",
           "keys": [
             {
@@ -1183,6 +1213,44 @@
             "AGENT_START_GU": "9,3"
           },
           "note": "MOVEMENT 11.3 I3, I4 (2026-12-31): the valve on the wall and the one on a pipe. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "desk_terminal",
+          "profile": "engine",
+          "rail": "terminal_rail",
+          "steps": [
+            "control terminal n",
+            "wait 0.8",
+            "use_control",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 660,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 I2 (2026-12-31): types at the terminal on the desk, three bursts, and steps back. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "desk_terminal_front",
+          "profile": "engine",
+          "rail": "terminal_front_rail",
+          "steps": [
+            "control terminal n",
+            "wait 0.8",
+            "use_control",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 660,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.3 I2 (2026-12-31): types at the terminal on the desk, three bursts, and steps back. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "control_panel",

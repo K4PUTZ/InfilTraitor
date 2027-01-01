@@ -1,5 +1,5 @@
-## ControlScene: a figure on his feet works a lever or a valve (MOVEMENT §11.3's I3 and I4): one or both hands close on a grip, the grip goes round its axis, and they go with it. A lever is one
-## sweep; a wheel is several, the hands letting go to take it again between them. He goes as near as it asks, leans as far as his arms need, and ends as he began, on his feet.
+## ControlScene: a figure on his feet works a lever, a valve or a terminal (MOVEMENT §11.3's I2, I3 and I4): one or both hands close on a grip, the grip goes round its axis, and they go with it. A lever is one
+## sweep; a wheel is several, the hands letting go to take it again between them. A terminal's hands hold nothing: they go over its keys, a burst of them at a time, and he looks up at the screen between two. He goes as near as it asks, leans as far as his arms need, and ends as he began, on his feet.
 ## Pure: a skeleton, how he stands, a kind (KINDS) and where the thing is in, one animation out. It draws nothing and moves nobody; `ControlUse` plays it and turns the thing by `angle_at()`.
 ##
 ## Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies and its hand.
@@ -17,6 +17,7 @@ const RIGHT: int = 1
 ## `hands`: for each that takes it [hand, the point it holds with the part at 0, the way its palm looks, the way its fingers go], the last two at either end of the sweep.
 ## `rides`: those two turn with the part (a rod held across); else they stay as they are (a bar that turns in his palm). `thick`: the grip's radius.
 ## `stands`: how far from it his feet are, in the figure's metres. `sweeps`: seconds of each, `again` seconds between two. `sway`: his hips at the two ends, ahead of him; `sink`: how much lower they are, his knees bent to it.
+## `keys`: nothing turns; the hands go over keys so far apart, and each `sweep` is a burst of them. `screen`: where he looks between two.
 const KINDS: Dictionary = {
 	"lever_floor": {"pivot": Vector3(0.0, 0.13, 0.0), "axis": Vector3.RIGHT, "from": -6.0, "to": 16.0, "rides": true, "thick": 0.021, "stands": 0.28, "sweeps": 1, "sweep_s": 0.75,
 		"again_s": 0.0, "sway": Vector2(0.06, -0.045), "sink": 0.055, "front": 0.14,
@@ -32,6 +33,10 @@ const KINDS: Dictionary = {
 		"again_s": 0.5, "sway": Vector2.ZERO, "sink": 0.02, "front": 0.0, "wheel": 0.19, "at": Vector2(-36.0, 144.0)},
 	"valve_pipe": {"pivot": Vector3(0.0, 1.12, 0.0), "axis": Vector3.UP, "from": 0.0, "to": 60.0, "rides": true, "thick": 0.0145, "stands": 0.27, "sweeps": 3, "sweep_s": 0.66,
 		"again_s": 0.5, "sway": Vector2.ZERO, "sink": 0.045, "front": 0.13, "wheel": 0.20, "at": Vector2(-78.0, 198.0)},
+	"terminal": {"pivot": Vector3.ZERO, "axis": Vector3.RIGHT, "from": 0.0, "to": 0.0, "rides": false, "thick": 0.0, "stands": 0.10, "sweeps": 3, "sweep_s": 1.5,
+		"again_s": 0.55, "sway": Vector2.ZERO, "sink": 0.012, "front": 0.0, "keys": 0.034, "screen": Vector3(0.0, 0.35, 0.0),
+		"hands": [[RIGHT, Vector3(0.085, 0.235, 0.125), Vector3(-0.1, -1.0, -0.1), Vector3(-0.1, -1.0, -0.1), Vector3(-0.22, -0.2, -1.0), Vector3(-0.22, -0.2, -1.0)],
+			[LEFT, Vector3(-0.085, 0.235, 0.125), Vector3(0.1, -1.0, -0.1), Vector3(0.1, -1.0, -0.1), Vector3(0.22, -0.2, -1.0), Vector3(0.22, -0.2, -1.0)]]},
 }
 
 ## Seconds from when he is there. Each span is a movement eased at both its ends; they overlap, so that he never stops to begin the next.
@@ -63,6 +68,11 @@ const GRASP: float = 0.80
 const ELBOW := Vector3(0.15, -0.16, -0.10)   ## the way an elbow goes from its shoulder, out to its own side
 const TWIST: float = 0.14                ## radians his chest goes with a wheel
 const HEAD_MOST: float = 0.5
+const KEY_S: float = 0.19                ## a hand's keys, one after the other; his left's fall between his right's
+const KEY_DOWN: float = 0.016            ## metres of the thing's, as the next ones
+const KEY_UP: float = 0.010
+const CURLED := Vector2(0.30, 0.16)      ## how closed his fingers are over the keys, and how much more on one
+const GOES_TO: PackedVector2Array = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(0.5, 1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(1.0, -1.0), Vector2(-0.5, 0.0)]   ## key by key, in keys: across and up the board
 const TURNS_AWAY: float = 0.06           ## his left hand comes off this much after his right, so that they do not cross
 
 var error: String = ""
@@ -173,7 +183,8 @@ func _through(x: int, t: float) -> Vector2:
 			var again := Vector2(_sweep(sweep).y + 0.02 + late, _sweep(sweep + 1).x - 0.08 + late)
 			var back: float = _ease(again, t)
 			n -= back
-			off += sin(PI * back)
+			if not _row.has("keys"):
+				off += sin(PI * back)
 	return Vector2(1.0 - n if _back else n, off)
 
 
@@ -201,6 +212,28 @@ func _his(point: Vector3, palm: Vector3, fingers: Vector3) -> Array:
 	fingers = (turn * fingers).normalized()
 	palm = turn * palm
 	return [_at * point, (palm - fingers * palm.dot(fingers)).normalized(), fingers]
+
+
+## Where a hand is over the keys at `t` from where it rests: [the way, his axes; how far down it is on one, 0 to 1]. Still between two bursts; the last key of all is his right hand's alone.
+func _keys(x: int, t: float) -> Array:
+	var way := Vector3.ZERO
+	var down: float = 0.0
+	for burst in range(int(_row["sweeps"])):
+		var span: Vector2 = _sweep(burst)
+		if t <= span.x or t >= span.y:
+			continue
+		var at: float = (t - span.x) / KEY_S - (0.5 if x == LEFT else 0.0)
+		var many: int = floori((span.y - span.x) / KEY_S) - (1 if x == LEFT else 0)
+		if at <= 0.0 or at >= many:
+			continue
+		var key: int = floori(at)
+		var goes: float = smoothstep(0.0, 0.5, at - key)
+		var was: Vector2 = GOES_TO[(key - 1 + burst * 2 + x * 3) % GOES_TO.size()] if key > 0 else Vector2.ZERO
+		var now: Vector2 = GOES_TO[(key + burst * 2 + x * 3) % GOES_TO.size()] if key < many - 1 else Vector2.ZERO
+		var over: Vector2 = was.lerp(now, goes) * float(_row["keys"])
+		down = pow(sin(PI * (at - key)), 2.0)
+		way = Vector3(over.x, KEY_UP * sin(PI * clampf(at / many, 0.0, 1.0)) - KEY_DOWN * down, -over.y)
+	return [_at.basis * way, down]
 
 
 func _wrist_on(grip: Array, off: float) -> Vector3:
@@ -258,6 +291,11 @@ func _trunk(t: float, through: float) -> RefCounted:
 	var look: float = _ease(Vector2(0.0, 0.3), t) * (1.0 - _ease(Vector2(_ends() + 0.1, _ends() + 0.6), t))
 	var held: Array = _grip(RIGHT, through)
 	var eyes: Vector3 = (held[0] as Vector3) - (b.joints[Bodies.HEAD] + Vector3(0.0, 0.05, 0.04))
+	if _row.has("keys"):
+		var up: float = 1.0
+		for burst in range(int(_row["sweeps"])):
+			up *= 1.0 - _ease(Vector2(_sweep(burst).x - 0.25, _sweep(burst).x + 0.1), t) * (1.0 - _ease(Vector2(_sweep(burst).y - 0.15, _sweep(burst).y + 0.2), t))
+		eyes = eyes.lerp(_at * (_row["screen"] as Vector3) - (b.joints[Bodies.HEAD] + Vector3(0.0, 0.05, 0.04)), lerpf(0.35, 1.0, up))
 	var down: float = clampf(-atan2(eyes.y, maxf(eyes.z, 0.15)) * 0.6, -HEAD_MOST, HEAD_MOST) * look
 	b.turns[Bodies.NECK] = Basis(Vector3.RIGHT, down * 0.4 + lean * 0.3) * free[Bodies.NECK]
 	b.turns[Bodies.HEAD] = Basis(Vector3.RIGHT, down) * free[Bodies.HEAD]
@@ -331,10 +369,15 @@ func _body_at(t: float) -> RefCounted:
 		if grip.is_empty():
 			continue
 		var wrist: Vector3 = _wrist_on(grip, SHORT_OF.x * (1.0 - near) + AWAY * through.y) - (grip[2] as Vector3) * (SHORT_OF.y * (1.0 - near) + AWAY * 0.5 * through.y)
+		var curl: float = lerpf(OPEN, GRASP, closed)
+		if _row.has("keys"):
+			var key: Array = _keys(x, t)
+			wrist += key[0]
+			curl = lerpf(OPEN, CURLED.x + CURLED.y * float(key[1]), ours)
 		var to: Vector3 = hangs.lerp(wrist, ours) + Vector3(0.03 * side, 0.0, -0.03) * sin(PI * ours)
 		Bodies._limb(_rig, b, arm, to, (b.joints[arm + 1] as Vector3).lerp((b.joints[arm] as Vector3) + Vector3(ELBOW.x * side, ELBOW.y, ELBOW.z), ours), false)
 		_turner._turn_hand(b, x, grip[2], grip[1], ours)
-		b.held[x] = Vector2(ours, lerpf(OPEN, GRASP, closed))
+		b.held[x] = Vector2(ours, curl)
 		if t >= hold.x and t <= hold.y and through.y < 0.001:
 			short = maxf(short, (b.joints[arm + 2] as Vector3).distance_to(wrist))
 	return b

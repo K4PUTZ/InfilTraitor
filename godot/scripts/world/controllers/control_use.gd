@@ -1,4 +1,4 @@
-## ControlUse: the Agent, on his feet in a cell, works a lever or a valve beside it (MOVEMENT §11.3's I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario
+## ControlUse: the Agent, on his feet in a cell, works a lever, a valve or a terminal beside it (MOVEMENT §11.3's I2, I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario
 ## steps `control <kind> <n|e|s|w>` and `use_control` play it. Used again, it goes back. How he moves is worked out by `ControlScene` from where the thing is.
 extends RefCounted
 
@@ -9,7 +9,7 @@ const CLIP := "use_control"
 const GU_M: float = 1.6
 const ON_WALL_M: float = 1.3              ## how high a wall's is
 const ON_FLOOR_M: float = 0.94            ## how far from the middle of his cell a floor's is
-const ON_DESK_M: float = 0.19             ## the panel's middle from the desk's edge
+const ON_DESK_M: float = 0.19             ## the panel's and the terminal's middle from the desk's edge
 
 
 ## A control of `kind` on the side `step` of the Agent's cell; null when there is nothing there to hold it.
@@ -23,7 +23,7 @@ static func put_up(room: Node, kind: String, step: Vector2i) -> Node3D:
 		return null
 	var far: float = ON_FLOOR_M / GU_M
 	var up: float = 0.0
-	if kind == "lever_panel":
+	if kind == "lever_panel" or kind == "terminal":
 		far = float(side["face"]) + ON_DESK_M / GU_M
 		up = float(side["top"])
 	elif not on_floor:

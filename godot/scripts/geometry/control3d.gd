@@ -1,4 +1,4 @@
-## Control3D: a lever or a valve (`ControlScene.KINDS`), its model in two parts, `Fixed` and the `Moving` one he turns (`tools/asset_generation/items/controls.py`). Lit as any prop of the
+## Control3D: a lever, a valve or a terminal (`ControlScene.KINDS`), its model in two parts, `Fixed` and the `Moving` one he turns, which a terminal has not (`tools/asset_generation/items/controls.py`). Lit as any prop of the
 ## board's, its colours from our materials and paints. Its origin is where the model's is, +Z towards whoever uses it; metres, scaled by who puts it up. No `class_name`: preload it.
 extends PropMesh3D
 
@@ -6,6 +6,7 @@ const ControlSceneRef = preload("res://godot/scripts/geometry/control_scene.gd")
 const MODEL := "res://ASSETS/props/controls/%s.glb"
 const SURFACES: Dictionary = {"body": "painted_metal@bone_white", "dark": "steel_dark", "bolt": "steel_dark", "steel": "metal", "grip": "painted_metal@signal_red", "warn": "painted_metal@safety_yellow",
 	"wheel": "painted_metal@signal_red", "pipe": "painted_metal@olive_drab", "pipe_dark": "steel_dark", "screen": "painted_metal@bone_white", "lamp_red": "painted_metal@signal_red", "lamp_green": "painted_metal@olive_drab"}
+const SHINES: Dictionary = {"text": Color(1.0, 0.62, 0.14)}   ## a surface with a light of its own, the board's does not touch it
 
 var kind: String = ""
 var cell := Vector2i.ZERO           ## the cell he works it from
@@ -22,8 +23,8 @@ func setup_kind(board: Node3D, id: String) -> bool:
 	var scene: PackedScene = load(MODEL % id) as PackedScene
 	var body: Node3D = scene.instantiate() as Node3D if scene != null else null
 	_moving = body.find_child("Moving", true, false) as Node3D if body != null else null
-	if _moving == null:
-		push_error("[Control3D] no model with a Moving part at %s" % (MODEL % id))
+	if body == null or (_moving == null and not ControlSceneRef.KINDS[id].has("keys")):
+		push_error("[Control3D] no model or no Moving part in it at %s" % (MODEL % id))
 		return false
 	add_child(body)
 	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
@@ -31,6 +32,12 @@ func setup_kind(board: Node3D, id: String) -> bool:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for s in range(part.mesh.get_surface_count()):
 			var named: String = part.mesh.surface_get_material(s).resource_name
+			if SHINES.has(named):
+				var bright := StandardMaterial3D.new()
+				bright.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				bright.albedo_color = SHINES[named]
+				part.set_surface_override_material(s, bright)
+				continue
 			if not SURFACES.has(named):
 				push_error("[Control3D] %s: no material for its surface '%s'" % [id, named])
 			var spec: Dictionary = PaintPalette.split_spec(String(SURFACES.get(named, "generic")))
@@ -50,6 +57,8 @@ func is_wheel() -> bool:
 
 
 func turn_to(angle: float) -> void:
+	if _moving == null:
+		return
 	_moving.basis = Basis(ControlSceneRef.KINDS[kind]["axis"], angle + _rests)
 
 

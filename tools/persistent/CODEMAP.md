@@ -7334,7 +7334,7 @@ extends `SceneTree` · 137 lines
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `M` = `1.96`
-- `PLACES` = `{ "lever_floor": [[0.48, 0.0, INF], [0.56, 0.0, INF]], "lever_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]], "lever_panel": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]], "terminal": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]], "valve_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]], "valve_pipe": [[0.48, 0.0, INF], [0.56, 0.0, INF]], }`
+- `PLACES` = `{ "lever_floor": [[0.56, 0.0, INF], [0.816, 0.0, INF]], "lever_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]], "lever_panel": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]], "terminal": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]], "valve_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]], "valve_pipe": [[0.56, 0.0, INF], [0.816, 0.0, INF]], }`
 - `MET` = `0.002`
 - `HELD` = `0.006`
 - `SLIDE` = `0.003`
@@ -10196,7 +10196,7 @@ extends `RefCounted` · 90 lines
 - `CLIP` = `"use_control"`
 - `GU_M` = `1.6`
 - `ON_WALL_M` = `1.3`
-- `ON_FLOOR_M` = `0.94`
+- `ON_FLOOR_M` = `GU_M`
 - `ON_DESK_M` = `0.19`
 
 ---

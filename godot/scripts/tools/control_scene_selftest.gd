@@ -10,12 +10,12 @@ const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 const M: float = 1.96          ## metres of a figure's unit
 ## kind -> [how far its origin is, how high, how far what it stands on begins], the figure's metres
 const PLACES: Dictionary = {
-	"lever_floor": [[0.48, 0.0, INF], [0.56, 0.0, INF]],
+	"lever_floor": [[0.56, 0.0, INF], [0.816, 0.0, INF]],
 	"lever_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]],
 	"lever_panel": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]],
 	"terminal": [[0.403, 0.408, 0.306], [0.811, 0.408, 0.714], [0.811, 0.48, 0.714]],
 	"valve_wall": [[0.306, 0.663, 0.306], [0.408, 0.663, 0.408]],
-	"valve_pipe": [[0.48, 0.0, INF], [0.56, 0.0, INF]],
+	"valve_pipe": [[0.56, 0.0, INF], [0.816, 0.0, INF]],
 }
 const MET: float = 0.002
 const HELD: float = 0.006

@@ -8,7 +8,7 @@ const Control3DRef = preload("res://godot/scripts/geometry/control3d.gd")
 const CLIP := "use_control"
 const GU_M: float = 1.6
 const ON_WALL_M: float = 1.3              ## how high a wall's is
-const ON_FLOOR_M: float = 0.94            ## how far from the middle of his cell a floor's is
+const ON_FLOOR_M: float = GU_M            ## how far from the middle of his cell a floor's is: the middle of the next one (Director, 2027-01-01)
 const ON_DESK_M: float = 0.19             ## the panel's and the terminal's middle from the desk's edge
 
 

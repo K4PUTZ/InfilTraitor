@@ -1446,6 +1446,8 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      travel, in the model's own metres. Used again, a lever goes back and a wheel turns the other way.
      - On the floor: both hands, 3.8 s. On a wall, 1.3 m up: the right hand over the bar, 2.3 s. On a desk: the right hand pushes a throttle, 3.6 s. The valve on a wall 4.6 s, on a pipe 6.0 s, both hands.
      - **Our figures' arms are short (0.57 m to the wrist):** a grip under about 1.0 m makes him stoop. The floor lever's is 1.2 m up and the pipe's wheel 1.1 m: models made for him, not to a catalogue's height.
+     - **A floor one stands in the middle of the next GU (Director, 2027-01-01):** the floor lever and the valve on its pipe were on the edge between two. He goes to it in the same three steps, 1.05 m of them (the terminal's are 1.12), and back to
+       his own GU; the gesture is the same. Owed with the prop (PP7): that GU is blocked, as a table's is, and he works it from any free side.
      - The models are made here, `tools/asset_generation/items/controls.py` -> `ASSETS/props/controls/` (Poly Pizza has two free levers, a stub and a cube-world block, and no valve); `Control3D` lights them by the board. `ControlUse` plays it:
        scenario steps `control <kind> <n|e|s|w>` and `use_control`, takes `control_levers`, `control_valves` and `control_panel` of COVER_LAB, `control_scene_selftest`.
      - **I2, the terminal (2027-01-01, APPROVED by the Director the same day: the gesture is not touched unasked).** Director: *"Faço só o digitar na mesa, nos dois agentes"*. The sixth of `KINDS`, with `keys` in the place of a moving part: he goes to the desk, both hands go over the

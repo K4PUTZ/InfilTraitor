@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**421 scripts · 124167 lines total** (under `godot/scripts/`)
+**421 scripts · 124166 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -3092,7 +3092,7 @@ extends `Node3D` · 34 lines
 
 ### `tie_scene.gd`
 
-extends `RefCounted` · 847 lines
+extends `RefCounted` · 846 lines
 
 `godot/scripts/geometry/tie_scene.gd`
 

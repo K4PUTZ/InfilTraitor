@@ -99,7 +99,7 @@ func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath)
 	var frames: Array[Bodies.Body] = []
 	for k in range(roundi(length() * FPS) + 1):
 		frames.append(_body_at(k / FPS))
-	return Bodies._animation(_rig, frames, Vector3.ZERO, path, true)
+	return Bodies._animation(_rig, frames, Vector3.ZERO, path)
 
 
 func length() -> float:
@@ -232,7 +232,7 @@ func _pinch_of(x: int) -> Vector2:
 			var i: int = TripoPoseKitRef.find_bone(sk, "%s%s%d" % [side, finger, joint])
 			if i < 0:
 				break
-			var bent: Array = Bodies._finger(sk, i, true)
+			var bent: Array = Bodies._finger(sk, i)
 			at = at * Transform3D(Basis((bent[1] as Quaternion).slerp(bent[2], CURL_TOOL)), sk.get_bone_rest(i).origin)
 		middle += at.origin * 0.5
 	return Vector2(middle.dot(along), middle.dot(out))

@@ -4,6 +4,7 @@ extends SceneTree
 
 const Pick = preload("res://godot/scripts/geometry/pick_scene.gd")
 const Fig = preload("res://godot/scripts/geometry/tripo_figure.gd")
+const PackDraw = preload("res://godot/scripts/geometry/pack_draw.gd")
 const Kit = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
 
 const M: float = 1.96          ## metres of a figure's unit
@@ -27,9 +28,12 @@ func _initialize() -> void:
 		for i: int in stands:
 			sk.set_bone_pose_rotation(i, stands[i])
 		var path := NodePath(String(kneel.track_get_path(0)).get_slice(":", 0))
-		_case(sk, kneel, path, Vector3(-0.057, HALF, 0.204), 0.0, "%s, from the floor" % figure)
-		for table: Vector2 in TABLES:
-			_case(sk, kneel, path, Vector3(-0.057, table.y / M + HALF, table.x + 0.057), table.x, "%s, from a table %.1f m high, %.2f m off" % [figure, table.y, table.x * M])
+		var poses: Array[Animation] = [Fig.library(figure).get_animation(PackDraw.UNDER), Fig.library(figure).get_animation(PackDraw.BESIDE)]
+		for pack: Array[Animation] in [[] as Array[Animation], poses]:
+			var who: String = figure + (", with the pack" if not pack.is_empty() else "")
+			_case(sk, kneel, path, Vector3(-0.057, HALF, 0.204), 0.0, "%s, from the floor" % who, pack)
+			for table: Vector2 in TABLES:
+				_case(sk, kneel, path, Vector3(-0.057, table.y / M + HALF, table.x + 0.057), table.x, "%s, from a table %.1f m high, %.2f m off" % [who, table.y, table.x * M], pack)
 		var out := Pick.new()
 		_check(out.write(sk, kneel, Vector3(0.0, 0.25, 0.4), 0.3, path) == null and out.error != "", "%s: a thing at his shins is refused" % figure)
 		body.free()
@@ -37,9 +41,9 @@ func _initialize() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-func _case(sk: Skeleton3D, kneel: Animation, path: NodePath, thing: Vector3, edge: float, what: String) -> void:
+func _case(sk: Skeleton3D, kneel: Animation, path: NodePath, thing: Vector3, edge: float, what: String, pack: Array[Animation]) -> void:
 	var scene := Pick.new()
-	var clip: Animation = scene.write(sk, kneel, thing, edge, path)
+	var clip: Animation = scene.write(sk, kneel, thing, edge, path, pack)
 	if clip == null:
 		_check(false, "%s: %s" % [what, scene.error])
 		return
@@ -66,8 +70,17 @@ func _case(sk: Skeleton3D, kneel: Animation, path: NodePath, thing: Vector3, edg
 					jump = [by, "%s at %.2f s" % [joint, i / 60.0]]
 		if i > 0 and edge > 0.0:   ## on a table's side of it one foot at least is down at any time
 			slid = maxf(slid, minf((rows[i]["LeftFoot"] as Vector3).distance_to(rows[i - 1]["LeftFoot"]), (rows[i]["RightFoot"] as Vector3).distance_to(rows[i - 1]["RightFoot"])))
-	var ok: bool = met < MET and scene.short < REACHED and slid < SLIDE and (edge == 0.0 or deepest < 0.0) and sunk > -0.005 and jump[0] < JUMP
-	_check(ok, "%s: %.2f s, met %.4f, hand %.4f, slid %.4f, legs %.3f, lowest %.3f, jump %.3f (%s), lean %.2f" % [what, clip.length, met, scene.short, slid, deepest, sunk, jump[0], jump[1], scene._lean])
+	var off: float = 0.0       ## of his hand from where his weapons are put away, as it lets go of the thing
+	if not pack.is_empty():
+		off = _on_back(sk, Kit.bone_rotations(sk, clip, scene.moments().y)).distance_to(_on_back(sk, Kit.bone_rotations(sk, pack[0], 0.0)))
+	var ok: bool = off < REACHED and met < MET and scene.short < REACHED and slid < SLIDE and (edge == 0.0 or deepest < 0.0) and sunk > -0.005 and jump[0] < JUMP
+	_check(ok, "%s: %.2f s, met %.4f, hand %.4f, slid %.4f, legs %.3f, lowest %.3f, jump %.3f (%s), lean %.2f, off the pack %.4f" % [what, clip.length, met, scene.short, slid, deepest, sunk, jump[0], jump[1], scene._lean, off])
+
+
+## His right hand as his upper back has it.
+func _on_back(sk: Skeleton3D, rots: Dictionary) -> Vector3:
+	var cache: Dictionary = {}
+	return Kit.bone_global(sk, Kit.find_bone(sk, "Spine2"), rots, cache).affine_inverse() * Kit.bone_global(sk, Kit.find_bone(sk, "RightHand"), rots, cache).origin
 
 
 func _joints(sk: Skeleton3D, clip: Animation, t: float) -> Dictionary:

@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2026-12-31 (later still) — HE PICKS A THING UP, FROM THE FLOOR AND FROM A TABLE (I6), ON BOTH AGENTS, AS A TEST; SHOWN, NOT RULED YET (§11.6 step 8).**
+> ⏭️ **2026-12-31 (later still) — HE PICKS A THING UP, FROM THE FLOOR AND FROM A TABLE (I6), ON BOTH AGENTS, AS A TEST, APPROVED (§11.6 step 8).** With the pack on, the thing goes into it as his weapons do (built the same day at the Director's word). The other interactions wait for his word.
 >
 > ⏭️ **2026-12-31 (after it) — THE WALL BUTTON'S PRESS (I1) IS BUILT ON BOTH AGENTS, AS A TEST, APPROVED (§11.6 step 8).** The other interactions wait for the Director's word; the next piece he chose is the block above.
 >
@@ -1429,10 +1429,14 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      stood after 1.6 s. On his feet, from 1.1 to 1.7 m up; a point outside that is refused (a lower one wants his knee: not built). `WallPress` plays it: he leaves his cover, puts his weapon away and turns to the wall first. Scenario
      steps `wall_button <n|e|s|w>` and `press`, take `wall_button` of COVER_LAB. The button drawn (`wall_button3d.gd`) is a STAND-IN. Owed: the real object and its anchor (`PROP_PIPELINE_PLAN` PP7), what the button does, the menu row
      and the AP (GAMEPLAY-01), a look on the Moto.
-   - **I6, the pick-up (2026-12-31, shown, NOT ruled yet).** `PickScene` works the clip out from where the thing is. From the floor (0.4 m before him): down on the game's own kneel, his left hand on his shin, 2.7 s. From a table (0.8 to
+   - **I6, the pick-up (2026-12-31, APPROVED by the Director the same day).** `PickScene` works the clip out from where the thing is. From the floor (0.4 m before him): down on the game's own kneel, his left hand on his shin, 2.7 s. From a table (0.8 to
      1.0 m high, up to 1.4 m off): three short steps there and three back, 3.4 s. His right hand closes on it and puts it in the pocket at his hip, as in the zip ties. `PickUp` plays it, after his cover, his weapon and his turn. Scenario
-     steps `thing <n|e|s|w> <floor|table>` and `pick_up`, take `pick_up` of COVER_LAB. The can (`small_thing3d.gd`) is a STAND-IN. Owed: the real objects and their anchors (PP7), what goes into what he carries, a thing too big for a
-     pocket, the menu row and the AP (GAMEPLAY-01), a look on the Moto.
+     steps `thing <n|e|s|w> <floor|table>` and `pick_up`, take `pick_up` of COVER_LAB. The can (`small_thing3d.gd`) is a STAND-IN. Owed: the real objects and their anchors (PP7), what goes into what he carries,
+     the menu row and the AP (GAMEPLAY-01), a look on the Moto.
+     - **With the pack on (in black) it goes into the pack** (Director: *"Quando estiver com a mochila faz o gesto guardando como as outras armas"*): his right arm takes the two poses his weapons are put away by (`PackDraw`'s
+       `UNDER` and `BESIDE`), out to his side, under the pack, and back. 3.2 s from the floor, 3.4 s from a table. Take `pick_up_pack`. In his uniform it stays the pocket.
+     - **Nothing too big for a pocket is planned** (Director: *"Acho que os maiores objetos serao as armas mesmo"*): one that turns up is ruled then.
+     - Seen in it: his head and his hand go black while they are over the table (`technical_debt.md`, "A figure over a table").
 9. **H8, the paired takedowns** (credits; §4.1's ranking). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure.
    **Written 2026-12-29 in stages, with times and points: §4.2's attempts 1 and 2 (the guard) and 5 (the Agent); nothing generated yet** (Director: *"Posso gastar os creditos"*; *"Vou usar o esqueleto do male sem casaco"*).
    - *Why so:* the guard is one GU ahead, so he steps in and pulls him back, and ends on his own cell; the right knee is the game's kneel. *What to judge on a generation:* the weight, the steps and the way down; the arms are
@@ -1693,7 +1697,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons (the press is built, approved), picking up (built, shown, not ruled), alarms, terminals, levers, valves, placing, the hand devices | step 8 |
+| Buttons (the press is built, approved), picking up (built, approved), alarms, terminals, levers, valves, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

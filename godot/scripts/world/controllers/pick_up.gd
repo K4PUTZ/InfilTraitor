@@ -1,10 +1,11 @@
-## PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket (MOVEMENT §11.3's I6). A test in the game: no row of the
+## PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I6). A test in the game: no row of the
 ## menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it. How he moves is worked out by `PickScene`.
 extends RefCounted
 
 const PickSceneRef = preload("res://godot/scripts/geometry/pick_scene.gd")
 const SmallThingRef = preload("res://godot/scripts/geometry/small_thing3d.gd")
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
+const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
 
 const CLIP := "pick_up"
 const GU_M: float = 1.6
@@ -60,8 +61,11 @@ static func play(room: Node, thing: Node3D) -> bool:
 	var scene := PickSceneRef.new()
 	var kneel: Animation = figure.clips().get_animation("crouch")
 	var into: Transform3D = skeleton.global_transform.affine_inverse()
+	var pack: Array[Animation] = []
+	if not bool(TripoFigure.DRESSES[agent.dress]["coat"]):
+		pack.assign([figure.clips().get_animation(PackDrawRef.UNDER), figure.clips().get_animation(PackDrawRef.BESIDE)])
 	var clip: Animation = scene.write(skeleton, kneel, into * thing.global_position, thing.edge / skeleton.global_transform.basis.get_scale().x,
-		NodePath(String(kneel.track_get_path(0)).get_slice(":", 0)))
+		NodePath(String(kneel.track_get_path(0)).get_slice(":", 0)), pack)
 	if clip == null:
 		push_error("[PickUp] the agent at %s: %s" % [agent.cell, scene.error])
 		room.set_agent_acting(false)
@@ -75,7 +79,7 @@ static func play(room: Node, thing: Node3D) -> bool:
 	skeleton.add_child(hand)
 	thing.reparent(hand)
 	await _until(tree, agent, when.y)
-	hand.queue_free()   ## in his pocket
+	hand.queue_free()   ## in his pocket, or his pack
 	while agent.pose.one_shot == CLIP:
 		await tree.process_frame
 	room.set_agent_acting(false)

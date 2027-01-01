@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**414 scripts · 122798 lines total** (under `godot/scripts/`)
+**414 scripts · 122864 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -2277,11 +2277,11 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `pick_scene.gd`
 
-extends `RefCounted` · 254 lines
+extends `RefCounted` · 303 lines
 
 `godot/scripts/geometry/pick_scene.gd`
 
-> PickScene: a figure on his feet takes a small thing with his right hand and puts it in the pocket at his hip (MOVEMENT §11.3's I6). Its two reaches: from the floor ahead of him he goes down on the game's own kneel and bends after it; from a table or a desk before him he goes a step nearer, one foot or both as it is near or far, and bends over it. Either way he ends as he began, on his feet. Pure: a skeleton, his kneel's clip (its first frame is how he stands) and a point in, one animation out. It draws nothing and moves nobody; `PickUp` plays it. Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies, its hand and its pocket. No `class_name`, as `TieScene`: preload it.
+> PickScene: a figure on his feet takes a small thing with his right hand and puts it in the pocket at his hip (MOVEMENT §11.3's I6). Its two reaches: from the floor ahead of him he goes down on the game's own kneel and bends after it; from a table or a desk before him he goes a step nearer, one foot or both as it is near or far, and bends over it. Either way he ends as he began, on his feet. With the pack on his back it goes there and not in his pocket, as his weapons do (Director, 2026-12-31): his arm takes the two poses they are put away by (`PackDraw`). Pure: a skeleton, his kneel's clip (its first frame is how he stands) and a point in, one animation out. It draws nothing and moves nobody; `PickUp` plays it. Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies, its hand and its pocket. No `class_name`, as `TieScene`: preload it.
 
 **Constants / tuning**
 - `Bodies` = `preload("res://godot/scripts/geometry/tie_scene.gd")`
@@ -2300,6 +2300,11 @@ extends `RefCounted` · 254 lines
 - `STOW` = `[Vector2(1.06, 1.58), Vector2(1.46, 2.04)]`
 - `LET_GO` = `[Vector2(1.58, 1.68), Vector2(2.04, 2.14)]`
 - `HANG` = `[Vector2(1.66, 2.06), Vector2(2.12, 2.52)]`
+- `TO_SIDE` = `Vector2(0.0, 0.50)`
+- `UNDER` = `Vector2(0.34, 0.84)`
+- `OPENS` = `Vector2(0.84, 0.94)`
+- `OUT` = `Vector2(0.94, 1.34)`
+- `DOWN_AGAIN` = `Vector2(1.16, 1.70)`
 - `LENGTH_S` = `[52.0 / FPS, 64.0 / FPS]`
 - `LOOKS` = `0.3`
 - `STEP_MOST` = `0.62`
@@ -2334,7 +2339,7 @@ extends `RefCounted` · 254 lines
 - `var low: int = 0`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath) -> Animation:`
+- `func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath, pack: Array[Animation] = []) -> Animation:`
 - `func moments() -> Vector2:`
 
 ---
@@ -8473,7 +8478,7 @@ extends `SceneTree` · 414 lines
 
 ### `pick_scene_selftest.gd`
 
-extends `SceneTree` · 90 lines
+extends `SceneTree` · 103 lines
 
 `godot/scripts/tools/pick_scene_selftest.gd`
 
@@ -8482,6 +8487,7 @@ extends `SceneTree` · 90 lines
 **Constants / tuning**
 - `Pick` = `preload("res://godot/scripts/geometry/pick_scene.gd")`
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `PackDraw` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `M` = `1.96`
 - `HALF` = `0.03`
@@ -10163,16 +10169,17 @@ extends `RefCounted` · 404 lines
 
 ### `pick_up.gd`
 
-extends `RefCounted` · 87 lines
+extends `RefCounted` · 91 lines
 
 `godot/scripts/world/controllers/pick_up.gd`
 
-> PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket (MOVEMENT §11.3's I6). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it. How he moves is worked out by `PickScene`.
+> PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I6). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it. How he moves is worked out by `PickScene`.
 
 **Constants / tuning**
 - `PickSceneRef` = `preload("res://godot/scripts/geometry/pick_scene.gd")`
 - `SmallThingRef` = `preload("res://godot/scripts/geometry/small_thing3d.gd")`
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `CLIP` = `"pick_up"`
 - `GU_M` = `1.6`
 - `AHEAD_GU` = `0.25`

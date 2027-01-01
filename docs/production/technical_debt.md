@@ -17,6 +17,13 @@
 
 ---
 
+## A figure over a table goes black (2026-12-31)
+
+What of a figure is over a table or a desk (his head and his hand as he picks a thing up from it, takes `pick_up` and `pick_up_pack` of COVER_LAB) is drawn black. Read in the shader, not fixed: `mesh_planes.gdshaderinc`'s
+`plane_texel` lights each pixel by the FLOOR cell under it, whatever its height, and the floor under a desk is dark. The rule is every actor's and every prop's (`ACTOR` D64), so the cure waits for the Director's word.
+
+---
+
 ## The coat's lining on the LIGHT Agents (2026-11-08) — for the optimization phase (M7.0)
 
 **Symptom:** black wedges and specks on the outside of the mustard coat of both LIGHT Agents: the flank of the skirt, the back under the collar, the shoulder, the pockets.

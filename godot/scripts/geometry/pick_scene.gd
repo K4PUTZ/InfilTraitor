@@ -1,5 +1,6 @@
 ## PickScene: a figure on his feet takes a small thing with his right hand and puts it in the pocket at his hip (MOVEMENT §11.3's I6). Its two reaches: from the floor ahead of him he goes down
 ## on the game's own kneel and bends after it; from a table or a desk before him he goes a step nearer, one foot or both as it is near or far, and bends over it. Either way he ends as he began, on his feet.
+## With the pack on his back it goes there and not in his pocket, as his weapons do (Director, 2026-12-31): his arm takes the two poses they are put away by (`PackDraw`).
 ## Pure: a skeleton, his kneel's clip (its first frame is how he stands) and a point in, one animation out. It draws nothing and moves nobody; `PickUp` plays it.
 ##
 ## Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies, its hand and its pocket.
@@ -25,6 +26,12 @@ const UP: Array[Vector2] = [Vector2(1.04, 1.44), Vector2(1.38, 2.005)]
 const STOW: Array[Vector2] = [Vector2(1.06, 1.58), Vector2(1.46, 2.04)]
 const LET_GO: Array[Vector2] = [Vector2(1.58, 1.68), Vector2(2.04, 2.14)]
 const HANG: Array[Vector2] = [Vector2(1.66, 2.06), Vector2(2.12, 2.52)]
+## And into the pack, seconds after STOW begins: out to his side, under it, the hand opens, out again, and it hangs.
+const TO_SIDE := Vector2(0.0, 0.50)
+const UNDER := Vector2(0.34, 0.84)
+const OPENS := Vector2(0.84, 0.94)
+const OUT := Vector2(0.94, 1.34)
+const DOWN_AGAIN := Vector2(1.16, 1.70)
 const LENGTH_S: PackedFloat32Array = [52.0 / FPS, 64.0 / FPS]
 const LOOKS: float = 0.3                  ## his eyes are there before his hand
 
@@ -68,10 +75,12 @@ var _after: float = 0.0                   ## how far his right foot goes after t
 var _walks: float = 0.0                   ## seconds that takes, there and again on the way back
 var _edge: float = 0.0
 var _lean: float = 0.0
+var _pack: Array = []                     ## his arm under the pack, and at his side on the way: [Array[Quaternion], from the shoulder to the hand] of each; empty: his pocket
 
 
-## `kneel` is the clip that takes him from his feet to his knee; `thing`: the middle of what he takes; `edge`: how far ahead of him the table's side is.
-func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath) -> Animation:
+## `kneel` is the clip that takes him from his feet to his knee; `thing`: the middle of what he takes; `edge`: how far ahead of him the table's side is;
+## `pack`: with the pack on, `PackDraw`'s poses UNDER and BESIDE.
+func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath, pack: Array[Animation] = []) -> Animation:
 	_rig = Bodies.Rig.new()
 	_rig.skeleton = skeleton
 	_rig.turn = Basis.IDENTITY
@@ -82,6 +91,16 @@ func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, 
 			return null
 		_rig.index.append(i)
 		_rig.offset.append(skeleton.get_bone_rest(i).origin)
+	_pack = []
+	for pose: Animation in pack:
+		var rots: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, pose, 0.0)
+		var chain: Array[Quaternion] = []
+		for i in range(Bodies.ARM[RIGHT] - 1, Bodies.ARM[RIGHT] + 3):
+			if not rots.has(_rig.index[i]):
+				error = "the pack's pose has no %s" % Bodies.BONES[i]
+				return null
+			chain.append(rots[_rig.index[i]])
+		_pack.append(chain)
 	low = 1 if thing.y < FLOOR_MOST else 0
 	if low == 0 and (thing.y < TABLE.x or thing.y > TABLE.y):
 		error = "%.2v is neither on the floor nor on a table" % thing
@@ -105,14 +124,19 @@ func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, 
 	_hands._easing = true
 	short = 0.0
 	var frames: Array[Bodies.Body] = []
-	for k in range(roundi((LENGTH_S[low] + _walks * 2.0) * FPS) + 1):
+	for k in range(roundi(_length() * FPS) + 1):
 		frames.append(_at(k / FPS))
 	return Bodies._animation(_rig, frames, Vector3.ZERO, path)
 
 
-## Seconds from the beginning: when it is in his hand, and when it is in his pocket.
+func _length() -> float:
+	var long: float = LENGTH_S[low] + _walks * 2.0
+	return long if _pack.is_empty() else maxf(long, _walks + STOW[low].x + DOWN_AGAIN.y + 1.0 / FPS)
+
+
+## Seconds from the beginning: when it is in his hand, and when it is in his pocket or his pack.
 func moments() -> Vector2:
-	return Vector2(CLOSE[low].y - 0.04, STOW[low].y) + Vector2(_walks, _walks)
+	return Vector2(CLOSE[low].y - 0.04, STOW[low].y if _pack.is_empty() else STOW[low].x + UNDER.y) + Vector2(_walks, _walks)
 
 
 ## How far he has to lean for his hand to get there, -1 when he never does.
@@ -231,10 +255,12 @@ func _at(at: float) -> RefCounted:
 	var t: float = at - _walks
 	var b: RefCounted = _trunk(at, _lean)
 	var arm: int = Bodies.ARM[RIGHT]
+	var packs: bool = not _pack.is_empty()
+	var loose: Array[Quaternion] = _chain(b)
 	var shoulder: Vector3 = b.joints[arm]
 	var hangs: Vector3 = b.joints[arm + 2]
-	var free: float = _ease(HANG[low], t)
-	var stows: float = _ease(STOW[low], t)
+	var free: float = 0.0 if packs else _ease(HANG[low], t)
+	var stows: float = 0.0 if packs else _ease(STOW[low], t)
 	var pocket: Vector3 = (b.joints[Bodies.LEG[RIGHT]] as Vector3) + Vector3(-0.085, 0.02, 0.03)
 	var in_pocket: Vector3 = pocket + Vector3(0.0, 0.6, 0.3).normalized() * Bodies.PALM
 	var on_it: Vector3 = _wrist_on(_thing)
@@ -247,8 +273,31 @@ func _at(at: float) -> RefCounted:
 	var fingers: Vector3 = _fingers().slerp(Vector3(0.1, -1.0, -0.15).normalized(), stows)
 	var palm: Vector3 = _palm().lerp(Vector3(1.0, 0.0, 0.0), stows)
 	_hands._turn_hand(b, RIGHT, fingers, (palm - fingers * palm.dot(fingers)).normalized(), ours)
-	var closed: float = lerpf(OPEN, GRASP, _ease(CLOSE[low], t) * (1.0 - _ease(LET_GO[low], t)))
+	var since: float = t - STOW[low].x
+	if packs:
+		_to_pack(b, loose, since)
+		ours *= 1.0 - _ease(DOWN_AGAIN, since)
+	var closed: float = lerpf(OPEN, GRASP, _ease(CLOSE[low], t) * (1.0 - (_ease(OPENS, since) if packs else _ease(LET_GO[low], t))))
 	b.held[RIGHT] = Vector2(ours, closed)
 	if absf(t - CLOSE[low].y) < 0.5 / FPS:
 		short = (b.joints[arm + 2] as Vector3).distance_to(on_it)
 	return b
+
+
+## His right arm's own turns, from the shoulder to the hand.
+func _chain(b: RefCounted) -> Array[Quaternion]:
+	var chain: Array[Quaternion] = []
+	for i in range(Bodies.ARM[RIGHT] - 1, Bodies.ARM[RIGHT] + 3):
+		chain.append(((b.turns[Bodies.PARENT[i]] as Basis).orthonormalized().transposed() * (b.turns[i] as Basis).orthonormalized()).get_rotation_quaternion())
+	return chain
+
+
+## The arm from where it is to under the pack and back to hanging, `loose`, `since` seconds after it begins; round by his side both ways, as his weapons go.
+func _to_pack(b: RefCounted, loose: Array[Quaternion], since: float) -> void:
+	var chain: Array[Quaternion] = _chain(b)
+	for n in range(chain.size()):
+		var i: int = Bodies.ARM[RIGHT] - 1 + n
+		var q: Quaternion = chain[n].slerp(_pack[1][n], _ease(TO_SIDE, since)).slerp(_pack[0][n], _ease(UNDER, since))
+		q = q.slerp(_pack[1][n], _ease(OUT, since)).slerp(loose[n], _ease(DOWN_AGAIN, since))
+		b.turns[i] = (b.turns[Bodies.PARENT[i]] as Basis) * Basis(q)
+	Bodies._place(_rig, b, Bodies.HIPS)

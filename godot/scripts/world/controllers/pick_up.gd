@@ -1,5 +1,5 @@
 ## PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I6). A test in the game: no row of the
-## menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it. How he moves is worked out by `PickScene`.
+## menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it, and `put <n|e|s|w> <floor|table>` the other way round. How he moves is worked out by `PickScene`.
 extends RefCounted
 
 const PickSceneRef = preload("res://godot/scripts/geometry/pick_scene.gd")
@@ -46,19 +46,92 @@ static func at_hand(room: Node) -> Node3D:
 
 static func play(room: Node, thing: Node3D) -> bool:
 	var agent = room.agent
-	var figure: ActorMesh3D = agent.pose.figure()
-	if thing == null or figure == null or thing.cell != agent.cell or not agent.pose.is_standing() or agent.is_moving:
-		push_error("[PickUp] the agent at %s is not on his feet beside a thing" % agent.cell)
+	if not _can(room, thing):
 		return false
 	var tree: SceneTree = room.get_tree()
 	room.set_agent_acting(true)
+	var scene := PickSceneRef.new()
+	var clip: Animation = await _written(room, scene, thing)
+	if clip == null:
+		room.set_agent_acting(false)
+		return false
+	var skeleton: Skeleton3D = agent.pose.figure().skeleton()
+	agent.pose.figure().add_clip(CLIP, clip)
+	agent.pose.play_one_shot(CLIP, false)
+	var when: Vector2 = scene.moments()
+	await _until(tree, agent, when.x)
+	var hand: BoneAttachment3D = _in_hand(skeleton)
+	thing.reparent(hand)
+	await _until(tree, agent, when.y)
+	hand.queue_free()   ## in his pocket, or his pack
+	while agent.pose.one_shot == CLIP:
+		await tree.process_frame
+	room.set_agent_acting(false)
+	return true
+
+
+## The other way round: he takes a small thing out of his pocket, or his pack, and puts it on the floor `step` of him or on what stands there. The pick-up's own clip, backwards.
+static func put(room: Node, step: Vector2i, on_table: bool) -> bool:
+	var agent = room.agent
+	if at_hand(room) != null:
+		push_error("[PickUp] a thing already lies in the agent's reach at %s" % agent.cell)
+		return false
+	var thing: Node3D = put_down(room, step, on_table)
+	if thing == null:
+		return false
+	thing.hide()   ## it is where it will be, and not seen until it is in his hand
+	if not _can(room, thing):
+		thing.queue_free()
+		return false
+	var tree: SceneTree = room.get_tree()
+	room.set_agent_acting(true)
+	var scene := PickSceneRef.new()
+	var clip: Animation = await _written(room, scene, thing)
+	if clip == null:
+		thing.queue_free()
+		room.set_agent_acting(false)
+		return false
+	var figure: ActorMesh3D = agent.pose.figure()
+	var skeleton: Skeleton3D = figure.skeleton()
+	var when: Vector2 = scene.moments()
+	var lies: Transform3D = thing.global_transform
+	var board: Node = thing.get_parent()
+	var held: Transform3D = (skeleton.global_transform * _hand_at(skeleton, clip, when.x)).affine_inverse() * lies
+	figure.add_clip(CLIP, PickSceneRef.backwards(clip))
+	agent.pose.play_one_shot(CLIP, false)
+	await _until(tree, agent, clip.length - when.y)
+	var hand: BoneAttachment3D = _in_hand(skeleton)
+	thing.reparent(hand, false)
+	thing.transform = held
+	thing.show()
+	await _until(tree, agent, clip.length - when.x)
+	thing.reparent(board)
+	thing.global_transform = lies
+	hand.queue_free()
+	while agent.pose.one_shot == CLIP:
+		await tree.process_frame
+	room.set_agent_acting(false)
+	return true
+
+
+static func _can(room: Node, thing: Node3D) -> bool:
+	var agent = room.agent
+	if thing == null or agent.pose.figure() == null or thing.cell != agent.cell or not agent.pose.is_standing() or agent.is_moving:
+		push_error("[PickUp] the agent at %s is not on his feet beside a thing" % agent.cell)
+		return false
+	return true
+
+
+## He is made ready, his hands free and his face to it, and the clip is worked out; null, and it says why, when it cannot be.
+static func _written(room: Node, scene: RefCounted, thing: Node3D) -> Animation:
+	var agent = room.agent
 	room._agent_shot_controller.put_away()   ## it is his right hand that takes it
 	agent.leave_cover()
 	await agent._weapon_settled()
 	await agent.turn_to(thing.step)
-	await tree.process_frame   ## his body is drawn as he faces now
+	await room.get_tree().process_frame   ## his body is drawn as he faces now
+	var figure: ActorMesh3D = agent.pose.figure()
 	var skeleton: Skeleton3D = figure.skeleton()
-	var scene := PickSceneRef.new()
 	var kneel: Animation = figure.clips().get_animation("crouch")
 	var into: Transform3D = skeleton.global_transform.affine_inverse()
 	var pack: Array[Animation] = []
@@ -68,22 +141,23 @@ static func play(room: Node, thing: Node3D) -> bool:
 		NodePath(String(kneel.track_get_path(0)).get_slice(":", 0)), pack)
 	if clip == null:
 		push_error("[PickUp] the agent at %s: %s" % [agent.cell, scene.error])
-		room.set_agent_acting(false)
-		return false
-	figure.add_clip(CLIP, clip)
-	agent.pose.play_one_shot(CLIP, false)
-	var when: Vector2 = scene.moments()
-	await _until(tree, agent, when.x)
+	return clip
+
+
+static func _in_hand(skeleton: Skeleton3D) -> BoneAttachment3D:
 	var hand := BoneAttachment3D.new()
 	hand.bone_name = skeleton.get_bone_name(TripoPoseKitRef.find_bone(skeleton, "RightHand"))
 	skeleton.add_child(hand)
-	thing.reparent(hand)
-	await _until(tree, agent, when.y)
-	hand.queue_free()   ## in his pocket, or his pack
-	while agent.pose.one_shot == CLIP:
-		await tree.process_frame
-	room.set_agent_acting(false)
-	return true
+	return hand
+
+
+## His right hand under `clip` at `t`, the skeleton's axes.
+static func _hand_at(skeleton: Skeleton3D, clip: Animation, t: float) -> Transform3D:
+	var at: Transform3D = TripoPoseKitRef.bone_global(skeleton, TripoPoseKitRef.find_bone(skeleton, "RightHand"), TripoPoseKitRef.bone_rotations(skeleton, clip, t), {})
+	for track in range(clip.get_track_count()):
+		if clip.track_get_type(track) == Animation.TYPE_POSITION_3D:
+			at.origin += clip.position_track_interpolate(track, t) - skeleton.get_bone_rest(TripoPoseKitRef.find_bone(skeleton, "Hips")).origin
+	return at
 
 
 static func _until(tree: SceneTree, agent: Node, seconds: float) -> void:

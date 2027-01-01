@@ -1357,6 +1357,50 @@
           "note": "MOVEMENT 11.3 I6 (2026-12-31): the same in black, the can going into the pack on his back, seen from two sides; the can is a stand-in. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
+          "id": "put_down",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "put n table",
+            "wait 0.6",
+            "pick_up",
+            "wait 0.4",
+            "put n floor",
+            "wait 0.8"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 960,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "Putting a small thing down, on a table and on the floor (MOVEMENT 11.6, I6 backwards): out of his pocket."
+        },
+        {
+          "id": "put_down_pack",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "dress black",
+            "wait 0.4",
+            "put n table",
+            "wait 0.6",
+            "pick_up",
+            "wait 0.4",
+            "put n floor",
+            "wait 0.8"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1320,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "Putting a small thing down, on a table and on the floor (MOVEMENT 11.6, I6 backwards): in black, out of the pack. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
           "id": "pick_lock",
           "profile": "engine",
           "rail": "lock_rail",

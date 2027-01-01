@@ -1202,6 +1202,11 @@ func scenario_pick_up() -> bool:
 	return await PickUpRef.play(room, PickUpRef.at_hand(room))
 
 
+## Scenario step `put <n|e|s|w> <floor|table>`: the agent puts a small thing down there (`PickUp.put`).
+func scenario_put(way: String, on: String) -> bool:
+	return await PickUpRef.put(room, WAYS[way], on == "table")
+
+
 ## Scenario step `wall_button <n|e|s|w>`: a button on that wall of the agent's cell (`WallPress`).
 func scenario_wall_button(way: String) -> bool:
 	return WallPressRef.put_up(room, WAYS[way]) != null

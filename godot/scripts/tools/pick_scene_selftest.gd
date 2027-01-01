@@ -70,11 +70,19 @@ func _case(sk: Skeleton3D, kneel: Animation, path: NodePath, thing: Vector3, edg
 					jump = [by, "%s at %.2f s" % [joint, i / 60.0]]
 		if i > 0 and edge > 0.0:   ## on a table's side of it one foot at least is down at any time
 			slid = maxf(slid, minf((rows[i]["LeftFoot"] as Vector3).distance_to(rows[i - 1]["LeftFoot"]), (rows[i]["RightFoot"] as Vector3).distance_to(rows[i - 1]["RightFoot"])))
+	var back: Animation = Pick.backwards(clip)   ## put down and not taken: the same, from the end
+	var apart: float = 0.0
+	for k in range(roundi(clip.length * 24.0) + 1):
+		var t: float = minf(k / 24.0, clip.length)
+		var there: Dictionary = _joints(sk, clip, t)
+		var here: Dictionary = _joints(sk, back, clip.length - t)
+		for joint: String in JOINTS:
+			apart = maxf(apart, (there[joint] as Vector3).distance_to(here[joint]))
 	var off: float = 0.0       ## of his hand from where his weapons are put away, as it lets go of the thing
 	if not pack.is_empty():
 		off = _on_back(sk, Kit.bone_rotations(sk, clip, scene.moments().y)).distance_to(_on_back(sk, Kit.bone_rotations(sk, pack[0], 0.0)))
-	var ok: bool = off < REACHED and met < MET and scene.short < REACHED and slid < SLIDE and (edge == 0.0 or deepest < 0.0) and sunk > -0.005 and jump[0] < JUMP
-	_check(ok, "%s: %.2f s, met %.4f, hand %.4f, slid %.4f, legs %.3f, lowest %.3f, jump %.3f (%s), lean %.2f, off the pack %.4f" % [what, clip.length, met, scene.short, slid, deepest, sunk, jump[0], jump[1], scene._lean, off])
+	var ok: bool = apart < MET and off < REACHED and met < MET and scene.short < REACHED and slid < SLIDE and (edge == 0.0 or deepest < 0.0) and sunk > -0.005 and jump[0] < JUMP
+	_check(ok, "%s: %.2f s, met %.4f, hand %.4f, slid %.4f, legs %.3f, lowest %.3f, jump %.3f (%s), lean %.2f, off the pack %.4f, backwards %.5f" % [what, clip.length, met, scene.short, slid, deepest, sunk, jump[0], jump[1], scene._lean, off, apart])
 
 
 ## His right hand as his upper back has it.

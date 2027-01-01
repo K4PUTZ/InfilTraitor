@@ -2,7 +2,7 @@
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
 > ⏭️ **2027-01-01 — THE AGENT'S HANDS ON THE WORLD (§11.6 step 8), ON BOTH AGENTS, AS TESTS, APPROVED:** the wall button (I1), the terminal (I2), the levers (I3), the valves (I4), the lock (I5), the pick-up (I6); and the crouched walk (§11.10 C).
-> **Searching a body is built on both Agents (§11.6 step 8), APPROVED by the Director (2027-01-01); the floor hatch is shelved (Director: no map plans one).** Record: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`.
+> **Searching a body is built on both Agents (§11.6 step 8), APPROVED by the Director (2027-01-01). **Putting a thing down is built on both Agents, shown, not yet approved;** the hand devices come after it (Director); the floor hatch is shelved (Director: no map plans one).** Record: `PROMPTS/RESUMO_SESSAO_2027-01-01_HANDS_ON_THE_WORLD.md`.
 >
 > **2026-12-31 — THE ZIP TIES ARE IN THE GAME, THEIR HANDS APPROVED (§11.6 step 9, §4.2); THE CHLOROFORM IS SHELVED (Director: the chokehold already takes the taller men, it would be redundant).** Done since the block below: the chokehold on every body and the neck snap, approved; the club swing on both Agents and the club's blows on the female thug, accepted for now
 > (Director: *"vamos assim por enquanto, depois na fase de polimento a gente da uma revisada nas animações"*). The review is a row of POLISH-01 (`milestones.md`). Record: `PROMPTS/DONE/RESUMO_SESSAO_2026-12-31_SNAP_AND_CLUBS.md`.
@@ -1433,6 +1433,8 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      - **With the pack on (in black) it goes into the pack** (Director: *"Quando estiver com a mochila faz o gesto guardando como as outras armas"*): his right arm takes the two poses his weapons are put away by (`PackDraw`'s
        `UNDER` and `BESIDE`), out to his side, under the pack, and back. 3.2 s from the floor, 3.4 s from a table. Take `pick_up_pack`. In his uniform it stays the pocket.
      - **Nothing too big for a pocket is planned** (Director: *"Acho que os maiores objetos serao as armas mesmo"*): one that turns up is ruled then.
+     - **Put down (2027-01-01, BUILT on both Agents, shown to the Director, not yet approved).** The same clip backwards (`PickScene.backwards`): out of his pocket, or the pack, and onto the floor or a table; the thing ends exactly where the
+       pick-up takes it from. `PickUp.put`, scenario step `put <n|e|s|w> <floor|table>`, takes `put_down` and `put_down_pack` of COVER_LAB. Owed: as the pick-up's.
      - Seen in it: his head and his hand go black while they are over the table (`technical_debt.md`, "A figure over a table").
    - **I3 and I4, the levers and the valves (2026-12-31, APPROVED by the Director the same day: the five gestures are not touched unasked).** Director: *"Vamos fazer alavancas no chão, em paredes, e paineis de comando (mesas). Valvulas podem ser verticais numa parede ou horizontais sobre uma
      tubulação."* One scene for the five, `ControlScene`: a hand closes on a grip, the grip goes round its axis and the hand with it; a wheel is three sweeps, the hands letting go to take it again. `KINDS` has each one's axis, grips and
@@ -1717,7 +1719,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), the lock (built, approved), a body searched (built, approved), ~~a floor hatch~~ (shelved 2027-01-01 until a map needs one), alarms, placing, the hand devices | step 8 |
+| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), the lock (built, approved), a body searched (built, approved), ~~a floor hatch~~ (shelved 2027-01-01 until a map needs one), alarms, placing (built, to be approved), the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

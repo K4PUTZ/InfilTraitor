@@ -146,6 +146,18 @@ func moments() -> Vector2:
 	return Vector2(CLOSE[low].y - 0.04, STOW[low].y if _pack.is_empty() else STOW[low].x + UNDER.y) + Vector2(_walks, _walks)
 
 
+## The same clip from its end to its beginning: he puts the thing down where he would have taken it from.
+static func backwards(clip: Animation) -> Animation:
+	var back := Animation.new()
+	back.length = clip.length
+	for track in range(clip.get_track_count()):
+		back.add_track(clip.track_get_type(track))
+		back.track_set_path(track, clip.track_get_path(track))
+		for key in range(clip.track_get_key_count(track)):
+			back.track_insert_key(track, maxf(0.0, clip.length - clip.track_get_key_time(track, key)), clip.track_get_key_value(track, key))
+	return back
+
+
 ## How far he has to lean for his hand to get there, -1 when he never does.
 func _lean_for() -> float:
 	var long: float = EASY * ((_rig.offset[Bodies.ARM[RIGHT] + 1] as Vector3).length() + (_rig.offset[Bodies.ARM[RIGHT] + 2] as Vector3).length())

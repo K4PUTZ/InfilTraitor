@@ -1,7 +1,7 @@
 # MOVEMENT_MASTER_PLAN
 ## How the characters move: the animation bank, the map of what the game needs, and the path from a Tripo clip to a move on the grid — v1.5
 
-> ⏭️ **2027-01-01 — HE TYPES AT A TERMINAL (I2), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).**
+> ⏭️ **2027-01-01 — HE PICKS A LOCK (I5), ON BOTH AGENTS, AS A TEST; WAITS FOR THE DIRECTOR'S EYE (§11.6 step 8).** The same day: the terminal (I2), approved.
 >
 > ⏭️ **2026-12-31 (the last of the year) — LEVERS (I3) AND VALVES (I4), ON BOTH AGENTS, AS A TEST; APPROVED (§11.6 step 8).** A lever on the floor, on a wall and on a desk's console; a valve on a wall and on a pipe.
 >
@@ -1451,6 +1451,12 @@ Each step lands on both figures before the next; a step with a look ends in a ca
      - **I2, the terminal (2027-01-01, APPROVED by the Director the same day: the gesture is not touched unasked).** Director: *"Faço só o digitar na mesa, nos dois agentes"*. The sixth of `KINDS`, with `keys` in the place of a moving part: he goes to the desk, both hands go over the
        keys in three bursts, one hand's keys between the other's, he looks up at the screen between two, and steps back; 8.6 s. `sweeps` is how many bursts: a longer job is a larger number. The model is ours too, a console of one
        piece with a raised keyboard (our figures' arms again) and a tube screen whose letters shine by themselves (`Control3D.SHINES`). Takes `desk_terminal` and `desk_terminal_front`.
+     - **I5, the lock (2027-01-01, built on both Agents; the Director has not judged it).** Director: *"Abrir fechadura: faço só esse gesto, nos dois agentes"*. `LockScene`: he comes up to the door, goes down on the game's own kneel, takes a wrench
+       (left hand) and a pick (right hand) from his pockets, works the pins with his head to them, loses them once and begins again, turns the cylinder, puts the tools away and gets up. 8.9 s, 10.1 s when he has to step nearer. `PINS` is
+       the work, try by try: a harder lock is more rows. `LockUse` plays it: scenario steps `lock <n|e|s|w>` and `pick_lock`, take `pick_lock` of COVER_LAB, `lock_scene_selftest`. The door, the wrench and the pick are made here
+       (`controls.py -- door_lock lockpicks`). The door is a model on the wall that leads nowhere, and is 1.54 m tall, as a one-storey wall is 1.6: the game has no door that opens yet. Searching a body and the floor hatch, I5's other two, wait.
+     - ⚠️ **Found in it: the left hand's fingers bend toward its BACK** in every gesture made before it on `TieScene._finger` (the zip ties, the levers and valves, the terminal). The two hands' finger bones are mirrored and the closing turn
+       was one for both. The lock has it right (`mirrored`); the approved gestures keep what they were approved with until the Director says (`technical_debt.md`).
      - Owed: each as a prop of a map with its anchor (PP7), what it does (steam, water, a gate, the power), its noise, the menu row and the AP (GAMEPLAY-01), a look on the Moto.
 9. **H8, the paired takedowns** (credits; §4.1's ranking). The CHOKEHOLD first: he has it from the start (`DESIGN` §10.0). Two generations and not the one take of §4.1's ranking: every clip we hold is of one figure.
    **Written 2026-12-29 in stages, with times and points: §4.2's attempts 1 and 2 (the guard) and 5 (the Agent); nothing generated yet** (Director: *"Posso gastar os creditos"*; *"Vou usar o esqueleto do male sem casaco"*).
@@ -1712,7 +1718,7 @@ the 24 long guns, the bursts, the clubs' draw and idle, the turns on the spot, m
 |---|---|
 | ~~The bowl throw~~: built 2026-12-29 | step 7 |
 | The pump (2 shotguns), the bolt (4 snipers), every reload | step 12 |
-| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), alarms, placing, the hand devices | step 8 |
+| Buttons (the press is built, approved), picking up (built, approved), levers and valves (built, approved), the terminal (built, approved), the lock (built, to be judged), a body searched, a floor hatch, alarms, placing, the hand devices | step 8 |
 | The silent takedowns. The chokehold is in the game and approved whole; it owes one look on the Moto at the reveal silhouette (stencil), put off by the Director (2026-12-30). The neck snap is in the game and approved (2026-12-30). The chloroform is shelved (Director, 2026-12-31). The zip ties are in the game on every body as a test (2026-12-31); the hands redone and approved the same day. Still owed: the tie's model (a black strip and rings stand in), a look on the Moto, the menu row and the AP (GAMEPLAY-01) | step 9; §4.2 |
 | The crouched walk: approved 2026-12-31; owed: a look on the Moto, the AP (GAMEPLAY-01) | C, above |
 | The hand weapons with no row yet: knives, daggers and batons (M1), the katana (M2), the bazooka (H9), the wrist blade (W), the fist | §11.3; the models are `ITEMS` §2.10 |

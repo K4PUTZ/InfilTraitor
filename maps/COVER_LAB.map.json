@@ -555,6 +555,21 @@
           ]
         },
         {
+          "id": "lock_rail",
+          "keys": [
+            {
+              "frame": "explicit",
+              "centre": [
+                9.3,
+                2.9
+              ],
+              "zoom": 2.5,
+              "view": "N",
+              "hold": 1400
+            }
+          ]
+        },
+        {
           "id": "terminal_rail",
           "keys": [
             {
@@ -1340,6 +1355,30 @@
             "AGENT_START_GU": "8,8"
           },
           "note": "MOVEMENT 11.3 I6 (2026-12-31): the same in black, the can going into the pack on his back, seen from two sides; the can is a stand-in. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "pick_lock",
+          "profile": "engine",
+          "rail": "lock_rail",
+          "steps": [
+            "place_guard 1 16,5",
+            "lock n",
+            "wait 0.8",
+            "pick_lock",
+            "wait 0.4",
+            "perspective W",
+            "wait 0.8",
+            "pick_lock",
+            "wait 0.5"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1380,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "9,3"
+          },
+          "note": "MOVEMENT 11.3 I5 (2027-01-01): he kneels and opens the lock of a door with a wrench and a pick, seen from two sides; the door leads nowhere. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         },
         {
           "id": "wall_button",

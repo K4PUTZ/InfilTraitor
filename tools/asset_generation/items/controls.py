@@ -1,9 +1,9 @@
 """MOVEMENT §11.3 I2 / I3 / I4 — the terminal, the levers and the valves, made here (no free model had a handle a hand can hold: Poly Pizza, 2026-12-31). Six GLBs in ASSETS/props/controls/,
 in metres, each of two meshes: `Fixed`, and `Moving` with its origin on the axis it turns about (the terminal has only the first). In the game's axes: +Y up, +Z towards whoever uses it; a wall's has its origin on
-the wall's face, a floor's on the floor, the panel's and the terminal's on the desk's top. Every surface is named after what it is (body, dark, grip, pipe, wheel, text, lamp_*): `Control3D` gives it a material.
-The axis, the grip and the travel are `ControlScene.KINDS`'s: change them together.
-Run: /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/asset_generation/items/controls.py"""
-import math, os
+the wall's face, a floor's on the floor, the panel's and the terminal's on the desk's top. Every surface is named after what it is (body, dark, grip, pipe, wheel, door, text, hole, lamp_*): `Control3D` gives it a material.
+The axis, the grip and the travel are `ControlScene.KINDS`'s: change them together. I5's locked door and his lockpicks are here too, and theirs are `LockScene`'s.
+Run: /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/asset_generation/items/controls.py [-- <name> ...], all of them without a name"""
+import math, os, sys
 import bmesh, bpy
 from mathutils import Matrix, Vector
 
@@ -221,8 +221,44 @@ def terminal():
     return (f,)
 
 
+def door_lock():
+    """A steel door shut in its frame, its origin on the wall's face at the keyhole, 0.92 m over the floor, as low as a one-storey wall (1.6 m). `Moving`: the cylinder, which the wrench turns."""
+    f = Part("Fixed")
+    low, high, left, right = -0.92, 0.62, -0.74, 0.08
+    mid, tall = (left + right) / 2, high - low
+    f.box("door", (mid, (low + high) / 2, 0.015), (right - left, tall, 0.03), 0.004)
+    for x in (left - 0.03, right + 0.03):
+        f.box("dark", (x, (low + high + 0.03) / 2, 0.025), (0.06, tall + 0.03, 0.05), 0.004)
+    f.box("dark", (mid, high + 0.015, 0.025), (right - left, 0.03, 0.05), 0.004)
+    for y, h in ((-0.53, 0.50), (0.15, 0.62)):
+        f.box("door", (mid - 0.03, y, 0.033), (0.54, h, 0.010), 0.003)              # two pressed panels
+    f.box("steel", (0, 0.065, 0.034), (0.062, 0.29, 0.010), 0.003)                     # the lock's plate
+    f.rod("steel", (0, 0, 0.036), (0, 0, 0.046), 0.024, sides=16)
+    f.rod("steel", (0, 0.155, 0.036), (0, 0.155, 0.085), 0.012)                          # the handle, over the keyhole
+    f.rod("steel", (0.008, 0.155, 0.080), (-0.125, 0.155, 0.080), 0.0095)
+    m = Part("Moving", (0, 0, 0.05))
+    m.rod("bolt", (0, 0, 0.040), (0, 0, 0.052), 0.016, sides=16)
+    m.box("hole", (0, -0.002, 0.0525), (0.0045, 0.020, 0.002), 0.0)                    # the keyway
+    return f, m
+
+
+def lockpicks():
+    """What he opens it with. `Pick`: from his fingers along -Z. `Wrench`: its origin in the keyhole, a leg into it along -Z and an arm along -Y to his fingers."""
+    p = Part("Pick")
+    p.rod("grip", (0, 0, 0.055), (0, 0, -0.022), 0.0062, sides=8)
+    p.rod("steel", (0, 0, -0.022), (0, 0, -0.150), 0.0032, 0.0022, sides=6)
+    w = Part("Wrench")
+    w.box("steel", (0, 0, -0.012), (0.007, 0.0045, 0.034), 0.0)
+    w.box("steel", (0, -0.052, 0.005), (0.008, 0.112, 0.0045), 0.0)
+    w.box("grip", (0, -0.106, 0.005), (0.0125, 0.040, 0.0095), 0.0)
+    return p, w
+
+
+only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 os.makedirs(OUT, exist_ok=True)
-for make in (lever_floor, lever_wall, lever_panel, valve_wall, valve_pipe, terminal):
+for make in (lever_floor, lever_wall, lever_panel, valve_wall, valve_pipe, terminal, door_lock, lockpicks):
+    if only and make.__name__ not in only:
+        continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     faces = [p.build() for p in make()]
     path = os.path.join(OUT, make.__name__ + ".glb")

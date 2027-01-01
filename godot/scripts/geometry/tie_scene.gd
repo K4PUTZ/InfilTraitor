@@ -801,8 +801,8 @@ static func _locals(b: Body, turn: Basis) -> Array[Quaternion]:
 	return q
 
 
-## The frames as an Animation of `rig`'s, its other bones as they are now.
-static func _animation(rig: Rig, frames: Array[Body], shift: Vector3, path: NodePath) -> Animation:
+## The frames as an Animation of `rig`'s, its other bones as they are now. `mirrored`: see `_finger`.
+static func _animation(rig: Rig, frames: Array[Body], shift: Vector3, path: NodePath, mirrored: bool = false) -> Animation:
 	var anim := Animation.new()
 	anim.length = maxf((frames.size() - 1) / FPS, 1.0 / FPS)
 	var names: String = String(path) + ":"
@@ -821,7 +821,7 @@ static func _animation(rig: Rig, frames: Array[Body], shift: Vector3, path: Node
 			var track: int = anim.add_track(Animation.TYPE_ROTATION_3D)
 			anim.track_set_path(track, NodePath(names + rig.skeleton.get_bone_name(i)))
 			var lies: Quaternion = rig.skeleton.get_bone_pose_rotation(i)
-			var finger: Array = _finger(rig.skeleton, i)
+			var finger: Array = _finger(rig.skeleton, i, mirrored)
 			if finger.is_empty() or not frames.any(func(b: Body) -> bool: return b.held[finger[0]].x > 0.0):
 				anim.rotation_track_insert_key(track, 0.0, lies)
 				continue
@@ -831,8 +831,9 @@ static func _animation(rig: Rig, frames: Array[Body], shift: Vector3, path: Node
 	return anim
 
 
-## A bone of a finger: [which hand, it open, it closed]; [] for any other.
-static func _finger(skeleton: Skeleton3D, bone: int) -> Array:
+## A bone of a finger: [which hand, it open, it closed]; [] for any other. `mirrored`: the left hand closes toward its palm, about the other way of its
+## bones' X. Without it the left one's fingers bend toward its back: what the gestures before the lock were approved with, so they keep it until the Director says (2027-01-01).
+static func _finger(skeleton: Skeleton3D, bone: int, mirrored: bool = false) -> Array:
 	var id: String = skeleton.get_bone_name(bone)
 	var at: int = id.find("Hand")
 	if at < 0 or not id.right(1).is_valid_int():
@@ -840,6 +841,7 @@ static func _finger(skeleton: Skeleton3D, bone: int) -> Array:
 	var joint: int = clampi(int(id.right(1)) - 1, 0, 2)
 	var rest: Quaternion = skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
 	var x: int = 0 if id.contains("Left") else 1
+	var about: Vector3 = Vector3.LEFT if mirrored and x == 0 else Vector3.RIGHT
 	if id.contains("Thumb"):
-		return [x, rest, rest * Quaternion(Vector3.RIGHT, deg_to_rad(20.0))]
-	return [x, rest.slerp(Quaternion.IDENTITY, OPEN), Quaternion(Vector3.RIGHT, deg_to_rad(FIST[joint]))]
+		return [x, rest, rest * Quaternion(about, deg_to_rad(20.0))]
+	return [x, rest.slerp(Quaternion.IDENTITY, OPEN), Quaternion(about, deg_to_rad(FIST[joint]))]

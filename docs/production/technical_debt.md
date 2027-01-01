@@ -17,6 +17,13 @@
 
 ---
 
+## The left hand closes backwards in the gestures before the lock (2027-01-01)
+
+`TieScene._finger` turns both hands' fingers about +X to close them, but the left hand's bones are the right one's mirrored: its fingers bend toward the back of the hand. Measured on both Agents (`lock_scene_selftest`, the fingertips against the palm) and seen on the
+valve's wheel, which the left hand does not go round. It is in the zip ties, the levers, the valves and the terminal, all approved as they are. The fix is there and the lock uses it: pass `mirrored` to `_animation`. Waits for the Director's word; `SHORT_OF`, `OVER_PALM` and the keys' height want a look after it.
+
+---
+
 ## A figure over a table goes black (2026-12-31)
 
 What of a figure is over a table or a desk (his head and his hand as he picks a thing up from it, takes `pick_up` and `pick_up_pack` of COVER_LAB) is drawn black. Read in the shader, not fixed: `mesh_planes.gdshaderinc`'s

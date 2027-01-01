@@ -7,6 +7,7 @@ extends Node
 const BoardProbeClass = preload("res://godot/scripts/systems/board_probe.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
 const ControlUseRef = preload("res://godot/scripts/world/controllers/control_use.gd")
+const LockUseRef = preload("res://godot/scripts/world/controllers/lock_use.gd")
 const PickUpRef = preload("res://godot/scripts/world/controllers/pick_up.gd")
 const WallPressRef = preload("res://godot/scripts/world/controllers/wall_press.gd")
 const ChokeholdRef = preload("res://godot/scripts/world/controllers/chokehold.gd")
@@ -1209,6 +1210,16 @@ func scenario_control(kind: String, way: String) -> bool:
 ## Scenario step `use_control`: the agent works the lever, the valve or the terminal of his cell (`ControlUse`).
 func scenario_use_control() -> bool:
 	return await ControlUseRef.play(room, ControlUseRef.at_hand(room))
+
+
+## Scenario step `lock <n|e|s|w>`: a locked door on that wall of the agent's cell (`LockUse`).
+func scenario_lock(way: String) -> bool:
+	return LockUseRef.put_up(room, WAYS[way]) != null
+
+
+## Scenario step `pick_lock`: the agent opens the lock of his cell (`LockUse`).
+func scenario_pick_lock() -> bool:
+	return await LockUseRef.play(room, LockUseRef.at_hand(room))
 
 
 ## Scenario step `swing <weak|strong|disarm>`: the club blow at the guard beside the agent (`AgentShotController.swing_at`).

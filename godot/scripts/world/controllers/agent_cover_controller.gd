@@ -60,6 +60,8 @@ func tick(delta: float) -> void:
 	if agent == null or not is_instance_valid(agent) or agent.pose == null or agent.pose.figure() == null:
 		return
 	var pose: ActorPose = agent.pose
+	if pose.gesturing:
+		return
 	if not _may(agent):
 		_asked = []
 		_out_for = 0.0

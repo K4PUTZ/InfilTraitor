@@ -130,6 +130,7 @@ const ActorCarryPoseRef = preload("res://godot/scripts/geometry/actor_carry_pose
 const IdleActsRef = preload("res://godot/scripts/geometry/idle_acts.gd")
 const WallVisitRef = preload("res://godot/scripts/geometry/wall_visit.gd")
 const ActorRaisePoseRef = preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")
+const ActorGestureRef = preload("res://godot/scripts/geometry/actor_gesture3d.gd")
 const ActorCoverStanceRef = preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")
 const ActorBreathRef = preload("res://godot/scripts/geometry/actor_breath3d.gd")
 const ActorTurnStanceRef = preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")
@@ -264,6 +265,7 @@ var _shown_yaw: float = NAN          ## the body's yaw on screen: the grid facin
 var _throw_turning_back: bool = false   ## the body is still turning back to its grid facing
 var _stance_turn: ActorTurnStanceRef = null   ## the turn on the spot under what he holds up, and his aim off the way he faces (null: a guard)
 var _cover: ActorCoverStanceRef = null         ## how he stands behind a cover (null until he first does)
+var _gesture: ActorGestureRef = null           ## what his arms do over the pose he is in (null until the first)
 var _cover_live: bool = false                  ## he is at one, or on his way to it or from it
 var _clear_yaw: float = 0.0                    ## the way he faced the last time he was at none
 var _aim_yaw: float = 0.0            ## how far off that is now
@@ -2169,6 +2171,8 @@ func _sync() -> void:
 	_update_carry(float(state["walk"]) >= 0.0)
 	if _source.steps_round:
 		_update_breath(state, float(state["walk"]) >= 0.0, get_process_delta_time())
+	if _gesture != null:
+		_gesture.step(get_process_delta_time())
 	_update_impact()
 	_update_trail()
 	if _head != null:
@@ -2452,6 +2456,24 @@ func cover_settled() -> bool:
 	if _source.cover_step == Vector2i.ZERO and _cover.goal["kind"] != ActorCoverStanceRef.STAND:   ## told since the last frame
 		return false
 	return _cover.there() and (_cover.goal["kind"] in [ActorCoverStanceRef.OUT, ActorCoverStanceRef.UP, ActorCoverStanceRef.ROUND, ActorCoverStanceRef.PEEK]) == (_source.cover_out and (_source.cover_low or _source.cover_end != Vector2i.ZERO))
+
+
+## The layer that plays a gesture over the pose he is in, hips and legs left where they are.
+func gesture() -> ActorGestureRef:
+	if _gesture == null:
+		_gesture = ActorGestureRef.new()
+		_add_arm_layer(_gesture)
+	return _gesture
+
+
+## Whether his back is on a tall cover: his body faces it, his chest looks away from it.
+func cover_at_his_back() -> bool:
+	return _cover_live and _cover.to["kind"] == ActorCoverStanceRef.PRESSED
+
+
+## How far ahead of the middle of his GU the face of the cover he kneels at is, and how high it is, the 1 m figure's metres; INF away from any.
+func cover_ahead() -> Vector2:
+	return Vector2(float(_cover.to["wall"]), _cover.top) if _cover_live and _cover.to["kind"] == ActorCoverStanceRef.LOW else Vector2(INF, 0.0)
 
 
 ## He may set off from the cover he was at: off it, or so far that the rest is made on the way.

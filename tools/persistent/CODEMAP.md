@@ -8,14 +8,14 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**428 scripts · 125673 lines total** (under `godot/scripts/`)
+**429 scripts · 125922 lines total** (under `godot/scripts/`)
 
 ## Index
 
 - **agents/** — actor_pose.gd, agent.gd, guard_attention.gd, guard_enemy.gd, step_pace.gd
 - **controllers/** — camera_controller.gd, fow_controller.gd, guard_coordinator.gd, hud_controller.gd, lighting_controller.gd, vision_controller.gd
 - **debug/** — actor_viability_bench.gd, dev_vision_status_panel.gd, map_loader_panel.gd, theme_matrix_debug_view.gd, vfx_draw_probe.gd, voxel_ruler_overlay.gd
-- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, control3d.gd, control_scene.gd, cover_hands.gd, cover_shields3d.gd, device_scene.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, hand_grip.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, lock_scene.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, pick_scene.gd, press_scene.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, search_scene.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, small_thing3d.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tie_scene.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_button3d.gd, wall_visit.gd, world_canvas3d.gd
+- **geometry/** — actor_aim_pose3d.gd, actor_breath3d.gd, actor_carry_pose3d.gd, actor_cover_stance3d.gd, actor_gesture3d.gd, actor_head_turn3d.gd, actor_launch_pitch3d.gd, actor_mesh3d.gd, actor_raise_pose3d.gd, actor_recoil3d.gd, actor_turn_stance3d.gd, aim_sequence.gd, board3d_live.gd, board_look.gd, bowl_throw.gd, circle_field3d.gd, cloth_flaps3d.gd, coat_emblem.gd, coat_push3d.gd, control3d.gd, control_scene.gd, cover_hands.gd, cover_shields3d.gd, device_scene.gd, dropped_weapons3d.gd, edge.gd, edge_extractor.gd, edge_registry.gd, face.gd, floor_openings.gd, floor_pile3d.gd, footprint_marks3d.gd, geometry_coords.gd, glass_crack_mirror3d.gd, glass_pane_grouper.gd, glass_voxel_fall3d.gd, grenade_draw.gd, ground_canvas3d.gd, ground_decals3d.gd, ground_grid.gd, ground_scatter.gd, ground_transitions3d.gd, hand_grip.gd, idle_acts.gd, impact_burst3d.gd, junction_resolver.gd, kneel_draw.gd, liquid_falls3d.gd, liquid_flame_tongues.gd, liquid_flames.gd, liquid_sheet3d.gd, lock_scene.gd, mesh_prop_instance.gd, object_mesh3d.gd, pack_draw.gd, particle_math.gd, passage_query.gd, pick_math.gd, pick_scene.gd, press_scene.gd, prop_block.gd, prop_fragment_sim.gd, prop_fragments3d.gd, prop_mesh3d.gd, prop_model_fit.gd, prop_shadow.gd, prop_voxelizer.gd, quad_field3d.gd, search_scene.gd, shard_field3d.gd, shell_casings3d.gd, shot_projectiles3d.gd, slab.gd, slab_generator.gd, slab_registry.gd, slice.gd, slice_generator.gd, small_thing3d.gd, soft_sheet3d.gd, soft_sheet_group.gd, soft_sheet_rest_cache.gd, soft_sheet_sim.gd, swing_trail3d.gd, tie_scene.gd, tripo_figure.gd, tripo_pose_kit.gd, tripo_wall_lean.gd, vision_cone3d.gd, voxel.gd, voxel_board.gd, voxel_container.gd, wall_button3d.gd, wall_visit.gd, world_canvas3d.gd
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, grenade_roll.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 484 lines
+`class_name ActorPose` · extends `Node` · 485 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -88,6 +88,7 @@
 - `var weapon_low: bool = false`
 - `var room: Node = null`
 - `var one_shot: String = ""`
+- `var gesturing: bool = false`
 - `var one_shot_t: float = 0.0`
 - `var one_shot_held: bool = false`
 - `var one_shot_armed: bool = false`
@@ -886,6 +887,31 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 
 ---
 
+### `actor_gesture3d.gd`
+
+extends `SkeletonModifier3D` · 83 lines
+
+`godot/scripts/geometry/actor_gesture3d.gd`
+
+> ActorGesture3D: what his trunk, his head, his arms and his fingers do over whatever pose he is in, his hips and his legs left alone (MOVEMENT §11.6; Director, 2027-01-01: he acts crouched, or at his cover, without getting up). A LAYER after the cover's: first it READS how he is there (`read`), the clip is worked out from that, and then it plays it (`play`), from that pose and back to it. No `class_name`: preload it.
+
+**Constants / tuning**
+- `KitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `STAYS` = `["Hips", "UpLeg", "Leg", "Foot", "ToeBase", "Toe_End"]`
+- `EDGE_S` = `0.12`
+
+**Public vars**
+- `var t: float = 0.0`
+
+**Public API**
+- `func read() -> void:`
+- `func pose() -> Animation:`
+- `func play(skeleton: Skeleton3D, clip: Animation) -> void:`
+- `func playing() -> bool:`
+- `func step(delta: float) -> void:`
+
+---
+
 ### `actor_head_turn3d.gd`
 
 `class_name ActorHeadTurn3D` · extends `SkeletonModifier3D` · 27 lines
@@ -931,7 +957,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3255 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3277 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -995,6 +1021,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 - `IdleActsRef` = `preload("res://godot/scripts/geometry/idle_acts.gd")`
 - `WallVisitRef` = `preload("res://godot/scripts/geometry/wall_visit.gd")`
 - `ActorRaisePoseRef` = `preload("res://godot/scripts/geometry/actor_raise_pose3d.gd")`
+- `ActorGestureRef` = `preload("res://godot/scripts/geometry/actor_gesture3d.gd")`
 - `ActorCoverStanceRef` = `preload("res://godot/scripts/geometry/actor_cover_stance3d.gd")`
 - `ActorBreathRef` = `preload("res://godot/scripts/geometry/actor_breath3d.gd")`
 - `ActorTurnStanceRef` = `preload("res://godot/scripts/geometry/actor_turn_stance3d.gd")`
@@ -1102,6 +1129,9 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 - `func grenade_in_hand() -> bool:`
 - `func hand_grenade_world() -> Vector3:`
 - `func cover_settled() -> bool:`
+- `func gesture() -> ActorGestureRef:`
+- `func cover_at_his_back() -> bool:`
+- `func cover_ahead() -> Vector2:`
 - `func cover_lets_go() -> bool:`
 - `func head_offset_px() -> Vector2:`
 - `func chest_global() -> Vector3:`
@@ -1624,11 +1654,11 @@ extends `Node3D` · 149 lines
 
 ### `device_scene.gd`
 
-extends `RefCounted` · 358 lines
+extends `RefCounted` · 392 lines
 
 `godot/scripts/geometry/device_scene.gd`
 
-> DeviceScene: a figure on his feet takes a small device out, uses it and puts it away (MOVEMENT §11.3's H6 and H7): pointed with his arm out (a remote, a spray can), pressed at his chest (a detonator), at his ear (a phone), at his mouth (a radio), or in both hands at his belly (a drone's controller). One scene for all of them: `KINDS` has what each one differs in. Out of the pocket at his hip, or out of the pack when he has it on, as what he picks up goes into it (`PickScene`). His feet do not leave their place. Pure, as `PickScene`: a skeleton and how he stands in, one animation out. `DeviceUse` plays it. Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies and its hand. No `class_name`, as `TieScene`: preload it.
+> DeviceScene: a figure on his feet takes a small device out, uses it and puts it away (MOVEMENT §11.3's H6 and H7): pointed with his arm out (a remote, a spray can), pressed at his chest (a detonator), at his ear (a phone), at his mouth (a radio), or in both hands at his belly (a drone's controller). One scene for all of them: `KINDS` has what each one differs in. On his feet, or as he is (`In`): on one knee, or at a cover, his hips and legs as they were. Out of the pocket at his hip, or out of the pack when he has it on, as what he picks up goes into it (`PickScene`). His feet do not leave their place. Pure, as `PickScene`: a skeleton and how he stands in, one animation out. `DeviceUse` plays it. Reckoned in the figure's own frame (+Z where he faces, +X his left, the floor at 0), in the 1 m figure's metres, on `TieScene`'s bodies and its hand. No `class_name`, as `TieScene`: preload it.
 
 **Constants / tuning**
 - `Bodies` = `preload("res://godot/scripts/geometry/tie_scene.gd")`
@@ -1654,6 +1684,10 @@ extends `RefCounted` · 358 lines
 - `EDGE` = `45.0`
 - `RAISED` = `0.004`
 - `SWAY` = `0.012`
+- `ASIDE` = `-1.25`
+- `ASIDE_TRUNK` = `0.40`
+- `ASIDE_HEAD` = `0.45`
+- `OFF_COVER` = `0.045`
 
 **Public vars**
 - `var error: String = ""`
@@ -1664,7 +1698,7 @@ extends `RefCounted` · 358 lines
 - `var held := Transform3D.IDENTITY`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath, pack: Array[Animation] = []) -> Animation:`
+- `func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath, pack: Array[Animation] = [], where: In = null) -> Animation:`
 - `func length() -> float:`
 - `func moments() -> Vector2:`
 
@@ -7747,17 +7781,18 @@ extends `Node` · 134 lines
 
 ### `device_scene_selftest.gd`
 
-extends `SceneTree` · 95 lines
+extends `SceneTree` · 158 lines
 
 `godot/scripts/tools/device_scene_selftest.gd`
 
-> DeviceScene selftest, on the game sets themselves: both Agents use each device, out of the pocket and out of the pack (MOVEMENT §11.3's H6 and H7). It begins and ends on how he stands, his feet do not move, his hands get to where they are asked, nothing jumps, and the device stays in his right hand.
+> DeviceScene selftest, on the game sets themselves: both Agents use each device, on their feet, on one knee and at a low cover, out of the pocket and out of the pack (MOVEMENT §11.3's H6 and H7). It begins and ends on how he stands, his feet do not move, his hands get to where they are asked, nothing jumps, and the device stays in his right hand.
 
 **Constants / tuning**
 - `Device` = `preload("res://godot/scripts/geometry/device_scene.gd")`
 - `DeviceUse` = `preload("res://godot/scripts/world/controllers/device_use.gd")`
 - `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
 - `PackDraw` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
+- `Gesture` = `preload("res://godot/scripts/geometry/actor_gesture3d.gd")`
 - `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `MET` = `0.003`
 - `REACHED` = `0.012`
@@ -7765,8 +7800,9 @@ extends `SceneTree` · 95 lines
 - `JUMP` = `0.05`
 - `ON_IT` = `0.004`
 - `IN_IT` = `0.005`
+- `ELBOW` = `0.03`
 - `NEAR` = `0.13`
-- `JOINTS` = `["Hips", "Head", "RightForeArm", "RightHand", "LeftForeArm", "LeftHand", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]`
+- `JOINTS` = `["Hips", "Head", "RightArm", "RightForeArm", "RightHand", "LeftForeArm", "LeftHand", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]`
 
 ---
 
@@ -10181,7 +10217,7 @@ extends `Node2D` · 63 lines
 
 ### `agent_cover_controller.gd`
 
-extends `RefCounted` · 271 lines
+extends `RefCounted` · 273 lines
 
 `godot/scripts/world/controllers/agent_cover_controller.gd`
 
@@ -10446,17 +10482,18 @@ extends `RefCounted` · 90 lines
 
 ### `device_use.gd`
 
-extends `RefCounted` · 103 lines
+extends `RefCounted` · 147 lines
 
 `godot/scripts/world/controllers/device_use.gd`
 
-> DeviceUse: the Agent, on his feet, takes a small device out, uses it and puts it away (MOVEMENT §11.3's H6 and H7). A test in the game: no row of the menu, no AP, and the device does nothing yet (GAMEPLAY-01); the scenario step `use_device <kind> <n|e|s|w>` plays it. How he moves is worked out by `DeviceScene`. The devices are STAND-INS, plain blocks of the right size.
+> DeviceUse: the Agent, on his feet, on his knee or at his cover, as he is, takes a small device out, uses it and puts it away (MOVEMENT §11.3's H6 and H7). A test in the game: no row of the menu, no AP, and the device does nothing yet (GAMEPLAY-01); the scenario step `use_device <kind> <n|e|s|w>` plays it. How he moves is worked out by `DeviceScene`. The devices are STAND-INS, plain blocks of the right size.
 
 **Constants / tuning**
 - `DeviceSceneRef` = `preload("res://godot/scripts/geometry/device_scene.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `PickUpRef` = `preload("res://godot/scripts/world/controllers/pick_up.gd")`
 - `CLIP` = `"use_device"`
+- `SETTLES_S` = `3.0`
 - `DARK` = `Color(0.13, 0.13, 0.15)`
 - `RED` = `Color(0.80, 0.14, 0.11)`
 - `PALE` = `Color(0.72, 0.74, 0.76)`

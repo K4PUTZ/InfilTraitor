@@ -2049,6 +2049,160 @@
           "env": {
             "AGENT_START_GU": "6,3"
           }
+        },
+        {
+          "id": "devices_wall",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 2.0",
+            "use_device remote s",
+            "wait 0.3",
+            "use_device spray s",
+            "wait 0.3",
+            "use_device detonator s",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1360,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_low",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.4",
+            "use_device remote n",
+            "wait 0.3",
+            "use_device spray n",
+            "wait 0.3",
+            "use_device detonator n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1440,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_knee",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.2",
+            "use_device remote n",
+            "wait 0.3",
+            "use_device spray n",
+            "wait 0.3",
+            "use_device detonator n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1250,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_wall_face",
+          "profile": "engine",
+          "rail": "wall_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 15,8",
+            "wait 2.0",
+            "use_device phone s",
+            "wait 0.3",
+            "use_device radio s",
+            "wait 0.3",
+            "use_device drone s",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1620,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "10,5"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_low_face",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "dress black",
+            "place_guard 1 22,16",
+            "place_guard 0 22,4",
+            "wait 0.3",
+            "walk 13,13",
+            "wait 3.4",
+            "use_device phone n",
+            "wait 0.3",
+            "use_device radio n",
+            "wait 0.3",
+            "use_device drone n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1700,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,10"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
+        },
+        {
+          "id": "devices_knee_face",
+          "profile": "engine",
+          "rail": "pick_rail",
+          "steps": [
+            "posture crouch",
+            "wait 1.2",
+            "use_device phone n",
+            "wait 0.3",
+            "use_device radio n",
+            "wait 0.3",
+            "use_device drone n",
+            "wait 0.3"
+          ],
+          "at_key": 0,
+          "after_hold": 10,
+          "length": 1250,
+          "seed": 1,
+          "env": {
+            "AGENT_START_GU": "8,8"
+          },
+          "note": "MOVEMENT 11.6 step 8 (2027-01-01): the devices as he is, neither rising nor leaving his cover; stand-ins. Run with INFILTRAITOR_TRIPO_FIGURE=male|female"
         }
       ]
     }

@@ -1,5 +1,6 @@
 ## DeviceScene: a figure on his feet takes a small device out, uses it and puts it away (MOVEMENT §11.3's H6 and H7): pointed with his arm out (a remote, a spray can), pressed at his chest (a
 ## detonator), at his ear (a phone), at his mouth (a radio), or in both hands at his belly (a drone's controller). One scene for all of them: `KINDS` has what each one differs in.
+## On his feet, or as he is (`In`): on one knee, or at a cover, his hips and legs as they were.
 ## Out of the pocket at his hip, or out of the pack when he has it on, as what he picks up goes into it (`PickScene`). His feet do not leave their place.
 ## Pure, as `PickScene`: a skeleton and how he stands in, one animation out. `DeviceUse` plays it.
 ##
@@ -54,6 +55,19 @@ const EDGE: float = 45.0                  ## and the controller's face is this m
 const RAISED: float = 0.004               ## a key stands this much out of its face, and a finger pushes it flush
 const SWAY: float = 0.012                 ## he is not a statue while he holds it
 
+## Where he does it, when not on his feet in the open: how he would hold his head there, `upright`'s first frame; whether his front is where his chest is, his back to a wall, not where his body faces; and the cover before him, how far
+## ahead its face is and how high it goes.
+class In:
+	var upright: Animation
+	var by_chest: bool = false
+	var ahead := Vector2(INF, 0.0)
+
+
+const ASIDE: float = -1.25                ## radians: with a cover before him his arm goes out along it, to his right
+const ASIDE_TRUNK: float = 0.40           ## of it his trunk turns this much
+const ASIDE_HEAD: float = 0.45            ## and his head this much more
+const OFF_COVER: float = 0.045            ## the middle of his palm stays this far off its face
+
 var error: String = ""
 var short: float = 0.0                    ## how far a hand was from where it was asked while he uses it, at worst (for the tests)
 var up_in_hand: float = 0.0               ## how much the top of what stands in his fist is up, 1 straight (for the tests)
@@ -70,18 +84,24 @@ var _hips: Vector3
 var _stands: RefCounted
 var _out: float = OUT_S
 var _back: float = AWAY_S
+var _in: In = null
+var _stand: Dictionary = {}
+var _head_up: Array[Basis] = []
+var _aside: float = 0.0
 var _late: float = 0.0                   ## the pack waits for his hand to be before his chest
 
 
-## `stand` at its first frame is how he stands; `pack`: with the pack on, `PackDraw`'s poses UNDER and BESIDE.
-func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath, pack: Array[Animation] = []) -> Animation:
+## `stand` at its first frame is how he stands; `pack`: with the pack on, `PackDraw`'s poses UNDER and BESIDE. `where`: he is not on his feet in the open.
+func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath, pack: Array[Animation] = [], where: In = null) -> Animation:
 	if not KINDS.has(kind):
 		error = "no device '%s'" % kind
 		return null
 	_row = KINDS[kind]
 	_rig = Bodies.Rig.new()
 	_rig.skeleton = skeleton
+	_in = where
 	_rig.turn = Basis.IDENTITY
+	_aside = ASIDE if where != null and where.ahead.x < INF and _row.has("aim") else 0.0
 	for bone: String in Bodies.BONES:
 		var i: int = TripoPoseKitRef.find_bone(skeleton, bone)
 		if i < 0:
@@ -100,16 +120,24 @@ func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath,
 		_back = PACK_S + _late
 	var read: Array = Bodies._read(_rig, stand, 0.0)
 	_q = read[0]
-	_hips = read[1]
-	_stands = Bodies._body(_rig, _q, _hips, Basis.IDENTITY)
+	if _in != null and _in.by_chest:
+		var is_: RefCounted = Bodies._body(_rig, _q, read[1], Basis.IDENTITY)
+		var across: Vector3 = (is_.joints[Bodies.ARM[LEFT]] as Vector3) - (is_.joints[Bodies.ARM[RIGHT]] as Vector3)
+		_rig.turn = Basis(Vector3.UP, atan2(across.z, across.x))   ## his left is +X
+	_hips = _rig.turn * (read[1] as Vector3)
+	if _in != null:
+		var up: Array = Bodies._read(_rig, _in.upright, 0.0)
+		var still: RefCounted = Bodies._body(_rig, up[0], up[1], Basis.IDENTITY)
+		_head_up = [still.turns[Bodies.NECK], still.turns[Bodies.HEAD]]
+	_stands = Bodies._body(_rig, _q, _hips, _rig.turn)
 	_hands = Bodies.new()
 	_hands._agent = _rig
 	_hands._easing = true
 	short = 0.0
-	var turns: Dictionary = TripoPoseKitRef.bone_rotations(skeleton, stand, 0.0)
+	_stand = TripoPoseKitRef.bone_rotations(skeleton, stand, 0.0)
 	for x in range(2):
 		if x == RIGHT or _both():
-			grips[x] = _grip_of(x, turns)
+			grips[x] = _grip_of(x, _stand if _in == null else TripoPoseKitRef.bone_rotations(skeleton, _in.upright, 0.0))
 			if grips[x] == null:
 				return null
 	held = grips[RIGHT].held * Transform3D(Basis.from_scale(Vector3.ONE * METRE), Vector3.ZERO)
@@ -174,19 +202,23 @@ func _presses(at: float) -> float:
 
 ## His body but for his arms: his hips and his feet stay.
 func _trunk(t: float) -> RefCounted:
-	var b: RefCounted = Bodies._body(_rig, _q, _hips, Basis.IDENTITY)
+	var b: RefCounted = Bodies._body(_rig, _q, _hips, _rig.turn)
 	var free: Array[Basis] = b.turns.duplicate()
 	var busy: float = _busy(t)
 	var at: float = t - _out
 	var sway: float = SWAY * sin(at * 1.9) * busy
 	for n in range(3):
 		var share: float = (n + 1) / 3.0
-		b.turns[Bodies.SPINE + n] = Basis(Vector3.UP, (float(_row["twist"]) * busy + sway) * share) * Basis(Vector3.RIGHT, 0.5 * sway * share) * free[Bodies.SPINE + n]
+		b.turns[Bodies.SPINE + n] = Basis(Vector3.UP, ((float(_row["twist"]) * (1.0 if _aside == 0.0 else 0.0) + _aside * ASIDE_TRUNK) * busy + sway) * share) * Basis(Vector3.RIGHT, 0.5 * sway * share) * free[Bodies.SPINE + n]
 	var chest: Basis = b.turns[Bodies.SPINE2] * free[Bodies.SPINE2].transposed()
 	for x in range(2):
 		b.turns[Bodies.ARM[x] - 1] = chest * free[Bodies.ARM[x] - 1]
 		for n in range(3):
 			b.turns[Bodies.ARM[x] + n] = chest * free[Bodies.ARM[x] + n]
+	if _in != null:   ## from wherever he looks to what he does
+		var to_it := Basis(Vector3.UP, _aside * (ASIDE_TRUNK + ASIDE_HEAD))
+		for n in range(2):
+			free[Bodies.NECK + n] = Basis(free[Bodies.NECK + n].get_rotation_quaternion().slerp((to_it * _head_up[n]).get_rotation_quaternion(), busy))
 	var nod: float = _nod(at) * busy
 	var tilt := Basis(Vector3.BACK, float(_row.get("tilt", 0.0)) * busy)
 	b.turns[Bodies.NECK] = Basis.IDENTITY.slerp(tilt, 0.4) * Basis(Vector3.RIGHT, nod * 0.4) * free[Bodies.NECK]
@@ -205,10 +237,10 @@ func _uses(b: RefCounted, x: int, t: float) -> Array:
 	var palm: Vector3 = _mirrored(_row["palm"], x)
 	var place: Vector3
 	if _row.has("aim"):
-		var turn := Basis.IDENTITY
+		var turn := Basis(Vector3.UP, _aside)
 		if _row.has("sweep"):
 			var goes: float = _ease(Vector2(0.3, 0.6), t - _out) * (1.0 - _ease(Vector2(1.9, 2.3), t - _out))
-			turn = Basis(Vector3.UP, float(_row["sweep"]) * sin((t - _out - 0.3) * 5.2) * goes) * Basis(Vector3.RIGHT, 0.05 * sin((t - _out - 0.3) * 10.4) * goes)
+			turn *= Basis(Vector3.UP, float(_row["sweep"]) * sin((t - _out - 0.3) * 5.2) * goes) * Basis(Vector3.RIGHT, 0.05 * sin((t - _out - 0.3) * 10.4) * goes)
 		fingers = turn * fingers
 		palm = turn * palm
 		var long: float = EASY * ((_rig.offset[Bodies.ARM[x] + 1] as Vector3).length() + (_rig.offset[Bodies.ARM[x] + 2] as Vector3).length())
@@ -221,6 +253,8 @@ func _uses(b: RefCounted, x: int, t: float) -> Array:
 	else:
 		var at: Vector3 = _mirrored(_row["at"], x)
 		place = b.joints[int(_row["from"])] + at
+	if _in != null and place.y < _in.ahead.y + OFF_COVER:
+		place.z = minf(place.z, _in.ahead.x - OFF_COVER)
 	palm = (palm - fingers * palm.dot(fingers)).normalized()
 	return [place, fingers, palm]
 
@@ -260,7 +294,7 @@ func _at(t: float) -> RefCounted:
 		var wrist: Vector3 = pocket.lerp((use[0] as Vector3) - fingers * Bodies.PALM, up) + Vector3(0.05 * side, 0.0, 0.03) * sin(PI * up)
 		var asked: Vector3 = wrist
 		wrist = (b.joints[arm + 2] as Vector3).lerp(wrist, ours) + Vector3(0.03 * side, 0.0, 0.0) * sin(PI * ours)
-		var elbow: Vector3 = (b.joints[arm] as Vector3) + Vector3(0.14 * side, -0.15, -0.08).lerp(_mirrored(_row["elbow"], x), up)
+		var elbow: Vector3 = (b.joints[arm] as Vector3) + Vector3(0.14 * side, -0.15, -0.08).lerp(Basis(Vector3.UP, _aside) * _mirrored(_row["elbow"], x), up)
 		Bodies._limb(_rig, b, arm, wrist, _hands._eased_bend(b, arm, wrist, (b.joints[arm + 1] as Vector3).lerp(elbow, ours)), false)
 		_hands._turn_hand(b, x, fingers, palm, ours)
 		var closed: float = 1.0          ## on the thing, 0 open
@@ -349,7 +383,7 @@ func _fingers(anim: Animation, frames: Array[Bodies.Body], path: NodePath) -> vo
 				continue
 			for key in range(anim.track_get_key_count(track) - 1, -1, -1):
 				anim.track_remove_key(track, key)
-			var hangs: Quaternion = _rig.skeleton.get_bone_pose_rotation(bone)
+			var hangs: Quaternion = _stand.get(bone, _rig.skeleton.get_bone_pose_rotation(bone))
 			for k in range(frames.size()):
 				var has: Vector2 = frames[k].held[x]
 				var on: Quaternion = grip.grip[bone]

@@ -1,9 +1,11 @@
 ## BodySearch: the Agent searches a guard who lies, knocked out or dead, tied or not, and puts what he finds in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I5). A test in the game: no row
 ## of the menu, no AP, and nothing goes into what he carries yet (GAMEPLAY-01); the scenario step `search <guard>` plays it. How he moves is worked out by `SearchScene` from how the man lies, a
 ## few milliseconds a frame before it begins; the side there is room on and the cell he ends in are found as `ZipTies` finds them.
+## On his knee, or kneeling at a cover, he goes there low and is on his knee again at the end (`AsHeIs`).
 extends RefCounted
 
 const SearchSceneRef = preload("res://godot/scripts/geometry/search_scene.gd")
+const AsHeIsRef = preload("res://godot/scripts/world/controllers/as_he_is.gd")
 const ZipTiesRef = preload("res://godot/scripts/world/controllers/zip_ties.gd")
 const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
 const TripoPoseKitRef = preload("res://godot/scripts/geometry/tripo_pose_kit.gd")
@@ -21,8 +23,8 @@ static func play(room: Node, index: int) -> bool:
 		push_error("[BodySearch] guard #%d does not lie knocked out or dead" % index)
 		return false
 	var d: Vector2i = guard.cell - agent.cell
-	if d == Vector2i.ZERO or maxi(absi(d.x), absi(d.y)) > 1 or not agent.pose.is_standing() or agent.is_moving:
-		push_error("[BodySearch] guard %d at %s: the agent at %s is not on his feet beside him" % [index, guard.cell, agent.cell])
+	if d == Vector2i.ZERO or maxi(absi(d.x), absi(d.y)) > 1 or not AsHeIsRef.may(agent):
+		push_error("[BodySearch] guard %d at %s: the agent at %s is not still beside him" % [index, guard.cell, agent.cell])
 		return false
 	var figure: ActorMesh3D = agent.pose.figure()
 	var lying: ActorMesh3D = guard.pose.figure()
@@ -32,13 +34,21 @@ static func play(room: Node, index: int) -> bool:
 	var tree: SceneTree = room.get_tree()
 	room.set_agent_acting(true)
 	room._agent_shot_controller.put_away()   ## he wants both his hands
-	agent.leave_cover()
+	var how := AsHeIsRef.new(room)
+	var low: bool = AsHeIsRef.on_his_knee(agent)
 	await agent._weapon_settled()
-	await agent.turn_to(ActorPose.step_toward(d, agent.faces()))
+	if not low:
+		agent.leave_cover()
+		await agent.turn_to(ActorPose.step_toward(d, agent.faces()))
+	elif not await how.off(ActorPose.step_toward(d, agent.faces())):
+		await how.back()
+		room.set_agent_acting(false)
+		return false
 	while guard.pose.one_shot != "" and guard.pose.one_shot_t < lying.clip_seconds(guard.pose.one_shot):   ## he may still be falling
 		await tree.process_frame
 	await tree.process_frame
 	var scene := SearchSceneRef.new()
+	scene.low = low
 	var origin: Vector3 = lying.global_position
 	var made: Dictionary = {}
 	var to := Vector2i.ZERO
@@ -61,6 +71,7 @@ static func play(room: Node, index: int) -> bool:
 			made = await scene.write(shift, ZipTiesRef._bones_path(figure), ZipTiesRef._bones_path(lying), slice)
 	if made.is_empty():
 		push_error("[BodySearch] guard %d at %s: %s" % [index, guard.cell, scene.error])
+		await how.back()
 		room.set_agent_acting(false)
 		return false
 	figure.add_clip(AGENT_CLIP, made["agent"])
@@ -81,6 +92,7 @@ static func play(room: Node, index: int) -> bool:
 	agent.pose.play_one_shot(LEAVE_CLIP, false)
 	while agent.pose.one_shot != "":
 		await tree.process_frame
+	await how.back()
 	room.set_agent_acting(false)
 	if moves:
 		agent.step_finished.emit(agent.cell)

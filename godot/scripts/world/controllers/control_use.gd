@@ -1,8 +1,10 @@
-## ControlUse: the Agent, on his feet in a cell, works a lever, a valve or a terminal beside it (MOVEMENT §11.3's I2, I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario
+## ControlUse: the Agent works a lever, a valve or a terminal beside it (MOVEMENT §11.3's I2, I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario
 ## steps `control <kind> <n|e|s|w>` and `use_control` play it. Used again, it goes back. How he moves is worked out by `ControlScene` from where the thing is.
+## On his knee he works what he reaches from it (`AsHeIs`), and gets up for the rest.
 extends RefCounted
 
 const ControlSceneRef = preload("res://godot/scripts/geometry/control_scene.gd")
+const AsHeIsRef = preload("res://godot/scripts/world/controllers/as_he_is.gd")
 const Control3DRef = preload("res://godot/scripts/geometry/control3d.gd")
 
 const CLIP := "use_control"
@@ -61,30 +63,49 @@ static func at_hand(room: Node) -> Node3D:
 static func play(room: Node, thing: Node3D) -> bool:
 	var agent = room.agent
 	var figure: ActorMesh3D = agent.pose.figure()
-	if thing == null or figure == null or thing.cell != agent.cell or not agent.pose.is_standing() or agent.is_moving:
-		push_error("[ControlUse] the agent at %s is not on his feet beside a control" % agent.cell)
+	if thing == null or figure == null or thing.cell != agent.cell or not AsHeIsRef.may(agent):
+		push_error("[ControlUse] the agent at %s is not still beside a control" % agent.cell)
 		return false
 	var tree: SceneTree = room.get_tree()
 	room.set_agent_acting(true)
 	room._agent_shot_controller.put_away()
-	agent.leave_cover()
-	await agent._weapon_settled()
-	await agent.turn_to(thing.step)
-	await tree.process_frame   ## his body is drawn as he faces now
+	var how := AsHeIsRef.new(room)
 	var skeleton: Skeleton3D = figure.skeleton()
+	var stand: Animation = AsHeIsRef.upright(figure)
+	var write: Callable = func(scene_: RefCounted, from: Animation, upright: Animation) -> Animation: return scene_.write(skeleton, from, thing.kind, skeleton.global_transform.affine_inverse() * thing.global_transform,
+		thing.edge / skeleton.global_transform.basis.get_scale().x, thing.thrown, NodePath(String(stand.track_get_path(0)).get_slice(":", 0)), upright)
 	var scene := ControlSceneRef.new()
-	var stand: Animation = figure.clips().get_animation("crouch")
-	var clip: Animation = scene.write(skeleton, stand, thing.kind, skeleton.global_transform.affine_inverse() * thing.global_transform,
-		thing.edge / skeleton.global_transform.basis.get_scale().x, thing.thrown, NodePath(String(stand.track_get_path(0)).get_slice(":", 0)))
+	var clip: Animation = null
+	var low: bool = AsHeIsRef.on_his_knee(agent)
+	await agent._weapon_settled()
+	if low and await how.down(thing.step):
+		clip = write.call(scene, await how.pose(), stand)
 	if clip == null:
+		if low:   ## too high for his knee, or too far
+			print_debug("[ControlUse] he gets up for it: %s" % scene.error)
+			low = false
+			scene = ControlSceneRef.new()
+			await how.up()
+		agent.leave_cover()
+		await agent.turn_to(thing.step)
+		await tree.process_frame   ## his body is drawn as he faces now
+		clip = write.call(scene, stand, null)
+	if clip == null:
+		await how.back()
 		push_error("[ControlUse] the agent at %s: %s" % [agent.cell, scene.error])
 		room.set_agent_acting(false)
 		return false
-	figure.add_clip(CLIP, clip)
-	agent.pose.play_one_shot(CLIP, false)
-	while agent.pose.one_shot == CLIP:
-		thing.turn_to(scene.angle_at(agent.pose.one_shot_t))
+	var clock: Callable
+	if low:
+		clock = how.plays(clip)
+	else:
+		figure.add_clip(CLIP, clip)
+		agent.pose.play_one_shot(CLIP, false)
+		clock = func() -> float: return agent.pose.one_shot_t if agent.pose.one_shot == CLIP else INF
+	while clock.call() < INF:
+		thing.turn_to(scene.angle_at(clock.call()))
 		await tree.process_frame
 	thing.leave_at(scene.angle_at(INF))
+	await how.back()
 	room.set_agent_acting(false)
 	return true

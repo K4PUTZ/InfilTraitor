@@ -17,6 +17,7 @@ const SLIDE: float = 0.6       ## cm a frame, a foot on the floor
 const JUMP: float = 20.0       ## cm a frame more than the frame before, any joint of either: a quick move gathers speed, a jump does not
 const REACH: float = 6.0       ## cm his palm may be from where it should be
 const STAYS: float = 0.5       ## cm, the man before and after
+const LOW_MOST: float = 90.0   ## cm, his hips as he comes low: standing they are at 109
 const COVERED: float = 6.0     ## cm of an arm over the pocket he goes into, at most
 
 var _fails: int = 0
@@ -36,8 +37,8 @@ func _initialize() -> void:
 	for agent: String in Fig.FIGURES:
 		for kind: Array in BODIES:
 			for fall: String in FALLS:
-				for packed: bool in [false, true]:
-					await _case(rigs["agent" + agent], rigs["guard" + String(kind[0])], agent, kind, fall, packed)
+				for how: Array in [[false, false], [true, false], [false, true]]:   ## [with the pack, low]
+					await _case(rigs["agent" + agent], rigs["guard" + String(kind[0])], agent, kind, fall, how[0], how[1])
 					cases += 1
 	print("[search_scene_selftest] %d cases, %d ms each; worst: %s" % [cases, (Time.get_ticks_msec() - ms) / float(cases), _worst])
 	for body: Node3D in rigs.values():
@@ -46,7 +47,7 @@ func _initialize() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: String, packed: bool) -> void:
+func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: String, packed: bool, low: bool) -> void:
 	var a := agent.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var g := guard.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var a_lib: AnimationLibrary = Fig.library(figure)
@@ -56,9 +57,11 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 	guard.scale = Vector3.ONE * Fig.WORLD_SCALE * float(kind[1])
 	var clip: Animation = g_lib.get_animation(fall + ("_t" if fall.begins_with("choke") and float(kind[1]) > 1.0 else ""))
 	_pose(g, clip, clip.length)
-	_pose(a, a_lib.get_animation("crouch"), 0.0)
-	var what: String = "%s on %s %.1f, %s, %s" % [figure, kind[0], kind[1], fall, "pack" if packed else "pocket"]
+	var begins: float = a_lib.get_animation("crouch").length if low else 0.0   ## on his knee, or on his feet
+	_pose(a, a_lib.get_animation("crouch"), begins)
+	var what: String = "%s on %s %.1f, %s, %s" % [figure, kind[0], kind[1], fall, ("pack" if packed else "pocket") + (", low" if low else "")]
 	var tie := Tie.new()
+	tie.low = low
 	if not tie.setup(a, g, a_lib, g_lib, Vector3.ZERO):
 		_check(false, what + ": " + tie.error)
 		return
@@ -71,11 +74,12 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 	await tie.prepare(Callable())
 	var made: Dictionary = await tie.write(Vector3.ZERO, ^"S", ^"S", Callable())
 	var row: Dictionary = {"reach": tie.worst_reach * CM}
-	var stand: PackedVector3Array = _joints(a, a_lib.get_animation("crouch"), 0.0)
+	var stand: PackedVector3Array = _joints(a, a_lib.get_animation("crouch"), begins)
 	var lies: PackedVector3Array = _joints(g, clip, clip.length)
 	row["met"] = maxf(maxf(_far(stand, _joints(a, made["agent"], 0.0)), _far(stand, _joints(a, made["leave"], (made["leave"] as Animation).length))), \
 		maxf(_far(lies, _joints(g, made["guard"], 0.0)), _far(_joints(a, made["agent"], (made["agent"] as Animation).length), _joints(a, made["leave"], 0.0))))
 	var slid: Vector2 = Vector2.ZERO
+	var high: float = 0.0     ## his hips, at the highest
 	var jumps: Array = [0.0, "", 0.0]
 	for id: String in ["agent", "leave", "guard"]:
 		var sk: Skeleton3D = g if id == "guard" else a
@@ -83,6 +87,8 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 		var went: PackedVector3Array = []
 		for f in range(roundi((made[id] as Animation).length * 24.0) + 1):
 			var now: PackedVector3Array = _joints(sk, made[id], f / 24.0)
+			if id != "guard":
+				high = maxf(high, now[Tie.HIPS].y)
 			if not last.is_empty():
 				var goes := PackedVector3Array()
 				for i in range(now.size()):
@@ -93,12 +99,15 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 				went = goes
 				var at: float = f / 24.0 - tie.step_s
 				var kneels: bool = id == "agent" and ((at > 0.0 and at <= Tie.KNEEL_S + 0.05) or at > tie.work_s - Tie.KNEEL_S)   ## the game's own kneel
+				kneels = kneels or (low and ((id == "agent" and f / 24.0 <= Tie.KNEEL_S + 0.05) or (id == "leave" and f / 24.0 > (made[id] as Animation).length - Tie.KNEEL_S)))
 				if id != "guard" and not kneels:
 					var feet: PackedFloat32Array = [now[16].distance_to(last[16]) * CM, now[20].distance_to(last[20]) * CM]
 					var down: float = minf(feet[0], feet[1])   ## one of the two always stands
 					if down > slid.x:
 						slid = Vector2(down, f / 24.0)
 			last = now
+	if low:
+		row["high"] = high * CM
 	row["slide"] = slid.x
 	row["jump"] = jumps[0]
 	row["stays"] = _far(lies, _joints(g, made["guard"], (made["guard"] as Animation).length))
@@ -109,7 +118,7 @@ func _case(agent: Node3D, guard: Node3D, figure: String, kind: Array, fall: Stri
 		var more: bool = float(row[key]) > float(_worst.get(key, -INF))
 		if more:
 			_worst[key] = snappedf(row[key], 0.01)
-	var good: bool = float(row["reach"]) <= REACH and float(row["met"]) <= MET and slid.x <= SLIDE and float(jumps[0]) <= JUMP and float(row["stays"]) <= STAYS and float(row["covered"]) <= COVERED
+	var good: bool = float(row.get("high", 0.0)) <= LOW_MOST and float(row["reach"]) <= REACH and float(row["met"]) <= MET and slid.x <= SLIDE and float(jumps[0]) <= JUMP and float(row["stays"]) <= STAYS and float(row["covered"]) <= COVERED
 	_check(good, "%s: %s %s" % [what, row, jumps])
 
 

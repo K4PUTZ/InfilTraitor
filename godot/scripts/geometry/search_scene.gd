@@ -33,7 +33,12 @@ const LEAN_EYES: float = 30.0               ## less of it as he looks at what he
 const ROCKS: float = 0.022                  ## radians the man's trunk gives under a pat
 const TUGS: float = 0.055                   ## and as the thing comes out
 const GRASP: float = 0.58
+## He comes low, from his knee and back onto it (Director, 2027-01-01): bent on the way, never up on his feet.
+const BENT: float = 0.125                   ## how much lower than standing his hips go
+const BENT_OVER: float = 0.62               ## radians his trunk leans, and of that what his head keeps
+const BENT_HEAD: float = 0.25
 
+var low: bool = false                       ## before `plan`
 var in_the_way: float = 0.0                 ## how thick an arm of his lies over the pocket he goes into (for the tests)
 var pocket_at: String = ""
 
@@ -72,6 +77,9 @@ func places(side: float) -> Array[Vector3]:
 
 func plan(side: float, from: Vector3, from_yaw: float, to: Vector3, to_yaw: float) -> void:
 	super(side, from, from_yaw, to, to_yaw)
+	if low:
+		step_s += KNEEL_S
+		leave_at += KNEEL_S
 	_find_spots()
 
 
@@ -79,6 +87,59 @@ func plan(side: float, from: Vector3, from_yaw: float, to: Vector3, to_yaw: floa
 func moments() -> Vector2:
 	var away: float = AWAY.y if _packer == null else AWAY.x + PickSceneRef.UNDER.y
 	return Vector2(step_s + KNEEL_S + OUT_OF.x, step_s + KNEEL_S + away)
+
+
+func _comes(u: float) -> Body:
+	if not low:
+		return super(u)
+	var t: float = u * step_s
+	if t < KNEEL_S:
+		return _gets_down(KNEEL_FRAMES - t * FPS, _path[0], _yaw_from)
+	return _bent(super((t - KNEEL_S) / (step_s - KNEEL_S)), 1.0)
+
+
+func _goes(u: float) -> Body:
+	if not low:
+		return super(u)
+	var left: float = (1.0 - u) * _out_s()
+	if left < KNEEL_S:
+		return _gets_down(KNEEL_FRAMES - left * FPS, _path_out[-1], _yaw_out)
+	return _bent(super((_out_s() - left) / (_out_s() - KNEEL_S)), 1.0)
+
+
+func _out_s() -> float:
+	return super() + (KNEEL_S if low else 0.0)
+
+
+## The kneel's frame `f` at a place of the floor, out of the bent walk.
+func _gets_down(f: float, at: Vector3, yaw: float) -> Body:
+	var pose: Array = _kneel_at(clampf(f, 0.0, float(KNEEL_FRAMES)))
+	var turn := Basis(Vector3.UP, yaw)
+	return _bent(_body(_agent, pose[0], at + turn * (pose[1] as Vector3), turn), _bent_at(f))
+
+
+## How much of the bend he has at the kneel's frame `f`: none once he is down.
+static func _bent_at(f: float) -> float:
+	return 1.0 - smoothstep(0.0, 1.0, clampf(f / KNEEL_FRAMES, 0.0, 1.0))
+
+
+## A body of his, lower and leaning ahead, its feet where they are.
+func _bent(b: Body, share: float) -> Body:
+	if share <= 0.0:
+		return b
+	var turn := Basis((b.turns[HIPS] as Basis).get_rotation_quaternion() * (_kneel[0][0][HIPS] as Quaternion).inverse())   ## the way he faces
+	var across: Vector3 = _flat(turn.x).normalized()
+	var ahead: Vector3 = across.cross(Vector3.UP)
+	var ankles := PackedVector3Array([b.joints[LEG[0] + 2], b.joints[LEG[1] + 2]])
+	var knees := PackedVector3Array([b.joints[LEG[0] + 1], b.joints[LEG[1] + 1]])
+	b.hips += (Vector3.DOWN * BENT - ahead * 0.03) * share
+	for i in range(SPINE, LEG[0]):
+		var part: float = 0.4 if i == SPINE else (0.7 if i == SPINE1 else (BENT_HEAD if i == HEAD or i == NECK else 1.0))
+		b.turns[i] = Basis(across, BENT_OVER * part * share) * b.turns[i]
+	_place(_agent, b, HIPS)
+	for x in range(2):
+		_limb(_agent, b, LEG[x], ankles[x], knees[x] + ahead * 0.15 * share, true)
+	return b
 
 
 ## How high the man is over a point of the floor.
@@ -243,7 +304,8 @@ func agent_at(t: float, _on: Body, push: Vector3, _grips_at: Vector2) -> Body:
 	var busy: float = _ease(Vector2(-0.15, 0.35), at) * (1.0 - _ease(Vector2(AWAY.x, _rises + 0.1), at))
 	var eyes: float = _ease(Vector2(OUT_OF.x, TO_EYES.y), at)
 	var on_him: float = busy * (1.0 - eyes)
-	var h: Vector3 = (pose[1] as Vector3) + Vector3(0.0, -0.03, 0.03) * on_him
+	var bent: float = _bent_at(minf(t, work_s - t) * FPS) if low else 0.0
+	var h: Vector3 = (pose[1] as Vector3) + Vector3(0.0, -0.03, 0.03) * on_him + Vector3(0.0, -BENT, -0.03) * bent
 	var b: Body = _body(_agent, pose[0], _at_wrists + _frame * h + push, _frame)
 	var aim: Vector3 = Vector3.ZERO
 	for x in range(2):
@@ -254,12 +316,13 @@ func agent_at(t: float, _on: Body, push: Vector3, _grips_at: Vector2) -> Body:
 	var lean: float = deg_to_rad(LEAN - LEAN_EYES * eyes) * busy
 	for i in range(SPINE, LEG[0]):
 		var share: float = 0.4 if i == SPINE else (0.7 if i == SPINE1 else 1.0)
-		b.turns[i] = Basis(Vector3.UP, yaw * share) * Basis(_frame.x, lean * share * (0.8 if i == HEAD else 1.0)) * b.turns[i]
+		var over: float = BENT_OVER * bent * (BENT_HEAD if i == HEAD or i == NECK else share)
+		b.turns[i] = Basis(Vector3.UP, yaw * share) * Basis(_frame.x, lean * share * (0.8 if i == HEAD else 1.0) + over) * b.turns[i]
 	b.turns[HEAD] = Basis(_frame.x, 0.22 * eyes * busy) * b.turns[HEAD]
 	_place(_agent, b, HIPS)
 	for x in range(2):
 		var ankle: Vector3 = _at_wrists + _frame * still.joints[LEG[x] + 2]
-		_limb(_agent, b, LEG[x], ankle, _eased_bend(b, LEG[x], ankle, _at_wrists + _frame * still.joints[LEG[x] + 1]), true)
+		_limb(_agent, b, LEG[x], ankle, _eased_bend(b, LEG[x], ankle, _at_wrists + _frame * (still.joints[LEG[x] + 1] + Vector3(0.0, 0.0, 0.15 * bent))), true)
 	var loose: Array[Quaternion] = []
 	if _packer != null:
 		loose = _packer._chain(b)

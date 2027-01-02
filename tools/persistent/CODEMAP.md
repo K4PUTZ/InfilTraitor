@@ -8,7 +8,7 @@
 > The inviolable rules live in `CLAUDE.md`, their reasons in `docs/technical/RULES_RECORD.md`
 > (hand-authored). This file is the mechanical mirror of the code.
 
-**429 scripts · 125922 lines total** (under `godot/scripts/`)
+**431 scripts · 126547 lines total** (under `godot/scripts/`)
 
 ## Index
 
@@ -19,9 +19,9 @@
 - **navigation/** — guard_pathfinder.gd, movement_overlay.gd, path_preview.gd
 - **overlays/** — aim_bubble_overlay.gd, blast_wireframe_overlay.gd, ceiling_prop_overlay.gd, debris_overlay.gd, elite_exposure_overlay.gd, ember_overlay.gd, explosion_flash_overlay.gd, exposure_overlay.gd, floating_collectible.gd, glass_rain_overlay.gd, grenade_prop.gd, gu_grid_overlay.gd, height_overlay.gd, layout_overlay3d.gd, light_overlay.gd, light_ray_overlay.gd, noise_overlay.gd, occlusion_overlay.gd, shadow_boundary_overlay.gd, shadow_overlay.gd, shrapnel_overlay.gd, smoke_spark_overlay.gd, target_cursor_overlay.gd, temporal_overlay.gd, throw_arc_overlay.gd, throw_perimeter_overlay.gd, tile_overlay.gd, tile_risk_overlay.gd, tracer_overlay.gd, trail_overlay.gd, vent_emitter.gd
 - **systems/** — board_probe.gd, capture_framer.gd, capture_profiles.gd, cell_plane_store.gd, cosmetic_density.gd, attachment_def.gd, attachment_registry.gd, blast_calculator.gd, bomb_def.gd, bomb_registry.gd, detonation_entry_writer.gd, detonation_plan_builder.gd, detonation_presenter.gd, glass_crack.gd, glass_crack_params.gd, glass_fall.gd, glass_opening.gd, glass_shard_shapes.gd, glass_shatter.gd, glass_support.gd, material_resistance_table.gd, pane_frame.gd, rubble_presets.gd, shot_hit_roll.gd, shot_punch_table.gd, soft_sheet_presets.gd, structural_support.gd, voxel_weakness.gd, weapon_def.gd, weapon_registry.gd, dev_flag.gd, dev_flags.gd, earth_variant_selector.gd, enemy_phase_controller.gd, facade_sampler.gd, fluid_container.gd, fluid_plane.gd, frame_rate.gd, frame_split.gd, gfx_census.gd, glass_materials.gd, grenade_roll.gd, image_source.gd, json_file.gd, exposure_system.gd, light_anchor.gd, light_registry.gd, light_source.gd, shadow_projector.gd, shadow_result.gd, voxel_light_field.gd, liquid_agent_status.gd, liquid_corrosion.gd, liquid_exposure.gd, liquid_field.gd, liquid_fire.gd, liquid_fire_lights.gd, liquid_glow.gd, liquid_registry.gd, liquid_surface_state.gd, localization_manager.gd, material_registry.gd, material_rows.gd, mem_stage.gd, metal_pattern.gd, model_paths.gd, noise_system.gd, occlusion_set.gd, paint_palette.gd, claim_grid.gd, detonation_prediction.gd, prediction_cache.gd, prediction_reaper.gd, walk_warmer.gd, world_delta.gd, prop_def.gd, prop_registry.gd, prop_validator.gd, prop_vox_library.gd, registries_autoload.gd, save_state.gd, scenario_draw.gd, scenario_runner.gd, secondary_tables.gd, slot_def.gd, stone_pattern.gd, surface_rules.gd, telemetry.gd, texture_resolver.gd, tic_system.gd, turn_manager.gd, version_info.gd, view_context.gd, vox_model.gd, vox_prop_builder.gd, voxel_fire.gd, voxel_store.gd, wood_pattern.gd, world_render_scale.gd
-- **tools/** — actor_decisions_selftest.gd, agent_menu_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, control_scene_selftest.gd, cosmetic_density_selftest.gd, cover_hands_selftest.gd, cover_long_selftest.gd, cover_query_selftest.gd, cover_run_selftest.gd, cover_stance_selftest.gd, creep_gait.gd, creep_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, device_scene_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, grenade_roll_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, lock_scene_selftest.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, pick_scene_selftest.gd, press_scene_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, search_scene_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tie_scene_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
+- **tools/** — actor_decisions_selftest.gd, agent_menu_selftest.gd, as_he_is_selftest.gd, blast_calculator_selftest.gd, blast_purity_selftest.gd, board_look_selftest.gd, board_probe_selftest.gd, capture_framer_selftest.gd, carry_pose.gd, circle_field_octagon_selftest.gd, cloth_flaps_selftest.gd, coat_push_selftest.gd, control_scene_selftest.gd, cosmetic_density_selftest.gd, cover_hands_selftest.gd, cover_long_selftest.gd, cover_query_selftest.gd, cover_run_selftest.gd, cover_stance_selftest.gd, creep_gait.gd, creep_selftest.gd, detonation_plan_selftest.gd, dev_flags_selftest.gd, device_scene_selftest.gd, dropped_weapons_selftest.gd, dump_glass_openings.gd, earth_variant_selftest.gd, fixed_floor_selftest.gd, floor_integration_selftest.gd, floor_openings_selftest.gd, floor_pile_tiles_selftest.gd, floor_zone_bake_selftest.gd, fluid_container_selftest.gd, fluid_plane_selftest.gd, geometry_selftest.gd, glass_crack_selftest.gd, glass_fall_selftest.gd, glass_shard_shapes_capture.gd, glass_shard_shapes_selftest.gd, glass_shatter_selftest.gd, glass_transparency_selftest.gd, grenade_roll_selftest.gd, ground_canvas3d_selftest.gd, ground_decals_selftest.gd, ground_grid_selftest.gd, ground_scatter_selftest.gd, half_thickness_selftest.gd, hud_seam_selftest.gd, idle_acts_selftest.gd, input_controller_selftest.gd, iso_projection_selftest.gd, liquid_fire_selftest.gd, liquid_guards_selftest.gd, liquid_registry_selftest.gd, liquid_rules_selftest.gd, liquid_status_selftest.gd, liquid_test_world.gd, lock_scene_selftest.gd, map_layout_selftest.gd, map_lint.gd, mapfile_roundtrip_selftest.gd, material_reform_selftest.gd, material_rows_selftest.gd, material_tints_selftest.gd, material_tree_selftest.gd, negative_storey_selftest.gd, neon_flicker_selftest.gd, occlusion_set_selftest.gd, occlusion_view_selftest.gd, paint_palette_selftest.gd, pane_frame_selftest.gd, panel_base_selftest.gd, particle_space_selftest.gd, passage_query_selftest.gd, pick_scene_selftest.gd, press_scene_selftest.gd, project_lint_validator.gd, prop_01_selftest.gd, prop_fragment_sim_selftest.gd, prop_model_path_selftest.gd, prop_shadow_selftest.gd, prop_slot_selftest.gd, prop_voxelizer_selftest.gd, registry_load_errors_selftest.gd, resolver_hardening_selftest.gd, roof_bake_selftest.gd, roof_entity_selftest.gd, roof_integration_selftest.gd, roof_light_selftest.gd, roof_occlusion_selftest.gd, roof_sheet_release_selftest.gd, roof_slab_selftest.gd, save_state_file_selftest.gd, save_state_selftest.gd, scenario_draw_selftest.gd, scenario_selftest.gd, search_scene_selftest.gd, shot_projectiles_selftest.gd, slab_geometry_selftest.gd, slab_render_selftest.gd, slice_geometry_selftest.gd, sneak_gait.gd, soft_sheet_sim_selftest.gd, soot_stamp_selftest.gd, soot_truth_selftest.gd, stealth_core_selftest.gd, step_turn.gd, strike_selftest.gd, structural_support_selftest.gd, surface_rules_selftest.gd, telemetry_selftest.gd, texture_resolver_selftest.gd, tie_scene_selftest.gd, tripo_figure_selftest.gd, tripo_game_clips.gd, tripo_pose_dump.gd, turn_stance_selftest.gd, vent_emitter_selftest.gd, version_info_selftest.gd, vox_model_selftest.gd, voxel_decal_selftest.gd, voxel_fire_selftest.gd, voxel_handle_selftest.gd, voxel_light_incremental_selftest.gd, voxel_persist_selftest.gd, voxel_store_selftest.gd, wall_pose.gd, wall_visit_selftest.gd, weapon_low_selftest.gd
 - **ui/** — controls_panel.gd, detonate_context_menu.gd, enemy_banner_panel.gd, event_card.gd, fog_of_war_overlay.gd, main_menu_panel.gd, modal_stack.gd, options_panel.gd, panel_base.gd, selection_overlay.gd, showcase_panel.gd, tile_labels_overlay.gd, top_bar_panel.gd, window_base.gd
-- **world/** — room_builder.gd, agent_cover_controller.gd, agent_menu_controller.gd, agent_shot_controller.gd, body_search.gd, capture_controller.gd, chokehold.gd, control_use.gd, debug_tools_controller.gd, device_use.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, lock_use.gd, pick_up.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, wall_press.gd, world_markers_overlay_controller.gd, zip_ties.gd, cover_query.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
+- **world/** — room_builder.gd, agent_cover_controller.gd, agent_menu_controller.gd, agent_shot_controller.gd, as_he_is.gd, body_search.gd, capture_controller.gd, chokehold.gd, control_use.gd, debug_tools_controller.gd, device_use.gd, grenade_controller.gd, input_controller.gd, liquid_rules_controller.gd, lock_use.gd, pick_up.gd, scenario_steps.gd, selection_controller.gd, shot_resolver.gd, turn_controller.gd, wall_press.gd, world_markers_overlay_controller.gd, zip_ties.gd, cover_query.gd, level_graph.gd, playground_map.gd, procedural_map.gd, sigma_01_map.gd, file_map_source.gd, map_catalog.gd, map_compass.gd, map_compiler.gd, map_envelope.gd, map_geometry.gd, map_layout.gd, map_file_service.gd, map_section_registry.gd, map_sections_v1.gd, roof_sheet_release.gd, room.gd, tile_semantics.gd, iso_projection.gd, perspective_mapper.gd, wall_edge_data.gd
 
 ---
 
@@ -29,7 +29,7 @@
 
 ### `actor_pose.gd`
 
-`class_name ActorPose` · extends `Node` · 485 lines
+`class_name ActorPose` · extends `Node` · 486 lines
 
 `godot/scripts/agents/actor_pose.gd`
 
@@ -89,6 +89,7 @@
 - `var room: Node = null`
 - `var one_shot: String = ""`
 - `var gesturing: bool = false`
+- `var stays_low: bool = false`
 - `var one_shot_t: float = 0.0`
 - `var one_shot_held: bool = false`
 - `var one_shot_armed: bool = false`
@@ -759,7 +760,7 @@ extends `SkeletonModifier3D` · 73 lines
 
 ### `actor_cover_stance3d.gd`
 
-extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
+extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1479 lines
 
 `godot/scripts/geometry/actor_cover_stance3d.gd`
 
@@ -864,6 +865,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 - `var goal: Dictionary = {}`
 - `var here: Vector3 = Vector3.ZERO`
 - `var moving: bool = false`
+- `var stays_low: bool = false`
 - `var peek_: Dictionary = {"eyes": 0.1, "least": 0.0, "most": 0.6}`
 - `var duck: Dictionary = {"eyes": 0.02, "drop": 0.06, "lean": 28.0, "level": 0.6}`
 - `var skirt: float = 0.0`
@@ -889,7 +891,7 @@ extends `"res://godot/scripts/geometry/actor_turn_stance3d.gd"` · 1478 lines
 
 ### `actor_gesture3d.gd`
 
-extends `SkeletonModifier3D` · 83 lines
+extends `SkeletonModifier3D` · 91 lines
 
 `godot/scripts/geometry/actor_gesture3d.gd`
 
@@ -906,7 +908,7 @@ extends `SkeletonModifier3D` · 83 lines
 **Public API**
 - `func read() -> void:`
 - `func pose() -> Animation:`
-- `func play(skeleton: Skeleton3D, clip: Animation) -> void:`
+- `func play(skeleton: Skeleton3D, clip: Animation, whole: bool = false) -> void:`
 - `func playing() -> bool:`
 - `func step(delta: float) -> void:`
 
@@ -957,7 +959,7 @@ extends `SkeletonModifier3D` · 83 lines
 
 ### `actor_mesh3d.gd`
 
-`class_name ActorMesh3D` · extends `Node3D` · 3277 lines
+`class_name ActorMesh3D` · extends `Node3D` · 3292 lines
 
 `godot/scripts/geometry/actor_mesh3d.gd`
 
@@ -1130,6 +1132,8 @@ extends `SkeletonModifier3D` · 83 lines
 - `func hand_grenade_world() -> Vector3:`
 - `func cover_settled() -> bool:`
 - `func gesture() -> ActorGestureRef:`
+- `func faces_his_way() -> bool:`
+- `func on_his_feet() -> bool:`
 - `func cover_at_his_back() -> bool:`
 - `func cover_ahead() -> Vector2:`
 - `func cover_lets_go() -> bool:`
@@ -1544,7 +1548,7 @@ extends `PropMesh3D` · 75 lines
 
 ### `control_scene.gd`
 
-extends `RefCounted` · 383 lines
+extends `RefCounted` · 419 lines
 
 `godot/scripts/geometry/control_scene.gd`
 
@@ -1564,6 +1568,9 @@ extends `RefCounted` · 383 lines
 - `OPENS` = `0.06`
 - `OPEN_S` = `0.16`
 - `OFF_S` = `0.56`
+- `KNEE_OFF_S` = `0.72`
+- `KNEE_S` = `0.27`
+- `SOONER` = `0.14`
 - `STEP_S` = `0.375`
 - `FOOT` = `0.3`
 - `STEP_MOST` = `0.62`
@@ -1575,6 +1582,10 @@ extends `RefCounted` · 383 lines
 - `NEAR` = `0.115`
 - `PELVIS` = `0.35`
 - `LEAN_MOST` = `0.9`
+- `OFF_HEEL` = `0.06`
+- `KNEE_ELBOW` = `Vector3(0.20, -0.20, -0.02)`
+- `ROUND_SHOULDER` = `Vector3(0.04, -0.02, 0.11)`
+- `KNEE_SHORT` = `0.012`
 - `EASY` = `0.92`
 - `OVER_PALM` = `0.011`
 - `SHORT_OF` = `Vector2(0.035, 0.03)`
@@ -1596,7 +1607,7 @@ extends `RefCounted` · 383 lines
 - `var short: float = 0.0`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D, edge: float, back: bool, path: NodePath) -> Animation:`
+- `func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D, edge: float, back: bool, path: NodePath, upright: Animation = null) -> Animation:`
 - `func length() -> float:`
 - `func angle_at(t: float) -> float:`
 
@@ -1654,7 +1665,7 @@ extends `Node3D` · 149 lines
 
 ### `device_scene.gd`
 
-extends `RefCounted` · 392 lines
+extends `RefCounted` · 390 lines
 
 `godot/scripts/geometry/device_scene.gd`
 
@@ -2379,7 +2390,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 418 lines
 
 ### `lock_scene.gd`
 
-extends `RefCounted` · 338 lines
+extends `RefCounted` · 355 lines
 
 `godot/scripts/geometry/lock_scene.gd`
 
@@ -2411,6 +2422,7 @@ extends `RefCounted` · 338 lines
 - `AWAY_S` = `0.50`
 - `DROP_S` = `0.14`
 - `RISES` = `0.52`
+- `DOWN_ALREADY` = `0.27`
 - `STROKE` = `0.030`
 - `LIFTS` = `0.10`
 - `ARM_M` = `0.110`
@@ -2428,7 +2440,7 @@ extends `RefCounted` · 338 lines
 - `var short: float = 0.0`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath) -> Animation:`
+- `func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath, upright: Animation = null) -> Animation:`
 - `func length() -> float:`
 - `func angle_at(t: float) -> float:`
 - `func has_tool(x: int, t: float) -> bool:`
@@ -2553,7 +2565,7 @@ extends `"res://godot/scripts/geometry/aim_sequence.gd"` · 122 lines
 
 ### `pick_scene.gd`
 
-extends `RefCounted` · 322 lines
+extends `RefCounted` · 356 lines
 
 `godot/scripts/geometry/pick_scene.gd`
 
@@ -2582,6 +2594,8 @@ extends `RefCounted` · 322 lines
 - `OUT` = `Vector2(0.94, 1.34)`
 - `DOWN_AGAIN` = `Vector2(1.16, 1.70)`
 - `LENGTH_S` = `[52.0 / FPS, 64.0 / FPS]`
+- `DOWN_ALREADY` = `0.22`
+- `ROUND` = `0.45`
 - `LOOKS` = `0.3`
 - `STEP_MOST` = `0.62`
 - `BOTH_FROM` = `0.14`
@@ -2594,6 +2608,9 @@ extends `RefCounted` · 322 lines
 - `SINKS` = `[0.05, 0.01]`
 - `PELVIS` = `0.4`
 - `SHORT_OF` = `[Vector3(-0.035, 0.05, -0.05), Vector3(-0.035, 0.06, -0.03)]`
+- `ASIDE_OF_HIM` = `0.057`
+- `WAY_MOST` = `0.8`
+- `STRAIGHT` = `0.25`
 - `RAISED` = `Vector3(0.0, 0.10, -0.06)`
 - `FINGERS` = `[Vector3(0.30, -0.35, 0.9), Vector3(0.30, -0.75, 0.6)]`
 - `PALM` = `Vector3(1.0, -0.15, -0.1)`
@@ -2615,14 +2632,14 @@ extends `RefCounted` · 322 lines
 - `var low: int = 0`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath, pack: Array[Animation] = []) -> Animation:`
+- `func write(skeleton: Skeleton3D, kneel: Animation, thing: Vector3, edge: float, path: NodePath, pack: Array[Animation] = [], upright: Animation = null) -> Animation:`
 - `func moments() -> Vector2:`
 
 ---
 
 ### `press_scene.gd`
 
-extends `RefCounted` · 197 lines
+extends `RefCounted` · 221 lines
 
 `godot/scripts/geometry/press_scene.gd`
 
@@ -2662,13 +2679,20 @@ extends `RefCounted` · 197 lines
 - `HEAD_MOST` = `0.5`
 - `LOW` = `0.56`
 - `HIGH` = `0.87`
+- `KNEE_LOW` = `0.25`
+- `KNEE_HIGH` = `0.67`
+- `OVER` = `0.72`
+- `UNDER_SHOULDER` = `0.065`
+- `KNEE_ELBOW` = `Vector3(-0.20, -0.20, -0.02)`
+- `ROUND_SHOULDER` = `Vector3(-0.03, -0.02, 0.10)`
+- `KNEE_SHORT` = `0.012`
 
 **Public vars**
 - `var error: String = ""`
 - `var short: float = 0.0`
 
 **Public API**
-- `func write(skeleton: Skeleton3D, stand: Animation, button: Vector3, travel: float, path: NodePath) -> Animation:`
+- `func write(skeleton: Skeleton3D, stand: Animation, button: Vector3, travel: float, path: NodePath, upright: Animation = null) -> Animation:`
 
 ---
 
@@ -2870,7 +2894,7 @@ extends `RefCounted` · 197 lines
 
 ### `search_scene.gd`
 
-extends `"res://godot/scripts/geometry/tie_scene.gd"` · 307 lines
+extends `"res://godot/scripts/geometry/tie_scene.gd"` · 370 lines
 
 `godot/scripts/geometry/search_scene.gd`
 
@@ -2902,8 +2926,12 @@ extends `"res://godot/scripts/geometry/tie_scene.gd"` · 307 lines
 - `ROCKS` = `0.022`
 - `TUGS` = `0.055`
 - `GRASP` = `0.58`
+- `BENT` = `0.125`
+- `BENT_OVER` = `0.62`
+- `BENT_HEAD` = `0.25`
 
 **Public vars**
+- `var low: bool = false`
 - `var in_the_way: float = 0.0`
 - `var pocket_at: String = ""`
 
@@ -3271,7 +3299,7 @@ extends `Node3D` · 34 lines
 
 ### `tie_scene.gd`
 
-extends `RefCounted` · 852 lines
+extends `RefCounted` · 872 lines
 
 `godot/scripts/geometry/tie_scene.gd`
 
@@ -7266,6 +7294,36 @@ extends `Node` · 309 lines
 
 ---
 
+### `as_he_is_selftest.gd`
+
+extends `SceneTree` · 132 lines
+
+`godot/scripts/tools/as_he_is_selftest.gd`
+
+> The gestures made on his knee (`AsHeIs`, MOVEMENT §11.6 step 8), on the game sets themselves: both Agents, in the open and as near a cover as they kneel, take a small thing from the floor ahead and to his right, open a lock, push a button and work the wall's and the desk's controls. Each begins and ends in the pose he was in, his feet do not move, he never rises, his hands get there, his head stays out of the wall, nothing jumps. What he does not reach from there is refused, and the game has him get up for it.
+
+**Constants / tuning**
+- `Pick` = `preload("res://godot/scripts/geometry/pick_scene.gd")`
+- `Lock` = `preload("res://godot/scripts/geometry/lock_scene.gd")`
+- `ControlScene` = `preload("res://godot/scripts/geometry/control_scene.gd")`
+- `Press` = `preload("res://godot/scripts/geometry/press_scene.gd")`
+- `PackDraw` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
+- `Fig` = `preload("res://godot/scripts/geometry/tripo_figure.gd")`
+- `Kit` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
+- `M` = `1.96`
+- `WALL` = `0.306`
+- `NEARER` = `0.054`
+- `MET` = `0.003`
+- `SLIDE` = `0.002`
+- `JUMP` = `0.05`
+- `REACHED` = `0.012`
+- `RISES` = `0.065`
+- `FACE` = `0.045`
+- `JOINTS` = `["Hips", "Head", "RightArm", "RightForeArm", "RightHand", "LeftForeArm", "LeftHand", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]`
+- `CONTROLS` = `{"lever_wall": [1.3, 0.0], "valve_wall": [1.3, 0.0], "lever_panel": [0.9, 0.19], "terminal": [0.9, 0.19]}`
+
+---
+
 ### `blast_calculator_selftest.gd`
 
 extends `SceneTree` · 2423 lines
@@ -9270,7 +9328,7 @@ extends `Node` · 165 lines
 
 ### `search_scene_selftest.gd`
 
-extends `SceneTree` · 151 lines
+extends `SceneTree` · 160 lines
 
 `godot/scripts/tools/search_scene_selftest.gd`
 
@@ -9289,6 +9347,7 @@ extends `SceneTree` · 151 lines
 - `JUMP` = `20.0`
 - `REACH` = `6.0`
 - `STAYS` = `0.5`
+- `LOW_MOST` = `90.0`
 - `COVERED` = `6.0`
 
 ---
@@ -10346,16 +10405,40 @@ extends `RefCounted` · 129 lines
 
 ---
 
+### `as_he_is.gd`
+
+extends `RefCounted` · 137 lines
+
+`godot/scripts/world/controllers/as_he_is.gd`
+
+> AsHeIs: a gesture of the Agent's made in the pose he is in, without getting up for it (MOVEMENT §11.6 step 8; Director, 2027-01-01): on his knee he stays on it, at a cover he kneels at he stays at it, and what wants his knee at a tall wall he goes down for where he is. What lies or stands another way than that cover he comes off it for, still on his knee. What is too high for his knee he gets up for, and goes back down. It holds his cover still meanwhile (`ActorPose.gesturing`); the gesture's own scene is worked out from `pose()`. No `class_name`: preload it.
+
+**Constants / tuning**
+- `SETTLES_S` = `3.0`
+- `UPRIGHT` = `"crouch"`
+
+**Public API**
+- `func down(step: Vector2i) -> bool:`
+- `func off(step: Vector2i) -> bool:`
+- `func still() -> bool:`
+- `func pose() -> Animation:`
+- `func plays(clip: Animation) -> Callable:`
+- `func up() -> void:`
+- `func back() -> void:`
+
+---
+
 ### `body_search.gd`
 
-extends `RefCounted` · 118 lines
+extends `RefCounted` · 130 lines
 
 `godot/scripts/world/controllers/body_search.gd`
 
-> BodySearch: the Agent searches a guard who lies, knocked out or dead, tied or not, and puts what he finds in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I5). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet (GAMEPLAY-01); the scenario step `search <guard>` plays it. How he moves is worked out by `SearchScene` from how the man lies, a few milliseconds a frame before it begins; the side there is room on and the cell he ends in are found as `ZipTies` finds them.
+> BodySearch: the Agent searches a guard who lies, knocked out or dead, tied or not, and puts what he finds in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I5). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet (GAMEPLAY-01); the scenario step `search <guard>` plays it. How he moves is worked out by `SearchScene` from how the man lies, a few milliseconds a frame before it begins; the side there is room on and the cell he ends in are found as `ZipTies` finds them. On his knee, or kneeling at a cover, he goes there low and is on his knee again at the end (`AsHeIs`).
 
 **Constants / tuning**
 - `SearchSceneRef` = `preload("res://godot/scripts/geometry/search_scene.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `ZipTiesRef` = `preload("res://godot/scripts/world/controllers/zip_ties.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
@@ -10437,14 +10520,15 @@ extends `RefCounted` · 224 lines
 
 ### `control_use.gd`
 
-extends `RefCounted` · 90 lines
+extends `RefCounted` · 111 lines
 
 `godot/scripts/world/controllers/control_use.gd`
 
-> ControlUse: the Agent, on his feet in a cell, works a lever, a valve or a terminal beside it (MOVEMENT §11.3's I2, I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario steps `control <kind> <n|e|s|w>` and `use_control` play it. Used again, it goes back. How he moves is worked out by `ControlScene` from where the thing is.
+> ControlUse: the Agent works a lever, a valve or a terminal beside it (MOVEMENT §11.3's I2, I3 and I4). A test in the game: no row of the menu, no AP and nothing it does yet; the scenario steps `control <kind> <n|e|s|w>` and `use_control` play it. Used again, it goes back. How he moves is worked out by `ControlScene` from where the thing is. On his knee he works what he reaches from it (`AsHeIs`), and gets up for the rest.
 
 **Constants / tuning**
 - `ControlSceneRef` = `preload("res://godot/scripts/geometry/control_scene.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `Control3DRef` = `preload("res://godot/scripts/geometry/control3d.gd")`
 - `CLIP` = `"use_control"`
 - `GU_M` = `1.6`
@@ -10482,7 +10566,7 @@ extends `RefCounted` · 90 lines
 
 ### `device_use.gd`
 
-extends `RefCounted` · 147 lines
+extends `RefCounted` · 141 lines
 
 `godot/scripts/world/controllers/device_use.gd`
 
@@ -10491,9 +10575,9 @@ extends `RefCounted` · 147 lines
 **Constants / tuning**
 - `DeviceSceneRef` = `preload("res://godot/scripts/geometry/device_scene.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `PickUpRef` = `preload("res://godot/scripts/world/controllers/pick_up.gd")`
 - `CLIP` = `"use_device"`
-- `SETTLES_S` = `3.0`
 - `DARK` = `Color(0.13, 0.13, 0.15)`
 - `RED` = `Color(0.80, 0.14, 0.11)`
 - `PALE` = `Color(0.72, 0.74, 0.76)`
@@ -10658,14 +10742,15 @@ extends `RefCounted` · 404 lines
 
 ### `lock_use.gd`
 
-extends `RefCounted` · 114 lines
+extends `RefCounted` · 137 lines
 
 `godot/scripts/world/controllers/lock_use.gd`
 
-> LockUse: the Agent opens a locked door beside him with a wrench and a pick (MOVEMENT §11.3's I5). A test in the game: no row of the menu, no AP, and the door is a model on a wall that leads nowhere; the scenario steps `lock <n|e|s|w>` and `pick_lock` play it. How he moves is worked out by `LockScene` from where the keyhole is.
+> LockUse: the Agent opens a locked door beside him with a wrench and a pick (MOVEMENT §11.3's I5). A test in the game: no row of the menu, no AP, and the door is a model on a wall that leads nowhere; the scenario steps `lock <n|e|s|w>` and `pick_lock` play it. How he moves is worked out by `LockScene` from where the keyhole is. On his knee, or at a cover, he opens it as he is (`AsHeIs`): at a wall he goes down where he stands.
 
 **Constants / tuning**
 - `LockSceneRef` = `preload("res://godot/scripts/geometry/lock_scene.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `Control3DRef` = `preload("res://godot/scripts/geometry/control3d.gd")`
 - `CLIP` = `"pick_lock"`
 - `DOOR` = `"door_lock"`
@@ -10679,17 +10764,18 @@ extends `RefCounted` · 114 lines
 
 ### `pick_up.gd`
 
-extends `RefCounted` · 165 lines
+extends `RefCounted` · 225 lines
 
 `godot/scripts/world/controllers/pick_up.gd`
 
-> PickUp: the Agent, on his feet, takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I6). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it, and `put <n|e|s|w> <floor|table>` the other way round. How he moves is worked out by `PickScene`.
+> PickUp: the Agent takes a small thing from the floor of his cell or from a table beside it and puts it in his pocket, or in the pack when he has it on (MOVEMENT §11.3's I6). A test in the game: no row of the menu, no AP, and nothing goes into what he carries yet; the scenario steps `thing <n|e|s|w> <floor|table>` and `pick_up` play it, and `put <n|e|s|w> <floor|table>` the other way round. How he moves is worked out by `PickScene`. On his knee, or at a cover, he takes it from the floor as he is (`AsHeIs`); for a table he gets up.
 
 **Constants / tuning**
 - `PickSceneRef` = `preload("res://godot/scripts/geometry/pick_scene.gd")`
 - `SmallThingRef` = `preload("res://godot/scripts/geometry/small_thing3d.gd")`
 - `TripoPoseKitRef` = `preload("res://godot/scripts/geometry/tripo_pose_kit.gd")`
 - `PackDrawRef` = `preload("res://godot/scripts/geometry/pack_draw.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `CLIP` = `"pick_up"`
 - `GU_M` = `1.6`
 - `AHEAD_GU` = `0.25`
@@ -10896,14 +10982,15 @@ extends `Node` · 1256 lines
 
 ### `wall_press.gd`
 
-extends `RefCounted` · 77 lines
+extends `RefCounted` · 97 lines
 
 `godot/scripts/world/controllers/wall_press.gd`
 
-> WallPress: the Agent, on his feet in a cell, pushes a button on one of its walls (MOVEMENT §11.3's I1). A test in the game: no row of the menu, no AP and nothing the button does yet; the scenario steps `wall_button <n|e|s|w>` and `press` play it. How he moves is worked out by `PressScene` from where the button is.
+> WallPress: the Agent pushes a button on one of its walls (MOVEMENT §11.3's I1). A test in the game: no row of the menu, no AP and nothing the button does yet; the scenario steps `wall_button <n|e|s|w>` and `press` play it. How he moves is worked out by `PressScene` from where the button is. On his knee he pushes one he reaches from it (`AsHeIs`), and gets up for a higher one.
 
 **Constants / tuning**
 - `PressSceneRef` = `preload("res://godot/scripts/geometry/press_scene.gd")`
+- `AsHeIsRef` = `preload("res://godot/scripts/world/controllers/as_he_is.gd")`
 - `WallButtonRef` = `preload("res://godot/scripts/geometry/wall_button3d.gd")`
 - `CLIP` = `"press_wall"`
 - `HEIGHT_M` = `1.25`

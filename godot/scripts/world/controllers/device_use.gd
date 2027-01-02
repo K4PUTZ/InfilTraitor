@@ -4,10 +4,10 @@ extends RefCounted
 
 const DeviceSceneRef = preload("res://godot/scripts/geometry/device_scene.gd")
 const PackDrawRef = preload("res://godot/scripts/geometry/pack_draw.gd")
+const AsHeIsRef = preload("res://godot/scripts/world/controllers/as_he_is.gd")
 const PickUpRef = preload("res://godot/scripts/world/controllers/pick_up.gd")
 
 const CLIP := "use_device"
-const SETTLES_S: float = 3.0
 const DARK := Color(0.13, 0.13, 0.15)
 const RED := Color(0.80, 0.14, 0.11)
 const PALE := Color(0.72, 0.74, 0.76)
@@ -40,7 +40,7 @@ static func play(room: Node, kind: String, step: Vector2i) -> bool:
 	if agent.pose.is_standing() and agent.pose.cover_step == Vector2i.ZERO:
 		done = await _on_his_feet(tree, agent, figure, kind)
 	else:
-		done = await _as_he_is(tree, agent, figure, kind)
+		done = await _as_he_is(room, agent, figure, kind)
 	room.set_agent_acting(false)
 	return done
 
@@ -57,28 +57,22 @@ static func _on_his_feet(tree: SceneTree, agent: Node, figure: ActorMesh3D, kind
 
 
 ## On his knee, or at his cover: he neither gets up nor leaves it (Director, 2027-01-01).
-static func _as_he_is(tree: SceneTree, agent: Node, figure: ActorMesh3D, kind: String) -> bool:
-	var waited: float = 0.0
-	while not (figure.cover_settled() if agent.pose.cover_step != Vector2i.ZERO else figure.fully_crouched()):
-		if waited > SETTLES_S:
-			push_error("[DeviceUse] %s: he was not still after %.1f s" % [kind, waited])
-			return false
-		await tree.process_frame
-		waited += agent.frame_seconds()
+static func _as_he_is(room: Node, agent: Node, figure: ActorMesh3D, kind: String) -> bool:
+	var how := AsHeIsRef.new(room)
+	if not await how.still():
+		return false
 	agent.pose.gesturing = true
 	var layer: SkeletonModifier3D = figure.gesture()
-	layer.read()
-	while layer.pose() == null:
-		await tree.process_frame
+	var is_: Animation = await how.pose()
 	var where := DeviceSceneRef.In.new()
 	where.upright = figure.clips().get_animation("crouch")
 	where.by_chest = figure.cover_at_his_back()
 	where.ahead = figure.cover_ahead()
 	var scene := DeviceSceneRef.new()
-	var clip: Animation = _written(scene, agent, figure, layer.pose(), kind, where)
+	var clip: Animation = _written(scene, agent, figure, is_, kind, where)
 	if clip != null:
 		layer.play(figure.skeleton(), clip)
-		await _hold(tree, figure, kind, scene, func() -> float: return layer.t if layer.playing() else INF)
+		await _hold(room.get_tree(), figure, kind, scene, func() -> float: return layer.t if layer.playing() else INF)
 	agent.pose.gesturing = false
 	return clip != null
 

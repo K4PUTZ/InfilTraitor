@@ -47,6 +47,9 @@ const BEGINS: float = 0.62               ## the first sweep
 const OPENS: float = 0.06                ## after the last one: then, for so long, each of these
 const OPEN_S: float = 0.16
 const OFF_S: float = 0.56
+const KNEE_OFF_S: float = 0.72           ## on his knee his hands come down past his shoulders, and are longer about it
+const KNEE_S: float = 0.27                ## on his knee already, before he is there: his hands are on their way this much sooner
+const SOONER: float = 0.14
 const STEP_S: float = 0.375              ## a single step, as the button's
 const FOOT: float = 0.3                  ## each of three
 
@@ -59,6 +62,10 @@ const LIFT: float = 0.03
 const NEAR: float = 0.115                ## his hips from what it stands on, at the nearest
 const PELVIS: float = 0.35               ## of his lean, what his hips take
 const LEAN_MOST: float = 0.9
+const OFF_HEEL: float = 0.06               ## how far he comes up off his heel for it, over how he kneels: behind a low cover he is lower than that to begin with
+const KNEE_ELBOW := Vector3(0.20, -0.20, -0.02)
+const ROUND_SHOULDER := Vector3(0.04, -0.02, 0.11)   ## on his knee his hands go up past his shoulders: before them, not through them
+const KNEE_SHORT: float = 0.012          ## how far a hand may be from its grip, for him to do it on his knee
 const EASY: float = 0.92                 ## of his arm's length
 const OVER_PALM: float = 0.011           ## from his palm's bones to its skin
 const SHORT_OF := Vector2(0.035, 0.03)   ## the hand before it closes: back along its palm, back along its fingers
@@ -91,11 +98,16 @@ var _edge: float = INF
 var _after: float = 0.0
 var _walks: float = 0.0                  ## seconds until he is there
 var _lean: PackedFloat32Array = [0.0, 0.0]
+var _off_s: float = OFF_S
+var _off_heel: float = 0.0               ## how far he comes up off his heel for it, his knee where it is
+var _knee: bool = false                  ## he is on his knee, and stays on it
+var _head_up: Array[Basis] = []
 var _back: bool = false                  ## it goes from `to` to `from`
 
 
-## `stand` at its first frame is how he stands; `at`: the thing's axes in his, its metres; `edge`: how far ahead of him what it stands on begins, INF for nothing; `back`: the other way.
-func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D, edge: float, back: bool, path: NodePath) -> Animation:
+## `stand` at its first frame is how he stands; `at`: the thing's axes in his, its metres; `edge`: how far ahead of him what it stands on begins, INF for nothing; `back`: the other way. `upright`: he is on his knee, `stand` is the one moment
+## he is in, he begins and ends in it, and this is how he stands; null, and `error`, when he does not reach it from there.
+func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D, edge: float, back: bool, path: NodePath, upright: Animation = null) -> Animation:
 	_rig = Bodies.Rig.new()
 	_rig.skeleton = skeleton
 	_rig.turn = Basis.IDENTITY
@@ -118,15 +130,29 @@ func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D
 	_edge = edge
 	var most: float = minf(edge, at.origin.z - float(_row["front"]) * _metre) - TOES_CLEAR - toes
 	_step = clampf(at.origin.z - float(_row["stands"]), 0.0, maxf(0.0, most))
+	_knee = upright != null
+	var most_off: float = OFF_HEEL if _knee else 0.0
+	if _knee:
+		_step = 0.0
+		_head_up = Bodies.head_of(_rig, upright)
+		most_off += maxf(0.0, (Bodies._read(_rig, upright, upright.length)[1] as Vector3).y - _hips.y)
 	if _step > STEP_MOST:
 		error = "%s %.2f away is out of his reach" % [kind, at.origin.z]
 		return null
 	_after = maxf(0.0, _step - BEHIND) if _step > BOTH_FROM else 0.0
 	_walks = FOOT * 3.0 if _after > 0.0 else STEP_S * 0.7
+	if _knee:
+		_walks = KNEE_S
+		_off_s = KNEE_OFF_S
 	_turner = Bodies.new()
 	_turner._agent = _rig
 	_turner._easing = true
-	var leans: PackedFloat32Array = [_lean_for(0), _lean_for(1)]
+	var leans: PackedFloat32Array = [-1.0, -1.0]
+	for off in range(floori(most_off / 0.02 + 0.001) + 1):
+		_off_heel = off * 0.02
+		leans = [_lean_for(0), _lean_for(1)]
+		if leans[0] >= 0.0 and leans[1] >= 0.0:
+			break
 	if leans[0] < 0.0 or leans[1] < 0.0:
 		error = "%s at %.2v is out of his reach" % [kind, at.origin]
 		return null
@@ -138,11 +164,14 @@ func write(skeleton: Skeleton3D, stand: Animation, kind: String, at: Transform3D
 	var frames: Array[Bodies.Body] = []
 	for k in range(roundi(length() * FPS) + 1):
 		frames.append(_body_at(k / FPS))
+	if _knee and short > KNEE_SHORT:
+		error = "%s at %.2v is out of his reach on his knee, by %.3f" % [kind, at.origin, short]
+		return null
 	return Bodies._animation(_rig, frames, Vector3.ZERO, path)
 
 
 func length() -> float:
-	return ceilf((_ends() + OPENS + OPEN_S + OFF_S + maxf(0.0, _walks - 0.3) + 0.06) * FPS) / FPS
+	return ceilf((_ends() + OPENS + OPEN_S + _off_s + maxf(0.0, _walks - 0.3) + 0.06) * FPS) / FPS
 
 
 ## The thing's angle at `t`, radians from the model's own 0. A wheel goes on from where it is: its own last angle is the caller's.
@@ -266,15 +295,16 @@ func _lean_for(end: int) -> float:
 ## How much he is at it at `t`, 0 to 1: his trunk's share of the reach.
 func _at_it(t: float) -> float:
 	var off: float = _ends() + OPENS
-	return _ease(Vector2(_walks + REACH.x, _walks + ONTO.y), t) * (1.0 - _ease(Vector2(off + 0.08, off + OPEN_S + OFF_S), t))
+	return _ease(Vector2(_walks + REACH.x, _walks + ONTO.y), t) * (1.0 - _ease(Vector2(off + 0.08, off + OPEN_S + _off_s), t))
 
 
 ## His body at `t` but for his arms; `through`: how far the sweep is.
 func _trunk(t: float, through: float) -> RefCounted:
 	var bent: float = _at_it(t)
 	var lean: float = lerpf(_lean[0], _lean[1], through) * bent
-	var sway: Vector2 = _row["sway"]
-	var b: RefCounted = Bodies._body(_rig, _q, _hips + Vector3(0.0, -float(_row["sink"]) * bent, _nearer(t) + lerpf(sway.x, sway.y, through) * bent), Basis.IDENTITY)
+	var sway: Vector2 = _row["sway"] if not _knee else Vector2.ZERO
+	var sink: float = float(_row["sink"]) if not _knee else -_off_heel
+	var b: RefCounted = Bodies._body(_rig, _q, _hips + Vector3(0.0, -sink * bent, _nearer(t) + lerpf(sway.x, sway.y, through) * bent), Basis.IDENTITY)
 	var free: Array[Basis] = b.turns.duplicate()
 	var twist: float = (through - 0.5) * TWIST * bent if _row.has("wheel") else 0.0
 	var turn := Basis(Vector3.UP, twist) if _row["axis"] == Vector3.UP else Basis(Vector3.BACK, -twist)
@@ -289,6 +319,9 @@ func _trunk(t: float, through: float) -> RefCounted:
 		b.turns[Bodies.ARM[x] - 1] = chest * free[Bodies.ARM[x] - 1]
 	Bodies._place(_rig, b, Bodies.HIPS)
 	var look: float = _ease(Vector2(0.0, 0.3), t) * (1.0 - _ease(Vector2(_ends() + 0.1, _ends() + 0.6), t))
+	if _knee:   ## from wherever he looks to what he does
+		for n in range(2):
+			free[Bodies.NECK + n] = Basis(free[Bodies.NECK + n].get_rotation_quaternion().slerp(_head_up[n].get_rotation_quaternion(), look))
 	var held: Array = _grip(RIGHT, through)
 	var eyes: Vector3 = (held[0] as Vector3) - (b.joints[Bodies.HEAD] + Vector3(0.0, 0.05, 0.04))
 	if _row.has("keys"):
@@ -348,6 +381,8 @@ func _foot_at(x: int, t: float) -> Vector2:
 
 ## How far ahead his hips are, over his feet as they go.
 func _nearer(t: float) -> float:
+	if _knee:
+		return 0.0
 	var long: float = STEP_S + 0.15 if _after == 0.0 else FOOT * 3.0 + 0.1
 	var ahead: float = minf(_step * GOES_WITH if _after == 0.0 else _step, _edge - NEAR - _stands.hips.z)
 	return ahead * (smoothstep(0.03, long, t) - smoothstep(_out() - 0.1, _out() + long - 0.13, t))
@@ -357,11 +392,12 @@ func _body_at(t: float) -> RefCounted:
 	var b: RefCounted = _trunk(t, _through(RIGHT, t).x)
 	var off: float = _ends() + OPENS
 	var hold := Vector2(_walks + CLOSE.y, _ends())
+	var elbow: Vector3 = ELBOW if not _knee else KNEE_ELBOW
 	for x in range(2):
 		var arm: int = Bodies.ARM[x]
 		var hangs: Vector3 = b.joints[arm + 2]
 		var side: float = 1.0 if x == LEFT else -1.0
-		var ours: float = _ease(Vector2(_walks + REACH.x, _walks + REACH.y), t) * (1.0 - _ease(Vector2(off + OPEN_S, off + OPEN_S + OFF_S), t))
+		var ours: float = _ease(Vector2(_walks + REACH.x - (SOONER if _knee else 0.0), _walks + REACH.y), t) * (1.0 - _ease(Vector2(off + OPEN_S, off + OPEN_S + _off_s), t))
 		var near: float = _ease(Vector2(_walks + ONTO.x, _walks + ONTO.y), t) * (1.0 - _ease(Vector2(off + OPEN_S * 0.5, off + OPEN_S + 0.2), t))
 		var through: Vector2 = _through(x, t)
 		var grip: Array = _grip(x, through.x)
@@ -374,8 +410,8 @@ func _body_at(t: float) -> RefCounted:
 			var key: Array = _keys(x, t)
 			wrist += key[0]
 			curl = lerpf(OPEN, CURLED.x + CURLED.y * float(key[1]), ours)
-		var to: Vector3 = hangs.lerp(wrist, ours) + Vector3(0.03 * side, 0.0, -0.03) * sin(PI * ours)
-		Bodies._limb(_rig, b, arm, to, (b.joints[arm + 1] as Vector3).lerp((b.joints[arm] as Vector3) + Vector3(ELBOW.x * side, ELBOW.y, ELBOW.z), ours), false)
+		var to: Vector3 = hangs.lerp(wrist, ours) + (Vector3(0.03 * side, 0.0, -0.03) if not _knee else Vector3(ROUND_SHOULDER.x * side, ROUND_SHOULDER.y, ROUND_SHOULDER.z)) * sin(PI * ours)
+		Bodies._limb(_rig, b, arm, to, (b.joints[arm + 1] as Vector3).lerp((b.joints[arm] as Vector3) + elbow * Vector3(side, 1.0, 1.0), ours), false)
 		_turner._turn_hand(b, x, grip[2], grip[1], ours)
 		b.held[x] = Vector2(ours, curl)
 		if t >= hold.x and t <= hold.y and through.y < 0.001:

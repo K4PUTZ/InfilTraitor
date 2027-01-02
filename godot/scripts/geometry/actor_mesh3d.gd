@@ -262,6 +262,7 @@ var _throw_last_hand: Vector3 = Vector3.INF   ## where the grenade last was in t
 var _throw_morphs: Dictionary = {}   ## morph name -> blend shape index on the coat
 var _throw_at_rest: bool = false     ## the grenade is hidden and the throw's coat keys are off, written when the throw ended
 var _shown_yaw: float = NAN          ## the body's yaw on screen: the grid facing's, or eased toward it or toward what it aims at in place
+var _turned: bool = true                 ## he is drawn facing the way he was told to
 var _throw_turning_back: bool = false   ## the body is still turning back to its grid facing
 var _stance_turn: ActorTurnStanceRef = null   ## the turn on the spot under what he holds up, and his aim off the way he faces (null: a guard)
 var _cover: ActorCoverStanceRef = null         ## how he stands behind a cover (null until he first does)
@@ -2158,6 +2159,7 @@ func _sync() -> void:
 	_shown_yaw += clampf(turn, -THROW_TURN_RAD_S * get_process_delta_time(), THROW_TURN_RAD_S * get_process_delta_time())
 	_throw_turning_back = in_place != Vector2.ZERO or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) > 1e-4
 	_facing_aim = aim_dir == Vector2.ZERO or in_place != aim_dir or absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
+	_turned = absf(wrapf(want_yaw - _shown_yaw, -PI, PI)) <= AIM_FACING_EPS_RAD
 	_yaw_jump = wrapf(_shown_yaw + _front_yaw - _body.rotation.y, -PI, PI)
 	_body.rotation.y = _shown_yaw + _front_yaw
 	var body_yaw: float = _shown_yaw
@@ -2300,6 +2302,7 @@ func _update_cover(state: Dictionary) -> void:
 	var home: Vector2 = state["cover_home"]
 	_cover.here = _on_the_ground(position)
 	_cover.moving = bool(state["under_way"])
+	_cover.stays_low = _source.stays_low
 	_cover.from_knee = _source.is_crouched()
 	_cover.turns_first = _source.creeping
 	if asked and home != Vector2.INF:
@@ -2466,6 +2469,16 @@ func gesture() -> ActorGestureRef:
 	return _gesture
 
 
+## Drawn facing the way he was told to: on his knee he goes round at a rate of his own.
+func faces_his_way() -> bool:
+	return _turned
+
+
+## On his feet, neither kneeling nor on the way.
+func on_his_feet() -> bool:
+	return _crouch_t < 0.0
+
+
 ## Whether his back is on a tall cover: his body faces it, his chest looks away from it.
 func cover_at_his_back() -> bool:
 	return _cover_live and _cover.to["kind"] == ActorCoverStanceRef.PRESSED
@@ -2588,6 +2601,8 @@ func _show_tripo(walking: bool, ground: Vector2, state: Dictionary) -> void:
 			var g_len: float = _player.get_animation("%s/%s" % [TripoFigureRef.LIBRARY_NAME, _gait["clip"]]).length
 			var past: float = clampf(over / maxf(get_process_delta_time() * float(state.get("dash_rate", 1.0)), 1e-6), 0.0, 1.0)   ## the part of this frame after the start's end is the gait's
 			_walked = (float(_gait["start_handoff"]) / g_len * float(_gait["pass"]) if g_len > 0.0 else 0.0) + went * past * _phase_k
+	if _source.stays_low and _source.is_crouched() and String(state["posture"]) != "crouch" and _crouch_t >= 0.0 and not walking:
+		_knee_under = true   ## back to his cover from his knee before it, as one who came crouched
 	if _knee_under and (walking or not _source.is_crouched() or (_cover_live and _cover.there())):
 		_knee_under = false
 		_crouch_t = -1.0   ## the cover has all of him

@@ -10,6 +10,7 @@ const EDGE_S: float = 0.12   ## over this, at each end, it comes and goes
 var t: float = 0.0
 var _clip: Animation = null
 var _tracks: Dictionary = {}       ## track -> bone
+var _places: int = -1              ## the track of where his hips are, when the clip has them too
 var _pose: Animation = null
 var _reads: bool = false
 
@@ -26,16 +27,20 @@ func pose() -> Animation:
 	return _pose
 
 
-func play(skeleton: Skeleton3D, clip: Animation) -> void:
+## `whole`: his hips and his legs are the clip's too (he bends down to the floor, his feet where they are).
+func play(skeleton: Skeleton3D, clip: Animation, whole: bool = false) -> void:
 	_clip = clip
 	_tracks.clear()
+	_places = -1
 	for track in range(clip.get_track_count()):
+		if whole and clip.track_get_type(track) == Animation.TYPE_POSITION_3D:
+			_places = track
 		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
 			continue
 		var bone: String = String(clip.track_get_path(track)).get_slice(":", 1)
 		var stays: bool = false
 		for end: String in STAYS:
-			stays = stays or bone.ends_with(end)
+			stays = stays or (not whole and bone.ends_with(end))
 		if not stays:
 			_tracks[track] = skeleton.find_bone(bone)
 	t = 0.0
@@ -65,6 +70,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if _clip == null:
 		return
 	var w: float = smoothstep(0.0, EDGE_S, t) * (1.0 - smoothstep(_clip.length - EDGE_S, _clip.length, t))
+	if _places >= 0:
+		var hips: int = KitRef.find_bone(skeleton, "Hips")
+		skeleton.set_bone_pose_position(hips, skeleton.get_bone_pose_position(hips).lerp(_clip.position_track_interpolate(_places, t), w))
 	for track: int in _tracks:
 		var bone: int = _tracks[track]
 		skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(_clip.rotation_track_interpolate(track, t), w))

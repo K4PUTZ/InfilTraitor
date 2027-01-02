@@ -120,6 +120,7 @@ var goal: Dictionary = {}
 ## its GU is, on the same ground; one without it is where he is. `moving`: he is on his way, from the order to the last step; then his knee and his feet are one passage, with no standing up between.
 var here: Vector3 = Vector3.ZERO
 var moving: bool = false
+var stays_low: bool = false   ## and nor is there as he comes off it on his knee for what his hands do, or goes back
 const LETS_GO: float = 0.45   ## how much of the way off a cover is gone when he sets off; the rest is made on the way
 
 
@@ -246,7 +247,7 @@ func _after(at: Dictionary) -> Dictionary:
 				return goal
 			return low_place(LOW, at["wall_yaw"], at["wall"], at["end"])
 		LOW:
-			if moving and goal["kind"] == STAND:
+			if (moving or stays_low) and goal["kind"] == STAND:
 				return goal
 			return goal if goal["kind"] in [ROUND, BRINK, PEEK] and _same(at, low_place(LOW, goal["wall_yaw"], goal["wall"], goal["end"])) else _over(at)
 		UP:
@@ -271,7 +272,7 @@ func _after(at: Dictionary) -> Dictionary:
 			if goal["kind"] == ASIDE:   ## the other end: by the middle of his GU
 				return place(STAND, at["yaw"])
 	if _is_low(goal):
-		return goal if moving and goal["kind"] == LOW else _over(goal)
+		return goal if (moving or stays_low) and goal["kind"] == LOW else _over(goal)
 	return goal if goal["kind"] != OUT else place(PRESSED, 0.0, goal["wall_yaw"], goal["end"], goal["wall"])
 
 

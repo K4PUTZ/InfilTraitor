@@ -395,7 +395,7 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 		var on: Body = guard_at(maxf(t, 0.0))
 		ties.append(on)
 		if t < 0.0:
-			go.append(_walked(k / float(first), _path, _yaw_from, _yaw_at_work()))
+			go.append(_comes(k / float(first)))
 		else:
 			var u: float = minf(t * FPS * 0.5, _push.size() - 1.0)
 			var i: int = mini(int(u), _push.size() - 2)
@@ -408,13 +408,26 @@ func write(leave_shift: Vector3, path: NodePath, guard_path: NodePath, slice: Ca
 			go.append(b)
 		if slice.is_valid():
 			await slice.call()
-	var last: int = maxi(ceili(_steps(_path_out) * STEP_S * FPS), 1)
+	var last: int = maxi(ceili(_out_s() * FPS), 1)
 	for k in range(last + 1):
-		out.append(_walked(k / float(last), _path_out, _yaw_at_work(), _yaw_out))
+		out.append(_goes(k / float(last)))
 		if slice.is_valid():
 			await slice.call()
 	_easing = false
 	return {"agent": _animation(_agent, go, Vector3.ZERO, path), "leave": _animation(_agent, out, leave_shift, path), "guard": _animation(_guard, ties, Vector3.ZERO, guard_path)}
+
+
+## The way there and the way out, `u` of each, 0 to 1, and how long the second takes (`SearchScene` has them low).
+func _comes(u: float) -> Body:
+	return _walked(u, _path, _yaw_from, _yaw_at_work())
+
+
+func _goes(u: float) -> Body:
+	return _walked(u, _path_out, _yaw_at_work(), _yaw_out)
+
+
+func _out_s() -> float:
+	return _steps(_path_out) * STEP_S
 
 
 ## Whether both his hands are at it at `t`, for `worst_reach`.
@@ -713,6 +726,13 @@ func _walked(u: float, path: PackedVector3Array, yaw_a: float, yaw_b: float) -> 
 	for x in range(2):
 		_limb(_agent, b, LEG[x], ankles[x], _eased_bend(b, LEG[x], ankles[x], knees[x]), true)
 	return b
+
+
+## His neck and his head as he stands and looks ahead, `upright`'s first frame.
+static func head_of(rig: Rig, upright: Animation) -> Array[Basis]:
+	var up: Array = _read(rig, upright, 0.0)
+	var still: Body = _body(rig, up[0], up[1], Basis.IDENTITY)
+	return [still.turns[NECK], still.turns[HEAD]]
 
 
 ## A clip's bones at `t`: [their turns, where the hips are], the figure's own axes and the scene's metres.

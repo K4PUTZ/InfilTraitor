@@ -1,8 +1,10 @@
 ## LockUse: the Agent opens a locked door beside him with a wrench and a pick (MOVEMENT §11.3's I5). A test in the game: no row of the menu, no AP, and the door is a model on a wall that leads nowhere;
 ## the scenario steps `lock <n|e|s|w>` and `pick_lock` play it. How he moves is worked out by `LockScene` from where the keyhole is.
+## On his knee, or at a cover, he opens it as he is (`AsHeIs`): at a wall he goes down where he stands.
 extends RefCounted
 
 const LockSceneRef = preload("res://godot/scripts/geometry/lock_scene.gd")
+const AsHeIsRef = preload("res://godot/scripts/world/controllers/as_he_is.gd")
 const Control3DRef = preload("res://godot/scripts/geometry/control3d.gd")
 
 const CLIP := "pick_lock"
@@ -51,38 +53,59 @@ static func at_hand(room: Node) -> Node3D:
 static func play(room: Node, door: Node3D) -> bool:
 	var agent = room.agent
 	var figure: ActorMesh3D = agent.pose.figure()
-	if door == null or figure == null or door.cell != agent.cell or not agent.pose.is_standing() or agent.is_moving:
-		push_error("[LockUse] the agent at %s is not on his feet before a lock" % agent.cell)
+	if door == null or figure == null or door.cell != agent.cell or not AsHeIsRef.may(agent):
+		push_error("[LockUse] the agent at %s is not still before a lock" % agent.cell)
 		return false
 	var tree: SceneTree = room.get_tree()
 	room.set_agent_acting(true)
 	room._agent_shot_controller.put_away()
-	agent.leave_cover()
+	var how := AsHeIsRef.new(room)
+	var low: bool = AsHeIsRef.on_his_knee(agent) or agent.pose.cover_step != Vector2i.ZERO
 	await agent._weapon_settled()
-	await agent.turn_to(door.step)
-	await tree.process_frame   ## his body is drawn as he faces now
+	if not low:
+		await agent.turn_to(door.step)
+		await tree.process_frame   ## his body is drawn as he faces now
+	elif not await how.down(door.step):
+		await how.back()
+		room.set_agent_acting(false)
+		return false
 	var skeleton: Skeleton3D = figure.skeleton()
 	var scene := LockSceneRef.new()
-	var stand: Animation = figure.clips().get_animation("crouch")
-	var clip: Animation = scene.write(skeleton, stand, skeleton.global_transform.affine_inverse() * door.global_position, NodePath(String(stand.track_get_path(0)).get_slice(":", 0)))
+	var stand: Animation = AsHeIsRef.upright(figure)
+	var clip: Animation = scene.write(skeleton, await how.pose() if low else stand, skeleton.global_transform.affine_inverse() * door.global_position, NodePath(String(stand.track_get_path(0)).get_slice(":", 0)),
+		stand if low else null)
 	var tools: Array[MeshInstance3D] = _tools(skeleton) if clip != null else []
 	if tools.is_empty():
 		push_error("[LockUse] the agent at %s: %s" % [agent.cell, scene.error if clip == null else "no tools"])
+		await how.back()
 		room.set_agent_acting(false)
 		return false
-	figure.add_clip(CLIP, clip)
-	agent.pose.play_one_shot(CLIP, false)
-	while agent.pose.one_shot == CLIP:
-		var t: float = agent.pose.one_shot_t
-		door.turn_to(-scene.angle_at(t))
+	var clock: Callable
+	if low:
+		clock = how.plays(clip)
+	else:
+		figure.add_clip(CLIP, clip)
+		agent.pose.play_one_shot(CLIP, false)
+		clock = func() -> float: return agent.pose.one_shot_t if agent.pose.one_shot == CLIP else INF
+	var held: Callable = func() -> void:
+		var t: float = clock.call()
 		for x in range(2):
-			tools[x].visible = scene.has_tool(x, t)
+			tools[x].visible = t < INF and scene.has_tool(x, t)
 			if tools[x].visible:
 				tools[x].transform = scene.tool_at(x, t)
+	if low:   ## his hands are where the layer has them only as the skeleton is drawn
+		skeleton.skeleton_updated.connect(held)
+	while clock.call() < INF:
+		door.turn_to(-scene.angle_at(clock.call()))
+		if not low:
+			held.call()
 		await tree.process_frame
+	if low:
+		skeleton.skeleton_updated.disconnect(held)
 	door.leave_at(-scene.angle_at(INF))
 	for tool_: MeshInstance3D in tools:
 		tool_.queue_free()
+	await how.back()
 	room.set_agent_acting(false)
 	return true
 

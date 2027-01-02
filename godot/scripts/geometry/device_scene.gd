@@ -126,9 +126,7 @@ func write(skeleton: Skeleton3D, stand: Animation, kind: String, path: NodePath,
 		_rig.turn = Basis(Vector3.UP, atan2(across.z, across.x))   ## his left is +X
 	_hips = _rig.turn * (read[1] as Vector3)
 	if _in != null:
-		var up: Array = Bodies._read(_rig, _in.upright, 0.0)
-		var still: RefCounted = Bodies._body(_rig, up[0], up[1], Basis.IDENTITY)
-		_head_up = [still.turns[Bodies.NECK], still.turns[Bodies.HEAD]]
+		_head_up = Bodies.head_of(_rig, _in.upright)
 	_stands = Bodies._body(_rig, _q, _hips, _rig.turn)
 	_hands = Bodies.new()
 	_hands._agent = _rig

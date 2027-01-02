@@ -342,6 +342,41 @@
      "note": "Searching a body (MOVEMENT 11.3, I5): a guard on his back, at the game's zoom."
     },
     {
+     "id": "search_low",
+     "profile": "engine",
+     "rail": "tie_rail_s",
+     "steps": [
+      "posture crouch",
+      "lay 0 choke_guard",
+      "wait 1.2",
+      "search 0",
+      "wait 1.0"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 760,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.6 step 8): he goes there low, from his knee and back onto it."
+    },
+    {
+     "id": "search_low_close",
+     "profile": "engine",
+     "rail": "search_rail_close",
+     "steps": [
+      "dress black",
+      "posture crouch",
+      "lay 0 choke_guard",
+      "wait 1.2",
+      "search 0",
+      "wait 1.0"
+     ],
+     "at_key": 0,
+     "after_hold": 5,
+     "length": 760,
+     "seed": 1,
+     "note": "Searching a body (MOVEMENT 11.6 step 8): he goes there low, from his knee and back onto it."
+    },
+    {
      "id": "search_pack",
      "profile": "engine",
      "rail": "search_rail_close",

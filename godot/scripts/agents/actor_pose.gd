@@ -122,6 +122,7 @@ signal throw_released
 ## stays (the man knocked out) or the body goes back to what it was doing. "" = none. `ActorMesh3D` plays and ends it.
 var one_shot: String = ""
 var gesturing: bool = false   ## his hands are at something in the pose he is in (`ActorGesture3D`): his cover stays as it is
+var stays_low: bool = false   ## from his knee at a cover to his knee off it, and back: with no standing up between (`AsHeIs`)
 var one_shot_t: float = 0.0
 var one_shot_held: bool = false
 ## The arms keep the weapon he carries through that clip (a man struck with it in his hand, 2026-12-23), until it is out of it; and he brings it in front of

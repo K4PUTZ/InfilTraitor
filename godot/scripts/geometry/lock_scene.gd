@@ -38,6 +38,7 @@ const DONE: float = 5.85                 ## and his hands leave it
 const AWAY_S: float = 0.50               ## to his pockets
 const DROP_S: float = 0.14
 const RISES: float = 0.52                ## after DONE
+const DOWN_ALREADY: float = 0.27         ## of all that, what one on his knee has behind him
 
 const STROKE: float = 0.030              ## metres, the longest the pick goes in
 const LIFTS: float = 0.10                ## radians the pick is tipped as it presses a pin
@@ -61,13 +62,16 @@ var _key: Vector3                        ## the keyhole, his axes
 var _stands: RefCounted
 var _down: RefCounted
 var _step: float = 0.0
+var _knee: bool = false                  ## he is on his knee already, and stays on it
+var _head_up: Array[Basis] = []
 var _begins: float = 0.0                 ## seconds until he goes down
 var _lean: float = 0.0
 var _pinch: Array[Vector2] = []          ## of each hand as it has a tool: how far along its fingers and out of its palm that is
 
 
 ## `stand` at its first frame is how he stands, and on to its `KNEEL_S` how he kneels; `key`: the middle of the lock on the wall's face, in his axes, straight ahead of him.
-func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath) -> Animation:
+## `upright`: he is on his knee already, `stand` is the one moment he is in, he begins and ends in it, and this is how he stands.
+func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath, upright: Animation = null) -> Animation:
 	_rig = Bodies.Rig.new()
 	_rig.skeleton = skeleton
 	_rig.turn = Basis.IDENTITY
@@ -83,13 +87,20 @@ func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath)
 	_turner._easing = true
 	for f in range(Bodies.KNEEL_FRAMES + 1):
 		_turner._kneel.append(Bodies._read(_rig, stand, f / FPS))
+	_knee = upright != null
 	_stands = _body(0.0)
+	if _knee:
+		_head_up = Bodies.head_of(_rig, upright)
+		var up: Array = Bodies._read(_rig, upright, 0.0)
+		_stands = Bodies._body(_rig, up[0], up[1], Basis.IDENTITY)
 	_down = _body(1.0)
 	_key = key - Vector3(0.0, 0.0, KEYHOLE * METRE)
 	_step = maxf(0.0, key.z - DOOR * METRE - FROM_DOOR)
-	if _step < STEP_LEAST:
+	if _step < STEP_LEAST or _knee:
 		_step = 0.0
 	_begins = WALK_S if _step > 0.0 else 0.0
+	if _knee:
+		_begins = -DOWN_ALREADY
 	_pinch = [_pinch_of(LEFT), _pinch_of(RIGHT)]
 	_lean = _lean_for()
 	if _lean < 0.0 or _step > 0.3:
@@ -103,6 +114,8 @@ func write(skeleton: Skeleton3D, stand: Animation, key: Vector3, path: NodePath)
 
 
 func length() -> float:
+	if _knee:
+		return ceilf((_off() + 0.06 + AWAY_S + DROP_S + 0.5) * FPS) / FPS
 	return ceilf((_off() + RISES + KNEEL_S + _begins + 0.06) * FPS) / FPS
 
 
@@ -192,6 +205,10 @@ func _trunk(t: float) -> RefCounted:
 			b.turns[Bodies.ARM[x] + n] = chest * free[Bodies.ARM[x] + n]
 	Bodies._place(_rig, b, Bodies.HIPS)
 	var look: float = _ease(Vector2(_begins + 0.1, _begins + 0.6), t) * (1.0 - _ease(Vector2(_off() + 0.25, _off() + 0.75), t))
+	if _knee:   ## from wherever he looks to the lock
+		for n in range(2):
+			b.turns[Bodies.NECK + n] = Basis((b.turns[Bodies.NECK + n] as Basis).get_rotation_quaternion().slerp(_head_up[n].get_rotation_quaternion(), look))
+		Bodies._place(_rig, b, Bodies.HIPS)
 	var eyes: Vector3 = _key - (b.joints[Bodies.HEAD] as Vector3) - Vector3(0.0, 0.05, 0.04)
 	var has: Vector3 = (b.turns[Bodies.HEAD] as Basis) * (_stands.turns[Bodies.HEAD] as Basis).transposed() * Vector3.BACK
 	var down: float = clampf((atan2(-eyes.y, maxf(eyes.z, 0.08)) * 0.75 - atan2(-has.y, has.z)) * look, -0.7, 0.7)
